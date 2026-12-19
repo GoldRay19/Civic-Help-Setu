@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_bocw_benefit_reconciliation_v1': {
+    owner: 'Civic/BocwBenefitReconciliation',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports clearing and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated local BOCW worker registration dates, 4-stage checklist progress, and masked grievance evidence log (zero sensitive uploads, Aadhaar, PAN, bank/IFSC, or credentials)'
   }
 };
 
