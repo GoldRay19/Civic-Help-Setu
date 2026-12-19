@@ -246,6 +246,9 @@ export const ROUTE_PATTERNS = [
   '/legal-aid-guide',
   '/legal-services-authority',
   '/free-legal-aid',
+  '/gig-worker-registration-journey',
+  '/gig-platform-worker-journey',
+  '/platform-worker-social-security',
 ];
 
 export const UNKNOWN_ROUTE = '/[other]';
