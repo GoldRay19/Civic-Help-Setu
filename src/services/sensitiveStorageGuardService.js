@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_migrant_welfare_portability_v1': {
+    owner: 'Civic/MigrantWelfarePortability',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports clearing and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated local state-to-state portability checklist progress, document readiness ticks, and masked interstate case handover tracker (zero Aadhaar, bank/IFSC, or credentials)'
   }
 };
 

@@ -332,6 +332,7 @@ const PublicAssetDamageWorkspace = lazy(() => import('./pages/PublicAssetDamageW
 const ToiletInspectionWorkspace = lazy(() => import('./pages/ToiletInspectionWorkspace'));
 const HandwrittenIntakeWorkspace = lazy(() => import('./pages/HandwrittenIntakeWorkspace'));
 const LandMutationCasePlannerPage = lazy(() => import('./pages/LandMutationCasePlannerPage'));
+const MigrantWelfarePortabilityPage = lazy(() => import('./pages/MigrantWelfarePortabilityPage'));
 
 const ServicesFallback = () => (
   <div className="section">
@@ -1041,6 +1042,10 @@ function AppRoot() {
                             <Route path="/land-mutation-planner" element={<LandMutationCasePlannerPage />} />
                             <Route path="/mutation-case-planner" element={<LandMutationCasePlannerPage />} />
                             <Route path="/revenue-record-correction" element={<LandMutationCasePlannerPage />} />
+
+                            <Route path="/migrant-welfare-portability" element={<MigrantWelfarePortabilityPage />} />
+                            <Route path="/interstate-welfare-handover" element={<MigrantWelfarePortabilityPage />} />
+                            <Route path="/migrant-case-handover" element={<MigrantWelfarePortabilityPage />} />
 
                             <Route path="*" element={<NotFound />} />
                           </Routes>
