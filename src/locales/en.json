@@ -58,6 +58,7 @@
     "neighbourhoodNoiseLab": "Noise Evidence Lab",
     "womenDisabilitySupport": "Women & Disability Support",
     "niramayaGuide": "Niramaya Health Insurance",
+    "publicHealthEntitlementGuide": "Disability Public Health Coverage",
     "communityBudgetGame": "Budget Assembly Game",
     "schemeChangeImpactSimulator": "Scheme Change-Impact Simulator",
     "signIn": "Sign In",
@@ -575,5 +576,11 @@
   "noiseEvidenceLab": {
     "title": "Neighbourhood Noise Evidence Lab: Build a Responsible Complaint Timeline",
     "subtitle": "Practice lawful, safe, and privacy-respecting noise documentation using fictional time logs, location context, Noise Rules 2000 lookups, and chronological timelines."
+  },
+  "publicHealthEntitlement": {
+    "eyebrow": "Disability & Public Health Access",
+    "badge": "Source-Verified Guide",
+    "title": "Public Health Insurance & Government Treatment Entitlement Guide",
+    "subtitle": "Compare AB-PMJAY, Niramaya, ADIP assistive aids, public-hospital free medicines & diagnostics, ESIC/CGHS, and State implementation rules—without assuming disability certification grants automatic insurance."
   }
 }

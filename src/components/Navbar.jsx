@@ -142,6 +142,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
         );
       }
 
+      if (normalizedTarget === '/public-health-insurance-guide') {
+        return (
+          normalizedPath === '/public-health-insurance-guide' ||
+          normalizedPath === '/services/public-health-insurance-guide'
+        );
+      }
+
       if (normalizedTarget === '/product-recalls') {
         return (
           normalizedPath === '/product-recalls' ||
@@ -1418,6 +1425,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               {renderNavLink({
                 to: '/niramaya-guide',
                 label: t('nav.niramayaGuide', 'Niramaya Health Insurance'),
+                icon: HeartPulse,
+              })}
+
+              {renderNavLink({
+                to: '/public-health-insurance-guide',
+                activeTarget: '/public-health-insurance-guide',
+                label: t('nav.publicHealthEntitlementGuide', 'Disability Public Health Coverage'),
                 icon: HeartPulse,
               })}
 
