@@ -1,0 +1,415 @@
+.dtax-page {
+  padding-top: 2rem;
+  padding-bottom: 5rem;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.dtax-skip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.dtax-skip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dtax-page :focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.dtax-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.dtax-banner {
+  border-radius: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.dtax-banner--offline {
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.dtax-banner--error {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.dtax-banner--warning {
+  border-color: #ca8a04;
+  background: rgba(202, 138, 4, 0.1);
+}
+
+.dtax-banner--privacy {
+  border-color: var(--accent-main);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.dtax-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-main);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.dtax-section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem;
+}
+
+.dtax-section-subtitle {
+  font-size: 0.93rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+
+.dtax-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.dtax-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dtax-tab[aria-selected='true'] {
+  background: var(--accent-main);
+  border-color: var(--accent-main);
+  color: #ffffff;
+}
+
+.dtax-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.dtax-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dtax-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dtax-input,
+.dtax-select,
+.dtax-textarea {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.94rem;
+  font-family: inherit;
+}
+
+.dtax-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.dtax-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+
+.dtax-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dtax-btn--primary {
+  background: var(--accent-main);
+  border-color: var(--accent-main);
+  color: #ffffff;
+}
+
+.dtax-btn--danger {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.dtax-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.dtax-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-main);
+  border-radius: 0.85rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dtax-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.dtax-card-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.dtax-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dtax-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border-main);
+}
+
+.dtax-badge--active {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.dtax-badge--awaiting_verification,
+.dtax-badge--awaiting_reverification,
+.dtax-badge--paused {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: #d97706;
+  color: #b45309;
+}
+
+.dtax-badge--expired,
+.dtax-badge--unavailable {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+
+.dtax-badge--tax-year {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.dtax-meta {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  border-top: 1px dashed var(--border-main);
+  padding-top: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  word-break: break-word;
+}
+
+.dtax-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--accent-main);
+  font-weight: 600;
+  text-decoration: underline;
+  min-height: 44px;
+}
+
+.dtax-table-wrap {
+  overflow-x: auto;
+}
+
+.dtax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.dtax-table th,
+.dtax-table td {
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--border-main);
+  vertical-align: top;
+}
+
+.dtax-table th {
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.dtax-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.dtax-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.7rem;
+  background: var(--bg-surface);
+}
+
+.dtax-checkbox {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.dtax-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--accent-main);
+  background: rgba(37, 99, 235, 0.08);
+  margin-bottom: 1rem;
+}
+
+.dtax-alert {
+  border-radius: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+
+.dtax-result-box {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+}
+
+.dtax-caveat-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* High contrast mode adaptations */
+html[data-high-contrast='true'] .dtax-tab[aria-selected='true'],
+html[data-high-contrast='true'] .dtax-btn--primary {
+  background: #facc15 !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-high-contrast='true'] .dtax-badge {
+  background: #000000 !important;
+  color: #facc15 !important;
+  border: 2px solid #facc15 !important;
+}
+
+html[data-high-contrast='true'] .dtax-alert {
+  background: #000000 !important;
+  color: #f87171 !important;
+  border: 2px solid #f87171 !important;
+}
+
+html[data-high-contrast='true'] .dtax-link {
+  color: #facc15 !important;
+}
+
+@media (max-width: 640px) {
+  .dtax-section {
+    padding: 1rem;
+  }
+
+  .dtax-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

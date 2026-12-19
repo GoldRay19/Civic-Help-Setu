@@ -339,6 +339,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
         );
       }
 
+      if (normalizedTarget === '/disability-tax-deduction') {
+        return (
+          normalizedPath === '/disability-tax-deduction' ||
+          normalizedPath === '/services/disability-tax-deduction'
+        );
+      }
+
       if (normalizedTarget === '/learn/facility-maintenance-priority') {
         return (
           normalizedPath === '/learn/facility-maintenance-priority' ||
@@ -1419,6 +1426,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/niramaya-guide',
                 label: t('nav.niramayaGuide', 'Niramaya Health Insurance'),
                 icon: HeartPulse,
+              })}
+
+              {renderNavLink({
+                to: '/disability-tax-deduction',
+                activeTarget: '/disability-tax-deduction',
+                label: t('nav.disabilityTaxDeduction', 'Disability Tax Deductions'),
+                icon: ReceiptText,
               })}
 
               {renderNavLink({
