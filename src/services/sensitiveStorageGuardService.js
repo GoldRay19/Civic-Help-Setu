@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_fra_claim_workspace_v1': {
+    owner: 'Civic/ForestRightsWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated local device storage; supports clearing and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated local FRA claim evidence checklist progress, private Gram Sabha minutes/resolution drafts, and manual objection/hearing/submission records (never publishes claimant names, maps, or community evidence by default; zero credentials or sensitive PII)'
   }
 };
 
