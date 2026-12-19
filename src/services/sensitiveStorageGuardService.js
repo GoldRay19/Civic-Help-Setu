@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_disability_grievance_navigator_v1': {
+    owner: 'Civic/DisabilityGrievanceNavigator',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports per-item deletion, JSON export, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated device-local disability grievance office notes and neutral complaint summary drafts (zero Aadhaar, PAN, UDID numbers, contacts, or credentials)'
   }
 };
 

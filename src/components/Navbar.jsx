@@ -1664,6 +1664,11 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               {renderNavLink({ to: '/accessibility-audit-workspace', label: 'Universal Accessibility Audit', icon: Scale })}
               {renderNavLink({ to: '/accessibility-tracker', label: 'Accessibility Complaint Tracker', icon: Scale })}
               {renderNavLink({
+                to: '/disability-grievance-navigator',
+                label: t('nav.disabilityGrievanceNavigator', 'Disability Grievance & Commissioner Navigator'),
+                icon: Scale
+              })}
+              {renderNavLink({
                 to: '/accessibility-caption-quest',
                 label: t('nav.captionQuest', 'Accessibility Caption Quest'),
                 icon: Captions

@@ -1,0 +1,430 @@
+.dgn-navigator {
+  padding-top: 2rem;
+  padding-bottom: 5rem;
+}
+
+.dgn-skip-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.dgn-skip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dgn-skip-link:focus-visible,
+.dgn-btn:focus-visible,
+.dgn-tab:focus-visible,
+.dgn-input:focus-visible,
+.dgn-select:focus-visible,
+.dgn-textarea:focus-visible,
+.dgn-link:focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.dgn-banner {
+  border-radius: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dgn-banner--offline {
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.1);
+}
+
+.dgn-banner--error {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.dgn-banner--privacy {
+  border-color: var(--accent-main);
+  background: var(--accent-light);
+}
+
+.dgn-banner--language {
+  border-color: var(--border-main);
+  background: var(--bg-secondary);
+}
+
+.dgn-panel {
+  border: 1px solid var(--border-main);
+  border-radius: 1rem;
+  background: var(--bg-card);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.dgn-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.dgn-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+}
+
+.dgn-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.dgn-tab {
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dgn-tab[aria-pressed='true'] {
+  background: var(--accent-main);
+  border-color: var(--accent-main);
+  color: var(--bg-main);
+}
+
+.dgn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.dgn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dgn-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dgn-input,
+.dgn-select,
+.dgn-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.dgn-textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.dgn-checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  align-items: center;
+}
+
+.dgn-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.dgn-checkbox-label input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent-main);
+}
+
+.dgn-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+
+.dgn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dgn-btn--primary {
+  background: var(--accent-main);
+  border-color: var(--accent-main);
+  color: var(--bg-main);
+}
+
+.dgn-btn--danger {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.dgn-error-text {
+  margin: 0.35rem 0 0;
+  color: #dc2626;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dgn-section-heading {
+  margin: 1.5rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-main);
+}
+
+.dgn-section-heading h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+.dgn-section-heading p {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.dgn-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 1.1rem;
+}
+
+.dgn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.dgn-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dgn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border-main);
+  background: var(--bg-tag);
+  color: var(--text-primary);
+}
+
+.dgn-badge--tier {
+  border-color: var(--accent-main);
+  background: var(--accent-light);
+}
+
+.dgn-badge--active {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.dgn-badge--warning {
+  border-color: #d97706;
+  background: rgba(217, 119, 6, 0.14);
+}
+
+.dgn-badge--danger {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.dgn-card-title {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.dgn-card-summary {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.dgn-rule-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.dgn-rule-item {
+  border-top: 1px solid var(--border-main);
+  padding-top: 0.55rem;
+}
+
+.dgn-rule-item dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  margin-bottom: 0.2rem;
+}
+
+.dgn-rule-item dd {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dgn-provenance {
+  margin: 0.25rem 0 0;
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-main);
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+}
+
+.dgn-provenance div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.dgn-provenance dt {
+  font-weight: 700;
+}
+
+.dgn-provenance dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dgn-link {
+  color: var(--accent-main);
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.dgn-notes-box {
+  border-radius: 0.65rem;
+  padding: 0.85rem;
+  border: 1px dashed var(--border-main);
+  background: var(--bg-secondary);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.dgn-summary-output {
+  margin: 0.9rem 0 0;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dgn-pathway-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.dgn-pathway-box {
+  border: 1px solid var(--border-main);
+  border-radius: 0.75rem;
+  padding: 0.9rem;
+  background: var(--bg-secondary);
+}
+
+.dgn-pathway-box ul,
+.dgn-portal-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+[data-high-contrast='true'] .dgn-card,
+[data-high-contrast='true'] .dgn-panel,
+[data-high-contrast='true'] .dgn-badge,
+[data-high-contrast='true'] .dgn-banner,
+[data-high-contrast='true'] .dgn-pathway-box {
+  border-width: 2px;
+}
+
+@media (max-width: 640px) {
+  .dgn-panel,
+  .dgn-card {
+    padding: 0.95rem;
+  }
+
+  .dgn-btn,
+  .dgn-tab {
+    width: 100%;
+  }
+}

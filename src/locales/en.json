@@ -57,6 +57,7 @@
     "communityMediationArena": "Community Mediation Arena",
     "neighbourhoodNoiseLab": "Noise Evidence Lab",
     "womenDisabilitySupport": "Women & Disability Support",
+    "disabilityGrievanceNavigator": "Disability Grievance & Commissioner Navigator",
     "niramayaGuide": "Niramaya Health Insurance",
     "communityBudgetGame": "Budget Assembly Game",
     "schemeChangeImpactSimulator": "Scheme Change-Impact Simulator",
@@ -575,5 +576,15 @@
   "noiseEvidenceLab": {
     "title": "Neighbourhood Noise Evidence Lab: Build a Responsible Complaint Timeline",
     "subtitle": "Practice lawful, safe, and privacy-respecting noise documentation using fictional time logs, location context, Noise Rules 2000 lookups, and chronological timelines."
+  },
+  "disabilityGrievanceNavigator": {
+    "eyebrow": "RPwD Act 2016 Redressal Channels",
+    "badge": "Source-Verified & Privacy-First",
+    "title": "Disability Grievance Redressal Officer & Commissioner Navigator",
+    "subtitle": "Navigate designated Grievance Redressal Officers, District Committees, State Commissioners, and the Chief Commissioner channel with source dates, submission material, and a neutral summary builder.",
+    "tierLabel": "Filter by grievance office tier",
+    "filtersHeading": "2. Filter directory by jurisdiction, office tier & verification status",
+    "searchLabel": "Keyword search",
+    "stateLabel": "State / Union Territory"
   }
 }
