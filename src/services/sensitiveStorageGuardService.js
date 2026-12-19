@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_international_access_v1': {
+    owner: 'Civic/InternationalServicesAccessLayer',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated local storage with bounded retention (7/30/90 days), auto-expiry, revocable share grants, and immediate full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated international service checklist ticks, non-sensitive prep notes, and revocable share grant metadata (zero passwords, OTPs, Aadhaar, PAN, passport/visa numbers, phone, emails, or document scans)'
   }
 };
 
