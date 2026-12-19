@@ -237,6 +237,8 @@ export const ROUTE_PATTERNS = [
   '/scholarship-verification',
   '/exam-accommodation-planner',
   '/services/exam-accommodation-planner',
+  '/pwd-disaster-support',
+  '/services/pwd-disaster-support',
   '/land-mutation-planner',
   '/mutation-case-planner',
   '/revenue-record-correction',

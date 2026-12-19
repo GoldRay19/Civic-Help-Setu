@@ -473,6 +473,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated private legal aid case milestones and role-checklist progress (zero credentials or sensitive PII)'
+  },
+  'chs_pwd_disaster_support_v1': {
+    owner: 'Civic/PwdDisasterSupportGuide',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports JSON export, delete-all, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Optional local PwD emergency preparedness checklist ticks, accessible alert preferences, and non-identifying notes (zero home addresses, GPS, medical details, or identity numbers)'
   }
 };
 

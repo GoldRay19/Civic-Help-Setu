@@ -1422,6 +1422,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               })}
 
               {renderNavLink({
+                to: '/pwd-disaster-support',
+                activeTarget: '/pwd-disaster-support',
+                label: t('nav.pwdDisasterSupport', 'PwD Disaster & Device Support'),
+                icon: ShieldAlert,
+              })}
+
+              {renderNavLink({
                 to: '/tenders',
                 label: t('nav.tenders', 'Tender Readiness'),
                 icon: FileText

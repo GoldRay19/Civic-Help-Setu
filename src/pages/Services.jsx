@@ -538,6 +538,22 @@ const Services = () => {
               Niramaya Health Insurance Guide
             </Link>
             <Link
+              to="/pwd-disaster-support"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              PwD Disaster &amp; Assistive-Device Support
+            </Link>
+            <Link
               to="/public-works-tracker"
               style={{
                 padding: '0.55rem 1.25rem',

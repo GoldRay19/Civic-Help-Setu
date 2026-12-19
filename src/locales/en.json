@@ -58,6 +58,7 @@
     "neighbourhoodNoiseLab": "Noise Evidence Lab",
     "womenDisabilitySupport": "Women & Disability Support",
     "niramayaGuide": "Niramaya Health Insurance",
+    "pwdDisasterSupport": "PwD Disaster & Device Support",
     "communityBudgetGame": "Budget Assembly Game",
     "schemeChangeImpactSimulator": "Scheme Change-Impact Simulator",
     "signIn": "Sign In",
@@ -575,5 +576,10 @@
   "noiseEvidenceLab": {
     "title": "Neighbourhood Noise Evidence Lab: Build a Responsible Complaint Timeline",
     "subtitle": "Practice lawful, safe, and privacy-respecting noise documentation using fictional time logs, location context, Noise Rules 2000 lookups, and chronological timelines."
+  },
+  "pwdDisasterSupport": {
+    "eyebrow": "Emergency & Assistive-Device Support",
+    "title": "Disaster Relief & Assistive-Device Support Guide for Persons with Disabilities",
+    "subtitle": "Check state disaster authority provisions for accessible evacuation, relief access, lost-document replacement, and repair or replacement of essential assistive devices—without exposing home addresses or medical details."
   }
 }
