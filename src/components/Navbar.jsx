@@ -59,6 +59,7 @@ import {
   Languages,
   MonitorCheck,
   EyeOff,
+  Globe2,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -1992,6 +1993,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/translation-workspace',
                 label: t('nav.translationWorkspace', 'Translation Workspace'),
                 icon: KeyRound
+              })}
+
+              {renderNavLink({
+                to: '/international-support',
+                activeTarget: '/international-support',
+                label: 'International Support Navigator',
+                icon: Globe2
               })}
             </div>
 
