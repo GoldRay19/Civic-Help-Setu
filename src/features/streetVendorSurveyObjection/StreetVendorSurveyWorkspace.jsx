@@ -580,7 +580,7 @@ export default function StreetVendorSurveyWorkspace() {
                 <option value="not_due">Not due</option>
                 <option value="due_soon">Due soon</option>
                 <option value="submitted_pending">Submitted (pending)</option>
-                <option value="delayed">Delayed past local window</option>
+                <option value="delayed">Marked delayed (as recorded)</option>
                 <option value="renewed">Renewed</option>
               </select>
             </div>
@@ -592,17 +592,6 @@ export default function StreetVendorSurveyWorkspace() {
                 type="date"
                 value={caseData.renewalSubmittedDate}
                 onChange={(e) => updateField('renewalSubmittedDate', e.target.value)}
-              />
-            </div>
-
-            <div className="svso-field">
-              <label htmlFor="svso-renewal-window">Reference Renewal Window (days)</label>
-              <input
-                id="svso-renewal-window"
-                type="number"
-                min="1"
-                value={caseData.renewalExpectedDays}
-                onChange={(e) => updateField('renewalExpectedDays', e.target.value)}
               />
             </div>
 
@@ -711,12 +700,28 @@ export default function StreetVendorSurveyWorkspace() {
               <span className="svso-badge svso-badge-statutory">{t.statutoryBadge}</span>
               <h2 id="svso-statutory-heading">{t.statutoryHeading}</h2>
               <ul className="svso-list">
-                {STATUTORY_GUIDANCE.map((item) => (
-                  <li key={item.id}>
-                    <strong>{item.section}</strong>: {item.summary}
-                    <small>{item.scopeNote}</small>
-                  </li>
-                ))}
+                {STATUTORY_GUIDANCE.map((item) => {
+                  const source = VERIFIED_OFFICIAL_SOURCES.find(
+                    (entry) => entry.id === item.sourceId,
+                  );
+                  return (
+                    <li key={item.id}>
+                      <strong>{item.section}</strong>: {item.summary}
+                      <small>{item.scopeNote}</small>
+                      {source ? (
+                        <small>
+                          Source:{' '}
+                          <a href={source.url} target="_blank" rel="noreferrer noopener">
+                            {source.title}
+                          </a>
+                          {' · '}Last verified: {source.lastVerifiedDate}
+                        </small>
+                      ) : (
+                        <small>Source unavailable; confirm with the relevant authority.</small>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
 
@@ -734,6 +739,7 @@ export default function StreetVendorSurveyWorkspace() {
                   onChange={(e) => updateField('localNoticeSummary', e.target.value)}
                   placeholder="Record local circular number, notice board date, or fee portal link..."
                 />
+                <small>{t.localNoticeUnverified}</small>
               </div>
               <ul className="svso-list">
                 {LOCAL_IMPLEMENTATION_CHECKPOINTS.map((item) => (

@@ -99,7 +99,7 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
     );
   });
 
-  it('flags renewal delays for expired certificates and pending submissions past window', () => {
+  it('flags recorded renewal delays without inferring an unsupported processing window', () => {
     const sample = SAMPLE_SCENARIOS.find((s) => s.id === 'renewal_delay');
     const result = analyzeCaseRecords(sample.data, '2026-12-25');
 
@@ -114,12 +114,36 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
         surveyReference: 'SRV-2',
         certificateExpiryDate: '2027-06-01',
         renewalSubmittedDate: '2026-11-01',
-        renewalExpectedDays: '30',
         renewalStatus: 'submitted_pending',
       },
       '2026-12-25',
     );
-    expect(submittedPastWindow.flagIds).toContain('renewal_delay');
+    expect(submittedPastWindow.flagIds).not.toContain('renewal_delay');
+    expect(submittedPastWindow.renewalElapsedDays).toBe(54);
+
+    const explicitlyDelayed = analyzeCaseRecords(
+      {
+        ...EMPTY_CASE,
+        renewalSubmittedDate: '2026-10-01',
+        renewalStatus: 'delayed',
+      },
+      '2026-12-25',
+    );
+    expect(explicitlyDelayed.flagIds).toContain('renewal_delay');
+    expect(
+      explicitlyDelayed.flags.find((flag) => flag.id === 'renewal_delay').detail,
+    ).toContain('not a deadline calculation');
+
+    const malformedExpiry = analyzeCaseRecords(
+      {
+        ...EMPTY_CASE,
+        certificateExpiryDate: '2026-02-31',
+        renewalStatus: 'submitted_pending',
+      },
+      '2026-12-25',
+    );
+    expect(malformedExpiry.flagIds).not.toContain('renewal_delay');
+    expect(malformedExpiry.expiryDeltaDays).toBeNull();
 
     const renewedCase = analyzeCaseRecords(
       {
@@ -210,6 +234,8 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
     expect(txtSummary).toContain('STATUTORY PROCESS GUIDANCE');
     expect(txtSummary).toContain('LOCAL IMPLEMENTATION NOTICES');
     expect(txtSummary).toContain('VERIFIED OFFICIAL SOURCES');
+    expect(txtSummary).toContain('last verified 2026-12-25');
+    expect(txtSummary).not.toContain('Reference Window: 30 days');
   });
 
   it('keeps statutory guidance distinct from local checkpoints and includes verified source metadata', () => {
@@ -225,6 +251,13 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
       expect(src.lastVerifiedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(src.version).toBeTruthy();
     });
+    STATUTORY_GUIDANCE.forEach((item) => {
+      expect(VERIFIED_OFFICIAL_SOURCES.some((source) => source.id === item.sourceId)).toBe(true);
+    });
+    expect(
+      VERIFIED_OFFICIAL_SOURCES.find((source) => source.id === 'src-street-vendors-act-2014')
+        .url,
+    ).toBe('https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf');
     expect(isSafeHttpUrl('javascript:alert(1)')).toBe(false);
     expect(WORKSPACE_METADATA.dataVersion).toMatch(/^\d{4}\.\d{2}\.\d+$/);
   });

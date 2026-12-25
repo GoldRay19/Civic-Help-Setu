@@ -44,6 +44,8 @@ export const SVSO_TRANSLATIONS = Object.freeze({
     localHeading: 'Local Implementation Notices (Verify Locally)',
     localBadge: 'Municipal / State Specific',
     localNoticeFieldLabel: 'Local Circular / Notice Summary You Received',
+    localNoticeUnverified:
+      'This is a private user-entered note. The workspace does not verify local notices; confirm issuer, version, and dates with the authority.',
     recordRequestHeading: 'How to Request Survey Records & Identify Your TVC / Local Authority',
     evidenceHeading: 'Evidence Checklist',
     evidenceCompleteLabel: 'items completed',
@@ -91,6 +93,8 @@ export const SVSO_TRANSLATIONS = Object.freeze({
     localHeading: 'स्थानीय कार्यान्वयन नोटिस (स्थानीय स्तर पर सत्यापित करें)',
     localBadge: 'नगरपालिका / राज्य विशिष्ट',
     localNoticeFieldLabel: 'प्राप्त स्थानीय परिपत्र / नोटिस का सारांश',
+    localNoticeUnverified:
+      'यह आपकी निजी दर्ज की गई टिप्पणी है। कार्यक्षेत्र स्थानीय नोटिस की पुष्टि नहीं करता; जारीकर्ता, संस्करण और तारीखें संबंधित प्राधिकरण से जाँचें।',
     recordRequestHeading: 'सर्वे रिकॉर्ड की प्रति कैसे मांगें और अपनी TVC / स्थानीय निकाय कैसे पहचानें',
     evidenceHeading: 'साक्ष्य चेकलिस्ट',
     evidenceCompleteLabel: 'आइटम पूर्ण',
@@ -138,6 +142,8 @@ export const SVSO_TRANSLATIONS = Object.freeze({
     localHeading: 'স্থানীয় বাস্তবায়ন নোটিশ (স্থানীয়ভাবে যাচাই করুন)',
     localBadge: 'পৌরসভা / রাজ্য নির্দিষ্ট',
     localNoticeFieldLabel: 'প্রাপ্ত স্থানীয় বিজ্ঞপ্তি / নোটিশের সারসংক্ষেপ',
+    localNoticeUnverified:
+      'এটি আপনার ব্যক্তিগতভাবে লেখা নোট। ওয়ার্কস্পেস স্থানীয় নোটিশ যাচাই করে না; কর্তৃপক্ষের কাছে জারিকারী, সংস্করণ ও তারিখ নিশ্চিত করুন।',
     recordRequestHeading: 'কীভাবে জরিপের অনুলিপি চাইবেন ও TVC / স্থানীয় কর্তৃপক্ষ চিহ্নিত করবেন',
     evidenceHeading: 'প্রমাণ চেকলিস্ট',
     evidenceCompleteLabel: 'আইটেম সম্পন্ন',
@@ -185,6 +191,8 @@ export const SVSO_TRANSLATIONS = Object.freeze({
     localHeading: 'உள்ளூர் நடைமுறை அறிவிப்புகள் (உள்ளூரில் சரிபார்க்கவும்)',
     localBadge: 'நகராட்சி / மாநில குறிப்பிட்டது',
     localNoticeFieldLabel: 'பெற்ற உள்ளூர் சுற்றறிக்கை / அறிவிப்பு சுருக்கம்',
+    localNoticeUnverified:
+      'இது நீங்கள் தனிப்பட்ட முறையில் உள்ளிட்ட குறிப்பு. பணியிடம் உள்ளூர் அறிவிப்புகளைச் சரிபார்க்காது; அதிகாரியிடம் வெளியிட்டவர், பதிப்பு மற்றும் தேதிகளை உறுதிப்படுத்தவும்.',
     recordRequestHeading: 'கணக்கெடுப்புப் பதிவின் நகலை எவ்வாறு கோருவது மற்றும் TVC / உள்ளூர் அதிகாரியை அடையாளம் காணுவது',
     evidenceHeading: 'ஆதாரப் பட்டியல்',
     evidenceCompleteLabel: 'உருப்படிகள் முடிந்தது',

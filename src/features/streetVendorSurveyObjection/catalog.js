@@ -13,7 +13,7 @@ export const WORKSPACE_METADATA = Object.freeze({
   issueNumber: 5480,
   title: 'Public Street Vendor Survey Objection and Certificate Renewal Case Workspace',
   schemaVersion: '1.0.0',
-  dataVersion: '2026.12.1',
+  dataVersion: '2026.12.2',
   lastUpdated: '2026-12-25',
   statutoryReviewedAt: '2026-12-25',
   storageKey: 'chs_street_vendor_survey_objection_v1',
@@ -77,7 +77,7 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
     authority: 'Parliament of India / India Code Digital Repository',
     jurisdiction: 'India (Central Statutory Framework)',
     tier: 'statutory',
-    url: 'https://www.indiacode.nic.in/handle/123456789/2122',
+    url: 'https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf',
     effectiveDate: '2014-05-01',
     lastVerifiedDate: '2026-12-25',
     version: '2014 Act (central baseline)',
@@ -145,6 +145,7 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
 export const STATUTORY_GUIDANCE = Object.freeze([
   {
     id: 'stat-survey-sec3',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 3 — Survey of Street Vendors',
     tier: 'statutory',
     summary:
@@ -154,6 +155,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-cov-sec4-5-6',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 4, 5 & 6 — Certificate of Vending & Categories',
     tier: 'statutory',
     summary:
@@ -163,6 +165,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-renewal-sec8-9',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 8 & 9 — Validity, Renewal, Cancellation & Suspension',
     tier: 'statutory',
     summary:
@@ -172,6 +175,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-relocation-sec18',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 18 — Relocation Notice Process',
     tier: 'statutory',
     summary:
@@ -181,6 +185,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-grc-sec20',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 20 — Grievance Redressal Committee (GRC) & Appeals',
     tier: 'statutory',
     summary:
@@ -190,6 +195,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-tvc-sec22',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 21 & 22 — Town Vending Committee & Vending Plan',
     tier: 'statutory',
     summary:
@@ -255,7 +261,7 @@ export const RECORD_REQUEST_STEPS = Object.freeze([
     id: 'req-submit-written',
     title: '3. Submit a dated written request for a copy of your record',
     detail:
-      'Include your name, survey slip/token number (if any), market location, and approximate survey date. Keep a stamped receipt, diary number, or portal acknowledgement.',
+      'Include only the information the office requires, such as a survey slip/token number (if any), market or ward, and approximate survey date. Keep a stamped receipt, diary number, or portal acknowledgement.',
   },
   {
     id: 'req-pio-rti',
@@ -394,7 +400,6 @@ export const EMPTY_CASE = Object.freeze({
   committeeChanged: false,
   committeeChangeOrderRef: '',
   renewalSubmittedDate: '',
-  renewalExpectedDays: '30',
   renewalStatus: 'not_due', // 'not_due' | 'due_soon' | 'submitted_pending' | 'delayed' | 'renewed'
   objectionStatus: 'objection_drafting',
   relocationNoticeDate: '',
@@ -600,7 +605,7 @@ export const SAMPLE_SCENARIOS = Object.freeze([
     id: 'renewal_delay',
     label: 'Renewal Delay',
     shortTag: 'Renewal Delay',
-    description: 'Fictional certificate expired while renewal application remains pending beyond the reference window.',
+    description: 'Fictional certificate expiry and renewal status recorded for follow-up; no processing window is implied.',
     data: {
       ...EMPTY_CASE,
       caseTitle: 'Sample: Delayed Certificate of Vending Renewal',
@@ -619,10 +624,9 @@ export const SAMPLE_SCENARIOS = Object.freeze([
       originalIssuingAuthority: 'Model ULB TVC',
       currentCommitteeName: 'Model ULB TVC',
       renewalSubmittedDate: '2026-10-15',
-      renewalExpectedDays: '30',
       renewalStatus: 'delayed',
       objectionStatus: 'renewal_pending',
-      localNoticeSummary: 'Local renewal circular MULB/COV/2026/09 notes a 30-day illustrative processing window. Verify current processing status and receipt ledger at the ward vending desk.',
+      localNoticeSummary: 'Fictional local renewal notice reference. Confirm the current processing status and any applicable timeline with the issuing office.',
       bankAccountRef: '998877665544',
       bankIfscRef: 'ICIC0002211',
       notes: 'Renewal form and receipt submitted on 2026-10-15; no written status update logged as of 2026-12-25 (71 days elapsed).',
@@ -638,7 +642,7 @@ export const SAMPLE_SCENARIOS = Object.freeze([
           authority: 'Model ULB Vending Desk',
           reference: 'REN-2026-3098',
           status: 'submitted',
-          followUpDate: '2026-11-14',
+          followUpDate: '',
           notes: 'Renewal packet submitted with acknowledgement slip.',
         },
         {

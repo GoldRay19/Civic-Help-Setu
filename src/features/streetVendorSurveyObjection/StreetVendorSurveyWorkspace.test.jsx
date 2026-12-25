@@ -45,7 +45,7 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(html).toContain('Non-Adjudication Notice');
     expect(html).toContain('does not determine vending entitlement');
     expect(html).toContain('Schema v1.0.0');
-    expect(html).toContain('https://www.indiacode.nic.in/handle/123456789/2122');
+    expect(html).toContain('https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf');
     expect(html).toContain('https://mohua.gov.in/');
     expect(html).toContain('https://rtionline.gov.in/');
     expect(html).toContain('https://services.india.gov.in/');
@@ -75,7 +75,7 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(container.textContent).toContain('Relocation Notice Logged');
 
     clickButtonByText('Renewal Delay');
-    expect(container.textContent).toContain('Renewal Delay / Expiry Follow-Up Needed');
+    expect(container.textContent).toContain('Recorded Renewal Delay / Expiry Follow-Up');
 
     clickButtonByText('Changed Committee Jurisdiction');
     expect(container.textContent).toContain('Committee Jurisdiction Change / Authority Mismatch');
@@ -124,6 +124,8 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(container.textContent).toContain('Statutory Process Guidance (Central Framework)');
     expect(container.textContent).toContain('Local Implementation Notices (Verify Locally)');
     expect(container.textContent).toContain('How to Request Survey Records');
+    expect(container.textContent).toContain('This is a private user-entered note');
+    expect(container.querySelectorAll('a[href="https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf"]').length).toBeGreaterThan(0);
 
     // Toggle checklist item
     clickButtonByText('Evidence Checklist');
