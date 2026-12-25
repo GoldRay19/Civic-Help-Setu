@@ -213,6 +213,16 @@ export const INSPECTION_TIMELINE_KINDS = Object.freeze([
     label: 'Private note',
     description: 'A private reminder or detail that stays on your device.',
   },
+  {
+    id: 'application_received',
+    label: 'Application receipt received',
+    description: 'A receipt or reference number received from an official office after submitting a damage inventory or claim application.',
+  },
+  {
+    id: 'missing_document_requested',
+    label: 'Missing document requested',
+    description: 'A request for additional documents needed for the flood damage claim process.',
+  },
 ]);
 
 export const INSPECTION_TIMELINE_GUIDE = Object.freeze({
