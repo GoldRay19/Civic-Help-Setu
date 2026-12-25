@@ -49,6 +49,11 @@ describe('ShelterPreparednessTracker UI', () => {
     expect(screen.getByText(/Archived Version History Diffs/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: /Editorial Review & Corrections/i }));
+    expect(screen.getByText(/Active Contradictions Editorial Review/i)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Preview Role/i), {
+      target: { value: 'reviewer' },
+    });
+    expect(screen.getByText(/Editorial Audit Log/i)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Summary \(no personal data\)/i), {
       target: { value: 'Evacuee: Mr. Ravi Sen phone 9876543210 reported issue' },
     });

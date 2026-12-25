@@ -11,6 +11,7 @@ import {
 } from './engine.js';
 import { ingestRecordBatch } from './ingestion.js';
 import {
+  CONTRADICTION_REVIEW_STATUSES,
   CORRECTION_CATEGORIES,
   CORRECTION_STATUSES,
   ROLES,
@@ -20,11 +21,13 @@ import {
   createCorrectionSubmission,
   detectSensitiveDisclosure,
   hasPermission,
+  recordContradictionReview,
   resolveEffectiveRole,
   transitionCorrectionItem,
 } from './privacy.js';
 import {
   DATA_LAYER_META,
+  VERIFICATION_STATUSES,
   diffRecordVersions,
   isSafeHttpsUrl,
 } from './schemas.js';
@@ -137,6 +140,7 @@ export default function ShelterPreparednessTracker({
   });
   const [corrMessage, setCorrMessage] = useState(null);
   const [reviewNoteDrafts, setReviewNoteDrafts] = useState({});
+  const [contradictionDrafts, setContradictionDrafts] = useState({});
 
   // Ingestion sandbox state
   const [ingestionInput, setIngestionInput] = useState('');
@@ -324,6 +328,38 @@ export default function ShelterPreparednessTracker({
     });
   }
 
+  function handleContradictionReview(conflict, nextStatus) {
+    const existing =
+      (state.contradictionReviews || []).find((r) => r.conflictId === conflict.id) || null;
+    const note = contradictionDrafts[conflict.id] || '';
+    const result = recordContradictionReview({
+      role: effectiveRole,
+      conflictId: conflict.id,
+      existingReview: existing,
+      nextStatus,
+      reviewNote: note,
+      nowIso: new Date().toISOString(),
+    });
+    if (!result.ok) {
+      setCorrMessage({ type: 'error', text: result.error });
+      return;
+    }
+    const remaining = (state.contradictionReviews || []).filter(
+      (r) => r.conflictId !== conflict.id
+    );
+    const nextState = {
+      ...state,
+      contradictionReviews: [result.review, ...remaining],
+      auditLog: [result.auditEntry, ...state.auditLog],
+    };
+    persistState(nextState);
+    setContradictionDrafts((prev) => ({ ...prev, [conflict.id]: '' }));
+    setCorrMessage({
+      type: 'ok',
+      text: `Recorded contradiction review for ${conflict.id} as "${nextStatus}".`,
+    });
+  }
+
   function handleRunIngestion() {
     if (!hasPermission(effectiveRole, 'run_ingestion_batch')) {
       setIngestionResult({
@@ -382,10 +418,10 @@ export default function ShelterPreparednessTracker({
           </span>
         </div>
 
-        <section className="spt-kpi-grid" aria-label="Factual disclosure counts">
+        <section className="spt-kpi-grid" aria-label="Derived factual disclosure counts">
           <div className="spt-kpi-card">
             <div className="spt-kpi-value">{snapshot.totals.facilities}</div>
-            <div className="spt-kpi-label">Tracked shelter facilities</div>
+            <div className="spt-kpi-label">Tracked shelter facilities <LayerBadge layer="derived" /></div>
           </div>
           <div className="spt-kpi-card">
             <div className="spt-kpi-value">{snapshot.totals.documents}</div>
@@ -525,6 +561,22 @@ export default function ShelterPreparednessTracker({
                   <option value="missing_provenance">Missing provenance</option>
                 </select>
               </div>
+              <div className="spt-field">
+                <label htmlFor="spt-verification">Verification Status</label>
+                <select
+                  id="spt-verification"
+                  className="spt-select"
+                  value={filters.verificationStatus}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, verificationStatus: e.target.value }))
+                  }
+                >
+                  <option value="">Any verification status</option>
+                  {VERIFICATION_STATUSES.map((st) => (
+                    <option key={st} value={st}>{humanize(st)}</option>
+                  ))}
+                </select>
+              </div>
               <div className="spt-checkbox-row">
                 <label>
                   <input
@@ -582,6 +634,18 @@ export default function ShelterPreparednessTracker({
                       <p className="spt-meta-line">
                         Programme: {entry.facility.programmeName || 'Not disclosed'} · Last verified:{' '}
                         <strong>{entry.lastVerifiedAt ? entry.lastVerifiedAt.slice(0, 10) : 'Unavailable'}</strong>
+                        {isSafeHttpsUrl(entry.facility.provenance?.sourceUrl) && (
+                          <>
+                            {' '}·{' '}
+                            <a
+                              href={entry.facility.provenance.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Facility Source
+                            </a>
+                          </>
+                        )}
                       </p>
                       <div className="spt-badges-row">
                         <LayerBadge layer={entry.facility.dataLayer} />
@@ -807,7 +871,10 @@ export default function ShelterPreparednessTracker({
             aria-labelledby="tab-compare"
             className="spt-card"
           >
-            <h2>Facility Comparison Table (Factual Counts Only — No Readiness Score)</h2>
+            <h2>
+              Facility Comparison Table (Factual Counts Only — No Readiness Score){' '}
+              <LayerBadge layer="derived" />
+            </h2>
             <p className="spt-meta-line">
               Compares facilities across separate recommendation, agency self-report, and verified
               closure columns alongside source-health and jurisdiction checks.
@@ -1215,6 +1282,122 @@ export default function ShelterPreparednessTracker({
                     </div>
                   ))}
               </div>
+            </div>
+
+            <div className="spt-card">
+              <h3>Active Contradictions Editorial Review ({snapshot.conflicts.length})</h3>
+              <p className="spt-meta-line">
+                Conflicting official disclosures are preserved side-by-side and never
+                auto-resolved. Editorial review notes are stored in the{' '}
+                <LayerBadge layer="derived" /> layer and do not override official sources.
+              </p>
+              {snapshot.conflicts.length === 0 && (
+                <p className="spt-meta-line">No active disclosure conflicts detected.</p>
+              )}
+              {snapshot.conflicts.map((conflict) => {
+                const review = (state.contradictionReviews || []).find(
+                  (r) => r.conflictId === conflict.id
+                );
+                return (
+                  <div key={conflict.id} className="spt-conflict-box" style={{ marginBottom: '0.75rem' }}>
+                    <div className="spt-badges-row">
+                      <LayerBadge layer="derived" />
+                      <span className="spt-badge spt-badge-danger">
+                        Fields: {conflict.conflictFields.join(', ')}
+                      </span>
+                      <span className="spt-badge spt-badge-warn">
+                        Review: {humanize(review?.status || 'open_editorial_review')}
+                      </span>
+                    </div>
+                    <div>
+                      <strong>Conflict {conflict.id}</strong> (action: <code>{conflict.actionId}</code>)
+                    </div>
+                    <ul>
+                      {conflict.entries.map((ce) => (
+                        <li key={`${conflict.id}-rev-${ce.documentId}`}>
+                          <strong>{ce.documentTitle}</strong> — rec:{' '}
+                          {humanize(ce.recommendationStatus)}, verification:{' '}
+                          {humanize(ce.verificationStatus)}, target: {ce.targetDate || 'missing'}
+                        </li>
+                      ))}
+                    </ul>
+                    {review?.note && (
+                      <div className="spt-meta-line">
+                        <em>
+                          Editorial note ({review.reviewerRole || 'reviewer'},{' '}
+                          {review.updatedAt?.slice(0, 10) || 'undated'}): {review.note}
+                        </em>
+                      </div>
+                    )}
+                    {hasPermission(effectiveRole, 'review_contradiction') && (
+                      <div style={{ marginTop: '0.5rem' }}>
+                        <input
+                          aria-label={`Contradiction review note for ${conflict.id}`}
+                          className="spt-input"
+                          placeholder="Add sanitized contradiction review note"
+                          value={contradictionDrafts[conflict.id] || ''}
+                          onChange={(e) =>
+                            setContradictionDrafts((prev) => ({
+                              ...prev,
+                              [conflict.id]: e.target.value,
+                            }))
+                          }
+                        />
+                        <div className="spt-badges-row">
+                          {CONTRADICTION_REVIEW_STATUSES.map((st) => (
+                            <button
+                              key={st}
+                              type="button"
+                              className="spt-btn spt-btn-secondary spt-btn-sm"
+                              onClick={() => handleContradictionReview(conflict, st)}
+                            >
+                              Set {humanize(st)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="spt-card">
+              <h3>Editorial Audit Log ({state.auditLog.length})</h3>
+              {!hasPermission(effectiveRole, 'view_audit_log') ? (
+                <p className="spt-meta-line">
+                  Audit log viewing requires <code>reviewer</code> or higher role preview.
+                </p>
+              ) : (
+                <div className="spt-table-wrap">
+                  <table className="spt-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Timestamp</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Target</th>
+                        <th scope="col">Transition</th>
+                        <th scope="col">Note</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {state.auditLog.map((entry) => (
+                        <tr key={entry.id}>
+                          <td>{entry.at?.slice(0, 19).replace('T', ' ') || 'Unknown'}</td>
+                          <td>{entry.actorRole}</td>
+                          <td>{humanize(entry.action)}</td>
+                          <td><code>{entry.targetId}</code></td>
+                          <td>
+                            {humanize(entry.fromStatus)} → {humanize(entry.toStatus)}
+                          </td>
+                          <td>{entry.note}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </section>
         )}

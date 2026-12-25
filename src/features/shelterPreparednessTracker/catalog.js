@@ -382,13 +382,13 @@ const documents = [
   makeDoc({
     id: 'doc-od-balasore-followup-2026',
     logicalSeriesId: 'series-od-balasore-followup',
-    title: 'PWD Follow-Up Verification Note — West Ramp Handrail & Generator',
+    title: 'PWD Follow-Up Verification Note — West Ramp Handrail',
     documentType: 'follow_up_verification',
     authorityId: 'auth-odisha-pwd',
     facilityIds: ['fac-od-analia-mcs'],
     reportingPeriodId: 'period-2026-post-monsoon',
     summary:
-      'Post-work verification record confirming handrail re-anchoring and enclosing load-test log reference for the backup generator. Does not certify overall facility readiness.',
+      'Post-work verification record confirming west ramp handrail re-anchoring and bolt replacement. Backup generator verification remains pending; does not certify overall facility readiness.',
     contentPayloadText:
       'DOC:doc-od-balasore-followup-2026|v1.0.0|VERIFIED:act-od-ramp-repair|DATE:2026-10-18|ISSUER:Odisha-PWD',
     actionClaims: [

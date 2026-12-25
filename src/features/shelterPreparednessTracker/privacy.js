@@ -77,6 +77,13 @@ export const CORRECTION_STATUSES = Object.freeze([
   'rejected',
 ]);
 
+export const CONTRADICTION_REVIEW_STATUSES = Object.freeze([
+  'open_editorial_review',
+  'awaiting_agency_clarification',
+  'dual_source_documented',
+  'superseded_by_official_update',
+]);
+
 export const CORRECTION_CATEGORIES = Object.freeze([
   'stale_action_status',
   'conflicting_disclosure',
@@ -314,6 +321,58 @@ export function transitionCorrectionItem({
   };
 
   return { ok: true, updated, auditEntry };
+}
+
+export function recordContradictionReview({
+  role,
+  conflictId,
+  existingReview = null,
+  nextStatus,
+  reviewNote = '',
+  nowIso = new Date().toISOString(),
+}) {
+  const effectiveRole = resolveEffectiveRole(role);
+  if (!hasPermission(effectiveRole, 'review_contradiction')) {
+    return {
+      ok: false,
+      error: `Role "${effectiveRole}" does not have permission to review contradictions.`,
+    };
+  }
+  const cleanConflictId = String(conflictId || '').trim();
+  if (!cleanConflictId) {
+    return { ok: false, error: 'Conflict ID is required.' };
+  }
+  if (!CONTRADICTION_REVIEW_STATUSES.includes(nextStatus)) {
+    return {
+      ok: false,
+      error: `Invalid contradiction review status "${nextStatus}".`,
+    };
+  }
+
+  const sanitizedNote = redactSensitiveText(reviewNote).text;
+  const review = {
+    id: existingReview?.id || `crev-${cleanConflictId.replace(/[^a-z0-9-]/gi, '').slice(0, 32)}`,
+    conflictId: cleanConflictId,
+    status: nextStatus,
+    reviewerRole: effectiveRole,
+    updatedAt: nowIso,
+    note: sanitizedNote || existingReview?.note || '',
+    dataLayer: 'derived',
+    isOfficialFinding: false,
+  };
+
+  const auditEntry = {
+    id: `audit-${Date.parse(nowIso) || 0}-${review.id}`,
+    at: nowIso,
+    actorRole: effectiveRole,
+    action: 'review_contradiction',
+    targetId: cleanConflictId,
+    fromStatus: existingReview?.status || 'unreviewed',
+    toStatus: nextStatus,
+    note: sanitizedNote || `Contradiction review set to ${nextStatus}`,
+  };
+
+  return { ok: true, review, auditEntry };
 }
 
 export function neutralizeCsvCell(value) {

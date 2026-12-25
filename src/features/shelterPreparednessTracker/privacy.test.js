@@ -6,6 +6,7 @@ import {
   createCorrectionSubmission,
   hasPermission,
   neutralizeCsvCell,
+  recordContradictionReview,
   redactSensitiveText,
   resolveEffectiveRole,
   transitionCorrectionItem,
@@ -68,6 +69,38 @@ describe('shelterPreparednessTracker privacy, RBAC & safe exports', () => {
     expect(allowed.ok).toBe(true);
     expect(allowed.updated.status).toBe('under_review');
     expect(allowed.auditEntry.actorRole).toBe('reviewer');
+  });
+
+  it('enforces RBAC and redaction on contradiction editorial reviews', () => {
+    const denied = recordContradictionReview({
+      role: 'contributor',
+      conflictId: 'conflict-action-1',
+      nextStatus: 'dual_source_documented',
+      reviewNote: 'Attempted review',
+    });
+    expect(denied.ok).toBe(false);
+
+    const invalidStatus = recordContradictionReview({
+      role: 'reviewer',
+      conflictId: 'conflict-action-1',
+      nextStatus: 'auto_resolved',
+    });
+    expect(invalidStatus.ok).toBe(false);
+
+    const allowed = recordContradictionReview({
+      role: 'reviewer',
+      conflictId: 'conflict-action-1',
+      nextStatus: 'dual_source_documented',
+      reviewNote: 'Retaining both docs; avoid naming evacuee: Mr. Ravi Sen 9876543210',
+      nowIso: '2026-12-25T12:00:00Z',
+    });
+    expect(allowed.ok).toBe(true);
+    expect(allowed.review.status).toBe('dual_source_documented');
+    expect(allowed.review.isOfficialFinding).toBe(false);
+    expect(allowed.review.dataLayer).toBe('derived');
+    expect(allowed.review.note).not.toContain('9876543210');
+    expect(allowed.auditEntry.action).toBe('review_contradiction');
+    expect(allowed.auditEntry.toStatus).toBe('dual_source_documented');
   });
 
   it('neutralizes CSV formula injection and strips forbidden keys in JSON exports', () => {
