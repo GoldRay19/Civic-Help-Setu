@@ -221,6 +221,9 @@ export default function OfficeQueueObservatoryWorkspace() {
           Compare verified official counter dispatches with anonymized resident observations. Stale estimates expire
           automatically after 60 minutes, with official helpline and portal fallbacks always shown.
         </p>
+        <a className="font-semibold text-indigo-800 underline" href="/learn/district-queue-access">
+          Review district appointments and queue access
+        </a>
       </header>
 
       {isOffline && (
