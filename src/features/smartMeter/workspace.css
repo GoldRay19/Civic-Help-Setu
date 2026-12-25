@@ -1,0 +1,64 @@
+.smart-meter .container {
+  max-width: 58rem;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.smart-meter :is(h2, p, fieldset, article) {
+  margin-block: 1rem;
+}
+.smart-meter :is(fieldset, article) {
+  border: 1px solid #8495a4;
+  border-radius: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+}
+.smart-meter article {
+  border-inline-start: 4px solid #168577;
+}
+.smart-meter legend {
+  font-weight: 700;
+}
+.smart-meter label {
+  display: block;
+  margin-block: 0.5rem;
+  min-width: 0;
+}
+.smart-meter .sm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem;
+}
+.smart-meter :is(input:not([type='checkbox']), select, textarea) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #64748b;
+  border-radius: 0.4rem;
+  padding: 0.6rem;
+  background: white;
+  color: #17334b;
+  font: inherit;
+}
+.smart-meter button {
+  padding: 0.7rem 1rem;
+  margin: 0.4rem 0.5rem 0.4rem 0;
+  background: #075968;
+  color: white;
+  font: inherit;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  max-width: 100%;
+}
+.smart-meter button:disabled {
+  background: #565e64;
+  cursor: not-allowed;
+}
+.smart-meter a {
+  text-decoration: underline;
+}
+.smart-meter :focus-visible {
+  outline: 3px solid #168577;
+  outline-offset: 3px;
+}
