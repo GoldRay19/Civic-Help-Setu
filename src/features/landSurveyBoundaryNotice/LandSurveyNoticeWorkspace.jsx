@@ -67,6 +67,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
   );
   const [activeTab, setActiveTab] = useState('overview');
   const [exposeFullRefs, setExposeFullRefs] = useState(false);
+  const [exportAllNotices, setExportAllNotices] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [storageNote, setStorageNote] = useState('');
 
@@ -130,12 +131,12 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
     () =>
       buildNeutralSummaryPacket({
         notices,
-        activeNoticeId: notice.id,
+        activeNoticeId: exportAllNotices ? null : notice.id,
         checkedIdsByNotice,
         chronologyEventsByNotice,
         exposeFullRefs,
       }),
-    [notices, notice.id, checkedIdsByNotice, chronologyEventsByNotice, exposeFullRefs],
+    [notices, exportAllNotices, notice.id, checkedIdsByNotice, chronologyEventsByNotice, exposeFullRefs],
   );
 
   useEffect(() => {
@@ -315,6 +316,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
     setCheckedIdsByNotice({});
     setChronologyEventsByNotice({});
     setExposeFullRefs(false);
+    setExportAllNotices(false);
     setAnnouncement('Cleared saved workspace data and restored synthetic sample notices.');
   };
 
@@ -599,14 +601,46 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
                   <input
                     type="date"
                     value={notice.hearingDate}
-                    onChange={(e) => updateActiveNotice({ hearingDate: e.target.value })}
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      updateActiveNotice((prev) => ({
+                        ...prev,
+                        hearingDate: nextDate,
+                        hearingHistory:
+                          prev.hearingHistory.length <= 1
+                            ? nextDate
+                              ? [
+                                  {
+                                    date: nextDate,
+                                    status: prev.hearingStatus,
+                                    note:
+                                      prev.hearingHistory[0]?.note || 'Printed notice date',
+                                    verifiedWithOffice: Boolean(
+                                      prev.hearingHistory[0]?.verifiedWithOffice,
+                                    ),
+                                  },
+                                ]
+                              : []
+                            : prev.hearingHistory,
+                      }));
+                    }}
                   />
                 </label>
                 <label className="lsbn-field">
                   <span>Hearing status</span>
                   <select
                     value={notice.hearingStatus}
-                    onChange={(e) => updateActiveNotice({ hearingStatus: e.target.value })}
+                    onChange={(e) => {
+                      const nextStatus = e.target.value;
+                      updateActiveNotice((prev) => ({
+                        ...prev,
+                        hearingStatus: nextStatus,
+                        hearingHistory:
+                          prev.hearingHistory.length === 1
+                            ? [{ ...prev.hearingHistory[0], status: nextStatus }]
+                            : prev.hearingHistory,
+                      }));
+                    }}
                   >
                     {HEARING_STATUS_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -1105,6 +1139,17 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
                 withheld or redacted. This summary records facts and checklists only and makes no
                 ownership or boundary determination.
               </p>
+
+              <label className="lsbn-check-row">
+                <input
+                  type="checkbox"
+                  checked={exportAllNotices}
+                  onChange={(e) => setExportAllNotices(e.target.checked)}
+                />
+                <span>
+                  Include all {notices.length} notices in workspace (instead of active notice only)
+                </span>
+              </label>
 
               <label className="lsbn-check-row">
                 <input

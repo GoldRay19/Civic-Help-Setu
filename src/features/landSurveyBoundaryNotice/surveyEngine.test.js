@@ -165,5 +165,26 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
     expect(evalSummary.mapConflicts.hasConflict).toBe(true);
     expect(evalSummary.hearing.isRescheduled).toBe(true);
     expect(evalSummary.jointParcel.isJointParcel).toBe(true);
+
+    // Multi-notice export & PII redaction even when exposeFullRefs is enabled
+    const noticeWithPiiInRef = normalizeNoticeRecord({
+      ...SAMPLE_SURVEY_NOTICES[1],
+      rawParcelRef: 'Survey No. 74/3 9876543210',
+    });
+    const multiExport = buildNeutralSummaryPacket({
+      notices: [notice, noticeWithPiiInRef],
+      activeNoticeId: null,
+      exposeFullRefs: true,
+    });
+    expect(multiExport.packet.notices).toHaveLength(2);
+    expect(multiExport.textSummary).not.toContain('9876543210');
+
+    // Direct hearingDate update takes precedence over older history entry
+    const editedDateNotice = normalizeNoticeRecord({
+      ...SAMPLE_SURVEY_NOTICES[2],
+      hearingDate: '2026-10-05',
+      hearingStatus: 'rescheduled',
+    });
+    expect(resolveHearingStatus(editedDateNotice).effectiveDate).toBe('2026-10-05');
   });
 });

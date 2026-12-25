@@ -99,7 +99,7 @@ export function maskParcelReference(rawParcelRef) {
   if (/^\*+$/.test(cleaned) || cleaned.includes('***')) return cleaned;
 
   const prefixMatch = cleaned.match(
-    /^(Survey(?:\s+No\.?)?|Gat(?:\s+No\.?)?|Khasra(?:\s+No\.?)?|Gata(?:\s+No\.?)?|TS(?:\s+No\.?)?|Plot(?:\s+No\.?)?|RS(?:\s+No\.?)?)\s*/i,
+    /^(Survey(?:\s+No\.?)?|Gat(?:\s+No\.?)?|Khasra(?:\s+No\.?)?|Gata(?:\s+No\.?)?|T\.?S\.?(?:\s+No\.?)?|Plot(?:\s+No\.?)?|RS(?:\s+No\.?)?|Dag(?:\s+No\.?)?|Khata(?:\s+No\.?)?|Chak(?:\s+No\.?)?|Murabba(?:\s+No\.?)?)\s*/i,
   );
   const prefix = prefixMatch ? `${prefixMatch[1].trim()} ` : 'PARCEL-';
   const remainder = (prefixMatch ? cleaned.slice(prefixMatch[0].length) : cleaned).trim();
