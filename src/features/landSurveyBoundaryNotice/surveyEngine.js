@@ -98,8 +98,7 @@ export function normalizeNoticeRecord(input = {}) {
         .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'))
     : [];
 
-  const hearingDate = String(input.hearingDate ?? '').trim() ||
-    (hearingHistory.length > 0 ? hearingHistory[hearingHistory.length - 1].date : '');
+  const hearingDate = String(input.hearingDate ?? hearingHistory.at(-1)?.date ?? '').trim();
   const hearingStatus = HEARING_STATUS_LABEL_MAP[input.hearingStatus]
     ? input.hearingStatus
     : hearingHistory.length > 1
@@ -250,7 +249,7 @@ export function resolveHearingStatus(notice) {
     (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'),
   );
   const latestEntry = history.length > 0 ? history[history.length - 1] : null;
-  const effectiveDate = notice?.hearingDate || latestEntry?.date || '';
+  const effectiveDate = notice?.hearingDate ?? latestEntry?.date ?? '';
   const status = notice?.hearingStatus || latestEntry?.status || 'scheduled';
 
   const isRescheduled =
@@ -260,7 +259,10 @@ export function resolveHearingStatus(notice) {
     history.some((h) => h.status === 'rescheduled' || h.status === 'adjourned');
 
   const isUnconfirmed = status === 'unconfirmed' || !effectiveDate;
-  const verifiedWithOffice = Boolean(latestEntry?.verifiedWithOffice);
+  const matchingEntry = history.filter((entry) => entry.date === effectiveDate).at(-1);
+  const verifiedWithOffice = Boolean(
+    effectiveDate && !isUnconfirmed && matchingEntry?.verifiedWithOffice,
+  );
 
   return {
     effectiveDate: effectiveDate || 'Date not confirmed',
@@ -425,6 +427,32 @@ export function buildNoticeChronology(notice, customEvents = []) {
   return entries.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
 }
 
+// Rebuild exportable fields from structured values. Names and parcel numbers can
+// appear in any free-text field, even when they evade pattern-based redaction.
+const exportDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+const milestoneTypes = ['Record Request', 'Objection Filed', 'Office Verification', 'Site Observation'];
+
+function exportHistory(notice, events) {
+  const maps = notice.mapVersions.map((map, index) => ({
+    id: `map-${index + 1}`,
+    sourceLabel: `Map sheet ${index + 1}`,
+    versionDate: exportDate(map.versionDate),
+  }));
+  const hearings = notice.hearingHistory.map(({ date, status, verifiedWithOffice }) => ({
+    date: exportDate(date), status, verifiedWithOffice,
+  }));
+  const milestones = events.map(({ category, date }) => ({
+    category: milestoneTypes.includes(category) ? category : 'Preparation milestone',
+    date: exportDate(date),
+    summary: 'Details kept in private workspace',
+  }));
+  return {
+    maps,
+    hearings,
+    chronology: buildNoticeChronology({ mapVersions: maps, hearingHistory: hearings }, milestones),
+  };
+}
+
 /**
  * Exports a neutral summary packet across one or more notices.
  * By default, full parcel and survey references are masked and all PII is redacted.
@@ -441,22 +469,21 @@ export function buildNeutralSummaryPacket({
   const selectedNotices = activeNoticeId
     ? notices.filter((n) => n.id === activeNoticeId)
     : notices;
-  const targetNotices = selectedNotices.length > 0 ? selectedNotices : notices;
 
-  const summarizedNotices = targetNotices.map((rawNotice) => {
+  const summarizedNotices = selectedNotices.map((rawNotice, index) => {
     const evalResult = evaluateNoticeRecord(rawNotice);
     const { notice, stateWorkflow, mapConflicts, hearing, completeness, jointParcel } = evalResult;
     const checklist = buildPreparedChecklist(notice, checkedIdsByNotice[notice.id] || {});
-    const chronology = buildNoticeChronology(notice, chronologyEventsByNotice[notice.id] || []);
+    const { maps, hearings, chronology } = exportHistory(notice, chronologyEventsByNotice[notice.id] || []);
 
     return {
-      id: notice.id,
-      title: notice.title,
+      id: `notice-${index + 1}`,
+      title: `${stateWorkflow.name} survey notice`,
       stateId: stateWorkflow.id,
       stateName: stateWorkflow.name,
       issuingDepartment: stateWorkflow.issuingDepartment,
-      noticeIssuer: notice.noticeIssuer,
-      villageOrWard: notice.villageOrWard,
+      noticeIssuer: 'See original notice',
+      villageOrWard: 'Withheld',
       parcelReference: exposeFullRefs
         ? redactSensitiveText(notice.rawParcelRef).text || notice.maskedParcelRef
         : notice.maskedParcelRef,
@@ -472,18 +499,18 @@ export function buildNeutralSummaryPacket({
         lastChecked: p.lastChecked,
       })),
       hearing: {
-        effectiveDate: hearing.effectiveDate,
+        effectiveDate: exportDate(hearing.effectiveDate) || 'Date not confirmed',
         statusLabel: hearing.statusLabel,
         isRescheduled: hearing.isRescheduled,
         verifiedWithOffice: hearing.verifiedWithOffice,
-        history: hearing.history,
+        history: hearings,
       },
       missingPages: completeness.missingPageItems.map((m) => m.label),
-      mapVersions: notice.mapVersions,
+      mapVersions: maps,
       mapConflictDetected: mapConflicts.hasConflict,
-      mapConflictReasons: mapConflicts.conflictReasons,
-      relatedParties: notice.relatedParties.map((p) => ({
-        label: p.label,
+      mapConflictReasons: mapConflicts.conflictReasons.map((reason) => reason.split(' (')[0]),
+      relatedParties: notice.relatedParties.map((p, partyIndex) => ({
+        label: `Party ${partyIndex + 1}`,
         role: ROLE_LABEL_MAP[p.role] || p.role,
         noticeServed: p.noticeServed,
       })),
@@ -495,7 +522,7 @@ export function buildNeutralSummaryPacket({
         checked: item.checked,
       })),
       chronology,
-      notes: notice.notes,
+      notes: '',
     };
   });
 
