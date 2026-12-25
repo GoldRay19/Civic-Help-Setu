@@ -250,7 +250,7 @@ export function resolveHearingStatus(notice) {
     (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'),
   );
   const latestEntry = history.length > 0 ? history[history.length - 1] : null;
-  const effectiveDate = latestEntry?.date || notice?.hearingDate || '';
+  const effectiveDate = notice?.hearingDate || latestEntry?.date || '';
   const status = notice?.hearingStatus || latestEntry?.status || 'scheduled';
 
   const isRescheduled =
@@ -457,8 +457,12 @@ export function buildNeutralSummaryPacket({
       issuingDepartment: stateWorkflow.issuingDepartment,
       noticeIssuer: notice.noticeIssuer,
       villageOrWard: notice.villageOrWard,
-      parcelReference: exposeFullRefs ? notice.rawParcelRef || notice.maskedParcelRef : notice.maskedParcelRef,
-      surveyReference: exposeFullRefs ? notice.rawSurveyRef || notice.maskedSurveyRef : notice.maskedSurveyRef,
+      parcelReference: exposeFullRefs
+        ? redactSensitiveText(notice.rawParcelRef).text || notice.maskedParcelRef
+        : notice.maskedParcelRef,
+      surveyReference: exposeFullRefs
+        ? redactSensitiveText(notice.rawSurveyRef).text || notice.maskedSurveyRef
+        : notice.maskedSurveyRef,
       identifiersMasked: !exposeFullRefs,
       parcelType: notice.parcelType,
       terminology: stateWorkflow.terminology,
