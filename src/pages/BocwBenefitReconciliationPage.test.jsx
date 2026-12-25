@@ -33,6 +33,8 @@ function setControlValue(el, value) {
   const proto =
     el.tagName === 'SELECT'
       ? HTMLSelectElement.prototype
+      : el.tagName === 'TEXTAREA'
+        ? HTMLTextAreaElement.prototype
       : HTMLInputElement.prototype;
   const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
   descriptor.set.call(el, value);
@@ -46,7 +48,7 @@ afterEach(() => {
   host = null;
 });
 
-describe('BocwBenefitReconciliationPage integration (#3781)', () => {
+describe('BocwBenefitReconciliationPage integration (#3781, #3801 extension)', () => {
   it('renders accessible form with single h1, no mandatory file upload, and explicit non-guarantee banner', () => {
     renderPage();
 
@@ -155,5 +157,46 @@ describe('BocwBenefitReconciliationPage integration (#3781)', () => {
       host.querySelector('#bocw-lowbw-toggle').click();
     });
     expect(host.querySelector('.bocw-page--low-bw')).not.toBeNull();
+  });
+
+  it('shows district context without inventing a local route and prepares private source review drafts', () => {
+    renderPage();
+    act(() => setControlValue(host.querySelector('#bocw-district-input'), 'Lucknow'));
+    expect(host.querySelector('[data-testid="bocw-authority-scope"]').textContent).toContain('Lucknow');
+    expect(host.querySelector('[data-testid="bocw-authority-scope"]').textContent).toContain('official route not mapped');
+
+    act(() => host.querySelector('#bocw-tab-review').click());
+    const record = host.querySelector('#bocw-review-record');
+    const note = host.querySelector('#bocw-review-notes');
+    const form = host.querySelector('form[aria-label="Prepare a private BOCW source correction note"]');
+    act(() => {
+      setControlValue(record, 'up-education-sant-ravidas');
+      setControlValue(note, 'Please confirm the latest education scheme notice.');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-testid="source-review-worklist"]').textContent).toContain('Local draft');
+    expect(host.querySelector('[data-testid="source-review-worklist"]').textContent).toContain('not submitted or reviewed');
+  });
+
+  it('blocks sensitive source-review notes and displays a recoverable form error', () => {
+    renderPage({ initialTab: 'review' });
+    const record = host.querySelector('#bocw-review-record');
+    const note = host.querySelector('#bocw-review-notes');
+    const form = host.querySelector('form[aria-label="Prepare a private BOCW source correction note"]');
+    act(() => {
+      setControlValue(record, 'up-education-sant-ravidas');
+      setControlValue(note, 'Worker Aadhaar 1234 5678 9012 needs review.');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-testid="source-review-error"]').textContent).toContain('AADHAAR');
+    expect(host.querySelector('[data-testid="source-review-empty"]')).not.toBeNull();
+  });
+
+  it('shows a visible source-staleness warning when the configured review date is beyond the freshness window', () => {
+    renderPage({ initialTab: 'benefits', referenceDate: '2027-08-01' });
+    expect(host.querySelector('[data-testid="board-source-staleness"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid^="catalogue-freshness-"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid^="catalogue-freshness-"]').textContent).toContain('Source verification is stale');
+    expect(host.querySelector('[data-testid="circular-catalogue"]').textContent).toContain('Last verified:');
   });
 });

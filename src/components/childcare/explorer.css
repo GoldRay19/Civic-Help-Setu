@@ -1,0 +1,9 @@
+.childcare { line-height: 1.65; overflow-wrap: anywhere; }
+.childcare .cc-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; margin-block: 1rem; }
+.childcare :is(article,aside) { border: 1px solid currentColor; border-radius: .85rem; padding: 1rem; min-width: 0; }
+.childcare :is(p,dl,h3,details) { margin-block: .75rem; }
+.childcare :is(dt,summary) { font-weight: bold; }
+.childcare :is(summary,button) { cursor: pointer; }
+.childcare select { display: block; width: 100%; background: var(--bg-surface); color: var(--text-primary); font: inherit; border: 1px solid currentColor; padding: .55rem; margin-block: .45rem; }
+.childcare a { text-decoration: underline; }
+.childcare :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

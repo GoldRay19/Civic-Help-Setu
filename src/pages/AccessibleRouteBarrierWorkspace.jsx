@@ -223,6 +223,9 @@ export default function AccessibleRouteBarrierWorkspace() {
                 Municipal infrastructure accessibility layer. Plan pedestrian journeys avoiding broken footpaths,
                 missing curb ramps, and excessive gradients. Community reported, officially verified.
               </p>
+              <a href="/learn/footpath-resolution" className="font-semibold underline">
+                Plan a footpath detour and complaint follow-up
+              </a>
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>

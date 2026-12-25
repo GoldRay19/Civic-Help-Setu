@@ -1,11 +1,12 @@
 /**
  * @file migrantWelfarePortabilityStorage.js
  * @description Consent-gated, actor-scoped local-only storage for Migrant Worker Welfare
- * Entitlement Portability & Interstate Case Handover (#3779).
+ * Entitlement Portability & Interstate Case Handover (#3779, #3799).
  *
  * - Registered in `STORAGE_INVENTORY_ALLOWLIST` under `chs_migrant_welfare_portability_v1`.
  * - Works completely offline using browser localStorage only after explicit opt-in consent.
  * - Rejects Aadhaar numbers, bank account numbers, IFSC codes, OTPs, passwords, and sensitive PII.
+ * - Includes user-provided district context and source review drafts with explicit submission status.
  * - Supports full purge on consent withdrawal and workspace reset.
  */
 
@@ -94,11 +95,14 @@ export function setMigrantPortabilityStorageConsent(
     workspaceState: actors[scope]?.workspaceState || {
       schemaVersion: SCHEMA_VERSION,
       originState: 'Uttar Pradesh',
+      originDistrict: '',
       destinationState: 'Maharashtra',
+      destinationDistrict: '',
       benefitCategory: 'ALL',
       checklistProgress: {},
       documentProgress: {},
       handoverItems: [],
+      sourceReviewDrafts: [],
     },
   };
 
@@ -136,9 +140,15 @@ export function saveMigrantPortabilityState(
         schemaVersion: SCHEMA_VERSION,
         originState:
           typeof workspaceState.originState === 'string' ? workspaceState.originState : '',
+        originDistrict:
+          typeof workspaceState.originDistrict === 'string' ? workspaceState.originDistrict.slice(0, 80) : '',
         destinationState:
           typeof workspaceState.destinationState === 'string'
             ? workspaceState.destinationState
+            : '',
+        destinationDistrict:
+          typeof workspaceState.destinationDistrict === 'string'
+            ? workspaceState.destinationDistrict.slice(0, 80)
             : '',
         benefitCategory:
           typeof workspaceState.benefitCategory === 'string'
@@ -154,6 +164,9 @@ export function saveMigrantPortabilityState(
             : {},
         handoverItems: Array.isArray(workspaceState.handoverItems)
           ? workspaceState.handoverItems
+          : [],
+        sourceReviewDrafts: Array.isArray(workspaceState.sourceReviewDrafts)
+          ? workspaceState.sourceReviewDrafts
           : [],
         ...(workspaceState.familyHandoff ? { familyHandoff: initialHandoff(workspaceState.familyHandoff) } : {}),
         updatedAt: new Date().toISOString(),

@@ -12,6 +12,8 @@ import {
   SUBMISSION_STATUSES,
   WORKSPACE_ROLES,
   WORKSPACE_TRANSLATIONS,
+  SOURCE_FRESHNESS_THRESHOLDS,
+  SOURCE_SCHEMA_VERSION,
 } from '../data/forestRightsWorkspaceData';
 import {
   checkWorkspaceAccess,
@@ -24,6 +26,8 @@ import {
   getVerifiedReferences,
   redactExportBundle,
   searchGlossaryTerms,
+  searchSourceRecords,
+  resetSourceRecordSort,
 } from '../services/forestRightsWorkspaceService';
 import {
   clearFraWorkspaceState,
@@ -133,6 +137,12 @@ export default function ForestRightsWorkspacePage({
   const [communityExportConsent, setCommunityExportConsent] = useState(false);
   const [exportPreviewText, setExportPreviewText] = useState('');
 
+  // Source records search and filter state
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [sourceFilters, setSourceFilters] = useState({ status: 'all', recordType: 'all', jurisdiction: 'all' });
+  const [sourceRecords, setSourceRecords] = useState([]);
+  const [sourceStaleWarning, setSourceStaleWarning] = useState('');
+
   const persistSnapshot = useCallback(
     (nextChecklist = checklistProgress) => {
       if (!storageConsent) return;
@@ -151,6 +161,19 @@ export default function ForestRightsWorkspacePage({
   const stateHook = useMemo(() => getStateLanguageHook(selectedState), [selectedState]);
   const verifiedReferences = useMemo(() => getVerifiedReferences(), []);
   const glossaryItems = useMemo(() => searchGlossaryTerms(glossaryQuery), [glossaryQuery]);
+  const sourceStaleRef = useMemo(() => {
+    const { records, results } = searchSourceRecords(sourceQuery, sourceFilters);
+    setSourceRecords(results);
+    // Check if any records are stale and update warning
+    if (results.length > 0) {
+      const staleResults = results.filter(
+        (r) => r.status !== 'APPROVED' && r.staleWarning
+      );
+      setSourceStaleWarning(staleResults.length > 0 ? 'Some source records are stale and pending review.' : '');
+    } else {
+      setSourceStaleWarning('');
+    }
+  }, [sourceQuery, sourceFilters]);
 
   const evidenceSummary = useMemo(
     () => evaluateEvidenceCompleteness(activeClaimType, checklistProgress[activeClaimType] || []),
@@ -382,6 +405,27 @@ export default function ForestRightsWorkspacePage({
     } else {
       persistSnapshot();
       setLiveStatus('Local storage consent granted. Private drafts stay on this device.');
+    }
+  };
+
+  const handleSubmitSourceRecord = (e) => {
+    e.preventDefault();
+    setErrorBanner('');
+    try {
+      const submitted = fraWorkspaceStore.submitSourceCorrection(activeRole, {
+        title: '',
+        description: '',
+        jurisdiction: sourceFilters.jurisdiction,
+        evidence: '',
+        relatedReference: '',
+        communityConsent: false,
+      });
+      bumpStore();
+      persistSnapshot();
+      setLiveStatus(`Source observation ${submitted.id} submitted for maintainer review (PENDING_REVIEW).`);
+    } catch (err) {
+      setErrorBanner(err.message);
+      setLiveStatus(err.message);
     }
   };
 
@@ -1110,6 +1154,183 @@ export default function ForestRightsWorkspacePage({
             ))}
           </div>
 
+          <div className="fra-card" data-testid="source-records-panel">
+            <h3>Source Records & Maintainer Review</h3>
+            <p className="fra-muted">
+              Community-sourced observations and corrected references for FRA claim data. Records submitted here undergo maintainer review before being marked APPROVED or REJECTED. Unverified records are labeled accordingly.
+            </p>
+
+            {/* Source search and filter toolbar */}
+            <div className="fra-toolbar fra-toolbar-small" aria-label="Source records search and filter">
+              <label className="fra-control">
+                <span>Search</span>
+                <input
+                  type="search"
+                  aria-label="Search source records"
+                  value={sourceQuery}
+                  onChange={(e) => setSourceQuery(e.target.value)}
+                  placeholder="Search title, description, evidence..."
+                />
+              </label>
+
+              <label className="fra-control">
+                <span>Status</span>
+                <select
+                  aria-label="Filter by status"
+                  value={sourceFilters.status}
+                  onChange={(e) => setSourceFilters({ ...sourceFilters, status: e.target.value })}
+                >
+                  <option value="all">All</option>
+                  <option value="PENDING_REVIEW">Pending Review</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              </label>
+
+              <label className="fra-control">
+                <span>Type</span>
+                <select
+                  aria-label="Filter by record type"
+                  value={sourceFilters.recordType}
+                  onChange={(e) => setSourceFilters({ ...sourceFilters, recordType: e.target.value })}
+                >
+                  <option value="all">All</option>
+                  <option value="community_observation">Community Observation</option>
+                  <option value="verified_reference">Verified Reference</option>
+                </select>
+              </label>
+
+              <label className="fra-control">
+                <span>Jurisdiction</span>
+                <select
+                  aria-label="Filter by jurisdiction"
+                  value={sourceFilters.jurisdiction}
+                  onChange={(e) => setSourceFilters({ ...sourceFilters, jurisdiction: e.target.value })}
+                >
+                  <option value="all">All</option>
+                  <option value="national">National</option>
+                </select>
+              </label>
+            </div>
+
+            {/* Stale source warning */}
+            {sourceStaleWarning && (
+              <div className="fra-banner fra-banner-warn" role="alert">
+                {sourceStaleWarning}
+              </div>
+            )}
+
+            {/* Source records list */}
+            <div className="fra-list" data-testid="source-records-list">
+              {sourceRecords.length === 0 ? (
+                <p className="fra-muted">
+                  No source records found. Submit a new observation using the form below.
+                </p>
+              ) : (
+                <ul>
+                  {sourceRecords.map((rec) => (
+                    <li key={rec.id} className="fra-card">
+                      <div className="fra-card-head">
+                        <strong>{rec.title || 'Untitled source observation'}</strong>
+                        <span className="fra-pill fra-pill-small">{rec.status}</span>
+                        <span className="fra-pill fra-pill-tiny">{rec.recordType}</span>
+                      </div>
+                      <p className="fra-muted">
+                        Jurisdiction: {rec.jurisdiction || '—'} | Noted by: {rec.notedBy} · {rec.notedAt}
+                      </p>
+                      <p className="fra-small">
+                        {rec.evidence || 'No evidence described'}
+                      </p>
+                      {rec.relatedReference && (
+                        <p className="fra-small">
+                          Related ref: {rec.relatedReference}
+                        </p>
+                      )}
+                      <div className="fra-actions fra-actions-small">
+                        {!rec.communityConsent && (
+                          <button
+                            type="button"
+                            className="fra-link-btn fra-link-btn-small"
+                            onClick={() => {
+                              // TODO: trigger consent update for this record
+                            }}
+                          >
+                            Update Consent
+                          </button>
+                        )}
+                        {rec.status === 'PENDING_REVIEW' && (
+                        <>
+                          {rec.notedBy !== 'REVIEWER_ADMIN' && (
+                            <button
+                              type="button"
+                              className="fra-link-btn fra-link-btn-small"
+                              onClick={() => {
+                                // TODO: initiate maintainer review
+                              }}
+                            >
+                              Under Review
+                            </button>
+                          )}
+                          {rec.notedBy === 'REVIEWER_ADMIN' && (
+                            <>
+                              <button
+                                type="button"
+                                className="fra-link-btn fra-link-btn-small"
+                                onClick={() => {
+                                  // TODO: approve/reject from admin
+                                }}
+                              >
+                                Approve
+                              </button>
+                              <button
+                                type="button"
+                                className="fra-link-btn fra-link-btn-small"
+                                style={{ marginLeft: '4px' }}
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+                        </>
+                      )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Submit new source record form */}
+            <form className="fra-form fra-form-small" onSubmit={(e) => handleSubmitSourceRecord(e)}>
+              <h4>Submit Source Observation</h4>
+              <input type="hidden" value={activeRole} name="actorRole" />
+              <div className="fra-form-row">
+                <label>Title <em>(required)</em></label>
+                <input type="text" required placeholder="e.g. Community elder statement on nistar rights" />
+              </div>
+              <div className="fra-form-row">
+                <label>Description</label>
+                <textarea placeholder="Describe the community observation or corrected reference"></textarea>
+              </div>
+              <div className="fra-form-row">
+                <label>Jurisdiction</label>
+                <select>
+                  <option value="national">National</option>
+                  {/* Dynamic state/UT options */}
+                </select>
+              </div>
+              <div className="fra-form-row">
+                <label>Related Reference ID</label>
+                <input type="text" placeholder="e.g. ref-fra-act-2006" />
+              </div>
+              <div className="fra-form-row">
+                <label>Evidence Summary</label>
+                <textarea placeholder="Summary of community evidence or correction basis"></textarea>
+              </div>
+              <button type="submit" className="fra-btn-primary">Submit for Review</button>
+            </form>
+          </div>
+
           <div className="fra-card" data-testid="audit-log-panel">
             <h3>Access Audit Trail (Reviewer / Archivist Role Only)</h3>
             {!auditLogView.allowed ? (
@@ -1120,7 +1341,7 @@ export default function ForestRightsWorkspacePage({
               <ul className="fra-mini-list">
                 {auditLogView.entries.map((entry) => (
                   <li key={entry.id}>
-                    [{entry.outcome}] {entry.actorRole} -&gt; {entry.action}: {entry.detail}
+                    [{entry.outcome}] {entry.actorRole} &gt; {entry.action}: {entry.detail}
                   </li>
                 ))}
               </ul>

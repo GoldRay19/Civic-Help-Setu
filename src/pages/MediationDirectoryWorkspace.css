@@ -1,0 +1,317 @@
+.chs-med-workspace {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  box-sizing: border-box;
+  width: 100%;
+  overflow-x: hidden;
+  color: var(--text-primary, #0f172a);
+}
+
+.chs-med-workspace *,
+.chs-med-workspace *::before,
+.chs-med-workspace *::after {
+  box-sizing: border-box;
+}
+
+.chs-med-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--accent-main, #0284c7);
+  color: #09090b;
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.chs-med-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.chs-med-workspace :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 2px;
+}
+
+.chs-med-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.chs-med-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  background: var(--bg-surface, #0e0e11);
+}
+
+.chs-med-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.chs-med-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  margin-bottom: 1rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+}
+
+.chs-med-banner-info {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.chs-med-banner-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.chs-med-banner-danger {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+.chs-med-banner-offline {
+  background: rgba(100, 116, 139, 0.16);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.chs-med-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  padding-bottom: 0.75rem;
+}
+
+.chs-med-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  background: var(--bg-surface, #0e0e11);
+  color: var(--text-primary, #f8fafc);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chs-med-tab[aria-selected='true'] {
+  background: var(--accent-main, #38bdf8);
+  color: #09090b;
+  border-color: transparent;
+}
+
+.chs-med-card {
+  border-radius: 0.9rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  background: var(--bg-surface, #0e0e11);
+  padding: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.chs-med-card-urgent {
+  border-color: rgba(220, 38, 38, 0.6);
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.chs-med-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.chs-med-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.chs-med-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.chs-med-field label {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.chs-med-input,
+.chs-med-select,
+.chs-med-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.45));
+  background: var(--bg-primary, #09090b);
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.92rem;
+}
+
+.chs-med-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.chs-med-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.45));
+  background: var(--bg-primary, #09090b);
+  color: var(--text-primary, #f8fafc);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.chs-med-btn-primary {
+  background: var(--accent-main, #38bdf8);
+  color: #09090b;
+  border-color: transparent;
+}
+
+.chs-med-btn-danger {
+  border-color: rgba(220, 38, 38, 0.55);
+  color: #fecaca;
+}
+
+.chs-med-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chs-med-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.chs-med-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.chs-med-badge-verified {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.chs-med-badge-official {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.chs-med-badge-caution {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.chs-med-badge-unverified {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.chs-med-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.chs-med-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.3));
+}
+
+.chs-med-check-item input[type='checkbox'] {
+  min-width: 20px;
+  min-height: 20px;
+  margin-top: 0.15rem;
+}
+
+.chs-med-meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.65rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.87rem;
+}
+
+.chs-med-low-bandwidth .chs-med-card {
+  border-radius: 0.35rem;
+  padding: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .chs-med-workspace {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .chs-med-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

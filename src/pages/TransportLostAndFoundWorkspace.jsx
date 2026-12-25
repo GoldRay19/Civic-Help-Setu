@@ -33,6 +33,17 @@ export default function TransportLostAndFoundWorkspace() {
   const [formSuccess, setFormSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // NEW: Private timeline for report and follow-up events
+  const [timeline, setTimeline] = useState([]);
+  const [pendingRef, setPendingRef] = useState('');
+
+  // NEW: Multilingual and accessibility settings
+  const [language, setLanguage] = useState('en');
+  const [lowBandwidth, setLowBandwidth] = useState(false);
+
+  // NEW: Print summary state
+  const [printSummary, setPrintSummary] = useState(false);
+
   const loadLocal = useCallback((filters) => {
     return transportLostAndFoundService.listPublicReports(filters);
   }, []);
@@ -46,6 +57,14 @@ export default function TransportLostAndFoundWorkspace() {
       setIsOffline(true);
       setReports(loadLocal(filters));
       setDesks(transportLostAndFoundService.getOfficialDesks());
+      // Track offline load in timeline
+      setTimeline(prev => [...prev, {
+        id: `offline-${Date.now()}`,
+        type: 'report_load',
+        message: 'Loaded reports offline',
+        timestamp: new Date().toISOString(),
+        language
+      }]);
       setLoading(false);
       return;
     }
@@ -58,13 +77,29 @@ export default function TransportLostAndFoundWorkspace() {
       setReports(Array.isArray(data.reports) ? data.reports : []);
       if (Array.isArray(data.officialDesks)) setDesks(data.officialDesks);
       setIsOffline(false);
+      // Track live load in timeline
+      setTimeline(prev => [...prev, {
+        id: `live-${Date.now()}`,
+        type: 'report_load',
+        message: 'Loaded reports from API',
+        timestamp: new Date().toISOString(),
+        language
+      }]);
     } catch {
       setReports(loadLocal(filters));
       setError('Live coordination API unavailable; displaying local redacted board & official operator desks.');
+      // Track fallback in timeline
+      setTimeline(prev => [...prev, {
+        id: `fallback-${Date.now()}`,
+        type: 'report_load',
+        message: 'Used offline fallback',
+        timestamp: new Date().toISOString(),
+        language
+      }]);
     } finally {
       setLoading(false);
     }
-  }, [category, transitMode, reportType, routeQuery, loadLocal]);
+  }, [category, transitMode, reportType, routeQuery, loadLocal, language]);
 
   useEffect(() => {
     let active = true;
@@ -125,7 +160,7 @@ export default function TransportLostAndFoundWorkspace() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
-    setFormSuccess('');
+    setFormSuccess;'';
 
     const payload = {
       reportType: formType,
@@ -143,6 +178,10 @@ export default function TransportLostAndFoundWorkspace() {
       return;
     }
 
+    // Generate a reference number for tracking
+    const refNumber = `ref-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    setPendingRef(refNumber);
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/transport-lost-and-found/report', {
@@ -155,27 +194,146 @@ export default function TransportLostAndFoundWorkspace() {
         throw new Error(body.message || `HTTP ${res.status}`);
       }
       setFormSuccess('Report logged with contact & exact-location redaction applied.');
+      // Track submission in private timeline
+      setTimeline(prev => [...prev, {
+        id: `submit-${Date.now()}`,
+        type: 'report_submitted',
+        reference: refNumber,
+        message: `Lost ${formType} report submitted${formType === 'found' ? ' found item' : ''}`,
+        timestamp: new Date().toISOString(),
+        language
+      }]);
       setFormRoute('');
       setFormCorridor('');
-      setFormTime('');
-      setFormSummary('');
+      setFormTime;'';
+      setFormSummary;'';
       await fetchReports();
     } catch {
       try {
         transportLostAndFoundService.submitReport(payload);
         setFormSuccess('Saved locally in offline/fallback mode with contact & location redaction.');
-        setFormRoute('');
-        setFormCorridor('');
-        setFormTime('');
-        setFormSummary('');
+        // Track offline submission in private timeline
+        setTimeline(prev => [...prev, {
+          id: `offline-submit-${Date.now()}`,
+          type: 'report_submitted',
+          reference: refNumber,
+          message: 'Lost report saved locally (offline fallback)',
+          timestamp: new Date().toISOString(),
+          language
+        }]);
+        setFormRoute;'';
+        setFormCorridor;'';
+        setFormTime;'';
+        setFormSummary;'';
         setReports(loadLocal({ category, transitMode, reportType, routeQuery }));
       } catch (localErr) {
         setFormError(localErr.message);
+        // Track error in private timeline
+        setTimeline(prev => [...prev, {
+          id: `error-${Date.now()}`,
+          type: 'report_error',
+          message: localErr.message,
+          timestamp: new Date().toISOString(),
+          language
+        }]);
       }
     } finally {
       setSubmitting(false);
     }
   };
+
+  // NEW: Add evidence requirement explanation based on operator
+  const getEvidenceGuidance = (operatorDesk) => {
+    if (!operatorDesk) return '';
+    // Show evidence requirements only when published by the operator
+    if (operatorDesk.evidenceRequirements) {
+      return operatorDesk.evidenceRequirements.map(req => (
+        <li key={req.id} className="mb-1 text-xs text-slate-700">
+          {req.description}
+        </li>
+      ));
+    }
+    return null;
+  };
+
+  // NEW: Print summary functionality
+  const printSummaryHandler = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Lost Property Claim Summary</title>
+          <style>
+            body { font-family: system-ui, sans-serif; padding: 20px; }
+            h1 { color: #333; }
+            .summary-item { margin: 10px 0; }
+            @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+          </style>
+        </head>
+        <body>
+          <h1>Public Transport Lost Property Claim Summary</h1>
+          <div class="summary-item">
+            <strong>Report Type:</strong> ${formType}
+          </div>
+          <div class="summary-item">
+            <strong>Category:</strong> ${formCategory}
+          </div>
+          <div class="summary-item">
+            <strong>Transit Mode:</strong> ${formMode}
+          </div>
+          <div class="summary-item">
+            <strong>Jurisdiction:</strong> ${formJurisdiction}
+          </div>
+          <div class="summary-item">
+            <strong>Route:</strong> ${formRoute}
+          </div>
+          <div class="summary-item">
+            <strong>Stop Corridor:</strong> ${formCorridor}
+          </div>
+          <div class="summary-item">
+            <strong>Approximate Time:</strong> ${formTime}
+          </div>
+          <div class="summary-item">
+            <strong>Item Description:</strong> ${formSummary}
+          </div>
+          <p class="mt-4 text-xs text-slate-600">
+            Privacy note: Contact details and exact locations are automatically redacted in public listings.
+          </p>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+  };
+
+  // NEW: Detect stale contact details and route for review
+  const detectStaleContacts = (reports) => {
+    const staleReports = [];
+    const now = new Date();
+    
+    reports.forEach(rep => {
+      // Check if report is older than 30 days without updates
+      const created = new Date(rep.createdAt);
+      const diffDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > 30 && rep.status === 'open') {
+        staleReports.push({
+          reportId: rep.reportId,
+          ageDays: diffDays,
+          category: rep.category,
+          transitMode: rep.transitMode,
+          routeLabel: rep.routeLabel,
+          message: `Report older than 30 days without resolution - routes for review`
+        });
+      }
+    });
+    
+    return staleReports;
+  };
+
+  const staleReports = detectStaleContacts(reports);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8" aria-label="Public Transport Lost-and-Found Claim Coordination Portal">
@@ -208,6 +366,25 @@ export default function TransportLostAndFoundWorkspace() {
             className="rounded border border-amber-400 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
           >
             Retry live sync
+          </button>
+        </div>
+      )}
+
+      {/* NEW: Show stale contact detail warnings */}
+      {staleReports.length > 0 && (
+        <div role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+          <span className="font-semibold">Stale reports detected:</span>
+          {staleReports.map((sr, i) => (
+            <div key={i} className="mt-1 text-xs">
+              {sr.message} (Report: {sr.reportId}, Age: {sr.ageDays}+ days)
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setDesks(transportLostAndFoundService.getOfficialDesks())}
+            className="mt-2 rounded border border-red-400 bg-white px-3 py-1 text-xs font-semibold text-red-900 hover:bg-red-100"
+          >
+            Route for review
           </button>
         </div>
       )}
@@ -380,6 +557,51 @@ export default function TransportLostAndFoundWorkspace() {
           automatically redact contact details and exact location markers.
         </p>
 
+        {/* NEW: Language and accessibility toggle */}
+        <div className="mt-3 mb-4 flex flex-wrap gap-2">
+          <button
+            onClick={() => setLanguage('en')}
+            className={`rounded-md border border-${
+              language === 'en' ? 'indigo-500 text-indigo-700' : 'slate-300'
+            } px-3 py-1.5 text-xs font-semibold ${
+              language === 'en' ? 'text-indigo-700' : 'text-slate-600'
+            } ${language === 'en' ? 'bg-indigo-50' : 'bg-transparent'}`}>
+            English
+          </button>
+          <button
+            onClick={() => setLanguage('hi')}
+            className={`rounded-md border border-${
+              language === 'hi' ? 'indigo-500 text-indigo-700' : 'slate-300'
+            } px-3 py-1.5 text-xs font-semibold ${
+              language === 'hi' ? 'text-indigo-700' : 'text-slate-600'
+            } ${language === 'hi' ? 'bg-indigo-50' : 'bg-transparent'}`}>
+            हिन्दी
+          </button>
+          <button
+            onClick={() => setLanguage('bn')}
+            className={`rounded-md border border-${
+              language === 'bn' ? 'indigo-500 text-indigo-700' : 'slate-300'
+            } px-3 py-1.5 text-xs font-semibold ${
+              language === 'bn' ? 'text-indigo-700' : 'text-slate-600'
+            } ${language === 'bn' ? 'bg-indigo-50' : 'bg-transparent'}`}>
+            বাংলা
+          </button>
+          <button
+            onClick={() => setLowBandwidth(!lowBandwidth)}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 ${
+              lowBandwidth ? 'bg-slate-50' : 'bg-transparent'
+            }">
+              {'low bandwidth'}
+            </button>
+        </div>
+
+        {/* NEW: Evidence requirements displayed when published by operator */}
+        {desks.length > 0 && getEvidenceGuidance(desks[0]) && (
+          <div className="mt-3 p-3 rounded bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            <strong>Evidence requirements:</strong> {getEvidenceGuidance(desks[0])}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit} className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="form-type" className="block text-xs font-semibold text-slate-700">
@@ -517,6 +739,15 @@ export default function TransportLostAndFoundWorkspace() {
                 {formSuccess}
               </p>
             )}
+            {/* NEW: Print summary button */}
+            <button
+              type="button"
+              onClick={printSummaryHandler}
+              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 mb-2"
+              title="Print summary"
+            >
+              Print summary
+            </button>
             <button
               type="submit"
               disabled={submitting}

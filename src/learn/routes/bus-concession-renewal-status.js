@@ -1,0 +1,1 @@
+export default [{path:'bus-concession-renewal-status',title:'Public bus concession renewal status guide',summary:'Understand renewal stages and prepare a safe enquiry with the transport operator.',load:()=>import('../../features/5239-bus-concession-renewal/Workspace.jsx')}];

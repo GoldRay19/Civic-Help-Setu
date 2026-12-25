@@ -29,6 +29,7 @@ import {
   updateRecord,
 } from '../services/recordWorkspaceService.js';
 import { prepareEvidence } from '../services/recordWorkspaceEvidence.js';
+import AgriculturalCropLossTracker from '../components/cropLoss/AgriculturalCropLossTracker.jsx';
 import RecordNoticeCatalogue from '../components/recordWorkspaces/RecordNoticeCatalogue.jsx';
 
 const box = { border: '1px solid var(--border-main, #cbd5e1)', borderRadius: 8, padding: '0.75rem 1rem', margin: '0.75rem 0' };
@@ -483,6 +484,9 @@ export function RecordWorkspace({ workspace: ws, storage = safeStorage(), today 
         <p><Link to="/learn/workspaces">All record workspaces</Link></p>
         <h1>{ws.title}</h1>
         <p>{ws.summary}</p>
+        {ws.slug === 'school-meal-service-record' && (
+          <p><Link to="/learn/school-meal-oversight">Review meal delivery, hygiene and follow-up</Link></p>
+        )}
         {ws.quickExit && (
           <p>
             <button type="button" className="btn btn-primary" onClick={quickExit}>Leave this page quickly</button>{' '}
@@ -696,5 +700,6 @@ export default function RecordWorkspacePage() {
       </div>
     );
   }
+  if (ws.slug === 'agricultural-crop-loss-tracker') return <AgriculturalCropLossTracker />;
   return <RecordWorkspace key={ws.slug} workspace={ws} />;
 }

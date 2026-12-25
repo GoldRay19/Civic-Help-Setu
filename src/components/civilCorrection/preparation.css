@@ -1,0 +1,17 @@
+.civil-prep { margin-block: 1.5rem; padding: 1rem; border: 1px solid currentColor; border-radius: .8rem; line-height: 1.6; overflow-wrap: anywhere; }
+.civil-prep :is(label,p,article) { display: block; margin-block: .75rem; min-width: 0; }
+.civil-prep :is(h2,h3,[role=status]) { font-weight: bold; }
+.civil-prep a { text-decoration: underline; }
+.civil-inputs { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+.civil-inputs select { display: block; width: 100%; padding: .55rem; border: 1px solid currentColor; color: var(--text-primary); background: var(--bg-surface); }
+.civil-prep :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.civil-summary { display: none; }
+@media print {
+  body.printing-prep > :not(:has(.civil-prep)),
+  body.printing-prep *:has(.civil-prep) > :not(.civil-prep):not(:has(.civil-prep)),
+  .printing-prep .civil-prep :is(button,.civil-inputs),
+  body:not(.printing-prep) .civil-prep { display: none !important; }
+  .printing-prep .civil-summary { display: block; }
+  .civil-summary dt { font-weight: bold; }
+  .civil-prep a::after { content: " (" attr(href) ")"; }
+}

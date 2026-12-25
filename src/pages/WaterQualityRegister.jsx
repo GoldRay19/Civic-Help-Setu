@@ -153,6 +153,9 @@ export default function WaterQualityRegister() {
             <h1 className="wq-title">
               Community Water-Quality Sampling &amp; Laboratory Result Register
             </h1>
+            <a className="font-semibold underline" href="/learn/drinking-water-quality-navigator">
+              Understand test results and water advisories
+            </a>
             <p className="wq-subtitle">
               Public verification record of water-quality surveillance events, certified laboratory findings, and corrective interventions across community water standposts, RO plants, and municipal sources.
             </p>

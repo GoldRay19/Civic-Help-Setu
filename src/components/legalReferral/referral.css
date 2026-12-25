@@ -1,3 +1,13 @@
+.legal-referral { margin-block: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.legal-referral :is(aside, details, fieldset) { padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; margin-block: .8rem; min-width: 0; }
+.legal-referral aside { border-inline-start-width: .4rem; }
+.legal-referral summary { font-weight: bold; cursor: pointer; }
+.legal-referral .referral-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem),1fr)); gap: .75rem; }
+.legal-referral :is(label,p) { display: block; margin-block: .7rem; min-width: 0; }
+.legal-referral select { display: block; width: 100%; padding: .55rem; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid currentColor; }
+.legal-referral a { text-decoration: underline; }
+.legal-referral button { white-space: normal; max-width: 100%; }
+.legal-referral :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .referral-directory { padding: 1rem; margin-block: 1.5rem; border: 1px solid var(--border-main, currentColor); border-radius: .75rem; overflow-wrap: anywhere; }
 .referral-directory :is(label, select, textarea) { display: block; margin-block: .6rem; }
 .referral-directory :is(select, textarea) { max-width: 100%; font: inherit; padding: .5rem; }

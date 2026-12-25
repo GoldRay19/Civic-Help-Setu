@@ -1,0 +1,1 @@
+export default [{path:'municipal-public-toilet-accessibility',title:'Public toilet accessibility and maintenance explorer',summary:'Prepare a date-stamped review of accessibility, cleaning, service standards and grievance routes.',load:()=>import('../../features/5453-public-toilet-accessibility/Workspace.jsx')}];

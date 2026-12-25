@@ -867,6 +867,24 @@
       ]
     },
     {
+      "collectionGroup": "communityFacilityCorrectionReports",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "jurisdictionTokens",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "submittedAt",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "__name__",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "civicbridge_civic_works_reports_v1",
       "queryScope": "COLLECTION",
       "fields": [
@@ -1979,6 +1997,12 @@
     {
       "collectionGroup": "handwrittenIntakeRecords",
       "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "migrantPortabilitySourceReviews",
+      "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []
     }

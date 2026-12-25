@@ -14,6 +14,9 @@ export const FACILITY_TYPES = [
   'sports_complex',
   'public_park',
   'open_ground',
+  'sports_field',
+  'swimming_pool',
+  'community_gym',
 ];
 
 export const FACILITY_TYPE_LABELS = {
@@ -23,7 +26,33 @@ export const FACILITY_TYPE_LABELS = {
   sports_complex: 'Sports Complex / Ground',
   public_park: 'Public Park & Lawn',
   open_ground: 'Open Exhibition / Fair Ground',
+  sports_field: 'Sports Field',
+  swimming_pool: 'Swimming Pool',
+  community_gym: 'Community Gym',
 };
+
+// Grant Transparency & Source Provenance:
+// All grant/renovation funding claims must link to dated official sources.
+// Grant information is never interpreted as proof of facility quality or misuse.
+export const GRANT_DISCLOSE_FIELDS = [
+  'grantTitle',
+  'grantSource',
+  'grantPeriodStart',
+  'grantPeriodEnd',
+  'grantAmount',
+  'grantDisclosureSourceUrl',
+];
+
+// Authority-Published vs Community-Observed Data Distinction:
+export const AUTHORITY_PUBLISHED_FIELD = 'authorityPublished';
+
+// Scheduling & Closure Tracking:
+export const SCHEDULE_CHANGES_FIELD = 'scheduleChanges';
+export const CLOSURE_TRACKING_FIELD = 'closureTracking';
+
+// Equipment & Inclusive-Use Provisions:
+export const EQUIPMENT_AVAILABILITY_FIELD = 'equipmentAvailability';
+export const INCLUSIVE_USE_PROVISIONS_FIELD = 'inclusiveUseProvisions';
 
 // Strict Citizen Privacy & Live Availability Prevention:
 // Personal applicant identifiers and speculative live-availability claims are strictly rejected.
@@ -312,6 +341,129 @@ export function validateCommunityFacilityRecord(record) {
     }
     if (!isText(record.auditMetadata.verifiedBy)) {
       fail('auditMetadata.verifiedBy', 'must be specified');
+    }
+  }
+
+  // Grant transparency disclosure (optional - if provided, must link to official source)
+  if (record.grantDisclosure !== undefined && record.grantDisclosure !== null) {
+    if (!isObject(record.grantDisclosure)) {
+      fail('grantDisclosure', 'must be an object or null');
+    } else {
+      if (record.grantDisclosure.grantTitle !== undefined && !isText(record.grantDisclosure.grantTitle)) {
+        fail('grantDisclosure.grantTitle', 'must be a text string when provided');
+      }
+      if (record.grantDisclosure.grantSource !== undefined && !isText(record.grantDisclosure.grantSource)) {
+        fail('grantDisclosure.grantSource', 'must be a text string when provided');
+      }
+      if (record.grantDisclosure.grantPeriodStart !== undefined && !isRealDate(record.grantDisclosure.grantPeriodStart)) {
+        fail('grantDisclosure.grantPeriodStart', 'must be a valid date in YYYY-MM-DD format when provided');
+      }
+      if (record.grantDisclosure.grantPeriodEnd !== undefined && !isRealDate(record.grantDisclosure.grantPeriodEnd)) {
+        fail('grantDisclosure.grantPeriodEnd', 'must be a valid date in YYYY-MM-DD format when provided');
+      }
+      if (record.grantDisclosure.grantAmount !== undefined && typeof record.grantDisclosure.grantAmount !== 'number') {
+        fail('grantDisclosure.grantAmount', 'must be a number when provided');
+      }
+      if (record.grantDisclosure.grantDisclosureSourceUrl !== undefined && !isHttpsUrl(record.grantDisclosure.grantDisclosureSourceUrl)) {
+        fail('grantDisclosure.grantDisclosureSourceUrl', 'must be a valid https URL when provided');
+      }
+    }
+  }
+
+  // Authority-published data flag (optional boolean)
+  if (record.authorityPublished !== undefined && typeof record.authorityPublished !== 'boolean') {
+    fail('authorityPublished', 'must be a boolean when provided');
+  }
+
+  // Schedule changes tracking (optional array)
+  if (record.scheduleChanges !== undefined && record.scheduleChanges !== null) {
+    if (!Array.isArray(record.scheduleChanges)) {
+      fail('scheduleChanges', 'must be an array or null');
+    } else {
+      record.scheduleChanges.forEach((change, idx) => {
+        if (!isObject(change)) {
+          fail(`scheduleChanges[${idx}]`, 'must be an object');
+          return;
+        }
+        if (change.effectiveDate !== undefined && !isRealDate(change.effectiveDate)) {
+          fail(`scheduleChanges[${idx}].effectiveDate`, 'must be a valid date in YYYY-MM-DD format when provided');
+        }
+        if (change.title !== undefined && !isText(change.title)) {
+          fail(`scheduleChanges[${idx}].title`, 'must be a text string when provided');
+        }
+        if (change.description !== undefined && !isText(change.description)) {
+          fail(`scheduleChanges[${idx}].description`, 'must be a text string when provided');
+        }
+        if (change.sourceUrl !== undefined && !isHttpsUrl(change.sourceUrl)) {
+          fail(`scheduleChanges[${idx}].sourceUrl`, 'must be a valid https URL when provided');
+        }
+      });
+    }
+  }
+
+  // Closure tracking (optional object)
+  if (record.closureTracking !== undefined && record.closureTracking !== null) {
+    if (!isObject(record.closureTracking)) {
+      fail('closureTracking', 'must be an object or null');
+    } else {
+      if (record.closureTracking.isClosed !== undefined && typeof record.closureTracking.isClosed !== 'boolean') {
+        fail('closureTracking.isClosed', 'must be a boolean when provided');
+      }
+      if (record.closureTracking.closedDate !== undefined && !isRealDate(record.closureTracking.closedDate)) {
+        fail('closureTracking.closedDate', 'must be a valid date in YYYY-MM-DD format when provided');
+      }
+      if (record.closureTracking.reopeningDate !== undefined && !isRealDate(record.closureTracking.reopeningDate)) {
+        fail('closureTracking.reopeningDate', 'must be a valid date in YYYY-MM-DD format when provided');
+      }
+      if (record.closureTracking.sourceUrl !== undefined && !isHttpsUrl(record.closureTracking.sourceUrl)) {
+        fail('closureTracking.sourceUrl', 'must be a valid https URL when provided');
+      }
+    }
+  }
+
+  // Equipment availability (optional object)
+  if (record.equipmentAvailability !== undefined && record.equipmentAvailability !== null) {
+    if (!isObject(record.equipmentAvailability)) {
+      fail('equipmentAvailability', 'must be an object or null');
+    } else {
+      const validEquipment = ['wheelchair', 'audio', 'video', 'lighting', 'sound', 'changing', 'restroom', 'firstAid', 'scoring', 'timing'];
+      if (record.equipmentAvailability.general !== undefined && !isText(record.equipmentAvailability.general)) {
+        fail('equipmentAvailability.general', 'must be a text string when provided');
+      }
+      if (record.equipmentAvailability.specific !== undefined) {
+        if (!Array.isArray(record.equipmentAvailability.specific)) {
+          fail('equipmentAvailability.specific', 'must be an array when provided');
+        } else {
+          record.equipmentAvailability.specific.forEach((eq, idx) => {
+            if (!isText(eq) || !validEquipment.includes(eq)) {
+              fail(`equipmentAvailability.specific[${idx}]`, `must be one of: ${validEquipment.join(', ')} when provided`);
+            }
+          });
+        }
+      }
+    }
+  }
+
+  // Inclusive-use provisions (optional object)
+  if (record.inclusiveUseProvisions !== undefined && record.inclusiveUseProvisions !== null) {
+    if (!isObject(record.inclusiveUseProvisions)) {
+      fail('inclusiveUseProvisions', 'must be an object or null');
+    } else {
+      const validInclusive = ['wheelchairAccess', 'visualImpairment', 'hearingImpairment', 'intellectualDisability', 'ageInclusive', 'genderNeutral', 'languageSupport'];
+      if (record.inclusiveUseProvisions.general !== undefined && !isText(record.inclusiveUseProvisions.general)) {
+        fail('inclusiveUseProvisions.general', 'must be a text string when provided');
+      }
+      if (record.inclusiveUseProvisions.specific !== undefined) {
+        if (!Array.isArray(record.inclusiveUseProvisions.specific)) {
+          fail('inclusiveUseProvisions.specific', 'must be an array when provided');
+        } else {
+          record.inclusiveUseProvisions.specific.forEach((prov, idx) => {
+            if (!isText(prov) || !validInclusive.includes(prov)) {
+              fail(`inclusiveUseProvisions.specific[${idx}]`, `must be one of: ${validInclusive.join(', ')} when provided`);
+            }
+          });
+        }
+      }
     }
   }
 

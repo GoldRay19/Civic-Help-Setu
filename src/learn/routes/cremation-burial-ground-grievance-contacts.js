@@ -1,0 +1,1 @@
+export default [{path:'cremation-burial-ground-grievance-contacts',title:'Cremation and burial ground grievance contact locator',summary:'Identify the local authority and prepare a respectful, privacy-conscious facility complaint.',load:()=>import('../../features/5561-cremation-burial-grievance-contacts/Workspace.jsx')}];

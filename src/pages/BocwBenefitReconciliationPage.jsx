@@ -4,18 +4,22 @@ import {
   BOCW_CHECKLISTS,
   BOCW_TRANSLATIONS,
   CHECKLIST_KINDS,
+  EVIDENCE_LOG_LABELS,
   EVIDENCE_LOG_TYPES,
   INDIAN_STATES_AND_UTS,
   NO_GUARANTEE_NOTICE,
   NO_SENSITIVE_UPLOAD_NOTICE,
+  SOURCE_CORRECTION_TYPES,
   SUPPORTED_LANGUAGES,
   WORK_HISTORY_ISSUERS,
 } from '../data/bocwBenefitReconciliationData';
 import {
   BocwEvidenceLogStore,
+  BocwSourceCorrectionQueue,
   buildPrintableChronology,
   exportChronologyJson,
   exportChronologyMarkdown,
+  exportSourceCorrectionDrafts,
   listBenefitRules,
   reconcileWorkerRegistrationAndBenefits,
   validateNoCredentialsOrSensitivePII,
@@ -30,10 +34,11 @@ import {
 import { LanguageContext } from '../context/LanguageContext';
 import './BocwBenefitReconciliationPage.css';
 
-const TAB_IDS = ['reconcile', 'benefits', 'checklists', 'evidence'];
+const TAB_IDS = ['reconcile', 'benefits', 'checklists', 'evidence', 'review'];
 
 const DEFAULT_WORKER_INPUT = {
   state: 'Uttar Pradesh',
+  district: '',
   workerAge: '34',
   registrationDate: '2024-06-15',
   lastRenewalDate: '2026-06-15',
@@ -70,7 +75,7 @@ export default function BocwBenefitReconciliationPage({
   initialState,
   initialLanguage,
   initialTab = 'reconcile',
-  referenceDate = '2026-12-19',
+  referenceDate = new Date().toISOString().slice(0, 10),
   initialEvidenceEntries = [],
 } = {}) {
   const storage = customStorage !== undefined ? customStorage : browserStorage();
@@ -113,6 +118,10 @@ export default function BocwBenefitReconciliationPage({
     return initialEvidenceEntries;
   });
 
+  const [sourceCorrectionReports, setSourceCorrectionReports] = useState(
+    () => savedSnapshot?.sourceCorrectionReports || []
+  );
+
   const [newEvidence, setNewEvidence] = useState({
     eventType: 'BENEFIT_APPLICATION',
     eventDate: referenceDate,
@@ -123,22 +132,30 @@ export default function BocwBenefitReconciliationPage({
     evidenceVerifiedByWorker: true,
   });
 
+  const [newSourceCorrection, setNewSourceCorrection] = useState({
+    ruleId: '',
+    issueType: SOURCE_CORRECTION_TYPES[0],
+    sourceUrl: '',
+    notes: '',
+  });
+
   const tabRefs = useRef({});
   const t = BOCW_TRANSLATIONS[language] || BOCW_TRANSLATIONS.en;
 
   const persistIfConsented = useCallback(
-    (nextWorkerInput, nextChecklistProgress, nextEvidenceLog) => {
+    (nextWorkerInput, nextChecklistProgress, nextEvidenceLog, nextSourceReports) => {
       if (!consentGranted || !storage) return;
       saveBocwWorkspaceState(
         {
           workerInput: nextWorkerInput,
           checklistProgress: nextChecklistProgress,
           evidenceLog: nextEvidenceLog,
+          sourceCorrectionReports: nextSourceReports ?? sourceCorrectionReports,
         },
         { storage }
       );
     },
-    [consentGranted, storage]
+    [consentGranted, storage, sourceCorrectionReports]
   );
 
   const reconciliation = useMemo(() => {
@@ -182,7 +199,7 @@ export default function BocwBenefitReconciliationPage({
     const next = { ...workerInput, [field]: value };
     setWorkerInput(next);
     setFormError('');
-    persistIfConsented(next, checklistProgress, evidenceEntries);
+    persistIfConsented(next, checklistProgress, evidenceEntries, sourceCorrectionReports);
   };
 
   const handleChecklistToggle = (kind, itemId) => {
@@ -192,7 +209,7 @@ export default function BocwBenefitReconciliationPage({
       : [...existing, itemId];
     const nextProgress = { ...checklistProgress, [kind]: nextKindItems };
     setChecklistProgress(nextProgress);
-    persistIfConsented(workerInput, nextProgress, evidenceEntries);
+    persistIfConsented(workerInput, nextProgress, evidenceEntries, sourceCorrectionReports);
     setLiveAnnouncement(`Updated ${kind} checklist item.`);
   };
 
@@ -213,7 +230,7 @@ export default function BocwBenefitReconciliationPage({
         notes: '',
         evidenceVerifiedByWorker: true,
       });
-      persistIfConsented(workerInput, checklistProgress, nextEntries);
+      persistIfConsented(workerInput, checklistProgress, nextEntries, sourceCorrectionReports);
       setLiveAnnouncement(`Added grievance evidence entry: ${created.title}`);
     } catch (err) {
       setFormError(err.message);
@@ -223,8 +240,37 @@ export default function BocwBenefitReconciliationPage({
   const handleRemoveEvidence = (entryId) => {
     const nextEntries = evidenceEntries.filter((item) => item.id !== entryId);
     setEvidenceEntries(nextEntries);
-    persistIfConsented(workerInput, checklistProgress, nextEntries);
+    persistIfConsented(workerInput, checklistProgress, nextEntries, sourceCorrectionReports);
     setLiveAnnouncement('Removed grievance evidence entry.');
+  };
+
+  const handleAddSourceCorrection = (e) => {
+    e.preventDefault();
+    setFormError('');
+    try {
+      const queue = new BocwSourceCorrectionQueue(sourceCorrectionReports);
+      const report = queue.addReport({
+        ...newSourceCorrection,
+        state: workerInput.state,
+        district: workerInput.district,
+      });
+      const nextReports = queue.listReports();
+      setSourceCorrectionReports(nextReports);
+      setNewSourceCorrection({ ruleId: '', issueType: SOURCE_CORRECTION_TYPES[0], sourceUrl: '', notes: '' });
+      persistIfConsented(workerInput, checklistProgress, evidenceEntries, nextReports);
+      setLiveAnnouncement(`Added private source review draft for ${report.ruleId}.`);
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleRemoveSourceCorrection = (reportId) => {
+    const queue = new BocwSourceCorrectionQueue(sourceCorrectionReports);
+    queue.removeReport(reportId);
+    const nextReports = queue.listReports();
+    setSourceCorrectionReports(nextReports);
+    persistIfConsented(workerInput, checklistProgress, evidenceEntries, nextReports);
+    setLiveAnnouncement('Removed private source review draft.');
   };
 
   const handleToggleConsent = (checked) => {
@@ -236,6 +282,7 @@ export default function BocwBenefitReconciliationPage({
           workerInput,
           checklistProgress,
           evidenceLog: evidenceEntries,
+          sourceCorrectionReports,
         },
         { storage }
       );
@@ -250,6 +297,7 @@ export default function BocwBenefitReconciliationPage({
     setConsentGranted(false);
     setChecklistProgress({});
     setEvidenceEntries([]);
+    setSourceCorrectionReports([]);
     setWorkerInput({
       ...DEFAULT_WORKER_INPUT,
       ...(initialState ? { state: initialState } : {}),
@@ -273,6 +321,13 @@ export default function BocwBenefitReconciliationPage({
   };
 
   const rec = reconciliation.result;
+  const evidenceLabels = {
+    ...EVIDENCE_LOG_LABELS,
+    APPLICATION_REFERENCE_RECORDED: t.evidenceApplicationReference,
+    BOARD_NOTICE_RECEIVED: t.evidenceBoardNotice,
+    RESPONSE_SUBMITTED: t.evidenceResponse,
+    APPEAL_MILESTONE: t.evidenceAppealMilestone,
+  };
 
   return (
     <div className={`bocw-page ${lowBandwidth ? 'bocw-page--low-bw' : ''}`}>
@@ -376,6 +431,19 @@ export default function BocwBenefitReconciliationPage({
           </div>
 
           <div className="bocw-field">
+            <label htmlFor="bocw-district-input">{t.districtLabel}</label>
+            <input
+              id="bocw-district-input"
+              type="text"
+              maxLength={80}
+              value={workerInput.district}
+              onChange={(e) => handleWorkerFieldChange('district', e.target.value)}
+              aria-describedby="bocw-district-help"
+            />
+            <span id="bocw-district-help" className="bocw-help">{t.districtHelp}</span>
+          </div>
+
+          <div className="bocw-field">
             <label htmlFor="bocw-category-select">Benefit Category</label>
             <select
               id="bocw-category-select"
@@ -399,6 +467,7 @@ export default function BocwBenefitReconciliationPage({
               benefits: t.tabBenefits,
               checklists: t.tabChecklists,
               evidence: t.tabEvidence,
+              review: t.tabReview,
             };
             const isSelected = activeTab === tabId;
             return (
@@ -581,6 +650,36 @@ export default function BocwBenefitReconciliationPage({
                     </ul>
                   )}
                 </article>
+
+                <article className="bocw-card" data-testid="bocw-authority-scope">
+                  <span className="bocw-badge bocw-badge--warn">{t.districtNeedsConfirmation}</span>
+                  <h3>{t.jurisdictionTitle}</h3>
+                  <p>{t.jurisdictionIntro}</p>
+                  <dl className="bocw-meta-grid">
+                    <div>
+                      <dt>{t.centralReference}</dt>
+                      <dd>
+                        <a href={rec.jurisdictionScope.centralFramework.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          {rec.jurisdictionScope.centralFramework.authority}
+                        </a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.stateAuthority}</dt>
+                      <dd>
+                        {rec.jurisdictionScope.stateBoard ? (
+                          <a href={rec.jurisdictionScope.stateBoard.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            {rec.jurisdictionScope.stateBoard.authority}
+                          </a>
+                        ) : 'Unverified for this state / UT'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.districtContext}</dt>
+                      <dd>{rec.district || t.districtNotProvided} · official route not mapped</dd>
+                    </div>
+                  </dl>
+                </article>
               </div>
 
               {rec.circularAlerts.length > 0 && (
@@ -618,8 +717,9 @@ export default function BocwBenefitReconciliationPage({
                       <h4>{item.title}</h4>
                       <p>{item.documentedAssistanceSummary}</p>
                       <p className="bocw-meta-line">
-                        <strong>State:</strong> {item.state} · <strong>Effective:</strong>{' '}
+                        <strong>Issuing authority:</strong> {item.issuingAuthority} · <strong>State:</strong> {item.state} · <strong>Effective:</strong>{' '}
                         {item.effectiveDate} · <strong>Verification:</strong> {item.verificationStatus}
+                        {' · '}<strong>Last checked:</strong> {item.lastVerifiedAt || 'Unknown'}
                         {' · '}
                         {item.safeSourceUrl ? (
                           <a href={item.safeSourceUrl} target="_blank" rel="noopener noreferrer">
@@ -629,6 +729,15 @@ export default function BocwBenefitReconciliationPage({
                           'Source unavailable'
                         )}
                       </p>
+                      {item.freshnessStatus !== 'CURRENT' && (
+                        <div className="bocw-alert bocw-alert--warning" role="note" data-testid={`rule-freshness-${item.ruleId}`}>
+                          {item.freshnessStatus === 'STALE'
+                            ? t.sourceStale
+                            : item.freshnessStatus === 'FUTURE_DATED'
+                              ? t.sourceFuture
+                              : t.sourceUnknown}
+                        </div>
+                      )}
                       {item.blockers.length > 0 && (
                         <ul className="bocw-list-warn">
                           {item.blockers.map((b) => (
@@ -714,6 +823,23 @@ export default function BocwBenefitReconciliationPage({
                     </dd>
                   </div>
                 </dl>
+                <p className="bocw-meta-line" data-testid="board-source-provenance">
+                  <strong>Registration and renewal source:</strong>{' '}
+                  {rec.board.safeSourceUrl ? (
+                    <a href={rec.board.safeSourceUrl} target="_blank" rel="noopener noreferrer">{rec.board.boardName}</a>
+                  ) : 'Unavailable'}
+                  {' · Effective: '}{rec.board.registration.effectiveDate || 'Unknown'}
+                  {' · Last verified: '}{rec.board.registration.lastVerifiedAt || 'Unknown'}
+                </p>
+                {rec.board.sourceFreshness?.needsHumanReview && (
+                  <div className="bocw-alert bocw-alert--warning" role="note" data-testid="board-source-staleness">
+                    {rec.board.sourceFreshness.status === 'STALE'
+                      ? t.sourceStale
+                      : rec.board.sourceFreshness.status === 'FUTURE_DATED'
+                        ? t.sourceFuture
+                        : t.sourceUnknown}
+                  </div>
+                )}
               </article>
 
               <h3>
@@ -764,6 +890,15 @@ export default function BocwBenefitReconciliationPage({
                           </dd>
                         </div>
                       </dl>
+                      {rule.freshnessStatus !== 'CURRENT' && (
+                        <div className="bocw-alert bocw-alert--warning" role="note" data-testid={`catalogue-freshness-${rule.id}`}>
+                          {rule.freshnessStatus === 'STALE'
+                            ? t.sourceStale
+                            : rule.freshnessStatus === 'FUTURE_DATED'
+                              ? t.sourceFuture
+                              : t.sourceUnknown}
+                        </div>
+                      )}
                     </article>
                   ))
                 )}
@@ -783,9 +918,22 @@ export default function BocwBenefitReconciliationPage({
                     <p>{alert.summary}</p>
                     <p className="bocw-meta-line">
                       <strong>State:</strong> {alert.state} · <strong>Effective:</strong>{' '}
-                      {alert.effectiveDate}
+                      {alert.effectiveDate} · <strong>Last verified:</strong> {alert.lastVerifiedAt || 'Unknown'}
+                      {' · '}
+                      {alert.safeSourceUrl ? (
+                        <a href={alert.safeSourceUrl} target="_blank" rel="noopener noreferrer">Official source</a>
+                      ) : 'Source unavailable'}
                       {alert.supersededBy ? ` · Superseded by: ${alert.supersededBy}` : ''}
                     </p>
+                    {alert.needsHumanReview && (
+                      <div className="bocw-alert bocw-alert--warning" role="note">
+                        {alert.status === 'STALE'
+                          ? t.sourceStale
+                          : alert.status === 'FUTURE_DATED'
+                            ? t.sourceFuture
+                            : t.sourceUnknown}
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
@@ -883,8 +1031,8 @@ export default function BocwBenefitReconciliationPage({
                 onChange={(e) => setNewEvidence({ ...newEvidence, eventType: e.target.value })}
               >
                 {EVIDENCE_LOG_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
+                <option key={type} value={type}>
+                  {evidenceLabels[type] || type}
                   </option>
                 ))}
               </select>
@@ -1001,6 +1149,22 @@ export default function BocwBenefitReconciliationPage({
 
           <div className="bocw-print-area" data-testid="printable-chronology">
             <h3>Printable Chronology ({chronology?.chronologyEvents?.length || 0} events)</h3>
+            <p>
+              <strong>Jurisdiction:</strong> {chronology?.state || workerInput.state}
+              {chronology?.district ? ` / ${chronology.district}` : ' · district not provided'}
+              {' · District route requires official confirmation'}
+            </p>
+            {chronology?.jurisdictionScope && (
+              <p>
+                <strong>Source scope:</strong>{' '}
+                <a href={chronology.jurisdictionScope.centralFramework.sourceUrl} target="_blank" rel="noopener noreferrer">Central framework</a>
+                {' · '}
+                {chronology.jurisdictionScope.stateBoard?.sourceUrl ? (
+                  <a href={chronology.jurisdictionScope.stateBoard.sourceUrl} target="_blank" rel="noopener noreferrer">State board</a>
+                ) : 'State board source unavailable'}
+                {' · Sources are informational; confirm current rules with the authority.'}
+              </p>
+            )}
             {chronology?.chronologyEvents?.length ? (
               <ol className="bocw-chronology-list">
                 {chronology.chronologyEvents.map((ev, index) => (
@@ -1023,7 +1187,7 @@ export default function BocwBenefitReconciliationPage({
                     <li key={entry.id} className="bocw-card">
                       <div className="bocw-card-top">
                         <span>
-                          <strong>{entry.eventDate}</strong> · {entry.eventType} — {entry.title}
+                          <strong>{entry.eventDate}</strong> · {evidenceLabels[entry.eventType] || entry.eventType} — {entry.title}
                         </span>
                         <button
                           type="button"
@@ -1040,6 +1204,120 @@ export default function BocwBenefitReconciliationPage({
               </div>
             )}
           </div>
+        </section>
+
+        <section
+          id="bocw-panel-review"
+          role="tabpanel"
+          aria-labelledby="bocw-tab-review"
+          hidden={activeTab !== 'review'}
+          className="bocw-panel"
+          data-testid="source-review-worklist"
+        >
+          <h2>{t.reviewTitle}</h2>
+          <p className="bocw-help">{t.reviewIntro}</p>
+          <div className="bocw-alert bocw-alert--warning" role="note">
+            {t.reviewLocalWarning}
+          </div>
+          {formError && (
+            <div className="bocw-alert bocw-alert--error" role="alert" data-testid="source-review-error">
+              {formError}
+            </div>
+          )}
+          <form
+            className="bocw-form-grid no-print"
+            onSubmit={handleAddSourceCorrection}
+            aria-label="Prepare a private BOCW source correction note"
+          >
+            <div className="bocw-field">
+              <label htmlFor="bocw-review-record">{t.reviewRecord}</label>
+              <select
+                id="bocw-review-record"
+                value={newSourceCorrection.ruleId}
+                onChange={(e) => setNewSourceCorrection({ ...newSourceCorrection, ruleId: e.target.value })}
+                required
+              >
+                <option value="">Choose a record</option>
+                <option value="board-profile">State board registration / renewal profile</option>
+                {stateAllBenefits.map((rule) => (
+                  <option key={rule.id} value={rule.id}>{rule.title}</option>
+                ))}
+              </select>
+            </div>
+            <div className="bocw-field">
+              <label htmlFor="bocw-review-type">{t.reviewType}</label>
+              <select
+                id="bocw-review-type"
+                value={newSourceCorrection.issueType}
+                onChange={(e) => setNewSourceCorrection({ ...newSourceCorrection, issueType: e.target.value })}
+              >
+                {SOURCE_CORRECTION_TYPES.map((issueType) => (
+                  <option key={issueType} value={issueType}>{t.sourceIssueTypeLabels[issueType] || issueType.replaceAll('_', ' ')}</option>
+                ))}
+              </select>
+            </div>
+            <div className="bocw-field">
+              <label htmlFor="bocw-review-url">{t.reviewUrl}</label>
+              <input
+                id="bocw-review-url"
+                type="url"
+                maxLength={500}
+                value={newSourceCorrection.sourceUrl}
+                onChange={(e) => setNewSourceCorrection({ ...newSourceCorrection, sourceUrl: e.target.value })}
+              />
+            </div>
+            <div className="bocw-field">
+              <label htmlFor="bocw-review-notes">{t.reviewNotes}</label>
+              <textarea
+                id="bocw-review-notes"
+                rows="3"
+                maxLength={600}
+                value={newSourceCorrection.notes}
+                onChange={(e) => setNewSourceCorrection({ ...newSourceCorrection, notes: e.target.value })}
+                required
+              />
+            </div>
+            <div className="bocw-field bocw-field--actions">
+              <button type="submit" className="bocw-btn bocw-btn--primary">{t.reviewAdd}</button>
+            </div>
+          </form>
+
+          <div className="bocw-toolbar no-print">
+            <button
+              type="button"
+              className="bocw-btn"
+              disabled={sourceCorrectionReports.length === 0}
+              onClick={() => triggerDownload(
+                'bocw-source-review-drafts.json',
+                exportSourceCorrectionDrafts(sourceCorrectionReports),
+                'application/json;charset=utf-8'
+              )}
+            >
+              {t.reviewExport}
+            </button>
+          </div>
+
+          {sourceCorrectionReports.length === 0 ? (
+            <p data-testid="source-review-empty">{t.reviewEmpty}</p>
+          ) : (
+            <ul className="bocw-evidence-list" aria-label="Private source review notes">
+              {sourceCorrectionReports.map((report) => (
+                <li key={report.id} className="bocw-card">
+                  <div className="bocw-card-top">
+                    <span className="bocw-badge bocw-badge--warn">{t.reviewStatus}</span>
+                    <button type="button" className="bocw-btn bocw-btn--sm" onClick={() => handleRemoveSourceCorrection(report.id)}>
+                      {t.reviewRemove}
+                    </button>
+                  </div>
+                  <h3>{t.sourceIssueTypeLabels[report.issueType] || report.issueType.replaceAll('_', ' ')}</h3>
+                  <p><strong>Record:</strong> {report.ruleId} · <strong>Jurisdiction:</strong> {report.state}{report.district ? ` / ${report.district}` : ''}</p>
+                  {report.sourceUrl && <p><strong>Additional source:</strong> <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">{report.sourceUrl}</a></p>}
+                  <p>{report.notes}</p>
+                  <small>Created {report.createdAt.slice(0, 10)}</small>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </div>

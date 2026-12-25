@@ -114,6 +114,8 @@
 .bocw-field input[type='text'],
 .bocw-field input[type='number'],
 .bocw-field input[type='date'],
+.bocw-field input[type='url'],
+.bocw-field textarea,
 .bocw-field select {
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-color, #94a3b8);
@@ -128,6 +130,12 @@
   align-items: center;
   gap: 0.5rem;
   padding-top: 1.5rem;
+}
+
+.bocw-field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+  font: inherit;
 }
 
 .bocw-field--actions {
@@ -162,6 +170,7 @@
 .bocw-tab:focus-visible,
 .bocw-btn:focus-visible,
 .bocw-field input:focus-visible,
+.bocw-field textarea:focus-visible,
 .bocw-field select:focus-visible {
   outline: 3px solid #2563eb;
   outline-offset: 2px;

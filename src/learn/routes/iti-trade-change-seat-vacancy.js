@@ -1,0 +1,1 @@
+export default [{path:'iti-trade-change-seat-vacancy',title:'ITI trade change and seat vacancy enquiry',summary:'Check trade-transfer rules, current seat notices and the official ITI admission contact.',load:()=>import('../../features/5554-iti-trade-change-seat-vacancy/Workspace.jsx')}];

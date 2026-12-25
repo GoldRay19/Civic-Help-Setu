@@ -365,7 +365,6 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
-
     // Human-in-the-Loop Agent Review Studio (#1150): admin-only, approved snapshots immutable.
     match /agentReviewOutputs/{outputId} {
       allow read: if isAdmin();
@@ -381,7 +380,6 @@ service cloud.firestore {
         && incoming().version == stored().version + 1;
       allow delete: if false;
     }
-
 
     // ---------- shelter status board ----------
 
@@ -825,6 +823,53 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /parkingReviewAudit/{auditId} {
+      allow read, write: if false;
+    }
+
+    // PDS ePoS transaction failure & ration denial case builder (#4307): server API only (Admin SDK transactions).
+    // Private citizen drafts reuse users/{uid}/drafts and users/{uid}/checklists (owner-only above).
+    match /pdsEposSourceReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /pdsEposCorrectionReports/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /pdsEposReviewAudit/{auditId} {
+      allow read, write: if false;
+    }
+
+    // Urban flooding & stormwater drainage incident accountability (#4306): server API only.
+    // Private citizen drafts reuse users/{uid}/drafts and users/{uid}/checklists (owner-only above).
+    match /stormwaterSourceReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /stormwaterCorrectionReports/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /stormwaterReviewAudit/{auditId} {
+      allow read, write: if false;
+    }
+
+    // Public toilet audit network (#4317): server API only (Admin SDK transactions).
+
+    // Private citizen drafts stay scoped per user in browser localStorage.
+    match /toiletAuditReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /toiletAuditCorrections/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /toiletAuditLog/{auditId} {
+
+    // Private citizen drafts stay scoped per user in localStorage (or users/{uid}/drafts above).
+    match /publicToiletAuditReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /publicToiletAuditCorrections/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /publicToiletAuditLog/{auditId} {
+
       allow read, write: if false;
     }
 

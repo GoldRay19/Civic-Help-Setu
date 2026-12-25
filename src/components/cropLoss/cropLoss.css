@@ -1,0 +1,18 @@
+.crop-tracker .container { max-width: 850px; }
+.crop-tracker fieldset { border: 1px solid var(--border-main, #94a3b8); border-radius: .5rem; padding: 1rem; margin: 1rem 0; min-width: 0; }
+.crop-tracker legend { font-weight: 700; padding: 0 .3rem; }
+.crop-tracker .crop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.crop-tracker .crop-field { display: flex; flex-direction: column; gap: .3rem; margin: .5rem 0; font-weight: 600; }
+.crop-tracker .crop-field :is(input, select, textarea) { width: 100%; min-width: 0; font: inherit; }
+.crop-tracker textarea { min-height: 6rem; }
+.crop-tracker .crop-check { display: block; margin: .4rem 0; }
+.crop-tracker .crop-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.crop-tracker :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.crop-tracker a, .crop-tracker pre { overflow-wrap: anywhere; }
+.crop-tracker pre { white-space: pre-wrap; font: inherit; }
+@media print {
+  body * { visibility: hidden; }
+  .crop-tracker .crop-print-report, .crop-tracker .crop-print-report * { visibility: visible; }
+  .crop-tracker .crop-print-report { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  .crop-tracker .crop-controls { display: none; }
+}

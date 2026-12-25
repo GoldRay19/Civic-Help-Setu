@@ -6,6 +6,7 @@ import {
   JOURNEY_TRANSLATIONS,
   NON_DETERMINATION_NOTICE,
   PRIVACY_GUARDRAIL_NOTICE,
+  SOURCE_REVIEW_ISSUE_TYPES,
   SUPPORTED_LANGUAGES,
   TIMELINE_STATUS_OPTIONS,
   WORK_ARRANGEMENTS,
@@ -16,12 +17,15 @@ import {
   buildPrintableJourneySummary,
   buildStateJourneyView,
   createTimelineEntry,
+  createSourceCorrectionDraft,
+  exportSourceCorrectionDraftsJson,
   exportJourneySummaryJson,
   exportJourneySummaryMarkdown,
   getApplicableDocumentTemplates,
   sortTimelineEntries,
   summarizeDocumentReadiness,
   updateTimelineEntry,
+  validateNoCredentialsOrSensitivePII,
   validateDocumentReadinessUpdate,
 } from '../services/gigWorkerJourneyService';
 import {
@@ -34,7 +38,7 @@ import {
 import { LanguageContext } from '../context/LanguageContext';
 import './GigWorkerJourneyPage.css';
 
-const TAB_IDS = ['frameworks', 'stages_evidence', 'readiness_timeline', 'summary_glossary'];
+const TAB_IDS = ['frameworks', 'stages_evidence', 'readiness_timeline', 'summary_glossary', 'source_review'];
 
 function browserStorage() {
   try {
@@ -178,12 +182,18 @@ export default function GigWorkerJourneyPage({
   const [selectedArrangement, setSelectedArrangement] = useState(
     () => savedWorkspace?.selectedArrangement || initialArrangement
   );
+  const [selectedDistrict, setSelectedDistrict] = useState(
+    () => savedWorkspace?.selectedDistrict || ''
+  );
   const [evidenceStates, setEvidenceStates] = useState(
     () => savedWorkspace?.evidenceStates || {}
   );
   const [docStates, setDocStates] = useState(() => savedWorkspace?.docStates || {});
   const [timelineEntries, setTimelineEntries] = useState(
     () => savedWorkspace?.timelineEntries || []
+  );
+  const [sourceCorrectionDrafts, setSourceCorrectionDrafts] = useState(
+    () => savedWorkspace?.sourceCorrectionDrafts || []
   );
 
   const [activeTab, setActiveTab] = useState('frameworks');
@@ -202,6 +212,10 @@ export default function GigWorkerJourneyPage({
   const [tlPortal, setTlPortal] = useState('');
   const [tlMaskedRef, setTlMaskedRef] = useState('');
   const [tlRemarks, setTlRemarks] = useState('');
+  const [reviewSchemeId, setReviewSchemeId] = useState('central_eshram_nduw');
+  const [reviewIssueType, setReviewIssueType] = useState(SOURCE_REVIEW_ISSUE_TYPES.STALE_SOURCE);
+  const [reviewSourceUrl, setReviewSourceUrl] = useState('');
+  const [reviewNote, setReviewNote] = useState('');
 
   const tabRefs = useRef({});
 
@@ -223,11 +237,12 @@ export default function GigWorkerJourneyPage({
     () =>
       buildStateJourneyView({
         state: selectedState,
+        district: selectedDistrict,
         arrangement: selectedArrangement,
         referenceDate,
         schemes: customSchemes,
       }),
-    [selectedState, selectedArrangement, referenceDate, customSchemes]
+    [selectedState, selectedDistrict, selectedArrangement, referenceDate, customSchemes]
   );
 
   const evidenceChecklist = useMemo(
@@ -254,13 +269,14 @@ export default function GigWorkerJourneyPage({
     () =>
       buildPrintableJourneySummary({
         state: selectedState,
+        district: selectedDistrict,
         arrangement: selectedArrangement,
         docStates,
         evidenceStates,
         timelineEntries,
         referenceDate,
       }),
-    [selectedState, selectedArrangement, docStates, evidenceStates, timelineEntries, referenceDate]
+    [selectedState, selectedDistrict, selectedArrangement, docStates, evidenceStates, timelineEntries, referenceDate]
   );
 
   const filteredGlossary = useMemo(() => {
@@ -277,20 +293,24 @@ export default function GigWorkerJourneyPage({
       if (!consentGranted) return { saved: true };
       const payload = {
         selectedState: nextPartial.selectedState ?? selectedState,
+        selectedDistrict: nextPartial.selectedDistrict ?? selectedDistrict,
         selectedArrangement: nextPartial.selectedArrangement ?? selectedArrangement,
         evidenceStates: nextPartial.evidenceStates ?? evidenceStates,
         docStates: nextPartial.docStates ?? docStates,
         timelineEntries: nextPartial.timelineEntries ?? timelineEntries,
+        sourceCorrectionDrafts: nextPartial.sourceCorrectionDrafts ?? sourceCorrectionDrafts,
       };
       return saveGigJourneyWorkspaceState(payload, { storage });
     },
     [
       consentGranted,
       selectedState,
+      selectedDistrict,
       selectedArrangement,
       evidenceStates,
       docStates,
       timelineEntries,
+      sourceCorrectionDrafts,
       storage,
     ]
   );
@@ -304,10 +324,12 @@ export default function GigWorkerJourneyPage({
         saveGigJourneyWorkspaceState(
           {
             selectedState,
+            selectedDistrict,
             selectedArrangement,
             evidenceStates,
             docStates,
             timelineEntries,
+            sourceCorrectionDrafts,
           },
           { storage }
         );
@@ -319,14 +341,31 @@ export default function GigWorkerJourneyPage({
       setEvidenceStates({});
       setDocStates({});
       setTimelineEntries([]);
+      setSourceCorrectionDrafts([]);
       setDocNoteDrafts({});
+      setSelectedDistrict('');
+      setReviewSourceUrl('');
+      setReviewNote('');
       setStatusMessage('Consent withdrawn and all local-only drafts purged from this browser.');
     }
   };
 
   const handleStateChange = (nextState) => {
     setSelectedState(nextState);
+    setReviewSchemeId('central_eshram_nduw');
     persistIfConsented({ selectedState: nextState });
+  };
+
+  const handleDistrictChange = (nextDistrict) => {
+    const normalizedDistrict = nextDistrict.slice(0, 80);
+    const safeDistrict = validateNoCredentialsOrSensitivePII({ district: normalizedDistrict });
+    if (!safeDistrict.safe) {
+      setErrorMessage('Use this field for a district name only. Do not enter personal, contact, or identity details.');
+      return;
+    }
+    setErrorMessage('');
+    setSelectedDistrict(normalizedDistrict);
+    persistIfConsented({ selectedDistrict: normalizedDistrict });
   };
 
   const handleArrangementChange = (nextArrangement) => {
@@ -411,6 +450,47 @@ export default function GigWorkerJourneyPage({
     setStatusMessage('Timeline entry removed.');
   };
 
+  const handleAddSourceCorrectionDraft = (event) => {
+    event.preventDefault();
+    setErrorMessage('');
+    const created = createSourceCorrectionDraft(
+      {
+        schemeId: reviewSchemeId,
+        state: selectedState,
+        district: selectedDistrict,
+        issueType: reviewIssueType,
+        sourceUrl: reviewSourceUrl,
+        note: reviewNote,
+      },
+      sourceCorrectionDrafts
+    );
+    if (!created.ok) {
+      setErrorMessage(created.error);
+      return;
+    }
+    if (created.duplicate) {
+      setStatusMessage('An equivalent source review draft is already on this device.');
+      return;
+    }
+    const nextDrafts = [...sourceCorrectionDrafts, created.entry];
+    const saveRes = persistIfConsented({ sourceCorrectionDrafts: nextDrafts });
+    if (!saveRes.saved) {
+      setErrorMessage(`Could not save source review draft: ${saveRes.reason}`);
+      return;
+    }
+    setSourceCorrectionDrafts(nextDrafts);
+    setReviewSourceUrl('');
+    setReviewNote('');
+    setStatusMessage('Source review draft added locally. It has not been submitted.');
+  };
+
+  const handleDeleteSourceCorrectionDraft = (draftId) => {
+    const nextDrafts = sourceCorrectionDrafts.filter((draft) => draft.id !== draftId);
+    setSourceCorrectionDrafts(nextDrafts);
+    persistIfConsented({ sourceCorrectionDrafts: nextDrafts });
+    setStatusMessage('Source review draft removed from this workspace.');
+  };
+
   const handleTabKeyDown = (event, idx) => {
     let nextIdx = null;
     if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TAB_IDS.length;
@@ -429,7 +509,9 @@ export default function GigWorkerJourneyPage({
     stages_evidence: copy.tabStagesEvidence,
     readiness_timeline: copy.tabReadinessTimeline,
     summary_glossary: copy.tabSummaryGlossary,
+    source_review: copy.tabSourceReview,
   };
+  const sourceReviewOptions = [...journeyView.centralSchemes, ...journeyView.stateSchemes];
 
   return (
     <section
@@ -528,6 +610,20 @@ export default function GigWorkerJourneyPage({
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="gwj-field">
+            <label htmlFor="gwj-district-input">{copy.districtLabel}</label>
+            <input
+              id="gwj-district-input"
+              type="text"
+              value={selectedDistrict}
+              maxLength={80}
+              aria-describedby="gwj-district-hint"
+              placeholder={copy.districtPlaceholder}
+              onChange={(e) => handleDistrictChange(e.target.value)}
+            />
+            <small id="gwj-district-hint">{copy.districtHint}</small>
           </div>
 
           <fieldset className="gwj-arrangement-fieldset">
@@ -1056,6 +1152,7 @@ export default function GigWorkerJourneyPage({
               <div className="gwj-card">
                 <p>
                   <strong>State:</strong> {printableSummary.state} |{' '}
+                  <strong>District context:</strong> {printableSummary.district || 'Not provided'} |{' '}
                   <strong>Arrangement:</strong> {printableSummary.arrangementLabel} |{' '}
                   <strong>Coverage Status:</strong> {printableSummary.stateCoverageGap.status}
                 </p>
@@ -1100,6 +1197,125 @@ export default function GigWorkerJourneyPage({
                   </div>
                 ))}
               </dl>
+            </section>
+          </div>
+        )}
+
+        {activeTab === 'source_review' && (
+          <div
+            id="gwj-panel-source_review"
+            role="tabpanel"
+            aria-labelledby="gwj-tab-source_review"
+            className="gwj-panel"
+          >
+            <section aria-labelledby="gwj-source-review-heading" data-testid="source-review-workspace">
+              <h2 id="gwj-source-review-heading">{copy.sourceReviewTitle}</h2>
+              <p>{copy.sourceReviewIntro}</p>
+              <div className="gwj-alert gwj-alert--warning" role="note">
+                {copy.sourceReviewLocalOnly} The guide has no review submission integration; a draft is not evidence that anyone received or reviewed it.
+              </div>
+
+              <form className="gwj-timeline-form" onSubmit={handleAddSourceCorrectionDraft}>
+                <div className="gwj-form-grid">
+                  <label>
+                    {copy.sourceReviewScheme}
+                    <select
+                      value={reviewSchemeId}
+                      onChange={(e) => setReviewSchemeId(e.target.value)}
+                      aria-label={copy.sourceReviewScheme}
+                    >
+                      {sourceReviewOptions.map((scheme) => (
+                        <option key={scheme.id} value={scheme.id}>
+                          {scheme.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {copy.sourceReviewType}
+                    <select
+                      value={reviewIssueType}
+                      onChange={(e) => setReviewIssueType(e.target.value)}
+                      aria-label={copy.sourceReviewType}
+                    >
+                      {Object.values(SOURCE_REVIEW_ISSUE_TYPES).map((issueType) => (
+                        <option key={issueType} value={issueType}>
+                          {copy.sourceReviewIssueLabels[issueType]}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {copy.sourceReviewUrl}
+                    <input
+                      type="url"
+                      value={reviewSourceUrl}
+                      onChange={(e) => setReviewSourceUrl(e.target.value)}
+                      aria-label={copy.sourceReviewUrl}
+                    />
+                  </label>
+                </div>
+                <label className="gwj-full-width">
+                  {copy.sourceReviewNote}
+                  <textarea
+                    value={reviewNote}
+                    maxLength={600}
+                    onChange={(e) => setReviewNote(e.target.value)}
+                    aria-label={copy.sourceReviewNote}
+                    rows={3}
+                  />
+                </label>
+                <div className="gwj-btn-row">
+                  <button type="submit" className="gwj-btn">
+                    {copy.sourceReviewSave}
+                  </button>
+                  <button
+                    type="button"
+                    className="gwj-btn gwj-btn--sm"
+                    onClick={() =>
+                      triggerDownload(
+                        'gig-worker-source-review-drafts.json',
+                        exportSourceCorrectionDraftsJson(sourceCorrectionDrafts),
+                        'application/json'
+                      )
+                    }
+                  >
+                    {copy.sourceReviewExport}
+                  </button>
+                </div>
+              </form>
+
+              <ul className="gwj-timeline-list" data-testid="source-review-queue">
+                {sourceCorrectionDrafts.length === 0 ? (
+                  <li className="gwj-empty">{copy.sourceReviewEmpty}</li>
+                ) : sourceCorrectionDrafts.map((draft) => (
+                  <li key={draft.id} className="gwj-timeline-item">
+                    <div className="gwj-timeline-header">
+                      <strong>{copy.sourceReviewIssueLabels[draft.issueType] || draft.issueType}</strong>
+                      <span className="gwj-badge gwj-badge--caution">{copy.sourceReviewNotSubmitted}</span>
+                    </div>
+                    <p>
+                      {draft.state}{draft.district ? ` / ${draft.district}` : ''} ·{' '}
+                      {sourceReviewOptions.find((scheme) => scheme.id === draft.schemeId)?.title || draft.schemeId}
+                    </p>
+                    {draft.sourceUrl && (
+                      <p>
+                        <a href={draft.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          {draft.sourceUrl}
+                        </a>
+                      </p>
+                    )}
+                    {draft.note && <p>{draft.note}</p>}
+                    <button
+                      type="button"
+                      className="gwj-btn gwj-btn--sm gwj-btn--danger"
+                      onClick={() => handleDeleteSourceCorrectionDraft(draft.id)}
+                    >
+                      {copy.sourceReviewRemove}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </section>
           </div>
         )}

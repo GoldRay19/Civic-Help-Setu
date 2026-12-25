@@ -11,7 +11,7 @@ function Citation({ source }) {
   return (
     <p className="vet-source">
       <a href={source.url} target="_blank" rel="noopener noreferrer">{source.authority} ↗</a>
-      {' · '}Checked <time>{source.checked}</time>
+      {' · '}Checked <time dateTime={source.checked}>{source.checked}</time>
       {source.accessUnconfirmed && <strong> · Link unavailable during last direct check. Confirm service details before travel.</strong>}
       {needsReview(source) && <strong> · Review overdue. Check the original before relying on this information.</strong>}
     </p>
@@ -34,6 +34,11 @@ function Report({ area, offline }) {
   const [kind, setKind] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    setPlace(area);
+  }, [area]);
+
   async function submit(event) {
     event.preventDefault();
     if (offline || busy) return;
@@ -122,7 +127,7 @@ export default function VeterinaryGuide() {
         <p role="status">{matches.length ? matches.length + ' listings' : 'No matching listing. Check the local animal husbandry office or broaden the filters.'}</p>
         <div className="vet-grid">
           {matches.map(item => (
-            <article key={item.name}>
+            <article key={`${item.place}-${item.name}`}>
               <strong>{places[item.place] || 'Kerala · statewide'} · {item.type}</strong>
               <h3>{item.name}</h3>
               <p>{item.scope}</p>
@@ -147,8 +152,8 @@ export default function VeterinaryGuide() {
         <p role="status">{localNotices.length ? 'Matching references · ' + localNotices.length : 'No matching reference. Change the service area or notice source.'}</p>
         <div className="vet-grid">
           {localNotices.map(item => (
-            <article key={item.title}>
-              <strong>{item.status} · <time>{item.date}</time></strong>
+            <article key={`${item.date}-${item.title}`}>
+              <strong>{item.status} · <time dateTime={item.date}>{item.date}</time></strong>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
               <Citation source={item.source} />
@@ -165,7 +170,7 @@ export default function VeterinaryGuide() {
         </form>
         <Citation source={vaccineSource} />
       </section>
-      <Report area={area} offline={offline} key={area} />
+      <Report area={area} offline={offline} />
     </div>
   );
 }

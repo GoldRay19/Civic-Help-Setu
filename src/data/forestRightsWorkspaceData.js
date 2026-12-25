@@ -23,6 +23,26 @@ export { INDIAN_STATES_AND_UTS, JURISDICTION_LEVEL_LABELS };
 
 export const SCHEMA_VERSION = 1;
 
+/**
+ * Schema version for source records. Increment when the source metadata
+ * structure changes in a way that requires data migration.
+ */
+export const SOURCE_SCHEMA_VERSION = 1;
+
+/**
+ * Freshness thresholds (in days) for source verification.
+ * Sources not verified within this many days are considered STALE.
+ * Sources verified beyond this threshold show a stale warning.
+ */
+export const SOURCE_FRESHNESS_THRESHOLDS = Object.freeze({
+  /** Sources verified within the last 30 days are fresh. */
+  FRESH: 30,
+  /** Sources verified within 30-90 days are acceptable but show a warning. */
+  ACCEPTABLE: 90,
+  /** Sources older than 90 days are stale. */
+  STALE: 90,
+});
+
 export const EDUCATIONAL_DISCLAIMER_NOTICE =
   'Educational Preparation Workspace Only: This tool explains Forest Rights Act (FRA, 2006) procedures and supports local draft preparation. It is NOT an official Ministry of Tribal Affairs (MoTA), State Nodal Department, Gram Sabha, SDLC, or DLC portal, does NOT submit official claims, and does NOT determine statutory eligibility.';
 
@@ -73,8 +93,12 @@ export const FRA_VERIFIED_REFERENCES = Object.freeze([
     authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
     sectionRef: 'Sections 3, 4, 5 & 6',
     sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    jurisdiction: 'national',
+    publicationDate: '2006-12-18',
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    verificationSchemaVersion: SOURCE_SCHEMA_VERSION,
+    staleWarning: null,
     summary: 'Primary statute defining forest rights, Gram Sabha authority, and three-tier verification committees (Gram Sabha, SDLC, DLC).',
   },
   {
@@ -83,8 +107,12 @@ export const FRA_VERIFIED_REFERENCES = Object.freeze([
     authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
     sectionRef: 'Rules 3, 4, 6, 8, 11, 12, 12A, 12B & 13',
     sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    jurisdiction: 'national',
+    publicationDate: '2007-01-01',
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    verificationSchemaVersion: SOURCE_SCHEMA_VERSION,
+    staleWarning: null,
     summary: 'Prescribes FRC constitution, claim forms (A, B, C), Rule 13 evidence categories, field verification notice, and SDLC/DLC appeal timelines.',
   },
   {
@@ -93,8 +121,12 @@ export const FRA_VERIFIED_REFERENCES = Object.freeze([
     authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
     sectionRef: 'Circulars & Operational Guidance',
     sourceUrl: 'https://tribal.nic.in/',
+    jurisdiction: 'national',
+    publicationDate: '2024-01-01',
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    verificationSchemaVersion: SOURCE_SCHEMA_VERSION,
+    staleWarning: null,
     summary: 'Clarifies non-rejection without reasoned remand, CFR management committee powers under Section 5, and prohibition on unilateral eviction during claim pendency.',
   },
   {
@@ -103,8 +135,12 @@ export const FRA_VERIFIED_REFERENCES = Object.freeze([
     authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
     sectionRef: 'Section 3(1)(i), Section 5 & Rule 4(1)(e)',
     sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    jurisdiction: 'national',
+    publicationDate: '2020-06-01',
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    verificationSchemaVersion: SOURCE_SCHEMA_VERSION,
+    staleWarning: null,
     summary: 'Explains community-led customary boundary mapping, CFRMC constitution, and protection of sensitive community resource maps.',
   },
 ]);

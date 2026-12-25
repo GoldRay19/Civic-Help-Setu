@@ -1,0 +1,15 @@
+.address-sheet { line-height: 1.65; overflow-wrap: anywhere; }
+.address-sheet .sheet-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: 1rem; }
+.address-sheet :is(fieldset,article) { padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; min-width: 0; }
+.address-sheet :is(label,p,h2,h3) { display: block; margin-block: .7rem; }
+.address-sheet :is(select,textarea,input:not([type=checkbox])) { display: block; width: 100%; min-width: 0; padding: .55rem; border: 1px solid currentColor; font: inherit; background: var(--bg-surface); color: var(--text-primary); }
+.address-sheet a { text-decoration: underline; }
+.address-sheet .btn { max-width: 100%; white-space: normal; margin-block: .5rem; }
+.address-sheet :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.address-sheet .sheet-proposal { white-space: pre-wrap; }
+@media print {
+  body:has(.address-sheet) > :not(:has(.address-sheet)),
+  body:has(.address-sheet) *:has(.address-sheet) > :not(.address-sheet):not(:has(.address-sheet)),
+  .address-sheet .sheet-private { display: none !important; }
+  .address-sheet a::after { content: " (" attr(href) ")"; }
+}

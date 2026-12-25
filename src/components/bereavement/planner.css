@@ -1,0 +1,27 @@
+.bereavement { margin: auto; max-width: 48rem; padding: 1rem; overflow-wrap: anywhere; }
+.bereavement fieldset { min-width: 0; border: 1px solid currentColor; padding: 1rem; }
+.bereavement :is(label, select, input:not([type=checkbox])) { display: block; margin-block: .6rem; }
+.bereavement :is(select, input:not([type=checkbox])) { font: inherit; width: 100%; padding: .5rem; box-sizing: border-box; }
+.bereavement button { margin: .5rem .5rem .5rem 0; padding: .65rem; white-space: normal; }
+.bereavement a { color: inherit; text-decoration: underline; }
+.bereavement :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.bereavement :is(h2, h3) { margin-block: 1rem; }
+.bp { line-height: 1.65; }
+.bp :is(section, article) { margin-block: 1.4rem; }
+.bp :is(fieldset, .bp-step) { padding: 1rem; border: 1px solid currentColor; border-radius: .7rem; min-width: 0; margin-block: .75rem; }
+.bp label { display: block; margin-block: .7rem; font-weight: 600; }
+.bp :is(select, textarea, input:not([type=checkbox])) { display: block; width: 100%; font: inherit; padding: .6rem; background: var(--bg-surface); color: var(--text-primary); border: 1px solid currentColor; border-radius: .5rem; box-sizing: border-box; }
+.bp input[type=checkbox] { width: 1.2em; height: 1.2em; }
+.bp .btn { max-width: 100%; white-space: normal; }
+.bp-step { margin-block: .75rem; }
+.bp a { text-decoration: underline; }
+@media print {
+  body:has(.bereavement) :is(.paper-hide, *:not(:has(.bereavement), .bereavement, .bereavement *)) { display: none !important; }
+  .bereavement article * { color: black !important; background: white !important; }
+  .bereavement article a::after { content: " (" attr(href) ")"; font-size: 9pt; }
+  .bereavement article section > div { break-inside: avoid; }
+  body:has(.bp) :is(*:has(.bp), body) > :not(.bp):not(:has(.bp)), body:has(.bp) > :not(:has(.bp)), .bp :is(.bp-private, button, [hidden]) { display: none !important; }
+  .bp, .bp * { background: white !important; color: black !important; }
+  .bp a::after { content: " (" attr(href) ")"; }
+  .bp-step { break-inside: avoid; }
+}

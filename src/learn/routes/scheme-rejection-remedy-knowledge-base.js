@@ -1,0 +1,1 @@
+export default [{path:'scheme-rejection-remedy-knowledge-base',title:'Scheme application rejection reason and remedy guide',summary:'Classify an official notice and prepare a safe enquiry about the correct correction or review route.',load:()=>import('../../features/5448-scheme-rejection-remedy/Workspace.jsx')}];

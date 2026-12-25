@@ -1,5 +1,5 @@
 /**
- * Building and Other Construction Workers (BOCW) Welfare Board Benefit Reconciliation Service (#3781)
+ * Building and Other Construction Workers (BOCW) Welfare Board Benefit Reconciliation Service (#3781, extended for #3801)
  *
  * Implements:
  * - State-aware mapping of BOCW registration, renewal, and contribution rules
@@ -24,6 +24,7 @@ import {
   NO_GUARANTEE_NOTICE,
   NO_SENSITIVE_UPLOAD_NOTICE,
   SCHEMA_VERSION,
+  SOURCE_CORRECTION_TYPES,
   STALE_VERIFICATION_DAYS,
   STATE_BOARD_PROFILES,
   VERIFICATION_STATUS,
@@ -32,7 +33,7 @@ import {
 
 export { SCHEMA_VERSION };
 
-const DEFAULT_REFERENCE_DATE = '2026-12-19';
+const DEFAULT_REFERENCE_DATE = new Date().toISOString().slice(0, 10);
 const EXPIRING_SOON_DAYS = 30;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -79,6 +80,16 @@ export function safeHttpUrl(rawUrl) {
   } catch {
     return null;
   }
+}
+
+export function getSourceFreshnessStatus(lastVerifiedAt, referenceDate = DEFAULT_REFERENCE_DATE) {
+  const reference = parseIsoDateUtc(referenceDate) || parseIsoDateUtc(DEFAULT_REFERENCE_DATE);
+  const verified = parseIsoDateUtc(lastVerifiedAt);
+  if (!verified) return { status: 'UNKNOWN', ageDays: null, needsHumanReview: true };
+  const ageDays = diffDaysUtc(reference, verified);
+  if (ageDays < 0) return { status: 'FUTURE_DATED', ageDays, needsHumanReview: true };
+  if (ageDays > STALE_VERIFICATION_DAYS) return { status: 'STALE', ageDays, needsHumanReview: true };
+  return { status: 'CURRENT', ageDays, needsHumanReview: false };
 }
 
 function collectStringsAndKeys(value, outStrings, outKeys, depth = 0) {
@@ -137,7 +148,8 @@ function parseIsoDateUtc(dateStr) {
   const trimmed = dateStr.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
   const parsed = new Date(`${trimmed}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed) return null;
+  return parsed;
 }
 
 function formatIsoDateUtc(date) {
@@ -170,7 +182,7 @@ function diffMonthsUtc(laterDate, earlierDate) {
   return Math.max(0, years * 12 + months + dayAdjust);
 }
 
-export function getStateBoardProfile(state) {
+export function getStateBoardProfile(state, referenceDate = DEFAULT_REFERENCE_DATE) {
   const profile = state ? STATE_BOARD_PROFILES[state] : null;
   if (!profile) {
     return {
@@ -182,6 +194,7 @@ export function getStateBoardProfile(state) {
       effectiveDate: null,
       lastVerifiedAt: null,
       verificationStatus: VERIFICATION_STATUS.UNVERIFIED,
+      sourceFreshness: { status: 'UNKNOWN', ageDays: null, needsHumanReview: true },
       registration: {
         minAgeYears: 18,
         maxAgeYears: 60,
@@ -207,25 +220,98 @@ export function getStateBoardProfile(state) {
     };
   }
 
+  const registrationFreshness = getSourceFreshnessStatus(
+    profile.registration.lastVerifiedAt || profile.lastVerifiedAt,
+    referenceDate
+  );
+  const renewalFreshness = getSourceFreshnessStatus(
+    profile.renewalAndContribution.lastVerifiedAt || profile.lastVerifiedAt,
+    referenceDate
+  );
+  const rootFreshness = getSourceFreshnessStatus(profile.lastVerifiedAt, referenceDate);
+
   return {
     ...profile,
     isMappedState: true,
     safeSourceUrl: safeHttpUrl(profile.sourceUrl),
+    registration: {
+      ...profile.registration,
+      issuingAuthority: profile.boardName,
+      sourceUrl: profile.registration.sourceUrl || profile.sourceUrl,
+      effectiveDate: profile.registration.effectiveDate || profile.effectiveDate,
+      lastVerifiedAt: profile.registration.lastVerifiedAt || profile.lastVerifiedAt,
+      verificationStatus: profile.registration.verificationStatus || profile.verificationStatus,
+    },
+    renewalAndContribution: {
+      ...profile.renewalAndContribution,
+      issuingAuthority: profile.renewalAndContribution.issuingAuthority || profile.boardName,
+      sourceUrl: profile.renewalAndContribution.sourceUrl || profile.sourceUrl,
+      effectiveDate: profile.renewalAndContribution.effectiveDate || profile.effectiveDate,
+      lastVerifiedAt: profile.renewalAndContribution.lastVerifiedAt || profile.lastVerifiedAt,
+      verificationStatus:
+        profile.renewalAndContribution.verificationStatus || profile.verificationStatus,
+    },
+    sourceFreshness: [registrationFreshness, renewalFreshness, rootFreshness].find(
+      (freshness) => freshness.needsHumanReview
+    ) || rootFreshness,
+    registrationSourceFreshness: registrationFreshness,
+    renewalSourceFreshness: renewalFreshness,
+  };
+}
+
+/**
+ * Keep central, state-board, and district context separate. A user-entered district is
+ * retained only as context because this fixture does not verify district-specific routes.
+ */
+export function getBocwJurisdictionScope(state, district = '', referenceDate = DEFAULT_REFERENCE_DATE) {
+  const board = getStateBoardProfile(state, referenceDate);
+  const cleanDistrict = String(district || '').trim();
+  return {
+    country: 'India',
+    state: state || null,
+    district: cleanDistrict || null,
+    centralFramework: {
+      authority: 'Ministry of Labour & Employment',
+      sourceUrl: 'https://apps.labour.gov.in/bocw/',
+      scope: 'Central framework reference; state benefits and local steps remain separate.',
+    },
+    stateBoard: board.isMappedState
+      ? {
+          authority: board.boardName,
+          sourceUrl: board.sourceUrl,
+          effectiveDate: board.effectiveDate,
+          lastVerifiedAt: board.lastVerifiedAt,
+          verificationStatus: board.verificationStatus,
+          scope: 'State board registration, renewal, and benefit information.',
+        }
+      : null,
+    districtOffice: {
+      district: cleanDistrict || null,
+      status: 'NEEDS_OFFICIAL_CONFIRMATION',
+      authorityHint: board.isMappedState ? board.appellateHierarchy.firstOfficer : null,
+      note: cleanDistrict
+        ? 'District is user-provided context. Confirm the responsible local office with the state board; no district-specific route is verified here.'
+        : 'No district was provided. Confirm the responsible local office with the state board.',
+    },
   };
 }
 
 export function evaluateBenefitRuleRecord(rule, referenceDate = DEFAULT_REFERENCE_DATE) {
-  const refDate = parseIsoDateUtc(referenceDate) || parseIsoDateUtc(DEFAULT_REFERENCE_DATE);
   const verifiedDate = parseIsoDateUtc(rule?.lastVerifiedAt);
   const effectiveDate = parseIsoDateUtc(rule?.effectiveDate);
-  const verificationAgeDays = verifiedDate ? diffDaysUtc(refDate, verifiedDate) : null;
-  const isStaleVerification =
-    verificationAgeDays !== null && verificationAgeDays > STALE_VERIFICATION_DAYS;
+  const freshness = getSourceFreshnessStatus(rule?.lastVerifiedAt, referenceDate);
+  const verificationAgeDays = freshness.ageDays;
+  const isStaleVerification = freshness.status === 'STALE';
+  const isFutureDatedVerification = freshness.status === 'FUTURE_DATED';
+  const isVerificationUnknown = freshness.status === 'UNKNOWN';
+  const freshnessStatus = freshness.status;
 
   const hasValidMetadata = Boolean(
     rule?.state &&
       safeHttpUrl(rule?.sourceUrl) &&
       effectiveDate &&
+      verifiedDate &&
+      !isFutureDatedVerification &&
       rule?.verificationStatus
   );
 
@@ -244,6 +330,9 @@ export function evaluateBenefitRuleRecord(rule, referenceDate = DEFAULT_REFERENC
     hasRequiredRuleMetadata: hasValidMetadata,
     verificationAgeDays,
     isStaleVerification,
+    isFutureDatedVerification,
+    isVerificationUnknown,
+    freshnessStatus,
     isSuperseded,
     isOverlapping,
     isConflicting,
@@ -267,10 +356,23 @@ export function listBenefitRules({
     if (category && category !== 'ALL' && rule.category !== category) return false;
     if (!includeSuperseded && rule.circularStatus === CIRCULAR_STATUS.SUPERSEDED) return false;
     return true;
-  }).map((rule) => evaluateBenefitRuleRecord(rule, referenceDate));
+  }).map((rule) => {
+    const evaluated = evaluateBenefitRuleRecord(rule, referenceDate);
+    const board = getStateBoardProfile(rule.state, referenceDate);
+    return {
+      ...evaluated,
+      issuingAuthority: board.isMappedState ? board.boardName : 'Unverified state board authority',
+      jurisdictionScope: {
+        country: 'India',
+        level: 'state',
+        state: rule.state,
+        district: null,
+      },
+    };
+  });
 }
 
-export function detectCircularAlerts({ state = null, category = null } = {}) {
+export function detectCircularAlerts({ state = null, category = null, referenceDate = DEFAULT_REFERENCE_DATE } = {}) {
   const centralOrStateCirculars = CIRCULAR_RECORDS.filter((circ) => {
     const isAllState = String(circ.state).startsWith('All States');
     if (!state) return true;
@@ -278,6 +380,7 @@ export function detectCircularAlerts({ state = null, category = null } = {}) {
   }).map((circ) => ({
     ...circ,
     safeSourceUrl: safeHttpUrl(circ.sourceUrl),
+    ...getSourceFreshnessStatus(circ.lastVerifiedAt, referenceDate),
     alertKind: 'CIRCULAR_RECORD',
   }));
 
@@ -299,6 +402,7 @@ export function detectCircularAlerts({ state = null, category = null } = {}) {
     effectiveDate: rule.effectiveDate,
     lastVerifiedAt: rule.lastVerifiedAt,
     verificationStatus: rule.verificationStatus,
+    ...getSourceFreshnessStatus(rule.lastVerifiedAt, referenceDate),
     sourceUrl: rule.sourceUrl,
     safeSourceUrl: safeHttpUrl(rule.sourceUrl),
     supersededBy: rule.supersededBy || null,
@@ -549,13 +653,16 @@ export function reconcileWorkerRegistrationAndBenefits(
   }
 
   const state = workerInput.state || 'Uttar Pradesh';
+  const district = String(workerInput.district || '').trim();
+  if (district.length > 80) throw new Error('District context must be 80 characters or fewer.');
   const targetCategory = workerInput.targetBenefitCategory || 'ALL';
   const workerAge =
     workerInput.workerAge === '' || workerInput.workerAge === null || workerInput.workerAge === undefined
       ? null
       : Number(workerInput.workerAge);
 
-  const board = getStateBoardProfile(state);
+  const board = getStateBoardProfile(state, referenceDate);
+  const jurisdictionScope = getBocwJurisdictionScope(state, district, referenceDate);
   const dateEvaluation = evaluateRegistrationDates({
     state,
     registrationDate: workerInput.registrationDate,
@@ -573,6 +680,7 @@ export function reconcileWorkerRegistrationAndBenefits(
   const circularAlerts = detectCircularAlerts({
     state: board.isMappedState ? state : null,
     category: targetCategory,
+    referenceDate,
   });
 
   const rules = listBenefitRules({
@@ -603,6 +711,12 @@ export function reconcileWorkerRegistrationAndBenefits(
       cautions.push(
         `STALE_VERIFICATION: Source last checked ${rule.verificationAgeDays} days ago—confirm current scheme schedule on official portal.`
       );
+    }
+    if (rule.isVerificationUnknown) {
+      cautions.push('SOURCE_VERIFICATION_UNKNOWN: Verification date is missing or invalid; human review is required.');
+    }
+    if (rule.isFutureDatedVerification) {
+      cautions.push('SOURCE_VERIFICATION_FUTURE_DATED: Verification date is in the future; human review is required.');
     }
     if (rule.isOverlapping && rule.overlapNote) {
       cautions.push(`OVERLAPPING_SCHEME: ${rule.overlapNote}`);
@@ -661,8 +775,11 @@ export function reconcileWorkerRegistrationAndBenefits(
       state: rule.state,
       category: rule.category,
       title: rule.title,
+      issuingAuthority: rule.issuingAuthority,
+      jurisdictionScope: rule.jurisdictionScope,
       circularStatus: rule.circularStatus,
       verificationStatus: rule.verificationStatus,
+      freshnessStatus: rule.freshnessStatus,
       effectiveDate: rule.effectiveDate,
       lastVerifiedAt: rule.lastVerifiedAt,
       sourceUrl: rule.sourceUrl,
@@ -716,6 +833,8 @@ export function reconcileWorkerRegistrationAndBenefits(
     schemaVersion: SCHEMA_VERSION,
     evaluatedAt: referenceDate,
     state,
+    district: district || null,
+    jurisdictionScope,
     board,
     workerSummary: {
       workerAge,
@@ -802,6 +921,106 @@ export class BocwEvidenceLogStore {
   }
 }
 
+/**
+ * Private, local-only source correction worklist. Entries are drafts until users export
+ * and share them; this class never submits a report or changes an official rule.
+ */
+export class BocwSourceCorrectionQueue {
+  constructor(initialReports = []) {
+    this.reports = [];
+    if (!Array.isArray(initialReports)) return;
+    for (const report of initialReports) {
+      try {
+        this.addReport(report);
+      } catch {
+        // Ignore malformed persisted drafts instead of preventing the workspace from opening.
+      }
+    }
+  }
+
+  addReport(input = {}) {
+    if (!input || typeof input !== 'object') {
+      throw new Error('Source review note must be an object.');
+    }
+    const piiCheck = validateNoCredentialsOrSensitivePII(input);
+    if (!piiCheck.safe) {
+      throw new Error(`Source review note contains prohibited sensitive data (${piiCheck.violations.join(', ')}).`);
+    }
+    const state = String(input.state || '').trim();
+    const ruleId = String(input.ruleId || '').trim();
+    const issueType = String(input.issueType || '').trim();
+    const notes = String(input.notes || '').trim();
+    const sourceUrl = String(input.sourceUrl || '').trim();
+    const district = String(input.district || '').trim();
+
+    if (!state || state.length > 80) throw new Error('A valid state or Union Territory is required.');
+    if (
+      !ruleId ||
+      ruleId.length > 120 ||
+      (ruleId !== 'board-profile' && !BOCW_BENEFIT_RULES.some((rule) => rule.id === ruleId))
+    ) {
+      throw new Error('Select a benefit or board source record.');
+    }
+    const selectedRule = BOCW_BENEFIT_RULES.find((rule) => rule.id === ruleId);
+    if (selectedRule && selectedRule.state !== state) {
+      throw new Error('The selected benefit record does not belong to the selected state.');
+    }
+    if (!SOURCE_CORRECTION_TYPES.includes(issueType)) throw new Error('Select a valid source issue type.');
+    if (notes.length < 8 || notes.length > 600) {
+      throw new Error('Review notes must be between 8 and 600 characters.');
+    }
+    if (district.length > 80) throw new Error('District context must be 80 characters or fewer.');
+    if (sourceUrl && !safeHttpUrl(sourceUrl)) throw new Error('Additional source must be a valid HTTP or HTTPS URL.');
+
+    const duplicate = this.reports.find(
+      (report) =>
+        report.state === state &&
+        report.district === (district || null) &&
+        report.ruleId === ruleId &&
+        report.issueType === issueType &&
+        report.sourceUrl === (safeHttpUrl(sourceUrl) || '')
+    );
+    if (duplicate) throw new Error('A matching local source review note already exists.');
+
+    const report = {
+      id: input.id || `bocw-review-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      state,
+      district: district || null,
+      ruleId,
+      issueType,
+      sourceUrl: safeHttpUrl(sourceUrl) || '',
+      notes,
+      status: 'LOCAL_DRAFT_NOT_SUBMITTED',
+      createdAt: input.createdAt || new Date().toISOString(),
+    };
+    this.reports.push(report);
+    return report;
+  }
+
+  removeReport(reportId) {
+    const before = this.reports.length;
+    this.reports = this.reports.filter((report) => report.id !== reportId);
+    return this.reports.length !== before;
+  }
+
+  listReports() {
+    return [...this.reports].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+}
+
+export function exportSourceCorrectionDrafts(reports = []) {
+  return JSON.stringify(
+    {
+      schemaVersion: SCHEMA_VERSION,
+      exportType: 'PRIVATE_BOCW_SOURCE_REVIEW_DRAFTS',
+      submissionStatus: 'NOT_SUBMITTED',
+      reports: Array.isArray(reports) ? reports : [],
+    },
+    null,
+    2
+  );
+}
+
 export function buildPrintableChronology({
   reconciliation,
   evidenceLog = [],
@@ -874,6 +1093,8 @@ export function buildPrintableChronology({
   return {
     generatedAt: new Date().toISOString(),
     state: reconciliation?.state || 'UNKNOWN',
+    district: reconciliation?.district || null,
+    jurisdictionScope: reconciliation?.jurisdictionScope || null,
     boardName: reconciliation?.board?.boardName || 'UNKNOWN',
     overallStatus: reconciliation?.overallStatus || 'UNAVAILABLE',
     workHistoryStatus: reconciliation?.workHistoryEvaluation?.status || 'UNAVAILABLE',
@@ -893,7 +1114,10 @@ export function exportChronologyMarkdown(chronology) {
     `> **Privacy:** ${chronology.privacyNotice}`,
     '',
     `- **State / UT:** ${chronology.state}`,
+    `- **District context:** ${chronology.district || 'Not provided; district route not mapped'}`,
     `- **Board:** ${chronology.boardName}`,
+    `- **Central framework source:** ${chronology.jurisdictionScope?.centralFramework?.sourceUrl || 'Unavailable'}`,
+    `- **State board source:** ${chronology.jurisdictionScope?.stateBoard?.sourceUrl || 'Unavailable / unverified'}`,
     `- **Overall Reconciliation Status:** ${chronology.overallStatus}`,
     `- **90-Day Work-History Evidence Status:** ${chronology.workHistoryStatus}`,
     '',

@@ -184,6 +184,9 @@ export default function RoadworkNoticeboard({ fetchImpl } = {}) {
             See planned roadworks in your ward: dates, the roads affected, the diversion and who to contact.
             Check the official source before you travel.
           </p>
+          <a className="font-semibold underline" href="/learn/road-excavation-tracker">
+            Compare a road excavation permit and restoration evidence
+          </a>
           <p className="rwn-synthetic">Demonstration data. The notices listed here are synthetic.</p>
         </header>
 

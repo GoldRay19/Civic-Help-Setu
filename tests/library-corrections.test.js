@@ -3,7 +3,7 @@ import handler, {
   generateLibraryCorrectionSeal,
   validateLibraryCorrectionPayload,
   LIBRARY_CORRECTION_QUEUE,
-} from './library-corrections';
+} from '../api/_lib/handlers/library-corrections.js';
 
 describe('library-corrections API (#727)', () => {
   beforeEach(() => {

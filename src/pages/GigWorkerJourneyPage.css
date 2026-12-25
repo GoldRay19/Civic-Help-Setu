@@ -126,7 +126,7 @@
 
 .gwj-scope-bar {
   display: grid;
-  grid-template-columns: minmax(220px, 280px) 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   margin: 1rem 0;
   padding: 1rem;
@@ -147,7 +147,8 @@
   font-weight: 600;
 }
 
-.gwj-field select {
+.gwj-field select,
+.gwj-field input {
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--border-color, #94a3b8);
   border-radius: 6px;
@@ -421,6 +422,11 @@
   background: var(--surface-bg, #ffffff);
   color: inherit;
   font-weight: 400;
+}
+
+.gwj-full-width textarea {
+  min-height: 5rem;
+  resize: vertical;
 }
 
 .gwj-consent-box {

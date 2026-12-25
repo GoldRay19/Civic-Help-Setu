@@ -154,7 +154,7 @@ describe('GigWorkerJourneyPage integration (#3780)', () => {
     expect(host.querySelector('.gwj-page').classList.contains('gwj-page--low-bandwidth')).toBe(true);
     expect(host.querySelector('[data-testid="low-bandwidth-indicator"]')).not.toBeNull();
 
-    // Keyboard navigation from tab 1 -> tab 2 with ArrowRight, then End -> tab 4
+    // Keyboard navigation from tab 1 -> tab 2 with ArrowRight, then End -> final tab
     const firstTab = host.querySelector('#gwj-tab-frameworks');
     act(() => {
       firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
@@ -165,7 +165,7 @@ describe('GigWorkerJourneyPage integration (#3780)', () => {
     act(() => {
       secondTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     });
-    expect(host.querySelector('#gwj-tab-summary_glossary').getAttribute('aria-selected')).toBe('true');
+    expect(host.querySelector('#gwj-tab-source_review').getAttribute('aria-selected')).toBe('true');
   });
 
   it('supports local-only draft storage, document readiness PII blocking, manual timeline updates, and printable summary', () => {
@@ -222,6 +222,38 @@ describe('GigWorkerJourneyPage integration (#3780)', () => {
     );
     expect(host.querySelector('[data-testid="glossary-list"]').textContent).toContain(
       'Aggregator Cess'
+    );
+  });
+
+  it('captures district context and keeps source correction drafts local, deduplicated, and explicitly unsubmitted', () => {
+    const { storage } = renderJourneyPage();
+    const districtInput = host.querySelector('#gwj-district-input');
+    act(() => setInputValue(districtInput, 'Mysuru'));
+
+    act(() => host.querySelector('#gwj-tab-source_review').click());
+    expect(host.querySelector('#gwj-panel-source_review').textContent).toContain('not sent');
+
+    // Enable consent in the existing private workspace so review drafts can survive reload.
+    act(() => host.querySelector('#gwj-tab-readiness_timeline').click());
+    act(() => host.querySelector('[data-testid="local-storage-consent"] button').click());
+    act(() => host.querySelector('#gwj-tab-source_review').click());
+    const noteInput = host.querySelector('textarea[aria-label="Short note (do not enter personal or sensitive details)"]');
+    const form = noteInput.closest('form');
+    act(() => setInputValue(noteInput, 'Official source appears older than the displayed review date.'));
+    act(() => form.querySelector('button[type="submit"]').click());
+
+    expect(host.textContent).toContain('Source review draft added locally');
+    const queue = host.querySelector('[data-testid="source-review-queue"]');
+    expect(queue.textContent).toContain('LOCAL DRAFT — NOT SUBMITTED');
+    expect(queue.textContent).toContain('Mysuru');
+    expect(queue.textContent).toContain('older than the displayed review date');
+    const saved = JSON.parse(storage.getItem('chs_gig_worker_journey_v1'));
+    expect(saved.actors.guest.workspaceState.selectedDistrict).toBe('Mysuru');
+    expect(saved.actors.guest.workspaceState.sourceCorrectionDrafts).toHaveLength(1);
+
+    act(() => queue.querySelector('button').click());
+    expect(host.querySelector('[data-testid="source-review-queue"]').textContent).toContain(
+      'No source review drafts added.'
     );
   });
 });

@@ -1,4 +1,5 @@
 import ServiceShortlistControls from '../components/services/ServiceShortlistControls';
+import GuideBackToTop from '../components/services/GuideBackToTop';
 import CopyGuideLinkButton from '../components/services/CopyGuideLinkButton';
 import ExternalPortalLinkNotice from '../components/services/ExternalPortalLinkNotice';
 import ServiceUpdateHistoryPanel from '../components/services/ServiceUpdateHistoryPanel';
@@ -1802,6 +1803,7 @@ const ServiceDetails = ({ previewService = null }) => {
         onClose={() => setShowShareByEmailModal(false)}
         onSent={() => setShowShareByEmailModal(false)}
       />
+      <GuideBackToTop />
     </div>
   );
 };

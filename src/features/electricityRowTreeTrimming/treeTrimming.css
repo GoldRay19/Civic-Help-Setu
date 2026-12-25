@@ -1,0 +1,260 @@
+.ert-guide .container {
+  max-width: 60rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ert-guide :is(h1, h2, h3, h4, p, section, article, fieldset) {
+  margin-block: 1rem;
+}
+
+.ert-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ert-lang-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.ert-lang-control select,
+.ert-guide input:not([type='checkbox']),
+.ert-guide select,
+.ert-guide textarea {
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: transparent;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.ert-guide input:not([type='checkbox']),
+.ert-guide select,
+.ert-guide textarea {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+.ert-guide textarea {
+  resize: vertical;
+}
+
+.ert-card,
+.ert-guide fieldset {
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.85rem;
+}
+
+.ert-safety-banner {
+  padding: 1rem 1.25rem;
+  border: 2px solid #b45309;
+  border-inline-start: 6px solid #b45309;
+  border-radius: 0.75rem;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.ert-safety-banner.ert-safety-critical {
+  border-color: #b91c1c;
+  border-inline-start-color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.ert-safety-banner h2 {
+  margin-top: 0;
+  font-size: 1.1rem;
+}
+
+.ert-neutral-banner {
+  padding: 0.85rem 1.1rem;
+  border-inline-start: 5px solid #0f766e;
+  border-radius: 0.5rem;
+  background: rgba(15, 118, 110, 0.1);
+}
+
+.ert-scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ert-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.ert-grid label {
+  display: block;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.ert-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.45rem 0;
+  cursor: pointer;
+}
+
+.ert-checkbox-row input[type='checkbox'] {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+}
+
+.ert-flags-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ert-flag {
+  padding: 0.8rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-inline-start-width: 5px;
+}
+
+.ert-flag-critical {
+  border-inline-start-color: #b91c1c;
+}
+
+.ert-flag-warning {
+  border-inline-start-color: #b45309;
+}
+
+.ert-flag-info {
+  border-inline-start-color: #0369a1;
+}
+
+.ert-badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.ert-badge-verified {
+  color: #0f766e;
+}
+
+.ert-badge-pending {
+  color: #b45309;
+}
+
+.ert-meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.ert-meta-list dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ert-meta-list dd {
+  margin: 0;
+}
+
+.ert-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  font-family: inherit;
+  margin: 0.5rem 0;
+}
+
+.ert-tracker-wrap {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ert-table-scroll {
+  overflow-x: auto;
+}
+
+.ert-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 38rem;
+}
+
+.ert-table th,
+.ert-table td {
+  border: 1px solid var(--border-main, #94a3b8);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ert-table th {
+  font-size: 0.9rem;
+}
+
+.ert-guide a {
+  text-decoration: underline;
+}
+
+.ert-guide button {
+  background: #11564b;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  padding: 0.6rem 0.95rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+}
+
+.ert-guide button.ert-btn-secondary {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+
+.ert-guide button.ert-btn-danger {
+  background: #991b1b;
+  color: #ffffff;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.ert-guide button:disabled {
+  background: #515b65;
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.ert-guide :focus-visible {
+  outline: 3px solid #168577;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ert-guide * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,9 @@
+.consultation-workspace { border: 1px solid var(--border-main, currentColor); border-radius: .75rem; padding: 1rem; margin-block: 1rem; overflow-wrap: anywhere; }
+.consultation-workspace :is(label, select, textarea, input:not([type=checkbox])) { display: block; margin-block: .6rem; max-width: 100%; }
+.consultation-workspace :is(select, textarea, input:not([type=checkbox])) { font: inherit; padding: .5rem; box-sizing: border-box; }
+.consultation-workspace textarea { width: 100%; min-height: 7rem; }
+.consultation-workspace .consultation-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.consultation-workspace :is(.consultation-columns section, details) { border: 1px solid currentColor; padding: .8rem; margin-block: .5rem; }
+.consultation-workspace a { color: inherit; text-decoration: underline; }
+.consultation-workspace button { margin: .3rem; white-space: normal; }
+.consultation-workspace :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

@@ -387,14 +387,19 @@ const Home = () => {
       </section>
 
       {/* About Civic Help Setu: frequently asked questions */}
-      <section className="section" aria-labelledby="about-faq-title">
-        <div className="container" style={{ maxWidth: '900px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--accent-main)' }}>About the platform</p>
-            <h2 id="about-faq-title" style={{ fontSize: '2rem', fontWeight: 800, margin: '0.5rem 0' }}>Frequently asked questions</h2>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>Understand what Civic Help Setu provides and how to use its public-service guides safely.</p>
+      <section className="section home-faq-section" aria-labelledby="about-faq-title">
+        <div className="container home-faq-container" style={{ maxWidth: '1040px' }}>
+          <div className="home-faq-heading">
+            <div className="home-faq-heading__icon" aria-hidden="true"><HelpCircle size={25} /></div>
+            <p className="home-faq-eyebrow">A little clarity goes a long way</p>
+            <h2 id="about-faq-title">Frequently asked questions</h2>
+            <p>Quick, straightforward answers about Civic Help Setu, your privacy and using public-service guides with confidence.</p>
+            <div className="home-faq-meta" aria-label="Frequently asked questions about the platform">
+              <span><Shield size={14} aria-hidden="true" /> Independent civic guidance</span>
+              <span><CheckCircle2 size={14} aria-hidden="true" /> Clear and practical answers</span>
+            </div>
           </div>
-          <div className="grid gap-3">
+          <div className="home-faq-list">
             {[
               { question: 'Is Civic Help Setu a government website?', answer: 'No. Civic Help Setu is an independent civic-tech information platform and is not affiliated with or endorsed by a government department.' },
               { question: 'Can this platform approve an application or benefit?', answer: 'No. It provides preparation guidance, checklists and links. Applications, eligibility decisions and payments remain with the responsible authority.' },
@@ -436,13 +441,13 @@ const Home = () => {
               { question: 'Can I use the FAQ to challenge a decision?', answer: 'No. Follow the official review or appeal process described by the authority that issued the decision.' },
               { question: 'Does using a guide replace checking the official portal?', answer: 'No. Recheck the official portal before every submission because forms, fees and procedures can change.' },
             ].map((item) => (
-              <details key={item.question} className="rounded-xl border border-slate-200 p-4" style={{ background: 'var(--bg-surface, var(--bg-main))' }}>
-                <summary className="cursor-pointer font-semibold" style={{ color: 'var(--text-primary)' }}>{item.question}</summary>
-                <p className="mt-3 text-sm leading-6" style={{ color: 'var(--text-secondary)' }}>{item.answer}</p>
+              <details key={item.question} className="home-faq-item" style={{ background: 'var(--bg-surface, var(--bg-main))' }}>
+                <summary className="home-faq-item__question">{item.question}</summary>
+                <p className="home-faq-item__answer">{item.answer}</p>
               </details>
             ))}
           </div>
-          <p className="mt-5 text-center text-xs" style={{ color: 'var(--text-secondary)' }}>Information is general guidance. Always follow the latest instructions published by the responsible authority.</p>
+          <p className="home-faq-disclaimer"><Shield size={15} aria-hidden="true" /> Information is general guidance. Always follow the latest instructions published by the responsible authority.</p>
         </div>
       </section>
 

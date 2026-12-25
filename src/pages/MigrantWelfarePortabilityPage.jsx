@@ -1,3 +1,4 @@
+import FamilyHandoff from '../components/familyHandoff/FamilyHandoff';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BENEFIT_CATEGORIES,
@@ -10,6 +11,8 @@ import {
   NO_CREDENTIALS_NOTICE,
   RULE_VERIFICATION_STATUS,
   SAMPLE_MIGRANT_FIXTURES,
+  SOURCE_REVIEW_PENDING_STATUS,
+  SOURCE_REVIEW_ISSUE_TYPES,
   SUPPORTED_LANGUAGES,
   TRANSFER_MODES,
 } from '../data/migrantWelfarePortabilityData';
@@ -19,10 +22,13 @@ import {
   buildUpdateChecklist,
   compareStatePortability,
   createHandoverEntry,
+  createSourceReviewDraft,
   exportCaseSummaryJson,
   exportCaseSummaryMarkdown,
+  exportSourceReviewDraftsJson,
   summarizeHandoverTracker,
   updateHandoverEntryStatus,
+  validateNoCredentialsOrSensitivePII,
 } from '../services/migrantWelfarePortabilityService';
 import {
   clearMigrantPortabilityState,
@@ -37,7 +43,7 @@ import { handoffText } from '../data/familyServiceHandoffCopy';
 import { initialHandoff } from '../services/familyServiceHandoff';
 import './MigrantWelfarePortabilityPage.css';
 
-const TAB_IDS = ['comparison', 'checklists', 'documents', 'handover', 'graph'];
+const TAB_IDS = ['comparison', 'checklists', 'documents', 'handover', 'graph', 'source_review'];
 
 const TRANSFER_MODE_LABELS = {
   [TRANSFER_MODES.PORTABLE_NO_REREGISTRATION]: 'Portable Nationwide (No Re-Registration)',
@@ -193,6 +199,9 @@ export default function MigrantWelfarePortabilityPage({
   const isOffline = typeof offlineOverride === 'boolean' ? offlineOverride : isOfflineState;
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [handoverError, setHandoverError] = useState('');
+  const [corridorInputError, setCorridorInputError] = useState('');
+  const [sourceReviewError, setSourceReviewError] = useState('');
+  const [submittingSourceReviewId, setSubmittingSourceReviewId] = useState('');
 
   const [consentGranted, setConsentGranted] = useState(() =>
     getMigrantPortabilityStorageConsent(storage)
@@ -209,6 +218,10 @@ export default function MigrantWelfarePortabilityPage({
   const [destinationState, setDestinationState] = useState(
     () => savedSnapshot?.destinationState ?? initialDestinationState
   );
+  const [originDistrict, setOriginDistrict] = useState(() => savedSnapshot?.originDistrict || '');
+  const [destinationDistrict, setDestinationDistrict] = useState(
+    () => savedSnapshot?.destinationDistrict || ''
+  );
   const [benefitCategory, setBenefitCategory] = useState(
     () => savedSnapshot?.benefitCategory ?? initialBenefitCategory
   );
@@ -220,6 +233,9 @@ export default function MigrantWelfarePortabilityPage({
   );
   const [handoverItems, setHandoverItems] = useState(
     () => savedSnapshot?.handoverItems || SAMPLE_MIGRANT_FIXTURES[0].handoverItems
+  );
+  const [sourceReviewDrafts, setSourceReviewDrafts] = useState(
+    () => savedSnapshot?.sourceReviewDrafts || []
   );
   const [familyHandoff, setFamilyHandoff] = useState(() => initialHandoff(savedSnapshot?.familyHandoff));
 
@@ -233,6 +249,10 @@ export default function MigrantWelfarePortabilityPage({
     status: 'pending_origin',
     nextAction: '',
   });
+  const [reviewRuleId, setReviewRuleId] = useState('central_onorc_ration');
+  const [reviewIssueType, setReviewIssueType] = useState(SOURCE_REVIEW_ISSUE_TYPES.STALE_SOURCE);
+  const [reviewSourceUrl, setReviewSourceUrl] = useState('');
+  const [reviewNote, setReviewNote] = useState('');
 
   const tabRefs = useRef([]);
 
@@ -263,12 +283,14 @@ export default function MigrantWelfarePortabilityPage({
     () =>
       compareStatePortability({
         originState,
+        originDistrict,
         destinationState,
+        destinationDistrict,
         benefitCategory,
         referenceDate,
         customRules,
       }),
-    [originState, destinationState, benefitCategory, referenceDate, customRules]
+    [originState, originDistrict, destinationState, destinationDistrict, benefitCategory, referenceDate, customRules]
   );
 
   const checklist = useMemo(
@@ -290,6 +312,13 @@ export default function MigrantWelfarePortabilityPage({
     () => summarizeHandoverTracker(handoverItems),
     [handoverItems]
   );
+  const sourceReviewOptions = useMemo(
+    () => [...comparison.centralRules, ...comparison.originRules, ...comparison.destinationRules],
+    [comparison]
+  );
+  const selectedReviewRuleId = sourceReviewOptions.some((rule) => rule.id === reviewRuleId)
+    ? reviewRuleId
+    : sourceReviewOptions[0]?.id || '';
 
   const printableSummary = useMemo(
     () =>
@@ -310,11 +339,14 @@ export default function MigrantWelfarePortabilityPage({
       saveMigrantPortabilityState(
         {
           originState,
+          originDistrict,
           destinationState,
+          destinationDistrict,
           benefitCategory,
           checklistProgress,
           documentProgress,
           handoverItems,
+          sourceReviewDrafts,
           familyHandoff,
           ...nextPartial,
         },
@@ -324,11 +356,14 @@ export default function MigrantWelfarePortabilityPage({
     [
       consentGranted,
       originState,
+      originDistrict,
       destinationState,
+      destinationDistrict,
       benefitCategory,
       checklistProgress,
       documentProgress,
       handoverItems,
+      sourceReviewDrafts,
       familyHandoff,
       storage,
     ]
@@ -353,22 +388,50 @@ export default function MigrantWelfarePortabilityPage({
 
   const handleOriginChange = (nextOrigin) => {
     setOriginState(nextOrigin);
-    persistIfConsented({ originState: nextOrigin });
+    setOriginDistrict('');
+    persistIfConsented({ originState: nextOrigin, originDistrict: '' });
     setLiveAnnouncement(`Origin state updated to ${nextOrigin || 'none'}.`);
+  };
+
+  const handleOriginDistrictChange = (value) => {
+    const district = value.slice(0, 80);
+    if (!validateNoCredentialsOrSensitivePII({ district }).safe) {
+      setCorridorInputError('District fields are for place names only. Remove personal, contact, and identity details.');
+      return;
+    }
+    setCorridorInputError('');
+    setOriginDistrict(district);
+    persistIfConsented({ originDistrict: district });
+  };
+
+  const handleDestinationDistrictChange = (value) => {
+    const district = value.slice(0, 80);
+    if (!validateNoCredentialsOrSensitivePII({ district }).safe) {
+      setCorridorInputError('District fields are for place names only. Remove personal, contact, and identity details.');
+      return;
+    }
+    setCorridorInputError('');
+    setDestinationDistrict(district);
+    persistIfConsented({ destinationDistrict: district });
   };
 
   const handleDestinationChange = (nextDest) => {
     setDestinationState(nextDest);
-    persistIfConsented({ destinationState: nextDest });
+    setDestinationDistrict('');
+    persistIfConsented({ destinationState: nextDest, destinationDistrict: '' });
     setLiveAnnouncement(`Destination state updated to ${nextDest || 'none'}.`);
   };
 
   const handleSwapStates = () => {
     setOriginState(destinationState);
     setDestinationState(originState);
+    setOriginDistrict(destinationDistrict);
+    setDestinationDistrict(originDistrict);
     persistIfConsented({
       originState: destinationState,
       destinationState: originState,
+      originDistrict: destinationDistrict,
+      destinationDistrict: originDistrict,
     });
     setLiveAnnouncement(
       `Swapped states: origin is now ${destinationState || 'none'}, destination is ${originState || 'none'}.`
@@ -380,11 +443,15 @@ export default function MigrantWelfarePortabilityPage({
     if (!found) return;
     setOriginState(found.originState);
     setDestinationState(found.destinationState);
+    setOriginDistrict('');
+    setDestinationDistrict('');
     setBenefitCategory(found.benefitCategory);
     setHandoverItems(found.handoverItems);
     persistIfConsented({
       originState: found.originState,
       destinationState: found.destinationState,
+      originDistrict: '',
+      destinationDistrict: '',
       benefitCategory: found.benefitCategory,
       handoverItems: found.handoverItems,
     });
@@ -417,17 +484,29 @@ export default function MigrantWelfarePortabilityPage({
       saveMigrantPortabilityState(
         {
           originState,
+          originDistrict,
           destinationState,
+          destinationDistrict,
           benefitCategory,
           checklistProgress,
           documentProgress,
           handoverItems,
+          sourceReviewDrafts,
           familyHandoff,
         },
         { storage }
       );
       setLiveAnnouncement('Local browser storage consent granted.');
     } else {
+      setChecklistProgress({});
+      setDocumentProgress({});
+      setHandoverItems([]);
+      setOriginDistrict('');
+      setDestinationDistrict('');
+      setSourceReviewDrafts([]);
+      setReviewSourceUrl('');
+      setReviewNote('');
+      setFamilyHandoff(initialHandoff());
       setLiveAnnouncement('Local browser storage cleared and consent withdrawn.');
     }
   };
@@ -438,6 +517,11 @@ export default function MigrantWelfarePortabilityPage({
     setChecklistProgress({});
     setDocumentProgress({});
     setHandoverItems([]);
+    setOriginDistrict('');
+    setDestinationDistrict('');
+    setSourceReviewDrafts([]);
+    setReviewSourceUrl('');
+    setReviewNote('');
     setFamilyHandoff(initialHandoff());
     setLiveAnnouncement('All local case handover and checklist drafts deleted.');
   };
@@ -475,6 +559,85 @@ export default function MigrantWelfarePortabilityPage({
     const next = handoverItems.filter((item) => item.id !== entryId);
     setHandoverItems(next);
     persistIfConsented({ handoverItems: next });
+  };
+
+  const handleAddSourceReviewDraft = (event) => {
+    event.preventDefault();
+    setSourceReviewError('');
+    const result = createSourceReviewDraft(
+      {
+        ruleId: selectedReviewRuleId,
+        issueType: reviewIssueType,
+        originState,
+        originDistrict,
+        destinationState,
+        destinationDistrict,
+        sourceUrl: reviewSourceUrl,
+        note: reviewNote,
+      },
+      sourceReviewDrafts
+    );
+    if (!result.ok) {
+      setSourceReviewError(result.error);
+      return;
+    }
+    if (result.duplicate) {
+      setLiveAnnouncement('An equivalent source review draft is already in this workspace.');
+      return;
+    }
+    const nextDrafts = [...sourceReviewDrafts, result.entry];
+    setSourceReviewDrafts(nextDrafts);
+    persistIfConsented({ sourceReviewDrafts: nextDrafts });
+    setReviewSourceUrl('');
+    setReviewNote('');
+    setLiveAnnouncement('Source review draft added locally. It has not been submitted.');
+  };
+
+  const handleRemoveSourceReviewDraft = (draftId) => {
+    const nextDrafts = sourceReviewDrafts.filter((draft) => draft.id !== draftId);
+    setSourceReviewDrafts(nextDrafts);
+    persistIfConsented({ sourceReviewDrafts: nextDrafts });
+    setLiveAnnouncement('Source review draft removed from this workspace.');
+  };
+
+  const handleSubmitSourceReviewDraft = async (draftId) => {
+    const draft = sourceReviewDrafts.find((entry) => entry.id === draftId);
+    if (!draft || draft.submitted || submittingSourceReviewId) return;
+    setSourceReviewError('');
+    if (isOffline) {
+      setSourceReviewError(copy.sourceReviewSubmitOffline);
+      return;
+    }
+
+    setSubmittingSourceReviewId(draftId);
+    try {
+      const response = await fetch('/api/migrant-portability-source-reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ruleId: draft.ruleId,
+          issueType: draft.issueType,
+          originState: draft.corridor?.originState || originState,
+          originDistrict: draft.corridor?.originDistrict || '',
+          destinationState: draft.corridor?.destinationState || destinationState,
+          destinationDistrict: draft.corridor?.destinationDistrict || '',
+          sourceUrl: draft.sourceUrl || '',
+          note: draft.note || '',
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || copy.sourceReviewSubmitFailure);
+      const nextDrafts = sourceReviewDrafts.map((entry) => entry.id === draftId
+        ? { ...entry, submitted: true, status: SOURCE_REVIEW_PENDING_STATUS, submittedAt: new Date().toISOString() }
+        : entry);
+      setSourceReviewDrafts(nextDrafts);
+      persistIfConsented({ sourceReviewDrafts: nextDrafts });
+      setLiveAnnouncement(copy.sourceReviewSubmitSuccess);
+    } catch {
+      setSourceReviewError(copy.sourceReviewSubmitFailure);
+    } finally {
+      setSubmittingSourceReviewId('');
+    }
   };
 
   const handleTabKeyDown = (event, index) => {
@@ -580,6 +743,20 @@ export default function MigrantWelfarePortabilityPage({
             </select>
           </div>
 
+          <div className="mwp-field">
+            <label htmlFor="mwp-origin-district">{copy.originDistrictLabel}</label>
+            <input
+              id="mwp-origin-district"
+              type="text"
+              maxLength={80}
+              value={originDistrict}
+              placeholder={copy.districtPlaceholder}
+              aria-describedby="mwp-district-hint"
+              aria-invalid={Boolean(corridorInputError)}
+              onChange={(event) => handleOriginDistrictChange(event.target.value)}
+            />
+          </div>
+
           <div className="mwp-swap-wrap">
             <button
               type="button"
@@ -608,6 +785,20 @@ export default function MigrantWelfarePortabilityPage({
           </div>
 
           <div className="mwp-field">
+            <label htmlFor="mwp-destination-district">{copy.destinationDistrictLabel}</label>
+            <input
+              id="mwp-destination-district"
+              type="text"
+              maxLength={80}
+              value={destinationDistrict}
+              placeholder={copy.districtPlaceholder}
+              aria-describedby="mwp-district-hint"
+              aria-invalid={Boolean(corridorInputError)}
+              onChange={(event) => handleDestinationDistrictChange(event.target.value)}
+            />
+          </div>
+
+          <div className="mwp-field">
             <label htmlFor="mwp-benefit-category">{copy.benefitCategoryLabel}</label>
             <select
               id="mwp-benefit-category"
@@ -626,6 +817,15 @@ export default function MigrantWelfarePortabilityPage({
             </select>
           </div>
         </div>
+
+        <p id="mwp-district-hint" className="mwp-district-hint">{copy.districtHint}</p>
+        {corridorInputError && (
+          <div className="mwp-flag-alert" role="alert" data-testid="corridor-input-error">
+            {corridorInputError}
+          </div>
+        )}
+        <FamilyHandoff origin={originState} destination={destinationState} language={language}
+          conflicts={comparison.stats.conflictingCount} />
 
         <div className="mwp-fixture-bar">
           <span className="mwp-fixture-label">{copy.sampleFixtureLabel}:</span>
@@ -666,6 +866,7 @@ export default function MigrantWelfarePortabilityPage({
           { id: 'documents', label: copy.tabDocuments },
           { id: 'handover', label: `${copy.tabHandover} (${handoverSummary.total})` },
           { id: 'graph', label: handoffText(language)('title') },
+          { id: 'source_review', label: copy.tabSourceReview },
         ].map((tab, index) => {
           const isSelected = activeTab === tab.id;
           return (
@@ -953,6 +1154,12 @@ export default function MigrantWelfarePortabilityPage({
               {printableSummary.corridor.requiresHumanVerification ? 'Yes' : 'No'}
             </p>
             <p>
+              <strong>District Context:</strong>{' '}
+              {printableSummary.corridor.originDistrict || 'Origin not provided'} →{' '}
+              {printableSummary.corridor.destinationDistrict || 'Destination not provided'}.
+              {' '}District-specific rules and offices are not verified by this guide.
+            </p>
+            <p>
               <strong>Update Checklist:</strong> {printableSummary.checklistSummary.completedCount}/
               {printableSummary.checklistSummary.totalCount} | <strong>Documents Ready:</strong>{' '}
               {printableSummary.documentsSummary.readyCount}/
@@ -1156,6 +1363,128 @@ export default function MigrantWelfarePortabilityPage({
       <section id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" hidden={activeTab !== 'graph'} className="mwp-panel">
         <FamilyServiceHandoff origin={originState} destination={destinationState} language={language}
           state={familyHandoff} onChange={handleFamilyChange} consent={consentGranted} onToggleConsent={handleToggleConsent} />
+      </section>
+      <section
+        id="panel-source_review"
+        role="tabpanel"
+        aria-labelledby="tab-source_review"
+        hidden={activeTab !== 'source_review'}
+        className="mwp-panel"
+        data-testid="source-review-workspace"
+      >
+        <h2>{copy.sourceReviewTitle}</h2>
+        <p>{copy.sourceReviewIntro}</p>
+        <div className="mwp-human-verify-banner" role="note">{copy.sourceReviewNotice}</div>
+        <form className="mwp-handover-form" onSubmit={handleAddSourceReviewDraft}>
+          {sourceReviewError && (
+            <div className="mwp-flag-alert" role="alert" data-testid="source-review-error">
+              {sourceReviewError}
+            </div>
+          )}
+          <div className="mwp-form-grid">
+            <div className="mwp-field">
+              <label htmlFor="mwp-review-rule">{copy.sourceReviewRuleLabel}</label>
+              <select
+                id="mwp-review-rule"
+                value={selectedReviewRuleId}
+                onChange={(event) => setReviewRuleId(event.target.value)}
+              >
+                {sourceReviewOptions.length === 0 && <option value="">No rule records in this corridor</option>}
+                {sourceReviewOptions.map((rule) => (
+                  <option key={rule.id} value={rule.id}>{rule.title}</option>
+                ))}
+              </select>
+            </div>
+            <div className="mwp-field">
+              <label htmlFor="mwp-review-type">{copy.sourceReviewIssueLabel}</label>
+              <select
+                id="mwp-review-type"
+                value={reviewIssueType}
+                onChange={(event) => setReviewIssueType(event.target.value)}
+              >
+                {Object.values(SOURCE_REVIEW_ISSUE_TYPES).map((issueType) => (
+                  <option key={issueType} value={issueType}>{copy.sourceReviewIssueTypes[issueType]}</option>
+                ))}
+              </select>
+            </div>
+            <div className="mwp-field">
+              <label htmlFor="mwp-review-url">{copy.sourceReviewUrlLabel}</label>
+              <input
+                id="mwp-review-url"
+                type="url"
+                value={reviewSourceUrl}
+                onChange={(event) => setReviewSourceUrl(event.target.value)}
+              />
+            </div>
+            <div className="mwp-field mwp-field--full">
+              <label htmlFor="mwp-review-note">{copy.sourceReviewNoteLabel}</label>
+              <textarea
+                id="mwp-review-note"
+                rows={3}
+                maxLength={800}
+                value={reviewNote}
+                onChange={(event) => setReviewNote(event.target.value)}
+              />
+            </div>
+          </div>
+          <div className="mwp-action-row">
+            <button type="submit" className="mwp-primary-btn" disabled={!sourceReviewOptions.length}>
+              {copy.sourceReviewAdd}
+            </button>
+            <button
+              type="button"
+              className="mwp-secondary-btn"
+              onClick={() => triggerDownload(
+                'migrant-portability-source-review-drafts.json',
+                exportSourceReviewDraftsJson(sourceReviewDrafts),
+                'application/json'
+              )}
+            >
+              {copy.sourceReviewExport}
+            </button>
+          </div>
+        </form>
+        <div className="mwp-handover-list" data-testid="source-review-queue">
+          {sourceReviewDrafts.length === 0 ? (
+            <p className="mwp-muted">{copy.sourceReviewEmpty}</p>
+          ) : sourceReviewDrafts.map((draft) => (
+            <article className="mwp-handover-card" key={draft.id}>
+              <div className="mwp-rule-header">
+                <h3>{copy.sourceReviewIssueTypes[draft.issueType] || draft.issueType}</h3>
+                <span className={`mwp-badge ${draft.submitted ? 'mwp-badge--info' : 'mwp-badge--warn'}`}>
+                  {draft.submitted ? copy.sourceReviewQueued : copy.sourceReviewStatus}
+                </span>
+              </div>
+              <p>
+                {draft.corridor?.originState || 'Origin not selected'}
+                {draft.corridor?.originDistrict ? ` / ${draft.corridor.originDistrict}` : ''}
+                {' → '}
+                {draft.corridor?.destinationState || 'Destination not selected'}
+                {draft.corridor?.destinationDistrict ? ` / ${draft.corridor.destinationDistrict}` : ''}
+              </p>
+              <p><strong>Rule:</strong> {sourceReviewOptions.find((rule) => rule.id === draft.ruleId)?.title || draft.ruleId}</p>
+              {draft.sourceUrl && <p><a href={draft.sourceUrl} target="_blank" rel="noopener noreferrer">{draft.sourceUrl}</a></p>}
+              {draft.note && <p>{draft.note}</p>}
+              {!draft.submitted && (
+                <button
+                  type="button"
+                  className="mwp-primary-btn"
+                  onClick={() => handleSubmitSourceReviewDraft(draft.id)}
+                  disabled={submittingSourceReviewId === draft.id}
+                >
+                  {submittingSourceReviewId === draft.id ? copy.sourceReviewSubmitting : copy.sourceReviewSubmit}
+                </button>
+              )}
+              <button
+                type="button"
+                className="mwp-danger-btn"
+                onClick={() => handleRemoveSourceReviewDraft(draft.id)}
+              >
+                {copy.sourceReviewRemove}
+              </button>
+            </article>
+          ))}
+        </div>
       </section>
     </main>
   );

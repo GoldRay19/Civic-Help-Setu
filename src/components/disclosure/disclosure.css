@@ -1,0 +1,9 @@
+.disclosure { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: 1rem; overflow-wrap: anywhere; line-height: 1.6; }
+.disclosure summary { cursor: pointer; font-weight: bold; }
+.disclosure :is(label,p,article,pre) { display: block; margin-block: .8rem; }
+.disclosure :is(input,select,textarea) { display: block; width: 100%; padding: .65rem; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid currentColor; border-radius: .5rem; }
+.disclosure pre { white-space: pre-wrap; }
+.disclosure article { padding-inline-start: 1rem; border-inline-start: .25rem solid currentColor; }
+.disclosure a { text-decoration: underline; }
+.disclosure .btn { white-space: normal; max-width: 100%; }
+.disclosure :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

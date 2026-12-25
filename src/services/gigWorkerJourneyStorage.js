@@ -85,10 +85,12 @@ export function setGigJourneyStorageConsent(granted, storage = resolveStorage(),
     workspaceState: actors[scope]?.workspaceState || {
       schemaVersion: SCHEMA_VERSION,
       selectedState: 'Rajasthan',
+      selectedDistrict: '',
       selectedArrangement: 'platform',
       evidenceStates: {},
       docStates: {},
       timelineEntries: [],
+      sourceCorrectionDrafts: [],
     },
   };
   const ok = writeEnvelope(storage, { version: SCHEMA_VERSION, actors });
@@ -126,6 +128,9 @@ export function saveGigJourneyWorkspaceState(
         selectedState: typeof workspaceState.selectedState === 'string'
           ? workspaceState.selectedState
           : 'Rajasthan',
+        selectedDistrict: typeof workspaceState.selectedDistrict === 'string'
+          ? workspaceState.selectedDistrict.slice(0, 80)
+          : '',
         selectedArrangement: typeof workspaceState.selectedArrangement === 'string'
           ? workspaceState.selectedArrangement
           : 'platform',
@@ -139,6 +144,9 @@ export function saveGigJourneyWorkspaceState(
             : {},
         timelineEntries: Array.isArray(workspaceState.timelineEntries)
           ? workspaceState.timelineEntries
+          : [],
+        sourceCorrectionDrafts: Array.isArray(workspaceState.sourceCorrectionDrafts)
+          ? workspaceState.sourceCorrectionDrafts
           : [],
         updatedAt: new Date().toISOString(),
       },

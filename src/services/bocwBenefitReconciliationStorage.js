@@ -1,10 +1,11 @@
 /**
- * Consent-gated, actor-scoped local storage for BOCW Benefit Reconciliation (#3781).
+ * Consent-gated, actor-scoped local storage for BOCW Benefit Reconciliation (#3781, #3801).
  *
  * - Registered in `STORAGE_INVENTORY_ALLOWLIST` under `chs_bocw_benefit_reconciliation_v1`.
  * - Persists ONLY after explicit opt-in user consent.
- * - Stores non-sensitive reconciliation inputs, 4-stage checklist progress, and masked
- *   grievance evidence log entries. Never stores Aadhaar, PAN, phone, email, IFSC, or OTPs.
+ * - Stores non-sensitive reconciliation inputs, checklist progress, masked evidence log
+ *   entries, and private source-review drafts. Never stores Aadhaar, PAN, phone, email,
+ *   IFSC, or OTPs.
  * - Supports full purge on consent withdrawal and workspace clearing.
  */
 
@@ -84,6 +85,7 @@ export function setBocwStorageConsent(granted, storage = resolveStorage(), actor
       workerInput: null,
       checklistProgress: {},
       evidenceLog: [],
+        sourceCorrectionReports: [],
     },
   };
   const ok = writeEnvelope(storage, { version: SCHEMA_VERSION, actors });
@@ -129,6 +131,9 @@ export function saveBocwWorkspaceState(
         evidenceLog: Array.isArray(workspaceState.evidenceLog)
           ? workspaceState.evidenceLog
           : [],
+        sourceCorrectionReports: Array.isArray(workspaceState.sourceCorrectionReports)
+          ? workspaceState.sourceCorrectionReports
+          : [],
         updatedAt: new Date().toISOString(),
       },
     },
@@ -143,7 +148,14 @@ export function loadBocwWorkspaceState({ storage = resolveStorage(), actorId = n
   const scope = resolveActorScope(actorId);
   const env = readEnvelope(storage);
   if (!env.actors?.[scope]?.consentGranted) return null;
-  return env.actors[scope].workspaceState || null;
+  const workspaceState = env.actors[scope].workspaceState;
+  if (!workspaceState) return null;
+  return {
+    ...workspaceState,
+    sourceCorrectionReports: Array.isArray(workspaceState.sourceCorrectionReports)
+      ? workspaceState.sourceCorrectionReports
+      : [],
+  };
 }
 
 export function clearBocwWorkspaceState({ storage = resolveStorage(), actorId = null } = {}) {

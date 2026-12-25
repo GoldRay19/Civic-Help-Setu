@@ -1,163 +1,199 @@
-/**
- * api/community-facility-corrections.js
- * Server-side endpoint for validating community facility and permit corrections (#716).
- *
- * Enforces:
- *  - Rate limiting & single-flight deduplication via abuseGuard.
- *  - Zero PII: Rejects submissions containing Aadhaar, PAN, or personal applicant names.
- *  - Mandatory dated official source URL validation.
- *  - Deterministic cryptographic seal generation for submission tracking.
- */
+/* global Buffer */
+import { createHash } from 'node:crypto';
+import { createRateLimiter, createSingleFlight, clientKey } from '../abuseGuard.js';
+import { defaultVerifyApprovalActor } from './agent-approval-inbox.js';
+import {
+  FacilityCorrectionStoreError,
+  getProductionCommunityFacilityCorrectionStore,
+} from '../communityFacilityCorrectionStore.js';
+import {
+  FACILITY_CORRECTION_SCHEMA_VERSION,
+  validateFacilityCorrectionReport,
+  validateFacilityCorrectionReview,
+} from '../../../src/services/communityFacilityCorrectionService.js';
 
-import { createRateLimiter, createSingleFlight } from '../abuseGuard.js';
+const defaultRateLimiter = createRateLimiter({ limit: 8, windowMs: 60 * 1000 });
+const defaultSingleFlight = createSingleFlight();
+const MAX_BODY_BYTES = 16 * 1024;
 
-const rateLimiter = createRateLimiter({ limit: 10, windowMs: 60 * 1000 });
-const singleFlight = createSingleFlight();
-
-// In-memory queue for administrator review
-const CORRECTION_QUEUE = [];
-
-const AADHAAR_REGEX = /\b\d{4}\s?\d{4}\s?\d{4}\b/;
-const PAN_REGEX = /\b[A-Z]{5}[0-9]{4}[A-Z]\b/i;
-
-const isHttpsUrl = (v) => {
-  if (typeof v !== 'string') return false;
-  try {
-    const url = new URL(v);
-    return url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
-
-const sanitizeText = (val, maxLen = 1000) => {
-  if (typeof val !== 'string') return '';
-  return val
-    .replace(/<[^>]*>/g, '') // Strip HTML tags
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
-    .trim()
-    .slice(0, maxLen);
-};
-
-export const generateCorrectionSeal = (facilityId, timestamp) => {
-  const seed = `${facilityId}|${timestamp}|CIVIC_COMMUNITY_FACILITY_VERIFICATION`;
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash ^= seed.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  const unsigned = hash >>> 0;
-  const p1 = (unsigned & 0xffff).toString(16).toUpperCase().padStart(4, '0');
-  const p2 = ((unsigned >>> 16) & 0xffff).toString(16).toUpperCase().padStart(4, '0');
-  return `CF-CORR-${p1}-${p2}`;
-};
-
-export function validateCorrectionPayload(body) {
-  const errors = [];
-  if (!body || typeof body !== 'object') {
-    return ['Request body must be a valid JSON object.'];
-  }
-
-  const facilityId = sanitizeText(body.facilityId, 100);
-  if (!facilityId) errors.push('facilityId is required.');
-
-  const proposedChange = sanitizeText(body.proposedChange, 2000);
-  if (!proposedChange || proposedChange.length < 10) {
-    errors.push('proposedChange must be between 10 and 2000 characters.');
-  }
-
-  const sourceUrl = body.officialSourceUrl;
-  if (!sourceUrl || !isHttpsUrl(sourceUrl)) {
-    errors.push('officialSourceUrl is mandatory and must be a secure https URL linking to a government, municipal or gazette notice.');
-  }
-
-  // PII Checks: Strict Zero-PII contract
-  const fullPayloadString = JSON.stringify(body);
-  if (AADHAAR_REGEX.test(fullPayloadString)) {
-    errors.push('Personal identifiers detected (Aadhaar). Submissions must strictly be free of personal identity numbers.');
-  }
-  if (PAN_REGEX.test(fullPayloadString)) {
-    errors.push('Personal identifiers detected (PAN). Submissions must strictly be free of financial or tax identity numbers.');
-  }
-  if (body.applicantName || body.citizenName) {
-    errors.push('To preserve civic anonymity, personal names are not accepted. Only facility operational changes are permitted.');
-  }
-
-  return errors;
-}
-
-export default async function handler(req, res) {
-  res.setHeader('content-type', 'application/json; charset=utf-8');
-
-  // GET: Retrieve pending moderation queue for admin console
-  if (req.method === 'GET') {
-    return res.status(200).json({
-      ok: true,
-      pendingCount: CORRECTION_QUEUE.filter((item) => item.status === 'pending_review').length,
-      items: CORRECTION_QUEUE,
-    });
-  }
-
-  if (req.method !== 'POST') {
-    res.setHeader('allow', 'GET, POST');
-    return res.status(405).json({ ok: false, error: 'Method not allowed. Use GET or POST.' });
-  }
-
-  // 1. Rate Limiting
-  const ip =
-    req.headers['x-forwarded-for']?.split(',')?.[0]?.trim() ||
-    req.headers['x-real-ip'] ||
-    req.socket?.remoteAddress ||
-    '127.0.0.1';
-
-  const { allowed, retryAfterSeconds } = rateLimiter.take(ip);
-  if (!allowed) {
-    res.setHeader('Retry-After', String(retryAfterSeconds));
-    return res.status(429).json({
-      ok: false,
-      error: 'Submission rate limit exceeded. Please wait a minute before suggesting further corrections.',
-      retryAfterSeconds,
-    });
-  }
-
-  // 2. Body Parsing & Single-Flight execution
-  const body = req.body || {};
-  const flightKey = `${ip}:${body.facilityId || 'any'}`;
-
-  return singleFlight.run(flightKey, async () => {
-    // 3. Validation
-    const validationErrors = validateCorrectionPayload(body);
-    if (validationErrors.length > 0) {
-      return res.status(400).json({
-        ok: false,
-        error: 'Validation failed for facility correction submission.',
-        details: validationErrors,
-      });
+function parseBody(raw) {
+  if (raw === undefined || raw === null || raw === '') return { value: {} };
+  if (typeof raw === 'string') {
+    if (Buffer.byteLength(raw, 'utf8') > MAX_BODY_BYTES) return { tooLarge: true };
+    try {
+      const value = JSON.parse(raw);
+      return value && typeof value === 'object' && !Array.isArray(value) ? { value } : { invalid: true };
+    } catch {
+      return { invalid: true };
     }
-
-    const timestamp = new Date().toISOString();
-    const seal = generateCorrectionSeal(body.facilityId, timestamp);
-
-    const submissionRecord = {
-      id: `cf_sub_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      facilityId: sanitizeText(body.facilityId, 100),
-      facilityName: sanitizeText(body.facilityName, 200) || 'Public Municipal Facility',
-      proposedChange: sanitizeText(body.proposedChange, 2000),
-      officialSourceUrl: body.officialSourceUrl,
-      contributorRole: sanitizeText(body.contributorRole, 50) || 'citizen',
-      submittedAt: timestamp,
-      status: 'pending_review',
-      verificationSeal: seal,
-    };
-
-    CORRECTION_QUEUE.unshift(submissionRecord);
-
-    return res.status(201).json({
-      ok: true,
-      message: 'Correction submitted for administrative verification against official government records.',
-      verificationSeal: seal,
-      submittedAt: timestamp,
-    });
-  });
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) return { invalid: true };
+  let serialized;
+  try { serialized = JSON.stringify(raw); } catch { return { invalid: true }; }
+  if (typeof serialized !== 'string') return { invalid: true };
+  if (Buffer.byteLength(serialized, 'utf8') > MAX_BODY_BYTES) return { tooLarge: true };
+  return { value: raw };
 }
+
+function routeAction(req) {
+  const pathname = String(req.url || '/').split('?')[0];
+  return pathname
+    .replace(/^\/api\/(?:v\d+\/)?community-facility-corrections\/?/, '')
+    .replace(/^\/+|\/+$/g, '');
+}
+
+function queryValue(req, name) {
+  const fromQuery = req.query?.[name];
+  if (Array.isArray(fromQuery)) return fromQuery[0] || '';
+  if (typeof fromQuery === 'string') return fromQuery;
+  try { return new URL(req.url || '/', 'http://localhost').searchParams.get(name) || ''; } catch { return ''; }
+}
+
+const response = (res, status, body) => res.status(status).json(body);
+const reviewerRef = (actorId) => `rev-${createHash('sha256').update(String(actorId || '')).digest('hex').slice(0, 12)}`;
+const scopeFor = (actor) => typeof actor.jurisdiction === 'string' && actor.jurisdiction.trim() ? actor.jurisdiction.trim() : '*';
+
+function errorStatus(error) {
+  if (!(error instanceof FacilityCorrectionStoreError)) return 500;
+  return ({
+    invalid_cursor: 400,
+    invalid_idempotency_key: 400,
+    invalid_limit: 400,
+    invalid_report_id: 400,
+    idempotency_conflict: 409,
+    revision_conflict: 409,
+    invalid_transition: 409,
+    source_required: 400,
+    not_found: 404,
+    jurisdiction_denied: 403,
+    storage_unavailable: 503,
+  })[error.code] || 500;
+}
+
+async function requireCorrectionStore(getStore) {
+  try {
+    return await getStore();
+  } catch {
+    throw new FacilityCorrectionStoreError('storage_unavailable');
+  }
+}
+
+export function createCommunityFacilityCorrectionsHandler({
+  verifyActor = defaultVerifyApprovalActor,
+  getStore = getProductionCommunityFacilityCorrectionStore,
+  rateLimiter = defaultRateLimiter,
+  singleFlight = defaultSingleFlight,
+} = {}) {
+  return async function communityFacilityCorrectionsHandler(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    const method = String(req.method || 'GET').toUpperCase();
+    const action = routeAction(req);
+
+    try {
+      // Health only. No submission queue or report contents are public.
+      if (method === 'GET' && action === '') {
+        return response(res, 200, {
+          ok: true,
+          service: 'community-facility-corrections',
+          schemaVersion: FACILITY_CORRECTION_SCHEMA_VERSION,
+          status: 'health_only',
+          storageStatus: 'not_checked',
+        });
+      }
+
+      if (method === 'POST' && (action === '' || action === 'reports')) {
+        const rate = rateLimiter.take(clientKey(req.headers || {}) || 'unaddressed-client');
+        if (!rate.allowed) {
+          res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+          return response(res, 429, { ok: false, error: 'Too many reports. Please wait and try again.', retryAfterSeconds: rate.retryAfterSeconds });
+        }
+        const parsed = parseBody(req.body);
+        if (parsed.tooLarge) return response(res, 413, { ok: false, error: 'Report is too large.' });
+        if (parsed.invalid) return response(res, 400, { ok: false, error: 'Send a valid JSON object.' });
+        const validation = validateFacilityCorrectionReport(parsed.value);
+        if (!validation.valid) return response(res, 400, { ok: false, error: 'Please review the report fields.', errors: validation.errors });
+        const idempotencyKey = req.headers?.['idempotency-key'] || req.headers?.['Idempotency-Key'];
+        if (typeof idempotencyKey !== 'string' || !/^[a-zA-Z0-9_-]{16,128}$/.test(idempotencyKey)) {
+          return response(res, 400, { ok: false, error: 'A valid Idempotency-Key is required so retries cannot create duplicate reports.' });
+        }
+
+        const store = await requireCorrectionStore(getStore);
+        let result;
+        try {
+          result = await singleFlight.run(`${clientKey(req.headers || {}) || 'unaddressed-client'}:${idempotencyKey}`, () => store.submit(validation.value, idempotencyKey));
+        } catch (error) {
+          if (error instanceof FacilityCorrectionStoreError) throw error;
+          throw new FacilityCorrectionStoreError('storage_unavailable');
+        }
+        return response(res, result.duplicate ? 200 : 201, {
+          ok: true,
+          reportId: result.report.id,
+          status: result.report.status,
+          submittedAt: result.report.submittedAt,
+          message: result.duplicate
+            ? 'This report was already received. Its review status is unchanged.'
+            : 'Report received for moderator review. This does not change the public facility listing.',
+        });
+      }
+
+      if ((method === 'GET' && (action === 'reviews' || action === 'audit')) || (method === 'POST' && action === 'review')) {
+        const actor = await verifyActor(req);
+        if (!actor?.ok) return response(res, actor?.status || 401, { ok: false, error: actor?.error || 'Moderator sign-in is required.' });
+        if (actor.role !== 'admin') return response(res, 403, { ok: false, error: 'Moderator permission is required.' });
+        const store = await requireCorrectionStore(getStore);
+        const jurisdiction = scopeFor(actor);
+
+        if (method === 'GET' && action === 'reviews') {
+          const rawLimit = queryValue(req, 'limit') || '20';
+          if (!/^\d+$/.test(rawLimit)) return response(res, 400, { ok: false, error: 'Page size must be a whole number.' });
+          const limit = Number(rawLimit);
+          const result = await store.list({ limit, cursor: queryValue(req, 'cursor') || null, jurisdiction });
+          return response(res, 200, { ok: true, items: result.items, nextCursor: result.nextCursor, jurisdiction });
+        }
+
+        if (method === 'GET' && action === 'audit') {
+          const reportId = queryValue(req, 'reportId');
+          const entries = await store.listAudit(reportId, { jurisdiction });
+          return response(res, 200, { ok: true, entries });
+        }
+
+        const parsed = parseBody(req.body);
+        if (parsed.tooLarge) return response(res, 413, { ok: false, error: 'Review request is too large.' });
+        if (parsed.invalid) return response(res, 400, { ok: false, error: 'Send a valid JSON object.' });
+        const validation = validateFacilityCorrectionReview(parsed.value);
+        if (!validation.valid) return response(res, 400, { ok: false, error: 'Please review the moderator action.', errors: validation.errors });
+        const updated = await store.review({
+          ...validation.value,
+          reviewerRef: reviewerRef(actor.actorId),
+          jurisdiction,
+        });
+        return response(res, 200, {
+          ok: true,
+          item: updated,
+          message: updated.status === 'verified_pending_catalog_update'
+            ? 'Source review was recorded. The public facility listing has not changed.'
+            : 'Moderator status and audit entry were recorded.',
+        });
+      }
+
+      if (method !== 'GET' && method !== 'POST') {
+        res.setHeader('Allow', 'GET, POST');
+        return response(res, 405, { ok: false, error: 'Method not allowed.' });
+      }
+      return response(res, 404, { ok: false, error: 'Route not found.' });
+    } catch (error) {
+      const status = errorStatus(error);
+      let message = 'The report service is temporarily unavailable. No success was recorded; please retry.';
+      if (status === 503) message = 'Correction storage is unavailable. No report was recorded; keep this page open and retry.';
+      else if (status === 409) message = 'The report changed or this request conflicts with an earlier action. Reload the queue and review its current status.';
+      else if (status === 404) message = 'The requested report was not found.';
+      else if (status === 403) message = 'This moderator account is not authorized for that jurisdiction.';
+      else if (status === 400 && error?.code === 'source_required') message = 'A moderator-checked source reference is required before marking a report verified.';
+      else if (status === 400) message = 'The request could not be processed. Check the fields and retry.';
+      return response(res, status, { ok: false, error: message });
+    }
+  };
+}
+
+export default createCommunityFacilityCorrectionsHandler();

@@ -9,20 +9,25 @@ import {
 } from '../data/bocwBenefitReconciliationData';
 import {
   BocwEvidenceLogStore,
+  BocwSourceCorrectionQueue,
   buildPrintableChronology,
   detectCircularAlerts,
   evaluateRegistrationDates,
+  evaluateBenefitRuleRecord,
+  exportSourceCorrectionDrafts,
   evaluateWorkHistoryEvidence,
   exportChronologyJson,
   exportChronologyMarkdown,
   getStateBoardProfile,
+  getBocwJurisdictionScope,
+  getSourceFreshnessStatus,
   listBenefitRules,
   reconcileWorkerRegistrationAndBenefits,
   safeHttpUrl,
   validateNoCredentialsOrSensitivePII,
 } from './bocwBenefitReconciliationService';
 
-describe('bocwBenefitReconciliationService (#3781)', () => {
+describe('bocwBenefitReconciliationService (#3781, #3801 extension)', () => {
   it('ensures every benefit rule carries state, valid sourceUrl, effectiveDate, and verificationStatus across all 5 categories', () => {
     expect(BOCW_BENEFIT_RULES.length).toBeGreaterThan(0);
 
@@ -31,6 +36,7 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
       expect(rule.state.length).toBeGreaterThan(0);
       expect(safeHttpUrl(rule.sourceUrl)).not.toBeNull();
       expect(rule.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rule.lastVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(typeof rule.verificationStatus).toBe('string');
       expect(rule.verificationStatus.length).toBeGreaterThan(0);
       expect(BENEFIT_CATEGORIES).toContain(rule.category);
@@ -42,6 +48,31 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
     }
   });
 
+  it('keeps central, state-board, and user-entered district authority scope separate', () => {
+    const scope = getBocwJurisdictionScope('Uttar Pradesh', 'Lucknow');
+    expect(scope.centralFramework.authority).toBe('Ministry of Labour & Employment');
+    expect(scope.stateBoard.authority).toContain('Uttar Pradesh');
+    expect(scope.district).toBe('Lucknow');
+    expect(scope.districtOffice.status).toBe('NEEDS_OFFICIAL_CONFIRMATION');
+    expect(scope.districtOffice.note).toContain('no district-specific route is verified');
+
+    const unmapped = getBocwJurisdictionScope('Rajasthan', 'Jaipur');
+    expect(unmapped.stateBoard).toBeNull();
+    expect(unmapped.districtOffice.status).toBe('NEEDS_OFFICIAL_CONFIRMATION');
+  });
+
+  it('marks stale, missing, invalid, and future verification dates for human review', () => {
+    const baseRule = BOCW_BENEFIT_RULES[0];
+    expect(evaluateBenefitRuleRecord({ ...baseRule, lastVerifiedAt: '2025-01-01' }, '2026-12-19').freshnessStatus).toBe('STALE');
+    expect(evaluateBenefitRuleRecord({ ...baseRule, lastVerifiedAt: null }, '2026-12-19').freshnessStatus).toBe('UNKNOWN');
+    expect(evaluateBenefitRuleRecord({ ...baseRule, lastVerifiedAt: '2026-02-31' }, '2026-12-19').freshnessStatus).toBe('UNKNOWN');
+    expect(evaluateBenefitRuleRecord({ ...baseRule, lastVerifiedAt: '2027-01-01' }, '2026-12-19').freshnessStatus).toBe('FUTURE_DATED');
+    expect(getSourceFreshnessStatus('2025-01-01', '2026-12-19').needsHumanReview).toBe(true);
+    const unsafeLink = evaluateBenefitRuleRecord({ ...baseRule, sourceUrl: 'javascript:alert(1)' }, '2026-12-19');
+    expect(unsafeLink.hasRequiredRuleMetadata).toBe(false);
+    expect(unsafeLink.requiresHumanVerification).toBe(true);
+  });
+
   it('maps board registration, renewal, and contribution rules by state and flags unmapped states safely', () => {
     for (const stateName of Object.keys(STATE_BOARD_PROFILES)) {
       const board = getStateBoardProfile(stateName);
@@ -49,6 +80,9 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
       expect(safeHttpUrl(board.sourceUrl)).not.toBeNull();
       expect(board.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(board.registration.minWorkDaysLast12Months).toBe(90);
+      expect(board.registration.issuingAuthority).toBe(board.boardName);
+      expect(board.registration.lastVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(board.renewalAndContribution.lastVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
 
     const unmapped = getStateBoardProfile('Rajasthan');
@@ -62,6 +96,7 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
     const result = reconcileWorkerRegistrationAndBenefits(
       {
         state: 'Uttar Pradesh',
+        district: 'Lucknow',
         workerAge: 34,
         registrationDate: '2022-01-01',
         lastRenewalDate: '2024-01-01',
@@ -231,6 +266,7 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
     const reconciliation = reconcileWorkerRegistrationAndBenefits(
       {
         state: 'Uttar Pradesh',
+        district: 'Lucknow',
         workerAge: 34,
         registrationDate: '2024-06-15',
         lastRenewalDate: '2026-06-15',
@@ -255,6 +291,54 @@ describe('bocwBenefitReconciliationService (#3781)', () => {
 
     const parsedJson = JSON.parse(exportChronologyJson(chronology));
     expect(parsedJson.state).toBe('Uttar Pradesh');
+    expect(parsedJson.district).toBe('Lucknow');
+    expect(parsedJson.jurisdictionScope.districtOffice.status).toBe('NEEDS_OFFICIAL_CONFIRMATION');
+    expect(md).toContain('District context:** Lucknow');
     expect(listBenefitRules({ state: 'Uttar Pradesh', includeSuperseded: true }).length).toBe(5);
+  });
+
+  it('tracks application, notice, response, and appeal milestones with explicit user-entered provenance', () => {
+    const store = new BocwEvidenceLogStore();
+    store.addEntry({ eventType: 'APPLICATION_REFERENCE_RECORDED', eventDate: '2026-01-02', title: 'Application submitted', maskedReference: 'BOARD-****-42' });
+    store.addEntry({ eventType: 'BOARD_NOTICE_RECEIVED', eventDate: '2026-01-10', title: 'Deficiency notice received' });
+    store.addEntry({ eventType: 'RESPONSE_SUBMITTED', eventDate: '2026-01-12', title: 'Response sent' });
+    store.addEntry({ eventType: 'APPEAL_MILESTONE', eventDate: '2026-02-01', title: 'Appeal hearing scheduled' });
+    expect(store.listEntries().map((entry) => entry.eventType)).toEqual([
+      'APPLICATION_REFERENCE_RECORDED', 'BOARD_NOTICE_RECEIVED', 'RESPONSE_SUBMITTED', 'APPEAL_MILESTONE',
+    ]);
+  });
+
+  it('creates a private correction worklist, validates sources and sensitive text, and exports a non-submitted draft', () => {
+    const queue = new BocwSourceCorrectionQueue();
+    const note = queue.addReport({
+      state: 'Uttar Pradesh',
+      district: 'Lucknow',
+      ruleId: 'up-education-sant-ravidas',
+      issueType: 'stale_source',
+      sourceUrl: 'https://upbocw.in/notices/current',
+      notes: 'Please verify whether this source has a newer notice.',
+    });
+    expect(note.status).toBe('LOCAL_DRAFT_NOT_SUBMITTED');
+    expect(queue.listReports()).toHaveLength(1);
+    expect(() => queue.addReport({
+      state: 'Uttar Pradesh', district: 'Lucknow', ruleId: note.ruleId,
+      issueType: note.issueType, sourceUrl: note.sourceUrl, notes: 'Duplicate note with enough detail.',
+    })).toThrow(/matching local source review note/i);
+    expect(() => queue.addReport({
+      state: 'Uttar Pradesh', ruleId: 'some-rule', issueType: 'stale_source',
+      notes: 'My Aadhaar is 1234 5678 9012 and it needs checking.',
+    })).toThrow(/sensitive data/i);
+    expect(() => queue.addReport({
+      state: 'Uttar Pradesh', ruleId: 'up-education-sant-ravidas', issueType: 'stale_source',
+      sourceUrl: 'javascript:alert(1)', notes: 'Please verify the current official source.',
+    })).toThrow(/valid HTTP or HTTPS/i);
+    expect(() => queue.addReport({
+      state: 'Delhi', ruleId: 'up-education-sant-ravidas', issueType: 'stale_source',
+      notes: 'Please verify the current official source.',
+    })).toThrow(/does not belong to the selected state/i);
+    const exported = JSON.parse(exportSourceCorrectionDrafts(queue.listReports()));
+    expect(exported.submissionStatus).toBe('NOT_SUBMITTED');
+    expect(exported.reports).toHaveLength(1);
+    expect(queue.removeReport(note.id)).toBe(true);
   });
 });

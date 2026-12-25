@@ -28,6 +28,8 @@ import {
   PRIVACY_GUARDRAIL_NOTICE,
   SCHEMA_VERSION,
   SCHEME_LIFECYCLE_STATUS,
+  SOURCE_REVIEW_DRAFT_STATUS,
+  SOURCE_REVIEW_ISSUE_TYPES,
   SOURCE_EVALUATION_STATUS,
   STALE_VERIFICATION_DAYS,
   STATE_COVERAGE_CATALOG,
@@ -43,6 +45,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const VALID_TIMELINE_STATUS_IDS = new Set(TIMELINE_STATUS_OPTIONS.map((o) => o.id));
 const VALID_DOC_STATUSES = new Set(Object.values(DOCUMENT_READINESS_STATUS));
 const VALID_ARRANGEMENTS = new Set(Object.values(WORK_ARRANGEMENT_IDS));
+const VALID_SOURCE_REVIEW_ISSUES = new Set(Object.values(SOURCE_REVIEW_ISSUE_TYPES));
 
 const PROHIBITED_PII_PATTERNS = [
   { code: 'OTP_OR_PIN', regex: /\b(?:otp|one[\s_-]*time[\s_-]*password|pin[\s_-]*code)\b(?:\s*(?:is|was|:|=|-))?\s*\d{4,8}\b/i },
@@ -307,12 +310,18 @@ export function buildEligibilityEvidenceChecklist(arrangementId, currentStates =
 
 export function buildStateJourneyView({
   state = 'Rajasthan',
+  district = '',
   arrangement = WORK_ARRANGEMENT_IDS.PLATFORM,
   referenceDate = DEFAULT_REFERENCE_DATE,
   schemes = CENTRAL_AND_STATE_SCHEMES,
 } = {}) {
   const normalizedArrangement = normalizeArrangementId(arrangement);
   const trimmedState = typeof state === 'string' && state.trim() ? state.trim() : 'Rajasthan';
+  const rawDistrict = typeof district === 'string' ? district.trim().slice(0, 80) : '';
+  const districtContainsSensitiveData = Boolean(
+    rawDistrict && !validateNoCredentialsOrSensitivePII({ district: rawDistrict }).safe
+  );
+  const trimmedDistrict = districtContainsSensitiveData ? '' : rawDistrict;
 
   const evaluated = schemes.map((scheme) => ({
     ...scheme,
@@ -362,6 +371,9 @@ export function buildStateJourneyView({
       verificationAgeDays: s.evaluation.verificationAgeDays,
     }));
 
+  const centralAuthorities = [...new Set(centralSchemes.map((scheme) => scheme.authority).filter(Boolean))];
+  const stateAuthorities = [...new Set(stateSchemes.map((scheme) => scheme.authority).filter(Boolean))];
+
   const arrangementPath = buildArrangementPath(normalizedArrangement);
   const eligibilityEvidence = buildEligibilityEvidenceChecklist(normalizedArrangement);
 
@@ -369,6 +381,37 @@ export function buildStateJourneyView({
     schemaVersion: SCHEMA_VERSION,
     referenceDate,
     state: trimmedState,
+    district: trimmedDistrict,
+    jurisdictionScope: {
+      central: {
+        level: 'CENTRAL',
+        label: 'India-wide framework',
+        status: 'SOURCE_EVALUATED',
+        authorityNames: centralAuthorities,
+      },
+      state: {
+        level: 'STATE',
+        state: trimmedState,
+        status: 'SOURCE_EVALUATED',
+        authorityNames: stateAuthorities,
+      },
+      district: {
+        level: 'DISTRICT',
+        district: trimmedDistrict || null,
+        authorityNames: [],
+        status: districtContainsSensitiveData
+          ? 'INPUT_REJECTED_FOR_PRIVACY'
+          : trimmedDistrict
+            ? 'CONTEXT_ONLY_UNVERIFIED'
+            : 'NOT_SELECTED',
+        verifiedRuleCount: 0,
+        message: districtContainsSensitiveData
+          ? 'District context was omitted because the value may contain personal or contact details.'
+          : trimmedDistrict
+            ? `District context "${trimmedDistrict}" is recorded, but no district-specific registration rule or authority route is verified in this guide.`
+            : 'No district-specific registration rule or authority route is verified in this guide.',
+      },
+    },
     arrangement: normalizedArrangement,
     nonDeterminationNotice: NON_DETERMINATION_NOTICE,
     privacyNotice: PRIVACY_GUARDRAIL_NOTICE,
@@ -390,6 +433,82 @@ export function buildStateJourneyView({
     governmentVsPlatformComparison: GOVERNMENT_VS_PLATFORM_COMPARISON,
     glossary: GIG_JOURNEY_GLOSSARY,
   };
+}
+
+/**
+ * Prepares a local source correction/review item. It does not contact a reviewer,
+ * publish a report, or claim that any authority has received it.
+ */
+export function createSourceCorrectionDraft(input = {}, existingDrafts = []) {
+  const payload = input && typeof input === 'object' ? input : {};
+  const schemeId = typeof payload.schemeId === 'string' ? payload.schemeId.trim().slice(0, 120) : '';
+  const state = typeof payload.state === 'string' ? payload.state.trim().slice(0, 80) : '';
+  const district = typeof payload.district === 'string' ? payload.district.trim().slice(0, 80) : '';
+  const issueType = payload.issueType;
+  const note = typeof payload.note === 'string' ? payload.note.trim() : '';
+  const rawUrl = typeof payload.sourceUrl === 'string' ? payload.sourceUrl.trim() : '';
+
+  if (!schemeId || !state) {
+    return { ok: false, error: 'Choose a source record and state before adding a draft.' };
+  }
+  if (!VALID_SOURCE_REVIEW_ISSUES.has(issueType)) {
+    return { ok: false, error: 'Choose a listed source issue type.' };
+  }
+  if (note.length > 600) {
+    return { ok: false, error: 'Keep the source review note to 600 characters or fewer.' };
+  }
+  const sourceUrl = rawUrl ? safeHttpUrl(rawUrl) : null;
+  if (rawUrl && !sourceUrl) {
+    return { ok: false, error: 'Use a valid HTTP or HTTPS source URL without embedded credentials.' };
+  }
+  const safeInput = validateNoCredentialsOrSensitivePII({ schemeId, state, district, note, sourceUrl });
+  if (!safeInput.safe) {
+    return { ok: false, error: 'Sensitive personal or credential data is not allowed in source review drafts.' };
+  }
+
+  const normalizedKey = [schemeId, state, district, issueType, sourceUrl || '']
+    .map((part) => String(part).trim().toLowerCase())
+    .join('|');
+  const drafts = Array.isArray(existingDrafts) ? existingDrafts : [];
+  const duplicate = drafts.find((draft) => draft &&
+    [draft.schemeId, draft.state, draft.district || '', draft.issueType, draft.sourceUrl || '']
+      .map((part) => String(part).trim().toLowerCase())
+      .join('|') === normalizedKey
+  );
+  if (duplicate) return { ok: true, duplicate: true, entry: duplicate };
+
+  const id = payload.id || `source-review-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const createdAt = payload.createdAt || new Date().toISOString();
+  const safeMetadata = validateNoCredentialsOrSensitivePII({ id, createdAt });
+  if (!safeMetadata.safe) {
+    return { ok: false, error: 'Draft metadata contains a value that cannot be saved safely.' };
+  }
+
+  return {
+    ok: true,
+    duplicate: false,
+    entry: {
+      id,
+      schemeId,
+      state,
+      district,
+      issueType,
+      sourceUrl,
+      note,
+      status: SOURCE_REVIEW_DRAFT_STATUS,
+      createdAt,
+      submitted: false,
+    },
+  };
+}
+
+export function exportSourceCorrectionDraftsJson(drafts = []) {
+  return JSON.stringify({
+    exportType: 'LOCAL_SOURCE_REVIEW_DRAFTS',
+    submitted: false,
+    notice: 'These are user-prepared drafts. No report was sent to a reviewer or authority.',
+    drafts: drafts.map((draft) => ({ ...draft, status: SOURCE_REVIEW_DRAFT_STATUS, submitted: false })),
+  }, null, 2);
 }
 
 export function getApplicableDocumentTemplates(arrangementId) {
@@ -529,13 +648,14 @@ export function sortTimelineEntries(entries = []) {
 
 export function buildPrintableJourneySummary({
   state = 'Rajasthan',
+  district = '',
   arrangement = WORK_ARRANGEMENT_IDS.PLATFORM,
   docStates = {},
   evidenceStates = {},
   timelineEntries = [],
   referenceDate = DEFAULT_REFERENCE_DATE,
 } = {}) {
-  const journey = buildStateJourneyView({ state, arrangement, referenceDate });
+  const journey = buildStateJourneyView({ state, district, arrangement, referenceDate });
   const readinessSummary = summarizeDocumentReadiness(docStates, arrangement);
   const evidence = buildEligibilityEvidenceChecklist(arrangement, evidenceStates);
   const sortedTimeline = sortTimelineEntries(timelineEntries);
@@ -544,6 +664,8 @@ export function buildPrintableJourneySummary({
     generatedAt: new Date().toISOString(),
     referenceDate,
     state: journey.state,
+    district: journey.district,
+    jurisdictionScope: journey.jurisdictionScope,
     arrangement: journey.arrangement,
     arrangementLabel: journey.arrangementPath.label,
     nonDeterminationNotice: NON_DETERMINATION_NOTICE,
@@ -589,6 +711,7 @@ export function exportJourneySummaryMarkdown(summary) {
     '',
     `- **Generated At**: ${summary.generatedAt}`,
     `- **State / UT**: ${summary.state}`,
+    `- **District context**: ${summary.district || 'Not provided'} (district-specific rules are not verified by this guide)`,
     `- **Work Arrangement**: ${summary.arrangementLabel}`,
     `- **State Coverage Status**: ${summary.stateCoverageGap.status}`,
     '',

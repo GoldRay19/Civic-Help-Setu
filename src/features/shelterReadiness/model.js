@@ -1,8 +1,12 @@
-export const attributes = ['stepFree', 'accessibleToilet', 'backupPower', 'communication', 'familyArea', 'serviceAnimals',
-  'quietArea', 'visualAlerts', 'caregiverSpace', 'medicalSupport'];
+export const attributes = ['stepFree', 'ramps', 'accessibleToilet', 'accessibleSignage', 'routeContinuity',
+  'routeWayfinding', 'backupPower', 'communication', 'familyArea', 'serviceAnimals', 'quietArea',
+  'visualAlerts', 'caregiverSpace', 'medicalSupport'];
 export const transports = ['accessibleTransport', 'roadAccess', 'pickup'];
+export const auditTargets = ['shelter', 'approachRoute'];
+export const auditValues = ['yes', 'no', 'unknown'];
+export const auditConfidence = ['directObservation', 'communityReport'];
 export const reportKinds = ['volunteer', 'unverified'];
-export const reportReasons = ['featureMismatch', 'capacityUnclear', 'transportConcern', 'unsafeFacility'];
+export const reportReasons = ['featureMismatch', 'capacityUnclear', 'transportConcern', 'routeAccessConcern', 'unsafeFacility'];
 export const capacityStates = ['available', 'full', 'unknown'];
 export const states = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
   'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
@@ -17,6 +21,8 @@ export const sources = {
     url: 'https://www.osdma.org/wp-content/uploads/2019/05/BALASORE_DDMP_2025-26.pdf',
     period: '2025–26', checked: '2026-12-24',
     section: 'Bhogarai shelter table',
+    evacuationReference: 'https://www.osdma.org/wp-content/uploads/2019/05/BALASORE_DDMP_2025-26.pdf#page=326',
+    evacuationSection: 'Chapter 12, flood preparedness, item 17',
   },
 };
 
@@ -67,13 +73,59 @@ export function validReport(body) {
     reportReasons.includes(body.reason) && body.consent === true);
 }
 
-export function printableSummary(list, required) {
+export function createCommunityAudit(input, now = Date.now()) {
+  const allowedKeys = ['facilityId', 'target', 'attribute', 'value', 'confidence', 'observedAt'];
+  if (!input || typeof input !== 'object' || Array.isArray(input) ||
+    Object.keys(input).some(key => !allowedKeys.includes(key)) ||
+    !facilities.some(facility => facility.id === input.facilityId) ||
+    !auditTargets.includes(input.target) || ![...attributes, ...transports].includes(input.attribute) ||
+    !auditValues.includes(input.value) || !auditConfidence.includes(input.confidence)) {
+    return { valid: false, error: 'invalid' };
+  }
+  const timestamp = Date.parse(input.observedAt);
+  if (!Number.isFinite(timestamp) || timestamp > now) return { valid: false, error: 'invalidTime' };
+  return {
+    valid: true,
+    record: {
+      facilityId: input.facilityId,
+      target: input.target,
+      attribute: input.attribute,
+      value: input.value,
+      confidence: input.confidence,
+      observedAt: new Date(timestamp).toISOString(),
+      provenance: 'community-unverified',
+    },
+  };
+}
+
+export function summarizeCommunityAudits(records, facilityId, target, attribute) {
+  const matching = (records || []).filter(record => record.facilityId === facilityId &&
+    record.target === target && record.attribute === attribute);
+  if (!matching.length) return { status: 'unverified', value: 'unknown', confidence: 'none', lastAuditedAt: null, count: 0 };
+  const latest = [...matching].sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt))[0];
+  const observedValues = new Set(matching.map(record => record.value).filter(value => value !== 'unknown'));
+  if (observedValues.size > 1) {
+    return { status: 'conflicting', value: 'unknown', confidence: 'conflicting', lastAuditedAt: latest.observedAt, count: matching.length };
+  }
+  if (latest.value === 'unknown') {
+    return { status: 'unverified', value: 'unknown', confidence: latest.confidence, lastAuditedAt: latest.observedAt, count: matching.length };
+  }
+  return { status: 'communityObservation', value: latest.value, confidence: latest.confidence, lastAuditedAt: latest.observedAt, count: matching.length };
+}
+
+export function printableSummary(list, required, communityAudits = []) {
   return ['Shelter readiness directory', 'Confirm availability, accessibility and transport with emergency authorities.',
     'Requested features: ' + (required.join(', ') || 'None selected'),
+    'Community audits below are user-entered and unverified; conflicting observations are not resolved.',
     ...list.flatMap(f => [f.name + ' · ' + f.district + ', ' + f.state,
       'Features: ' + attributes.map(key => key + ': ' + (f.attributes[key] == null ? 'unknown' : f.attributes[key] ? 'listed' : 'not listed')).join('; '),
       'Capacity: ' + capacityConfidence(f.capacity), sources[f.source].title + ' · checked ' + sources[f.source].checked,
-      sources[f.source].url])].join('\n');
+      sources[f.source].url]),
+    'LOCAL ROUTE AUDIT NOTES',
+    ...communityAudits.map(record => {
+      const facility = facilities.find(item => item.id === record.facilityId);
+      return `${facility?.name || 'Unknown listed shelter'} · ${record.target} · ${record.attribute}: ${record.value} · ${record.confidence} · ${record.observedAt} · unverified community observation`;
+    })].join('\n');
 }
 
 export function matchStatus(facility, required, confirmation, now = Date.now()) {

@@ -2911,89 +2911,58 @@ summary:focus-visible,
   }
 }
 
-/* Civic service checklist print layout (#5128). Keep task content readable on paper. */
+/* Offline emergency card print output (#5118). */
 @media print {
-  @page {
-    margin: 16mm 14mm;
-    size: auto;
-  }
-
-  body {
-    color: #111 !important;
-    background: #fff !important;
-    font-size: 10.5pt;
-    line-height: 1.45;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  nav,
-  header[role="banner"],
-  footer,
+  .offline-card-print-toolbar button,
+  .offline-card-language-note,
+  .offline-card-print-toolbar p,
   .navbar,
-  .footer,
-  .service-checklist__toolbar,
-  .checklist-toolbar,
-  [data-print-hidden="true"],
-  button[data-print-hidden="true"],
+  nav,
+  footer,
   .no-print {
     display: none !important;
   }
 
-  main,
-  .page-container,
-  .service-detail,
-  .service-checklist,
-  .checklist-content {
-    width: 100% !important;
-    max-width: none !important;
+  .offline-card-print-toolbar {
     margin: 0 !important;
     padding: 0 !important;
+  }
+
+  .offline-emergency-card,
+  [data-offline-emergency-card],
+  .offline-card-public-view,
+  [aria-labelledby="offline-card-public-heading"] {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
     color: #111 !important;
     background: #fff !important;
     box-shadow: none !important;
+    border: 1px solid #777 !important;
   }
 
-  h1, h2, h3, h4 {
+  .offline-emergency-card *,
+  [data-offline-emergency-card] *,
+  .offline-card-public-view *,
+  [aria-labelledby="offline-card-public-heading"] * {
     color: #111 !important;
-    break-after: avoid-page;
-    page-break-after: avoid;
+    background-color: transparent !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
   }
 
-  p, li, label, small, .checklist-step, .document-checklist-item {
-    color: #222 !important;
-  }
-
-  .checklist-step,
-  .document-checklist-item,
-  [data-checklist-item],
-  li {
+  .offline-emergency-card article,
+  .offline-card-public-view article,
+  .offline-card-public-view li {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  a[href^="http"]::after {
+  .offline-card-public-view a[href]::after {
     content: " (" attr(href) ")";
     font-size: 8pt;
     overflow-wrap: anywhere;
-    color: #333 !important;
-  }
-
-  a {
-    color: #111 !important;
-    text-decoration: underline !important;
-  }
-
-  input[type="checkbox"] {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .card,
-  .glass-panel,
-  .checklist-panel {
-    border: 1px solid #aaa !important;
-    background: #fff !important;
-    break-inside: avoid;
   }
 }

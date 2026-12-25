@@ -1,0 +1,1 @@
+export default [{path:'school-inclusive-education-resources',title:'Inclusive education resource contact directory',summary:'Find the appropriate school or district contact for inclusive learning support enquiries.',load:()=>import('../../features/5560-school-inclusive-education-resources/Workspace.jsx')}];

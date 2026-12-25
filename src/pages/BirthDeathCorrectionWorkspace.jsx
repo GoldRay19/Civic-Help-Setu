@@ -1,3 +1,4 @@
+import Preparation from '../components/civilCorrection/Preparation';
 import DecisionGuide from '../components/civilCorrection/DecisionGuide';
 import { useEffect, useState } from 'react';
 import {
@@ -127,6 +128,7 @@ export default function BirthDeathCorrectionWorkspace() {
         </div>
       )}
 
+      <Preparation />
       <section aria-label="Case classification and registrar selection" className="mb-8 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-bold text-slate-900">1. Classify Correction &amp; Identify Competent Registrar</h2>
 

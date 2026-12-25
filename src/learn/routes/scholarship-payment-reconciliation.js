@@ -1,0 +1,1 @@
+export default [{path:'scholarship-payment-reconciliation',title:'Scholarship payment reconciliation workspace',summary:'Compare institution, installment and payment-status information using official sources.',load:()=>import('../../features/5451-scholarship-payment-reconciliation/Workspace.jsx')}];

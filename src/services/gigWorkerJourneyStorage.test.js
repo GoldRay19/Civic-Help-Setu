@@ -80,4 +80,36 @@ describe('gigWorkerJourneyStorage (#3780)', () => {
     expect(badSave.saved).toBe(false);
     expect(badSave.reason).toContain('prohibited_sensitive_data');
   });
+
+  it('stores district context and unsubmitted source review drafts only after consent and purges them on withdrawal', () => {
+    const storage = createMemoryStorage();
+    setGigJourneyStorageConsent(true, storage, 'worker-1');
+    const result = saveGigJourneyWorkspaceState(
+      {
+        selectedState: 'Karnataka',
+        selectedDistrict: 'Mysuru',
+        sourceCorrectionDrafts: [
+          {
+            id: 'draft-1',
+            schemeId: 'central_eshram_nduw',
+            state: 'Karnataka',
+            district: 'Mysuru',
+            issueType: 'stale_source',
+            note: 'Review the dated source.',
+            status: 'LOCAL_DRAFT_NOT_SUBMITTED',
+            submitted: false,
+          },
+        ],
+      },
+      { storage, actorId: 'worker-1' }
+    );
+    expect(result.saved).toBe(true);
+    const saved = loadGigJourneyWorkspaceState({ storage, actorId: 'worker-1' });
+    expect(saved.selectedDistrict).toBe('Mysuru');
+    expect(saved.sourceCorrectionDrafts).toHaveLength(1);
+    expect(saved.sourceCorrectionDrafts[0].submitted).toBe(false);
+
+    clearGigJourneyWorkspaceState({ storage, actorId: 'worker-1' });
+    expect(loadGigJourneyWorkspaceState({ storage, actorId: 'worker-1' })).toBeNull();
+  });
 });

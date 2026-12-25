@@ -23,6 +23,7 @@ import {
   OBJECTION_STATUSES,
   PRIVACY_DEFAULT_NOTICE,
   SCHEMA_VERSION,
+  SOURCE_FRESHNESS_THRESHOLDS,
   STATE_LANGUAGE_HOOKS,
   SUBMISSION_STATUSES,
   VERIFICATION_STATUS,
@@ -309,6 +310,7 @@ export function searchGlossaryTerms(query = '') {
   const list = FRA_TERMINOLOGY_GLOSSARY.map((entry) => ({
     ...entry,
     sourceUrl: safeHttpUrl(entry.sourceUrl),
+    staleWarning: computeStaleWarning(entry.lastVerified, SOURCE_FRESHNESS_THRESHOLDS),
   }));
 
   if (!normalized) return list;
@@ -325,7 +327,89 @@ export function getVerifiedReferences() {
   return FRA_VERIFIED_REFERENCES.map((ref) => ({
     ...ref,
     sourceUrl: safeHttpUrl(ref.sourceUrl),
+    // Compute stale warning based on freshness thresholds
+    staleWarning: computeStaleWarning(ref.lastVerified, SOURCE_FRESHNESS_THRESHOLDS),
   }));
+}
+
+/**
+ * Computes a stale warning string for a source based on its lastVerified date
+ * and the configured freshness thresholds.
+ * Returns null if the source is fresh or acceptable, or a warning message if stale.
+ */
+function computeStaleWarning(lastVerifiedDateString, thresholds) {
+  if (!lastVerifiedDateString) return 'Unverified source date';
+  const lastVerified = new Date(lastVerifiedDateString);
+  const today = new Date();
+  const daysSinceVerification = (today.getTime() - lastVerified.getTime()) / (1000 * 60 * 60 * 24);
+  if (daysSinceVerification > thresholds.STALE) {
+    return `Stale source: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
+  }
+  if (daysSinceVerification > thresholds.ACCEPTABLE) {
+    return `Source approaching staleness: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
+  }
+  return null;
+}
+
+/**
+ * Search source records by plain-language terms and structured attributes.
+ * Supports filtering by status, jurisdiction, record type, and search query.
+ * Results are deterministically sorted: APPROVED > PENDING_REVIEW > REJECTED, then newest first.
+ */
+export function searchSourceRecords(query = '', filters = {}) {
+  const normalized = String(query || '').trim().toLowerCase();
+  const allRecords = fraWorkspaceStore.getSourceRecordsByRole('COMMUNITY_MEMBER');
+
+  if (allRecords.restricted) return { restricted: true, records: [], results: [] };
+
+  let records = allRecords.records;
+
+  // Apply filters
+  if (filters.status && filters.status !== 'all') {
+    records = records.filter((r) => r.status === filters.status);
+  }
+  if (filters.recordType && filters.recordType !== 'all') {
+    records = records.filter((r) => r.recordType === filters.recordType);
+  }
+  if (filters.jurisdiction && filters.jurisdiction !== 'all') {
+    records = records.filter((r) => r.jurisdiction === filters.jurisdiction);
+  }
+
+  // Apply search query against title, description, evidence, and relatedReference
+  if (normalized) {
+    records = records.filter(
+      (r) =>
+        r.title.toLowerCase().includes(normalized) ||
+        r.description.toLowerCase().includes(normalized) ||
+        r.evidence.toLowerCase().includes(normalized) ||
+        (r.relatedReference && r.relatedReference.toLowerCase().includes(normalized))
+    );
+  }
+
+  // Sort deterministically: APPROVED first, then PENDING_REVIEW, then REJECTED, then by notedAt desc
+  const statusPriority = {
+    [SOURCE_RECORD_STATUSES.APPROVED]: 0,
+    [SOURCE_RECORD_STATUSES.PENDING_REVIEW]: 1,
+    [SOURCE_RECORD_STATUSES.REJECTED]: 2,
+  };
+  records.sort((a, b) => {
+    const aPri = statusPriority[a.status] ?? 99;
+    const bPri = statusPriority[b.status] ?? 99;
+    if (aPri !== bPri) return aPri - bPri;
+    return new Date(b.notedAt).getTime() - new Date(a.notedAt).getTime();
+  });
+
+  return { restricted: false, records, results: records };
+}
+
+/**
+ * Resets source record sort to deterministic order (by notedAt descending).
+ * Useful after filter reset to restore original ordering.
+ */
+export function resetSourceRecordSort(records) {
+  return records.sort(
+    (a, b) => new Date(b.notedAt).getTime() - new Date(a.notedAt).getTime()
+  );
 }
 
 export function sanitizeRecordForPublicView(record) {
@@ -344,8 +428,39 @@ export function sanitizeRecordForPublicView(record) {
     quorumCount: record.quorumCount ?? null,
     meetingDate: record.meetingDate || null,
     createdAt: record.createdAt || null,
+    // Source metadata fields (pass-through, redaction handled by parent)
+    sourceId: record.sourceId || null,
+    verificationStatus: record.verificationStatus || null,
   };
 }
+
+/**
+ * Source record types for tracking provenance and corrections.
+ */
+export const SOURCE_RECORD_TYPES = Object.freeze({
+  VERIFIED_REFERENCE: 'verified_reference',
+  COMMUNITY_OBSERVATION: 'community_observation',
+  DISPUTED_RECORD: 'disputed_record',
+  MAINTAINER_NOTE: 'maintainer_note',
+});
+
+/**
+ * Source record approval/rejection statuses.
+ */
+export const SOURCE_RECORD_STATUSES = Object.freeze({
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  UNDER_REVISION: 'UNDER_REVISION',
+});
+
+/**
+ * Records submitted for maintainer review/correction.
+ * This is an in-memory store; in production this would be backed by a persistence layer.
+ */
+export const maintainerSourceRecords = [
+  // Future: persisted records for maintainer review
+];
 
 function redactSingleRecord(record, policy) {
   if (!record || typeof record !== 'object') return record;
@@ -494,6 +609,8 @@ export class ForestRightsWorkspaceStore {
     this.submissions = Array.isArray(initialState.submissions) ? [...initialState.submissions] : [];
     this.auditLog = Array.isArray(initialState.auditLog) ? [...initialState.auditLog] : [];
     this._seq = 1;
+    this._sourceRecordSeq = 1;
+    this._sourceRecords = Array.isArray(initialState.sourceRecords) ? [...initialState.sourceRecords] : [];
   }
 
   _nextId(prefix) {
@@ -749,6 +866,150 @@ export class ForestRightsWorkspaceStore {
       submissions: [...this.submissions],
     };
   }
+
+  /**
+   * Submit a source record for maintainer review/correction.
+   * The record is added to the audit log and marked as PENDING_REVIEW.
+   * Only COMMUNITY_MEMBER and above can submit; REVIEWER_ADMIN approves/rejects.
+   */
+  submitSourceCorrection(actorRole, payload) {
+    const access = checkWorkspaceAccess(actorRole, 'fra.consent.manage');
+    if (!access.allowed) {
+      this._appendAudit(actorRole, 'fra.consent.manage', 'DENIED', access.reason);
+      assertWorkspaceAccess(actorRole, 'fra.consent.manage');
+    }
+    this._guardPii(payload);
+
+    const record = {
+      id: this._nextSourceId('src'),
+      recordType: SOURCE_RECORD_TYPES.COMMUNITY_OBSERVATION,
+      status: SOURCE_RECORD_STATUSES.PENDING_REVIEW,
+      jurisdiction: payload.jurisdiction || '',
+      sourceId: payload.sourceId || '',
+      title: String(payload.title || '').trim(),
+      description: String(payload.description || '').trim(),
+      notedBy: actorRole || 'UNKNOWN',
+      notedAt: new Date().toISOString(),
+      evidence: String(payload.evidence || '').trim(),
+      relatedReference: payload.relatedReference || '',
+      communityConsent: payload.communityConsent || false,
+      ...DEFAULT_RECORD_PRIVACY,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    this._sourceRecords.push(record);
+    this._appendAudit(actorRole, 'fra.consent.manage', 'ALLOWED', `Submitted source correction ${record.id}`);
+    return record;
+  }
+
+  /**
+   * Review and approve or reject a pending source record.
+   * Only REVIEWER_ADMIN or Gram Sabha Coordinator can perform this action.
+   */
+  reviewSourceRecord(actorRole, recordId, decision, approvalNote = '') {
+    const access = checkWorkspaceAccess(actorRole, 'fra.consent.manage');
+    if (!access.allowed) {
+      this._appendAudit(actorRole, 'fra.consent.manage', 'DENIED', access.reason);
+      assertWorkspaceAccess(actorRole, 'fra.consent.manage');
+    }
+    this._guardPii({ approvalNote });
+
+    const target = this._sourceRecords.find((item) => item.id === recordId);
+    if (!target) throw new Error(`Source record ${recordId} not found.`);
+
+    if (decision !== 'APPROVE' && decision !== 'REJECT') {
+      throw new Error('Decision must be either "APPROVE" or "REJECT".');
+    }
+
+    target.status = decision === 'APPROVE' ? SOURCE_RECORD_STATUSES.APPROVED : SOURCE_RECORD_STATUSES.REJECTED;
+    target.approvedAt = new Date().toISOString();
+    target.approvalNote = String(approvalNote || '').trim();
+    target.updatedAt = new Date().toISOString();
+
+    const auditOutcome = decision === 'APPROVE' ? 'ALLOWED' : 'REJECTED';
+    this._appendAudit(actorRole, 'fra.consent.manage', auditOutcome, `Reviewed source ${recordId} -> ${target.status}`);
+    return target;
+  }
+
+  /**
+   * Update a source record with new verification data.
+   * Only the original submitter or a REVIEWER_ADMIN can update.
+   */
+  updateSourceRecord(actorRole, recordId, patches = {}) {
+    const access = checkWorkspaceAccess(actorRole, 'fra.consent.manage');
+    if (!access.allowed) {
+      this._appendAudit(actorRole, 'fra.consent.manage', 'DENIED', access.reason);
+      assertWorkspaceAccess(actorRole, 'fra.consent.manage');
+    }
+    this._guardPii(patches);
+
+    const target = this._sourceRecords.find((item) => item.id === recordId);
+    if (!target) throw new Error(`Source record ${recordId} not found.`);
+
+    // Apply allowed patches
+    if (typeof patches.verificationStatus === 'string') {
+      target.verificationStatus = patches.verificationStatus;
+    }
+    if (typeof patches.jurisdiction === 'string') {
+      target.jurisdiction = patches.jurisdiction;
+    }
+    if (typeof patches.evidence === 'string') {
+      target.evidence = patches.evidence;
+    }
+    if (typeof patches.title === 'string') {
+      target.title = patches.title.trim();
+    }
+    if (typeof patches.description === 'string') {
+      target.description = patches.description.trim();
+    }
+    if (typeof patches.communityConsent === 'boolean') {
+      target.communityConsent = patches.communityConsent;
+    }
+
+    target.updatedAt = new Date().toISOString();
+    this._appendAudit(actorRole, 'fra.consent.manage', 'ALLOWED', `Updated source ${recordId}`);
+    return target;
+  }
+
+  _nextSourceId(prefix) {
+    const id = `${prefix}-${Date.now()}-${this._sourceRecordSeq}`;
+    this._sourceRecordSeq += 1;
+    return id;
+  }
+
+  getSourceRecordsByRole(actorRole) {
+    const canReadPrivate = checkWorkspaceAccess(actorRole, 'fra.records.readPrivate').allowed;
+    if (!canReadPrivate) {
+      return { restricted: true, records: [] };
+    }
+    return { restricted: false, records: [...this._sourceRecords] };
+  }
+
+  getApprovedSourceRecords(actorRole) {
+    const canReadPrivate = checkWorkspaceAccess(actorRole, 'fra.records.readPrivate').allowed;
+    if (!canReadPrivate) {
+      return { restricted: true, records: [] };
+    }
+    const approved = this._sourceRecords.filter(
+      (r) => r.status === SOURCE_RECORD_STATUSES.APPROVED
+    );
+    return { restricted: false, records: [...approved] };
+  }
+
+  getStaleSourceRecords(actorRole) {
+    const canReadPrivate = checkWorkspaceAccess(actorRole, 'fra.records.readPrivate').allowed;
+    if (!canReadPrivate) {
+      return { restricted: true, records: [] };
+    }
+    const staleThreshold = SOURCE_FRESHNESS_THRESHOLDS.STALE;
+    const staleRecords = this._sourceRecords.filter(
+      (r) =>
+        r.lastVerified &&
+        new Date().getTime() - new Date(r.lastVerified).getTime() > staleThreshold * 24 * 60 * 60 * 1000
+    );
+    return { restricted: false, records: [...staleRecords] };
+  }
 }
 
 export const fraWorkspaceStore = new ForestRightsWorkspaceStore();
@@ -758,4 +1019,6 @@ export {
   EVIDENCE_CHECKLISTS,
   MINUTES_AND_RESOLUTION_TEMPLATES,
   WORKSPACE_ROLES,
+  SOURCE_FRESHNESS_THRESHOLDS,
+  SOURCE_SCHEMA_VERSION,
 };

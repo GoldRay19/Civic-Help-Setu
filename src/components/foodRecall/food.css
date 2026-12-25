@@ -1,0 +1,11 @@
+.food-check { padding: 1rem; border: 1px solid var(--border-main); border-radius: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.food-check summary { cursor: pointer; font-weight: bold; font-size: 1.15rem; }
+.food-check :is(fieldset,article) { padding: 1rem; border: 1px solid currentColor; min-width: 0; border-radius: .7rem; }
+.food-check :is(p,dl,button,.food-grid) { margin-block: .8rem; }
+.food-check .food-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+.food-check fieldset input { display: block; width: 100%; font: inherit; padding: .5rem; border: 1px solid currentColor; background: var(--bg-surface); color: var(--text-primary); }
+.food-check :is(dt,fieldset label) { text-transform: capitalize; font-weight: bold; }
+.food-check dl div { display: flex; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--border-main); }
+.food-check dd { margin: 0; }
+.food-check a { text-decoration: underline; }
+.food-check :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
