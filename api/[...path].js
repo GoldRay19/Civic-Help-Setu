@@ -148,6 +148,7 @@ import agentToolRegistry from "./_lib/handlers/agent-tool-registry.js";
 import boardClaims from "./_lib/handlers/construction-worker-claims.js";
 import agentMemoryScope from "./_lib/handlers/agent-memory-scope.js";
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
+import foodInspectionTracker from "./_lib/handlers/food-safety-inspection-tracker.js";
 import agentApprovalInbox from "./_lib/handlers/agent-approval-inbox.js";
 import workerSupport from "./_lib/handlers/domestic-worker-support.js";
 import civicAgentEval from "./_lib/handlers/civic-agent-eval.js";
@@ -292,6 +293,7 @@ const baseHandlers = {
   "construction-worker-claims": boardClaims,
   "agent-memory-scope": agentMemoryScope,
   "traffic-echallan-review": challanReview,
+  "food-safety-inspection-tracker": foodInspectionTracker,
   "agent-approval-inbox": agentApprovalInbox,
   "domestic-worker-support": workerSupport,
   "civic-agent-eval": civicAgentEval,
@@ -814,6 +816,7 @@ export function createApiDispatcher({
       if (routeHandler === shelterReadiness) return await shelterReadiness(req, res);
 
       if (routeHandler === civilSourceReview) return await civilSourceReview(req, res);
+      if (routeHandler === foodInspectionTracker) return await foodInspectionTracker(req, res);
 
       await initializeCacheSystem();
 
