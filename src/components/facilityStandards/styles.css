@@ -1,0 +1,11 @@
+.standards { max-width: 78rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+.standards .comparison { overflow: auto; }
+.standards table { border-collapse: collapse; width: 100%; }
+.standards :is(td, th) { min-width: 13rem; padding: .85rem; text-align: start; vertical-align: top; border: 1px solid currentColor; }
+.standards th:first-child { min-width: 6rem; }
+.standards :is(label, small, select) { display: block; margin-block: .6rem; }
+.standards select { max-width: 100%; font: inherit; padding: .55rem; }
+.standards :is(details, aside) { padding-block: 1rem; }
+.standards summary { font-weight: bold; cursor: pointer; }
+.standards a { color: inherit; text-decoration: underline; }
+.standards :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

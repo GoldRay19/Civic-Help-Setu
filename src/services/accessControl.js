@@ -104,8 +104,12 @@ export const PERMISSIONS = {
   'glossary.write': { roles: ['admin'], resource: 'civicbridge_custom_glossary_v1', description: 'Add, edit, verify, or review plain-language glossary terminology entries' },
   'cooperativeHousing.review': { roles: ['admin'], resource: 'chs_cooperative_housing_v1', description: 'Approve, mark needs_correction, reject, or retire cooperative housing sources and public records' },
   'cooperativeHousing.audit': { roles: ['admin'], resource: 'chs_cooperative_housing_v1', description: 'Inspect cooperative housing society source moderation audit trails' },
+  'irrigationCanal.review': { roles: ['admin'], resource: 'chs_irrigation_canal_v1', description: 'Approve, mark needs_correction, reject, or retire irrigation canal sources and public records' },
+  'irrigationCanal.audit': { roles: ['admin'], resource: 'chs_irrigation_canal_v1', description: 'Inspect irrigation canal source moderation audit trails' },
   'dataQualityPortal.review': { roles: ['admin'], resource: 'chs_data_quality_portal_v1', description: 'Moderate dataset provenance records and correction-request statuses' },
   'dataQualityPortal.audit': { roles: ['admin'], resource: 'chs_data_quality_portal_v1', description: 'Inspect hash-chained public data quality moderation audit logs' },
+  'productSafety.review': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Approve, mark needs_correction, reject, or retire consumer product safety sources and user incident submissions' },
+  'productSafety.audit': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Inspect consumer product safety source moderation audit trails' },
   'weighbridgeCalibration.review': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Approve, request correction, reject, ingest, or retire weighbridge calibration sources and submissions' },
   'weighbridgeCalibration.audit': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Read weighbridge calibration source moderation audit logs' },
   'busPassNavigator.review': { roles: ['admin'], resource: 'chs_bus_pass_navigator_v1', description: 'Approve, request correction, reject, ingest, or retire bus pass sources and submissions' },
@@ -117,6 +121,12 @@ export const PERMISSIONS = {
   'benefitReversal.submit': { roles: ['citizen', 'admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Submit source staleness, conflict, or correction flags for review' },
   'benefitReversal.review': { roles: ['admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Approve, request correction, reject, or retire benefit payment reversal sources and submissions' },
   'benefitReversal.audit': { roles: ['admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Inspect benefit payment reversal source moderation audit logs' },
+  'cemeteryNavigator.review': { roles: ['admin'], resource: 'chs_cemetery_navigator_v1', description: 'Approve, mark needs_correction, reject, or retire cemetery authorities, rules, and submissions' },
+  'cemeteryNavigator.audit': { roles: ['admin'], resource: 'chs_cemetery_navigator_v1', description: 'Inspect cemetery navigator source moderation audit logs' },
+  'waterbodySafetyDirectory.review': { roles: ['admin'], resource: 'chs_waterbody_safety_directory_v1', description: 'Verify, reject, or moderate public waterbody safety notices and non-official community observations' },
+  'waterbodySafetyDirectory.audit': { roles: ['admin'], resource: 'chs_waterbody_safety_directory_v1', description: 'Inspect public waterbody safety directory moderation audit logs' },
+  'mediationDirectory.review': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Approve, request correction, reject, or retire mediation directory centres, sources, and correction reports' },
+  'mediationDirectory.audit': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Inspect mediation directory moderation and correction audit logs' },
 };
 
 export class PermissionDeniedError extends Error {

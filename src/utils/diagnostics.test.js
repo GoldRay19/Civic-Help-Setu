@@ -31,6 +31,10 @@ describe('routeOf', () => {
     expect(routeOf('/admin')).toBe('/admin');
   });
 
+  it('keeps evacuation audit route diagnostics path-safe', () => {
+    expect(routeOf('/public-evacuation-accessibility-audit')).toBe('/public-evacuation-accessibility-audit');
+  });
+
   it('replaces path parameters with their name, so ids and tokens are not kept', () => {
     expect(routeOf('/services/ration-card')).toBe('/services/:id');
     expect(routeOf('/shared-checklist/abc123SECRETtoken')).toBe('/shared-checklist/:token');

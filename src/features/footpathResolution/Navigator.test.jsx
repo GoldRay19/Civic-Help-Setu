@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { it, expect, vi, afterEach } from 'vitest';
+import routes from '../../learn/routes/footpath-resolution';
+import { privateImage } from '../challanReview/files';
+let root;
+const actor = vi.hoisted(() => ({ user: null }));
+vi.mock('../../context/AuthContext', () => ({ useOptionalAuth: () => actor }));
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  actor.user = null;
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+async function mount(fetcher = vi.fn(async () => ({ ok: false }))) {
+  vi.stubGlobal('fetch', fetcher);
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const { default: Navigator } = await routes[0].load();
+  const host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <Navigator />
+      </MemoryRouter>,
+    ),
+  );
+  return host;
+}
+function change(node, value) {
+  act(() => {
+    node.value = value;
+    node.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+function click(host, text) {
+  act(() => [...host.querySelectorAll('button')].find((b) => b.textContent === text).click());
+}
+it('announces failures and separates routes across cities and accounts', async () => {
+  const fetcher = vi.fn(async () => ({ ok: false }));
+  const host = await mount(fetcher);
+  expect(host.querySelector('[role=status]').textContent).toContain('unavailable');
+  const city = host.querySelector('select');
+  change(city, 'TN');
+  const plan = host.querySelector('.walking-plan');
+  for (const el of plan.querySelectorAll('input,select,textarea'))
+    expect(el.labels.length).toBeGreaterThan(0);
+  const link = plan.querySelector('select');
+  change(link, 'Obstruction');
+  expect(plan.querySelector('svg').getAttribute('aria-label')).toContain('A → B · Obstruction');
+  expect(plan.querySelector('[role=status]').textContent).toContain('A → B');
+  const approve = [...plan.querySelectorAll('[type=checkbox]')].at(-1);
+  act(() => approve.click());
+  expect(plan.querySelector('button').disabled).toBe(false);
+  change(link, 'Steps');
+  expect(plan.querySelector('button').disabled).toBe(true);
+  change(city, 'MH');
+  expect(link.value).toBe('Unchecked');
+  change(city, 'TN');
+  expect(link.value).toBe('Steps');
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  actor.user = { id: 'another' };
+  const { default: Navigator } = await routes[0].load();
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <Navigator />
+      </MemoryRouter>,
+    ),
+  );
+  change(host.querySelector('select'), 'TN');
+  expect(host.querySelector('.walking-plan select').value).toBe('Unchecked');
+  click(host, 'Reset filters');
+  expect(host.querySelectorAll('article')).toHaveLength(4);
+});
+it('restores inventory with current references and rejects wrong city', async () => {
+  const { blank } = await import('./plan');
+  const host = await mount(async () => ({
+    ok: true,
+    json: async () => ({ 'mh-report': { state: 'approved', revision: 0 } }),
+  }));
+  expect(host.textContent).toContain('Partial review');
+  expect(host.querySelector('a[href="tel:1916"]')).toBeTruthy();
+  change(host.querySelector('select'), 'MH');
+  const input = host.querySelector('input[accept=".json"]');
+  const data = { ...blank, area: 'MH', items: ['Detour sketch'], references: ['example.com'] };
+  const file = {
+    name: 'plan.json',
+    size: 850,
+    type: 'application/json',
+    text: async () => JSON.stringify(data),
+  };
+  Object.defineProperty(input, 'files', { value: [file] });
+  await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+  expect(host.querySelector('pre').textContent).toContain('[x] Detour sketch');
+  expect(host.querySelector('pre').textContent).not.toContain('example.com');
+  expect(host.querySelector('.walking-plan button').disabled).toBe(true);
+  data.area = 'TN';
+  await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+  expect(host.textContent).toContain('Cannot restore');
+  await expect(privateImage(new File(['x'], 'test.png', { type: 'text/plain' }))).rejects.toThrow();
+});

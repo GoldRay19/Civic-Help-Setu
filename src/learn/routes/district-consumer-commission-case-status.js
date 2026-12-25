@@ -1,0 +1,1 @@
+export default [{path:'district-consumer-commission-case-status',title:'District consumer commission case status access',summary:'Use the official case-status and cause-list sources with a privacy-conscious checklist.',load:()=>import('../../features/5553-district-consumer-case-status/Workspace.jsx')}];

@@ -1,3 +1,4 @@
+import ContractTrace from '../components/contractTrace/ContractTrace';
 import { useContext, useEffect } from 'react';
 import { ClipboardCheck } from 'lucide-react';
 import StandardPageHeader from '../components/common/StandardPageHeader';
@@ -40,6 +41,8 @@ export default function SiteDiaryInvestigatorPage({
   return (
     <div className="sdi-page section">
       <div className="container">
+        <ContractTrace />
+
         <StandardPageHeader
           eyebrow={t('siteDiary.eyebrow', 'Civic Audit & Evidence Literacy')}
           eyebrowIcon={<ClipboardCheck size={16} />}

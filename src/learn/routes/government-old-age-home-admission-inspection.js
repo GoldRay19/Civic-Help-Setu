@@ -1,0 +1,1 @@
+export default [{path:'government-old-age-home-admission-inspection',title:'Government old age home admission and inspection guide',summary:'Prepare an admission enquiry and verify public facility and inspection information.',load:()=>import('../../features/5552-old-age-home-admission-inspection/Workspace.jsx')}];

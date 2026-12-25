@@ -99,4 +99,69 @@ describe('migrantWelfarePortabilityStorage (#3779)', () => {
     expect(getMigrantPortabilityStorageConsent(storage, 'worker_1')).toBe(false);
     expect(loadMigrantPortabilityState({ storage, actorId: 'worker_1' })).toBeNull();
   });
+
+  it('persists district context and unsubmitted source review drafts only with consent, and purges them', () => {
+    const storage = createMemoryStorage();
+    setMigrantPortabilityStorageConsent(true, storage, 'worker_1');
+    const saved = saveMigrantPortabilityState(
+      {
+        originState: 'Uttar Pradesh',
+        originDistrict: 'Prayagraj',
+        destinationState: 'Maharashtra',
+        destinationDistrict: 'Pune',
+        sourceReviewDrafts: [
+          {
+            id: 'review-1',
+            ruleId: 'central_onorc_ration',
+            issueType: 'stale_source',
+            corridor: {
+              originState: 'Uttar Pradesh',
+              originDistrict: 'Prayagraj',
+              destinationState: 'Maharashtra',
+              destinationDistrict: 'Pune',
+            },
+            note: 'Recheck source date.',
+            status: 'LOCAL_DRAFT_NOT_SUBMITTED',
+            submitted: false,
+          },
+          {
+            id: 'review-2',
+            ruleId: 'central_onorc_ration',
+            issueType: 'stale_source',
+            corridor: { originState: 'Uttar Pradesh', destinationState: 'Maharashtra' },
+            note: 'Source was submitted for human review.',
+            status: 'PENDING_HUMAN_REVIEW',
+            submitted: true,
+            submittedAt: '2026-12-20T12:00:00.000Z',
+          },
+        ],
+      },
+      { storage, actorId: 'worker_1' }
+    );
+    expect(saved.saved).toBe(true);
+    const loaded = loadMigrantPortabilityState({ storage, actorId: 'worker_1' });
+    expect(loaded.originDistrict).toBe('Prayagraj');
+    expect(loaded.destinationDistrict).toBe('Pune');
+    expect(loaded.sourceReviewDrafts).toHaveLength(2);
+    expect(loaded.sourceReviewDrafts[0].submitted).toBe(false);
+    expect(loaded.sourceReviewDrafts[1]).toMatchObject({
+      submitted: true,
+      status: 'PENDING_HUMAN_REVIEW',
+      submittedAt: '2026-12-20T12:00:00.000Z',
+    });
+
+    clearMigrantPortabilityState({ storage, actorId: 'worker_1' });
+    expect(loadMigrantPortabilityState({ storage, actorId: 'worker_1' })).toBeNull();
+  });
+
+  it('rejects personal data in district and source-review draft persistence', () => {
+    const storage = createMemoryStorage();
+    setMigrantPortabilityStorageConsent(true, storage, 'worker_1');
+    const saved = saveMigrantPortabilityState(
+      { originDistrict: 'Call 9876543210', sourceReviewDrafts: [] },
+      { storage, actorId: 'worker_1' }
+    );
+    expect(saved.saved).toBe(false);
+    expect(saved.reason).toContain('PHONE_NUMBER');
+  });
 });

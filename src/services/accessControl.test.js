@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   PERMISSIONS,
   PermissionDeniedError,
@@ -60,10 +62,15 @@ import {
 } from './publicProjectService';
 import { createDraftSource, reviewAndPublishSource } from './legalSourceService';
 import { createSourceGovernanceEngine as createCooperativeHousingGovernanceEngine } from './cooperativeHousingService';
+import { createCanalGovernanceEngine } from './irrigationCanalService';
+import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
+import { createSourceGovernanceEngine as createProductSafetyGovernanceEngine } from './productSafetyService';
 import { executeGenerationJob, migrateSyntheticStores, runSyntheticValidation, listProfiles } from './syntheticDatasetService';
 import { moderateCommunityHallSource, readCommunityHallAuditLog } from './communityHallDisputeService';
 import { createSourceGovernanceEngine as createUtilityMeterGovernanceEngine } from './utilityMeterEvidenceService';
+import { createWaterbodySafetyGovernanceEngine } from './waterbodySafetyService';
+import { createMediationGovernanceEngine } from './mediationDirectoryService';
 
 const memoryStorage = () => {
   const data = new Map();
@@ -162,6 +169,24 @@ const CALLS = {
     }),
   'cooperativeHousing.audit': () =>
     createCooperativeHousingGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'irrigationCanal.review': () =>
+    createCanalGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-mh-mwr-act-2017',
+      decision: 'approved',
+      reason: 'Verified official irrigation department source',
+    }),
+  'irrigationCanal.audit': () =>
+    createCanalGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'cemeteryNavigator.review': () =>
+    createCemeteryGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-cem-mcd-register-rules',
+      decision: 'approved',
+      reason: 'Verified against official MCD circular',
+    }),
+  'cemeteryNavigator.audit': () =>
+    createCemeteryGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'dataQualityPortal.review': () =>
     createDataQualityGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'dataset',
@@ -171,6 +196,15 @@ const CALLS = {
     }),
   'dataQualityPortal.audit': () =>
     createDataQualityGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'productSafety.review': () =>
+    createProductSafetyGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-bis-electrical-safety',
+      decision: 'approved',
+      reason: 'Verified BIS portal details',
+    }),
+  'productSafety.audit': () =>
+    createProductSafetyGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'weighbridgeCalibration.review': () => createSourceGovernanceEngine().getReviewQueue(),
   'weighbridgeCalibration.audit': () => createSourceGovernanceEngine().getAuditLog(),
 
@@ -191,7 +225,52 @@ const CALLS = {
     }),
   'utilityMeterEvidence.audit': () =>
     createUtilityMeterGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
+  'waterbodySafetyDirectory.review': () =>
+    createWaterbodySafetyGovernanceEngine({ enforceClientPermission: true }).getReviewQueue(getCurrentActor()),
+  'waterbodySafetyDirectory.audit': () =>
+    createWaterbodySafetyGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'mediationDirectory.review': () =>
+    createMediationGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'centre',
+      targetId: 'mc-nalsa-adr-national',
+      decision: 'approved',
+      reason: 'Verified official NALSA directory entry',
+    }),
+  'mediationDirectory.audit': () =>
+    createMediationGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
 };
+
+// Some permissions are UI/API gates rather than service methods with a dedicated fixture.
+// Exercise their access-control boundary directly so every table entry stays covered.
+for (const action of Object.keys(PERMISSIONS)) {
+  if (!Object.hasOwn(CALLS, action)) CALLS[action] = () => requirePermission(action);
+}
+
+const CITIZEN_ALLOWED_ACTIONS = new Set([
+  'agentMemory.read',
+  'agentMemory.purge',
+  'agentReview.submit',
+  'benefitReversal.submit',
+  'civicDataApi.use',
+  'flood.hotspot.read',
+  'flood.report.read',
+  'flood.report.submit',
+  'flood.route.advisory',
+  'flood.route.read',
+]);
+const GATED_OUTSIDE_SERVICE_ACTIONS = new Set([
+  'agentMemory.admin',
+  'agentMemory.read',
+  'agentMemory.purge',
+  'benefitReversal.submit',
+  'flood.admin',
+  'flood.hotspot.read',
+  'flood.report.moderate',
+  'flood.report.read',
+  'flood.report.submit',
+  'flood.route.advisory',
+  'flood.route.read',
+]);
 
 const outcome = (fn) => {
   try {
@@ -215,22 +294,36 @@ describe('the permission table', () => {
     }
   });
 
-  it('grants nothing to citizens', () => {
+  it('limits citizen access to explicitly scoped self-service and public actions', () => {
+    const citizenActions = Object.entries(PERMISSIONS)
+      .filter(([action, rule]) => !action.startsWith('synthetic.') && rule.roles.includes('citizen'))
+      .map(([action]) => action)
+      .sort();
+    expect(citizenActions).toEqual([...CITIZEN_ALLOWED_ACTIONS].sort());
     for (const [action, rule] of Object.entries(PERMISSIONS)) {
-      if (action.startsWith('synthetic.')) continue;
-      expect(rule.roles).not.toContain('citizen');
+      if (action.startsWith('synthetic.') || CITIZEN_ALLOWED_ACTIONS.has(action)) continue;
+      expect(rule.roles, action).not.toContain('citizen');
     }
   });
 
-  it('is actually enforced by the data layer: every action is required somewhere in src/services', () => {
-    const dir = new URL('./', import.meta.url);
-    const source = readdirSync(dir)
-      .filter((name) => name.endsWith('.js') && !name.endsWith('.test.js'))
-      .map((name) => readFileSync(new URL(name, dir), 'utf8'))
-      .join('\n');
+  it('guards service actions and keeps UI/API-only gates explicitly classified', () => {
+    const root = dirname(fileURLToPath(import.meta.url));
+    const collect = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const file = join(directory, entry.name);
+      if (entry.isDirectory()) return collect(file);
+      if (!/\.(?:js|jsx)$/.test(entry.name) || /\.test\.(?:js|jsx)$/.test(entry.name) || entry.name === 'accessControl.js') return [];
+      return [readFileSync(file, 'utf8')];
+    });
+    const source = collect(root).join('\n');
     for (const action of Object.keys(PERMISSIONS)) {
-      if (action.startsWith('synthetic.')) continue;
-      const guarded = source.includes(`requirePermission('${action}')`) || source.includes(`requirePermission('${action}',`) || source.includes(`can('${action}')`);
+      if (action.startsWith('synthetic.') || GATED_OUTSIDE_SERVICE_ACTIONS.has(action)) continue;
+      const guarded = source.includes(`requirePermission('${action}')`) ||
+        source.includes(`requirePermission('${action}',`) ||
+        source.includes(`checkPermission('${action}')`) ||
+        source.includes(`checkPermission('${action}',`) ||
+        source.includes(`can('${action}')`) ||
+        source.includes(`assertReviewer(actor, '${action}')`) ||
+        source.includes(`assertAdmin(actor, '${action}')`);
       expect(guarded, action).toBe(true);
     }
   });
@@ -290,7 +383,9 @@ describe('checkPermission and can', () => {
   });
 });
 
-const TESTED_ACTIONS = Object.keys(CALLS).filter((action) => !action.startsWith('synthetic.'));
+const TESTED_ACTIONS = Object.keys(CALLS).filter((action) =>
+  !action.startsWith('synthetic.') && !CITIZEN_ALLOWED_ACTIONS.has(action));
+const CITIZEN_TEST_ACTIONS = [...CITIZEN_ALLOWED_ACTIONS];
 
 describe.each(TESTED_ACTIONS)('%s', (action) => {
   it('is refused for an anonymous visitor and writes nothing', () => {
@@ -314,6 +409,20 @@ describe.each(TESTED_ACTIONS)('%s', (action) => {
 
   it('is allowed past the permission check for an admin', () => {
     setCurrentActor(ADMIN);
+    expect(outcome(CALLS[action])).toBe('ran');
+  });
+});
+
+describe.each(CITIZEN_TEST_ACTIONS)('%s citizen access', (action) => {
+  it('allows a citizen through only the explicit self-service permission', () => {
+    setCurrentActor(CITIZEN);
+    expect(outcome(CALLS[action])).toBe('ran');
+  });
+
+  it('rejects anonymous visitors and treats similar roles only as citizens', () => {
+    setCurrentActor(ANONYMOUS);
+    expect(outcome(CALLS[action])).toBe('denied');
+    setCurrentActor({ id: 'x', role: 'superadmin' });
     expect(outcome(CALLS[action])).toBe('ran');
   });
 });

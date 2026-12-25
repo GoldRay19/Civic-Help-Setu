@@ -1,0 +1,1 @@
+export default [{path:'senior-hospital-registration-assistance',title:'Senior citizen hospital registration assistance',summary:'Prepare a hospital visit and verify senior-citizen help, accessibility and registration requirements.',load:()=>import('../../features/5240-senior-hospital-registration/Workspace.jsx')}];

@@ -1,0 +1,134 @@
+.drinking-support .container {
+  max-width: 840px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.drinking-support h1 {
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+}
+.drinking-support h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+}
+.drinking-support article,
+.drinking-support .drinking-plan {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-left: 5px solid #0f9488;
+  border-radius: 0.8rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}
+.drinking-support .drinking-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 1rem;
+}
+.drinking-support label,
+.drinking-support summary {
+  display: block;
+  margin-block: 0.65rem;
+  font-weight: 600;
+}
+.drinking-support summary {
+  display: list-item;
+  cursor: pointer;
+}
+.drinking-support :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+}
+.drinking-support input[type='checkbox'] {
+  height: 1.1rem;
+  width: 1.1rem;
+  margin-right: 0.6rem;
+}
+.drinking-support button {
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  background: #075c58;
+  color: white;
+  border: 0;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.drinking-support button:disabled {
+  background: #505967;
+  cursor: not-allowed;
+}
+.drinking-support a {
+  text-decoration: underline;
+  color: inherit;
+}
+.drinking-support fieldset {
+  min-width: 0;
+  padding: 0.65rem;
+}
+.drinking-support :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+.drinking-support pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.drinking-support img {
+  max-width: 100%;
+}
+.drinking-print {
+  display: none;
+}
+@media print {
+  .drinking-support .drinking-print {
+    display: block;
+  }
+  .drinking-support .drinking-cite {
+    display: none;
+  }
+  .drinking-support
+    :is(
+      button,
+      details,
+      .drinking-filters,
+      .drinking-plan img,
+      .drinking-plan label,
+      .drinking-plan fieldset
+    ) {
+    display: none;
+  }
+}
+@media print {
+  .drinking-support .drinking-plan[data-reviewed='false'],
+  .drinking-support .drinking-plan [role='status'] {
+    display: none;
+  }
+}
+.drinking-support .drinking-status {
+  font-weight: 700;
+}
+.drinking-support .drinking-cite {
+  font-size: 0.9rem;
+}
+.drinking-support .drinking-plan {
+  border-left-color: #c67c12;
+}
+.drinking-support .drinking-help {
+  padding: 1rem;
+  border-left: 4px solid #075c58;
+  background: #e5f6f4;
+  color: #16374b;
+  border-radius: 0.5rem;
+}

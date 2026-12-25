@@ -1,0 +1,1 @@
+export default [{path:'skill-training-attendance-certificate',title:'Skill training attendance certificate request',summary:'Check attendance requirements and prepare a certificate request to the training provider.',load:()=>import('../../features/5550-skill-training-attendance-certificate/Workspace.jsx')}];

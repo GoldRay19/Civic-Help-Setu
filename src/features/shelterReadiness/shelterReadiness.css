@@ -16,5 +16,6 @@
 @media print {
   .shelter-readiness { color: black; background: white; max-width: none; }
   .shelter-readiness :is(.shelter-actions, .shelter-controls, .shelter-local, .shelter-map) { display: none !important; }
+  .shelter-readiness .shelter-audit form { display: none !important; }
   .shelter-readiness article { break-inside: avoid; }
 }

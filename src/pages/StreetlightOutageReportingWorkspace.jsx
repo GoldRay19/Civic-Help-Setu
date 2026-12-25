@@ -634,6 +634,9 @@ export default function StreetlightOutageReportingWorkspace() {
           <h1 id="slr-heading" style={{ margin: 0, fontSize: '1.6rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Lightbulb size={26} aria-hidden="true" /> Streetlight outage reporting
           </h1>
+          <Link to="/learn/streetlight-repair-monitor" className="font-semibold underline">
+            Map ward outages and check repair times
+          </Link>
           <p style={{ margin: '0.5rem 0 0', opacity: 0.88 }}>
             Report a streetlight that is off, flickering or dim, follow its status with a tracking code, and see what is already reported.
             Rules decide the priority from how long an outage has been open and whether it is at a junction, crossing, school, hospital access road or underpass. A municipal reviewer verifies every report.

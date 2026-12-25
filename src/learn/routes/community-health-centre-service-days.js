@@ -1,0 +1,1 @@
+export default [{path:'community-health-centre-service-days',title:'Community health centre service-day directory',summary:'Verify CHC service days, specialist visit notices and official contact information.',load:()=>import('../../features/5555-community-health-centre-service-days/Workspace.jsx')}];

@@ -101,6 +101,9 @@ export default function AnganwadiCalendarWorkspace() {
               <h1 id="awc-heading" style={{ margin: 0, fontSize: '1.65rem' }}>
                 {labels.title}
               </h1>
+              <a href="/learn/anganwadi-supply-monitor" className="font-semibold underline">
+                Review Anganwadi services and nutrition supply
+              </a>
               <p style={{ marginTop: '0.4rem', opacity: 0.85 }}>
                 Source-backed Anganwadi timings, Nutrition-Day (VHSND) schedules, official escalation contacts, and stale-status expiry with zero child-level health data.
               </p>

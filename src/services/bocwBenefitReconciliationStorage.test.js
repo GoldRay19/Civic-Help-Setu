@@ -18,7 +18,7 @@ function createMemoryStorage() {
   };
 }
 
-describe('bocwBenefitReconciliationStorage (#3781)', () => {
+describe('bocwBenefitReconciliationStorage (#3781, #3801 extension)', () => {
   it('is registered in STORAGE_INVENTORY_ALLOWLIST with consentRequired=true', () => {
     const def = STORAGE_INVENTORY_ALLOWLIST[BOCW_RECONCILIATION_STORAGE_KEY];
     expect(def).toBeDefined();
@@ -52,6 +52,17 @@ describe('bocwBenefitReconciliationStorage (#3781)', () => {
             title: 'Submitted application',
           },
         ],
+        sourceCorrectionReports: [
+          {
+            id: 'review-1',
+            state: 'Delhi',
+            ruleId: 'board-profile',
+            issueType: 'stale_source',
+            notes: 'Please verify the source date.',
+            status: 'LOCAL_DRAFT_NOT_SUBMITTED',
+            createdAt: '2026-12-01T00:00:00.000Z',
+          },
+        ],
       },
       { storage, actorId: 'worker-1' }
     );
@@ -61,6 +72,8 @@ describe('bocwBenefitReconciliationStorage (#3781)', () => {
     expect(loaded.workerInput.state).toBe('Delhi');
     expect(loaded.checklistProgress.renewal).toEqual(['ren-dates']);
     expect(loaded.evidenceLog).toHaveLength(1);
+    expect(loaded.sourceCorrectionReports).toHaveLength(1);
+    expect(loaded.sourceCorrectionReports[0].status).toBe('LOCAL_DRAFT_NOT_SUBMITTED');
 
     // Other actors remain isolated
     expect(loadBocwWorkspaceState({ storage, actorId: 'worker-2' })).toBeNull();
@@ -69,6 +82,22 @@ describe('bocwBenefitReconciliationStorage (#3781)', () => {
     clearBocwWorkspaceState({ storage, actorId: 'worker-1' });
     expect(getBocwStorageConsent(storage, 'worker-1')).toBe(false);
     expect(loadBocwWorkspaceState({ storage, actorId: 'worker-1' })).toBeNull();
+  });
+
+  it('loads pre-1.1 workspaces with an empty source-review list', () => {
+    const storage = createMemoryStorage();
+    storage.setItem(BOCW_RECONCILIATION_STORAGE_KEY, JSON.stringify({
+      version: '1.0.0',
+      actors: {
+        'worker-old': {
+          consentGranted: true,
+          workspaceState: { schemaVersion: '1.0.0', workerInput: { state: 'Delhi' }, checklistProgress: {}, evidenceLog: [] },
+        },
+      },
+    }));
+    const loaded = loadBocwWorkspaceState({ storage, actorId: 'worker-old' });
+    expect(loaded.workerInput.state).toBe('Delhi');
+    expect(loaded.sourceCorrectionReports).toEqual([]);
   });
 
   it('blocks saving sensitive PII or credentials even when consent is granted', () => {

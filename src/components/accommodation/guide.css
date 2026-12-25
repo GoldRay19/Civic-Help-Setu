@@ -1,0 +1,10 @@
+.work-guide { max-width: 58rem; overflow-wrap: anywhere; line-height: 1.65; }
+.work-guide section { margin-block: 1.5rem; padding: clamp(.8rem, 3vw, 1.6rem); border: 1px solid currentColor; border-radius: 1rem; }
+.work-guide :is(p, h2, h3, blockquote, label, button) { margin-block: .65rem; }
+.work-guide blockquote { white-space: pre-wrap; padding-inline-start: 1rem; border-inline-start: .25rem solid currentColor; }
+.work-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; }
+.work-guide label { display: block; min-width: 0; }
+.work-guide :is(select, input[type=date]) { display: block; width: 100%; min-width: 0; padding: .6rem; font: inherit; color: var(--text-primary); background: var(--bg-surface); border: 1px solid currentColor; border-radius: .5rem; }
+.work-guide .btn { white-space: normal; max-width: 100%; }
+.work-guide a { text-decoration: underline; }
+.work-guide :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

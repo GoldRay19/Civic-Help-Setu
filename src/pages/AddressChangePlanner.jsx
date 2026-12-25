@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, useMemo, useCallback } from 'react';
 import { Navigation, ShieldCheck, Trash2 } from 'lucide-react';
 import StandardPageHeader from '../components/common/StandardPageHeader';
@@ -132,6 +133,10 @@ export default function AddressChangePlanner() {
           badgeText="Verified Government Procedures"
           badgeType="accent"
         />
+
+        <Link className="btn btn-secondary" to="/address-correction">
+          Same property, conflicting addresses? Compare and prepare a correction
+        </Link>
 
         {/* Ethical Non-Transactional Guardrail */}
         <div

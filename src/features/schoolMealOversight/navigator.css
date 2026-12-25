@@ -1,0 +1,127 @@
+.meal-support .container {
+  max-width: 840px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.meal-support h1 {
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+}
+.meal-support h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+}
+.meal-support article,
+.meal-support .meal-plan {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-left: 5px solid #0f9488;
+  border-radius: 0.8rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}
+.meal-support .meal-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 1rem;
+}
+.meal-support label,
+.meal-support summary {
+  display: block;
+  margin-block: 0.65rem;
+  font-weight: 600;
+}
+.meal-support summary {
+  display: list-item;
+  cursor: pointer;
+}
+.meal-support :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+}
+.meal-support input[type='checkbox'] {
+  height: 1.1rem;
+  width: 1.1rem;
+  margin-right: 0.6rem;
+}
+.meal-support button {
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  background: #075c58;
+  color: white;
+  border: 0;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.meal-support button:disabled {
+  background: #505967;
+  cursor: not-allowed;
+}
+.meal-support a {
+  text-decoration: underline;
+  color: inherit;
+}
+.meal-support fieldset {
+  min-width: 0;
+  padding: 0.65rem;
+}
+.meal-support :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+.meal-support pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.meal-support img {
+  max-width: 100%;
+}
+.meal-print {
+  display: none;
+}
+@media print {
+  .meal-support .meal-print {
+    display: block;
+  }
+  .meal-support .meal-cite {
+    display: none;
+  }
+  .meal-support
+    :is(button, details, .meal-filters, .meal-plan img, .meal-plan label, .meal-plan fieldset) {
+    display: none;
+  }
+}
+@media print {
+  .meal-support .meal-plan[data-reviewed='false'],
+  .meal-support .meal-plan [role='status'] {
+    display: none;
+  }
+}
+.meal-support .meal-status {
+  font-weight: 700;
+}
+.meal-support .meal-cite {
+  font-size: 0.9rem;
+}
+.meal-support .meal-plan {
+  border-left-color: #c67c12;
+}
+.meal-support .meal-help {
+  padding: 1rem;
+  border-left: 4px solid #075c58;
+  background: #e5f6f4;
+  color: #16374b;
+  border-radius: 0.5rem;
+}

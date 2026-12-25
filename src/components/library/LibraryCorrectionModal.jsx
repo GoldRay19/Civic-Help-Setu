@@ -49,18 +49,15 @@ export default function LibraryCorrectionModal({
 
       const data = await res.json();
 
-      if (res.ok && data.ok) {
+      if (res.ok && data.ok && data.verificationSeal) {
         setSubmittedSeal(data.verificationSeal);
-        toast?.success?.('Correction submitted with cryptographic verification seal.');
+        toast?.success?.('Suggestion received for review.');
       } else {
         const errorMsg = data.details?.join(' ') || data.error || 'Submission failed validation.';
         toast?.error?.(errorMsg);
       }
     } catch {
-      // Local demo fallback if backend API unavailable in dev
-      const dummySeal = `LIB-CORR-${Math.random().toString(16).slice(2, 6).toUpperCase()}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
-      setSubmittedSeal(dummySeal);
-      toast?.success?.('Correction queued for administrator verification.');
+      toast?.error?.('Receipt could not be confirmed. Check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -78,7 +75,7 @@ export default function LibraryCorrectionModal({
       isOpen={isOpen}
       onClose={handleClose}
       title="Suggest Library Record Update"
-      subtitle={`Submit verified correction for ${library.name}`}
+      subtitle={`Suggest a correction using public sources only. Omit personal details for ${library.name}`}
       maxWidth="580px"
     >
       {submittedSeal ? (
@@ -102,7 +99,7 @@ export default function LibraryCorrectionModal({
             Submission Queued for Review
           </h4>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '1rem', lineHeight: 1.5 }}>
-            Your correction has been registered and assigned an audit verification seal. A platform maintainer will inspect the linked government source before updating the public catalogue.
+            This temporary queue receipt does not confirm a policy change. Only institution-backed corrections belong in the comparison.
           </p>
           <div
             style={{
@@ -114,7 +111,7 @@ export default function LibraryCorrectionModal({
             }}
           >
             <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', display: 'block', marginBottom: '0.25rem' }}>
-              Cryptographic Verification Seal
+              Receipt reference
             </span>
             <code style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--accent-main)' }}>
               {submittedSeal}

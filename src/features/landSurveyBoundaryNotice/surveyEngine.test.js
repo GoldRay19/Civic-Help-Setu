@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import {
+  HEARING_VERIFICATION_WARNING,
+  NON_DETERMINATION_NOTICE,
+  SAMPLE_SURVEY_NOTICES,
+  STATE_WORKFLOWS,
+} from './catalog.js';
+import {
+  addMapVersion,
+  addRelatedParty,
+  buildNeutralSummaryPacket,
+  buildNoticeChronology,
+  buildPreparedChecklist,
+  detectMapVersionConflicts,
+  evaluateJointParcelContext,
+  evaluateNoticeCompleteness,
+  evaluateNoticeRecord,
+  getStateWorkflow,
+  normalizeNoticeRecord,
+  resolveHearingStatus,
+} from './surveyEngine.js';
+
+describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
+  it('detects conflicting map versions without determining legal boundaries', () => {
+    const base = normalizeNoticeRecord(SAMPLE_SURVEY_NOTICES[0]);
+    const conflicts = detectMapVersionConflicts(base);
+
+    expect(conflicts.hasConflict).toBe(true);
+    expect(conflicts.versionCount).toBe(2);
+    expect(conflicts.distinctAreas).toEqual(['0.84 Hectare', '0.79 Hectare']);
+    expect(conflicts.nonConclusiveGuidance).toContain('does not decide which map or boundary is legally binding');
+
+    const singleMapNotice = normalizeNoticeRecord({
+      ...SAMPLE_SURVEY_NOTICES[2],
+      mapVersions: [SAMPLE_SURVEY_NOTICES[2].mapVersions[0]],
+    });
+    expect(detectMapVersionConflicts(singleMapNotice).hasConflict).toBe(false);
+
+    const updated = addMapVersion(singleMapNotice, {
+      sourceLabel: 'Drone Resurvey Draft',
+      versionDate: '2026-07-10',
+      recordedArea: '0.395 Hectare',
+      discrepancyNote: 'Area differs from 1991 Shajra',
+    });
+    expect(detectMapVersionConflicts(updated).hasConflict).toBe(true);
+  });
+
+  it('tracks rescheduled hearings chronologically and warns users to verify directly with issuing office', () => {
+    const notice = normalizeNoticeRecord(SAMPLE_SURVEY_NOTICES[0]);
+    const hearing = resolveHearingStatus(notice);
+
+    expect(hearing.isRescheduled).toBe(true);
+    expect(hearing.effectiveDate).toBe('2026-08-28');
+    expect(hearing.history).toHaveLength(2);
+    expect(hearing.history[0].date).toBe('2026-08-10');
+    expect(hearing.history[1].date).toBe('2026-08-28');
+    expect(hearing.verifiedWithOffice).toBe(false);
+    expect(hearing.verificationWarning).toBe(HEARING_VERIFICATION_WARNING);
+
+    const checklist = buildPreparedChecklist(notice, {});
+    const hearingItem = checklist.items.find((i) => i.id === 'confirm_hearing_date_office');
+    expect(hearingItem.priority).toBe('high');
+  });
+
+  it('supports joint parcels with multiple privacy-safe party labels and notice-service tracking', () => {
+    const notice = normalizeNoticeRecord(SAMPLE_SURVEY_NOTICES[0]);
+    const joint = evaluateJointParcelContext(notice);
+
+    expect(joint.isJointParcel).toBe(true);
+    expect(joint.coSharerCount).toBe(2);
+    expect(joint.adjoiningCount).toBe(1);
+    expect(joint.unservedParties).toHaveLength(1);
+    expect(joint.jointGuidance).toContain('do not adjudicate legal partition or title');
+
+    const added = addRelatedParty(notice, {
+      label: 'Co-sharer C 9876543210',
+      role: 'co_sharer',
+      noticeServed: 'not_served',
+    });
+    expect(added.piiDetected).toBe(true);
+    expect(added.addedParty.label).not.toContain('9876543210');
+    expect(added.notice.relatedParties).toHaveLength(4);
+  });
+
+  it('flags missing notice pages and elevates full-notice verification checklist items', () => {
+    const notice = normalizeNoticeRecord(SAMPLE_SURVEY_NOTICES[1]);
+    const completeness = evaluateNoticeCompleteness(notice);
+
+    expect(completeness.isIncomplete).toBe(true);
+    expect(completeness.missingPageItems.map((m) => m.id)).toEqual([
+      'annexure_sketch',
+      'adjoining_schedule',
+      'seal_signature_page',
+    ]);
+    expect(completeness.warnings[0]).toContain('Missing notice pages flagged');
+
+    const checklist = buildPreparedChecklist(notice, {});
+    const fullNoticeItem = checklist.items.find((i) => i.id === 'verify_full_notice');
+    expect(fullNoticeItem.priority).toBe('high');
+  });
+
+  it('provides state-specific terminology, workflow steps, and verified HTTPS .gov.in provenance', () => {
+    for (const stateId of Object.keys(STATE_WORKFLOWS)) {
+      const wf = getStateWorkflow(stateId);
+      expect(wf.terminology.ror).toBeTruthy();
+      expect(wf.terminology.map).toBeTruthy();
+      expect(wf.terminology.measurement).toBeTruthy();
+      expect(wf.requestSteps.length).toBeGreaterThanOrEqual(3);
+      expect(wf.objectionSteps.length).toBeGreaterThanOrEqual(3);
+      expect(wf.portals.length).toBeGreaterThanOrEqual(1);
+      for (const portal of wf.portals) {
+        expect(portal.url.startsWith('https://')).toBe(true);
+        expect(portal.lastChecked).toBeTruthy();
+      }
+    }
+
+    expect(getStateWorkflow('mh').terminology.ror).toContain('7/12');
+    expect(getStateWorkflow('ka').terminology.measurement).toContain('Phodi');
+    expect(getStateWorkflow('up').terminology.measurement).toContain('Hadbandi');
+    expect(getStateWorkflow('tn').terminology.map).toContain('FMB');
+    expect(getStateWorkflow('rj').terminology.ror).toContain('Jamabandi');
+    expect(getStateWorkflow('unknown_state').id).toBe('other');
+  });
+
+  it('exports a neutral summary without exposing full parcel or personal identifiers by default', () => {
+    const notice = normalizeNoticeRecord({
+      ...SAMPLE_SURVEY_NOTICES[0],
+      notes: 'Call applicant@example.com or 9876543210 about parcel.',
+    });
+    const chronology = buildNoticeChronology(notice, [
+      {
+        id: 'ev-1',
+        date: '2026-08-14',
+        category: 'Record Request',
+        summary: 'Requested certified 1972 Tippan copy',
+        note: 'Inward slip retained',
+      },
+    ]);
+    expect(chronology.some((c) => c.summary.includes('1972 Tippan'))).toBe(true);
+
+    const { packet, textSummary } = buildNeutralSummaryPacket({
+      notices: [notice],
+      activeNoticeId: notice.id,
+      checkedIdsByNotice: { [notice.id]: { gather_certified_ror: true } },
+      chronologyEventsByNotice: { [notice.id]: [{ date: '2026-08-14', category: 'Record Request', summary: 'Applied for Tippan' }] },
+    });
+
+    expect(packet.identifiersMaskedByDefault).toBe(true);
+    expect(packet.nonDeterminationStatement).toBe(NON_DETERMINATION_NOTICE);
+    expect(packet.hearingVerificationWarning).toBe(HEARING_VERIFICATION_WARNING);
+
+    const exportedNotice = packet.notices[0];
+    expect(exportedNotice.identifiersMasked).toBe(true);
+    expect(exportedNotice.parcelReference).toBe(notice.maskedParcelRef);
+    expect(exportedNotice.surveyReference).toBe(notice.maskedSurveyRef);
+    expect(textSummary).not.toContain('318/2B');
+    expect(textSummary).not.toContain('4418');
+    expect(textSummary).not.toContain('applicant@example.com');
+    expect(textSummary).not.toContain('9876543210');
+    expect(textSummary).toContain('[NON-DETERMINATION]');
+    expect(textSummary).toContain('[VERIFY HEARING DATES]');
+    expect(textSummary).toContain('Maharashtra');
+
+    const evalSummary = evaluateNoticeRecord(notice);
+    expect(evalSummary.mapConflicts.hasConflict).toBe(true);
+    expect(evalSummary.hearing.isRescheduled).toBe(true);
+    expect(evalSummary.jointParcel.isJointParcel).toBe(true);
+  });
+});

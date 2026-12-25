@@ -257,6 +257,13 @@ export default function PublicToiletDirectory() {
             >
               Quick Report Issue
             </a>
+            <a
+              href="/public-toilet-audit-network"
+              className="btn btn-outline"
+              style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem', textDecoration: 'none' }}
+            >
+              Audit Network &amp; Sources
+            </a>
           </div>
         </div>
 

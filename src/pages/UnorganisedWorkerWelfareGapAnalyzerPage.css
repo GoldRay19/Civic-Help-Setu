@@ -1,0 +1,63 @@
+.worker-welfare-page {
+  max-width: 72rem;
+}
+
+.worker-welfare-page .form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.worker-welfare-page .form-group {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.worker-welfare-page .input-field {
+  min-height: 2.75rem;
+  width: 100%;
+  font: inherit;
+}
+
+.worker-welfare-page fieldset {
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.worker-welfare-page .checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-block: 0.75rem;
+  line-height: 1.5;
+}
+
+.worker-welfare-page .checkbox-label input {
+  flex: 0 0 auto;
+  min-width: 1.15rem;
+  min-height: 1.15rem;
+  margin-top: 0.15rem;
+}
+
+.worker-welfare-page a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.worker-welfare-page :is(a, button, input, select):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.worker-welfare-page .source-list li {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.worker-welfare-page .source-list h3,
+.worker-welfare-page .source-list p {
+  margin-block: 0.35rem;
+}

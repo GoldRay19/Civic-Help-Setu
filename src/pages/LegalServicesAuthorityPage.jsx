@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+import ReferralFinder from '../components/legalReferral/ReferralFinder';
 import ReferralDirectory from '../components/legalReferral/ReferralDirectory';
 import { useCallback, useContext, useMemo, useRef, useState } from 'react';
 import LegalAidCaseGuide from '../components/LegalAidCaseGuide';
@@ -538,6 +540,11 @@ export default function LegalServicesAuthorityPage({
           </button>
         </div>
       </header>
+
+      <ReferralFinder onReport={(id) => {
+        flushSync(() => handleJumpToReview(id, 'DIRECTORY_ENTRY', REVIEW_QUEUE_TYPE.OUTDATED_ENTRY));
+        document.getElementById('lsa-rq-target')?.focus();
+      }} />
 
       {!isOnline && (
         <section className="lsa-banner lsa-banner--offline" role="status">

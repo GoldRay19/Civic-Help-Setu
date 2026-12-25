@@ -62,11 +62,10 @@ Defined in `src/data/communityFacilityContract.js`:
 ---
 
 ## 5. Community Corrections & Administrative Review
-- **Endpoint**: `/api/community-facility-corrections.js`.
-- **Abuse Guard**: Rate limiting (10 req/min/IP) and single-flight execution via `api/_lib/abuseGuard.js`.
-- **Input Validation**: Strips HTML tags, enforces `https://` official URLs, and strictly rejects personal identity numbers (Aadhaar, PAN) and personal applicant names.
-- **Verification Seal**: Emits deterministic cryptographic receipts (e.g. `CF-CORR-XXXX-XXXX`) for audit trails.
-- **Admin Review Queue**: Integrated into `src/pages/Admin.jsx` (`CommunityFacilityCorrectionQueue.jsx`), enabling civic data moderators to review, click-test sources, and approve updates into the verified directory.
+- **Submission endpoint**: `/api/community-facility-corrections/reports` accepts rate-limited, idempotent correction reports. A successful response confirms receipt for moderator review only.
+- **Privacy and validation**: The form and server reject common personal identifiers and credentials, bound free-text fields, and accept only public HTTPS references without query parameters. The form does not collect reporter identity or files.
+- **Protected review queue**: `/api/community-facility-corrections/reviews` and `/audit` require a server-verified Clerk administrator and enforce the account's state/district scope. Public GET requests return health metadata only.
+- **Audit and publication boundary**: Moderator status transitions are revision-checked and recorded with an audit entry. A `verified_pending_catalog_update` result does not modify the public directory; a separate maintainer-reviewed catalogue update is required. See `docs/issue-2854-public-facility-correction-workflow.md` for setup, limitations, and QA.
 
 ---
 

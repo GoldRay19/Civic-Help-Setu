@@ -1,0 +1,349 @@
+.market-auction-transparency {
+  padding: 1.5rem 1rem 3rem;
+}
+
+.market-auction-transparency__container {
+  width: min(100%, 1160px);
+  margin: 0 auto;
+}
+
+.market-auction-transparency__section,
+.market-auction-transparency__notice {
+  margin: 1.2rem 0;
+  padding: 1.2rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.85rem;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.market-auction-transparency__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  border-color: var(--warning, #d97706);
+  line-height: 1.55;
+}
+
+.market-auction-transparency__notice p,
+.market-auction-transparency__section > p,
+.market-auction-transparency__routing-caveat {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.market-auction-transparency__portal-grid,
+.market-auction-transparency__record-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+
+.market-auction-transparency__portal-grid article,
+.market-auction-transparency__record {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.7rem;
+  background: var(--bg-main);
+}
+
+.market-auction-transparency__portal-grid h3,
+.market-auction-transparency__record h3 {
+  margin: 0 0 0.5rem;
+  color: var(--text-primary);
+}
+
+.market-auction-transparency__portal-grid p,
+.market-auction-transparency__record p {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.market-auction-transparency a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent-main);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+
+.market-auction-transparency a:focus-visible,
+.market-auction-transparency button:focus-visible,
+.market-auction-transparency input:focus-visible,
+.market-auction-transparency select:focus-visible,
+.market-auction-transparency textarea:focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.market-auction-transparency__portal-grid small {
+  display: block;
+  margin-top: 0.55rem;
+  color: var(--text-secondary);
+}
+
+.market-auction-transparency__section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.market-auction-transparency__search,
+.market-auction-transparency__filters label,
+.market-auction-transparency__form-grid label,
+.market-auction-transparency__summary label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.market-auction-transparency__search {
+  min-width: min(100%, 280px);
+}
+
+.market-auction-transparency__search > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+  background: var(--bg-main);
+}
+
+.market-auction-transparency__search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  color: var(--text-primary);
+  background: transparent;
+  font: inherit;
+}
+
+.market-auction-transparency__filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.market-auction-transparency__filters select,
+.market-auction-transparency__form-grid select,
+.market-auction-transparency__form-grid input,
+.market-auction-transparency__form-grid textarea,
+.market-auction-transparency__summary textarea {
+  width: 100%;
+  min-height: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  font: inherit;
+}
+
+.market-auction-transparency__record-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.78rem;
+}
+
+.market-auction-transparency__status {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-main);
+  border-radius: 99px;
+  color: var(--success, #15803d);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.market-auction-transparency__status.is-review {
+  color: var(--warning, #b45309);
+}
+
+.market-auction-transparency__record dl {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+
+.market-auction-transparency__record dl > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.5rem;
+}
+
+.market-auction-transparency__record dt {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.market-auction-transparency__record dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+.market-auction-transparency__scope-note,
+.market-auction-transparency__coverage-note,
+.market-auction-transparency__privacy,
+.market-auction-transparency__errors,
+.market-auction-transparency__empty {
+  padding: 0.8rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.55rem;
+  background: var(--bg-main);
+  line-height: 1.5;
+}
+
+.market-auction-transparency__coverage-note,
+.market-auction-transparency__privacy {
+  margin-top: 1rem;
+  border-color: var(--warning, #d97706);
+}
+
+.market-auction-transparency__coverage-note p,
+.market-auction-transparency__privacy p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary);
+}
+
+.market-auction-transparency__form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.market-auction-transparency__wide {
+  grid-column: 1 / -1;
+}
+
+.market-auction-transparency__form-grid small {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.market-auction-transparency__checklist {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.6rem;
+}
+
+.market-auction-transparency__checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.market-auction-transparency__errors {
+  border-color: var(--danger, #dc2626);
+}
+
+.market-auction-transparency__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.market-auction-transparency button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--accent-main);
+  border-radius: 0.5rem;
+  color: var(--text-on-accent, #fff);
+  background: var(--accent-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.market-auction-transparency button.secondary {
+  border-color: var(--border-main);
+  color: var(--text-primary);
+  background: var(--bg-main);
+}
+
+.market-auction-transparency__summary {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+  background: var(--bg-main);
+}
+
+.market-auction-transparency__summary textarea {
+  min-height: 23rem;
+  font: 0.86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+.market-auction-transparency__feedback {
+  min-height: 1.5rem;
+  color: var(--success, #15803d);
+}
+
+@media (max-width: 760px) {
+  .market-auction-transparency__section-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .market-auction-transparency__filters,
+  .market-auction-transparency__form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-auction-transparency__wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .market-auction-transparency__record dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .market-auction-transparency {
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+
+  .market-auction-transparency__section,
+  .market-auction-transparency__record {
+    break-inside: avoid;
+    border-color: #777;
+    color: #111;
+    background: #fff;
+  }
+
+  .market-auction-transparency__filters,
+  .market-auction-transparency__search,
+  .market-auction-transparency__actions,
+  .market-auction-transparency__summary button {
+    display: none;
+  }
+}

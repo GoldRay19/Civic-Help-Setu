@@ -1,0 +1,152 @@
+.sewer-support .container {
+  max-width: 840px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sewer-support h1 {
+  font-size: clamp(1.65rem, 5vw, 2.5rem);
+}
+.sewer-support h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+}
+.sewer-support article,
+.sewer-support .sewer-plan {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-left: 5px solid #0f9488;
+  border-radius: 0.8rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}
+.sewer-support .sewer-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 1rem;
+}
+.sewer-support label,
+.sewer-support summary {
+  display: block;
+  margin-block: 0.65rem;
+  font-weight: 600;
+}
+.sewer-support summary {
+  display: list-item;
+  cursor: pointer;
+}
+.sewer-support :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+}
+.sewer-support input[type='checkbox'] {
+  height: 1.1rem;
+  width: 1.1rem;
+  margin-right: 0.6rem;
+}
+.sewer-support button {
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  background: #075c58;
+  color: white;
+  border: 0;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sewer-support button:disabled {
+  background: #505967;
+  cursor: not-allowed;
+}
+.sewer-support a {
+  text-decoration: underline;
+  color: inherit;
+}
+.sewer-support fieldset {
+  min-width: 0;
+  padding: 0.65rem;
+}
+.sewer-support :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 3px;
+}
+.sewer-support pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.sewer-support img {
+  max-width: 100%;
+}
+.sewer-print {
+  display: none;
+}
+@media print {
+  .sewer-support .sewer-print {
+    display: block;
+  }
+  .sewer-support .sewer-cite {
+    display: none;
+  }
+  .sewer-support
+    :is(button, details, .sewer-filters, .sewer-plan img, .sewer-plan label, .sewer-plan fieldset) {
+    display: none;
+  }
+}
+@media print {
+  .sewer-support .sewer-plan[data-reviewed='false'],
+  .sewer-support .sewer-plan [role='status'] {
+    display: none;
+  }
+}
+.sewer-support .sewer-status {
+  font-weight: 700;
+}
+.sewer-support .sewer-cite {
+  font-size: 0.9rem;
+}
+.sewer-support .sewer-plan {
+  border-left-color: #c67c12;
+}
+.sewer-support .sewer-log {
+  margin: 1rem 0 2rem;
+  padding: clamp(0.65rem, 2vw, 1.3rem);
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 1rem;
+}
+.sewer-support .sewer-log li {
+  padding: 0.55rem 0;
+}
+.sewer-support .sewer-log ol {
+  padding-left: 1.25rem;
+}
+.sewer-support button[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #d97706;
+}
+@media print {
+  .sewer-support .sewer-controls,
+  .sewer-support .sewer-log nav {
+    display: none;
+  }
+}
+.sewer-safety {
+  padding: 1rem;
+  border-left: 5px solid #ae6609;
+  background: #fff5da;
+  color: #392c12;
+  border-radius: 0.6rem;
+  margin-block: 1rem;
+}
+.sewer-safety p:last-child {
+  font-size: 0.875rem;
+}

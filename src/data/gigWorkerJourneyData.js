@@ -7,10 +7,10 @@
  * includes dated official sources, version dates, state coverage gaps, and stale/draft fixtures.
  */
 
-export const SCHEMA_VERSION = '1.0.0';
+export const SCHEMA_VERSION = '1.1.0';
 export const STALE_VERIFICATION_DAYS = 90;
 export const EXPIRING_SOON_DAYS = 30;
-export const DEFAULT_REFERENCE_DATE = '2026-12-19';
+export const DEFAULT_REFERENCE_DATE = new Date().toISOString().slice(0, 10);
 
 export const NON_DETERMINATION_NOTICE =
   'Informational Guidance Only: This workspace helps you prepare evidence and understand official pathways. It does NOT decide legal eligibility, does NOT submit applications, and does NOT guarantee welfare board approval or benefit payouts. Final eligibility is decided solely by the registering authority or statutory Welfare Board.';
@@ -36,6 +36,16 @@ export const LINK_HEALTH_STATUS = Object.freeze({
   STALE_LINK: 'STALE_LINK',
   UNVERIFIED: 'UNVERIFIED',
 });
+
+export const SOURCE_REVIEW_ISSUE_TYPES = Object.freeze({
+  STALE_SOURCE: 'stale_source',
+  BROKEN_LINK: 'broken_link',
+  CONFLICTING_GUIDANCE: 'conflicting_guidance',
+  MISSING_JURISDICTION: 'missing_jurisdiction',
+  OTHER: 'other',
+});
+
+export const SOURCE_REVIEW_DRAFT_STATUS = 'LOCAL_DRAFT_NOT_SUBMITTED';
 
 export const SOURCE_EVALUATION_STATUS = Object.freeze({
   VERIFIED_ACTIVE: 'VERIFIED_ACTIVE',
@@ -699,6 +709,29 @@ export const JOURNEY_TRANSLATIONS = Object.freeze({
     tabStagesEvidence: '4 Stages & Evidence Checklist',
     tabReadinessTimeline: 'Document Readiness & Timeline',
     tabSummaryGlossary: 'Printable Summary & Glossary',
+    tabSourceReview: 'Source Review Drafts',
+    districtLabel: 'District (context only)',
+    districtPlaceholder: 'Enter district name',
+    districtHint: 'District is user-provided context. No district-specific route is verified here.',
+    sourceReviewTitle: 'Prepare a Source Correction or Review Note',
+    sourceReviewIntro: 'Record a source issue for your own follow-up. This local draft is not sent to an authority or reviewer.',
+    sourceReviewType: 'Issue type',
+    sourceReviewUrl: 'Affected official source URL (optional)',
+    sourceReviewNote: 'Short note (do not enter personal or sensitive details)',
+    sourceReviewIssueLabels: {
+      stale_source: 'Stale source',
+      broken_link: 'Broken or changed link',
+      conflicting_guidance: 'Conflicting official guidance',
+      missing_jurisdiction: 'Missing jurisdiction detail',
+      other: 'Other source concern',
+    },
+    sourceReviewSave: 'Add local draft',
+    sourceReviewExport: 'Download draft list',
+    sourceReviewRemove: 'Remove draft',
+    sourceReviewEmpty: 'No source review drafts added.',
+    sourceReviewLocalOnly: 'Drafts stay in this page unless you separately opt in to local storage. Downloading is user-controlled; nothing is submitted.',
+    sourceReviewNotSubmitted: 'LOCAL DRAFT — NOT SUBMITTED',
+    sourceReviewScheme: 'Scheme or source record',
   },
   hi: {
     eyebrow: 'सामाजिक सुरक्षा मार्गदर्शन',
@@ -716,6 +749,29 @@ export const JOURNEY_TRANSLATIONS = Object.freeze({
     tabStagesEvidence: '4 चरण और साक्ष्य सूची',
     tabReadinessTimeline: 'दस्तावेज़ तैयारी और समयरेखा',
     tabSummaryGlossary: 'प्रिंट सारांश और शब्दावली',
+    tabSourceReview: 'स्रोत समीक्षा मसौदे',
+    districtLabel: 'ज़िला (केवल संदर्भ)',
+    districtPlaceholder: 'ज़िले का नाम लिखें',
+    districtHint: 'ज़िला उपयोगकर्ता द्वारा दिया गया संदर्भ है। यहाँ ज़िले-विशिष्ट मार्ग सत्यापित नहीं है।',
+    sourceReviewTitle: 'स्रोत सुधार या समीक्षा टिप्पणी तैयार करें',
+    sourceReviewIntro: 'अपने अनुवर्ती कार्य के लिए स्रोत समस्या दर्ज करें। यह स्थानीय मसौदा किसी प्राधिकारी या समीक्षक को नहीं भेजा जाता।',
+    sourceReviewType: 'समस्या का प्रकार',
+    sourceReviewUrl: 'प्रभावित आधिकारिक स्रोत URL (वैकल्पिक)',
+    sourceReviewNote: 'संक्षिप्त टिप्पणी (व्यक्तिगत या संवेदनशील विवरण न लिखें)',
+    sourceReviewIssueLabels: {
+      stale_source: 'पुराना स्रोत',
+      broken_link: 'टूटा या बदला हुआ लिंक',
+      conflicting_guidance: 'विरोधी आधिकारिक मार्गदर्शन',
+      missing_jurisdiction: 'क्षेत्राधिकार का विवरण अनुपलब्ध',
+      other: 'अन्य स्रोत समस्या',
+    },
+    sourceReviewSave: 'स्थानीय मसौदा जोड़ें',
+    sourceReviewExport: 'मसौदा सूची डाउनलोड करें',
+    sourceReviewRemove: 'मसौदा हटाएँ',
+    sourceReviewEmpty: 'कोई स्रोत समीक्षा मसौदा नहीं है।',
+    sourceReviewLocalOnly: 'मसौदे इसी पृष्ठ पर रहते हैं, जब तक आप स्थानीय संग्रहण की अलग सहमति न दें। डाउनलोड आपके नियंत्रण में है; कुछ भी जमा नहीं होता।',
+    sourceReviewNotSubmitted: 'स्थानीय मसौदा — जमा नहीं किया गया',
+    sourceReviewScheme: 'योजना या स्रोत रिकॉर्ड',
   },
   bn: {
     eyebrow: 'সামাজিক সুরক্ষা সহায়িকা',
@@ -733,6 +789,29 @@ export const JOURNEY_TRANSLATIONS = Object.freeze({
     tabStagesEvidence: '৪টি ধাপ ও প্রমাণ তালিকা',
     tabReadinessTimeline: 'নথি প্রস্তুতি ও টাইমলাইন',
     tabSummaryGlossary: 'প্রিন্ট সারাংশ ও শব্দকোষ',
+    tabSourceReview: 'উৎস পর্যালোচনা খসড়া',
+    districtLabel: 'জেলা (শুধু প্রসঙ্গ)',
+    districtPlaceholder: 'জেলার নাম লিখুন',
+    districtHint: 'জেলা ব্যবহারকারীর দেওয়া প্রসঙ্গ। এখানে জেলা-নির্দিষ্ট পথ যাচাই করা হয়নি।',
+    sourceReviewTitle: 'উৎস সংশোধন বা পর্যালোচনা নোট তৈরি করুন',
+    sourceReviewIntro: 'নিজের অনুসরণের জন্য উৎসের সমস্যা লিখুন। এই স্থানীয় খসড়া কোনও কর্তৃপক্ষ বা পর্যালোচকের কাছে পাঠানো হয় না।',
+    sourceReviewType: 'সমস্যার ধরন',
+    sourceReviewUrl: 'প্রভাবিত সরকারি উৎসের URL (ঐচ্ছিক)',
+    sourceReviewNote: 'সংক্ষিপ্ত নোট (ব্যক্তিগত বা সংবেদনশীল তথ্য লিখবেন না)',
+    sourceReviewIssueLabels: {
+      stale_source: 'পুরনো উৎস',
+      broken_link: 'ভাঙা বা বদলে যাওয়া লিংক',
+      conflicting_guidance: 'পরস্পরবিরোধী সরকারি নির্দেশনা',
+      missing_jurisdiction: 'এলাকার তথ্য অনুপস্থিত',
+      other: 'অন্যান্য উৎসের সমস্যা',
+    },
+    sourceReviewSave: 'স্থানীয় খসড়া যোগ করুন',
+    sourceReviewExport: 'খসড়ার তালিকা ডাউনলোড করুন',
+    sourceReviewRemove: 'খসড়া মুছুন',
+    sourceReviewEmpty: 'কোনও উৎস পর্যালোচনার খসড়া নেই।',
+    sourceReviewLocalOnly: 'আলাদা করে স্থানীয় সংরক্ষণের সম্মতি না দিলে খসড়া এই পাতাতেই থাকে। ডাউনলোড আপনার নিয়ন্ত্রণে; কিছু জমা হয় না।',
+    sourceReviewNotSubmitted: 'স্থানীয় খসড়া — জমা হয়নি',
+    sourceReviewScheme: 'স্কিম বা উৎস রেকর্ড',
   },
   ta: {
     eyebrow: 'சமூகப் பாதுகாப்பு வழிகாட்டி',
@@ -750,5 +829,28 @@ export const JOURNEY_TRANSLATIONS = Object.freeze({
     tabStagesEvidence: '4 நிலைகள் & சான்று பட்டியல்',
     tabReadinessTimeline: 'ஆவணத் தயார்நிலை & காலவரிசை',
     tabSummaryGlossary: 'அச்சுச் சுருக்கம் & சொற்களஞ்சியம்',
+    tabSourceReview: 'ஆதார ஆய்வு வரைவு',
+    districtLabel: 'மாவட்டம் (சூழல் மட்டும்)',
+    districtPlaceholder: 'மாவட்டப் பெயரை உள்ளிடவும்',
+    districtHint: 'மாவட்டம் பயனர் வழங்கும் சூழல் மட்டுமே. இங்கு மாவட்ட-சார்ந்த வழி சரிபார்க்கப்படவில்லை.',
+    sourceReviewTitle: 'ஆதாரத் திருத்தம் அல்லது ஆய்வு குறிப்பைத் தயாரிக்கவும்',
+    sourceReviewIntro: 'உங்கள் தொடர்நடவடிக்கைக்காக ஆதாரச் சிக்கலைப் பதிவு செய்யவும். இந்த உள்ளூர் வரைவு அதிகாரிக்கோ ஆய்வாளருக்கோ அனுப்பப்படாது.',
+    sourceReviewType: 'சிக்கல் வகை',
+    sourceReviewUrl: 'பாதிக்கப்பட்ட அதிகாரப்பூர்வ ஆதார URL (விருப்பம்)',
+    sourceReviewNote: 'சிறு குறிப்பு (தனிப்பட்ட அல்லது உணர்வுபூர்வ விவரங்களை உள்ளிட வேண்டாம்)',
+    sourceReviewIssueLabels: {
+      stale_source: 'காலாவதியான ஆதாரம்',
+      broken_link: 'செயலிழந்த அல்லது மாறிய இணைப்பு',
+      conflicting_guidance: 'முரண்பட்ட அதிகாரப்பூர்வ வழிகாட்டல்',
+      missing_jurisdiction: 'அதிகார வரம்பு விவரம் இல்லை',
+      other: 'பிற ஆதாரச் சிக்கல்',
+    },
+    sourceReviewSave: 'உள்ளூர் வரைவைக் கூட்டவும்',
+    sourceReviewExport: 'வரைவுப் பட்டியலைப் பதிவிறக்கவும்',
+    sourceReviewRemove: 'வரைவை அகற்றவும்',
+    sourceReviewEmpty: 'ஆதார ஆய்வு வரைவுகள் இல்லை.',
+    sourceReviewLocalOnly: 'உள்ளூர் சேமிப்பிற்கு தனி ஒப்புதல் அளிக்காவிட்டால் வரைவுகள் இந்தப் பக்கத்தில் மட்டுமே இருக்கும். பதிவிறக்கம் பயனர் கட்டுப்பாட்டில் உள்ளது; எதுவும் சமர்ப்பிக்கப்படாது.',
+    sourceReviewNotSubmitted: 'உள்ளூர் வரைவு — சமர்ப்பிக்கப்படவில்லை',
+    sourceReviewScheme: 'திட்டம் அல்லது ஆதாரப் பதிவு',
   },
 });

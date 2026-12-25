@@ -1,0 +1,100 @@
+export const CREMATORIUM_ENVIRONMENTAL_SCHEMA_VERSION = 1;
+
+export const CONCERN_CATEGORIES = Object.freeze([
+  { id: 'smoke', labelKey: 'crematoriumEnvironmentalHub.categories.smoke' },
+  { id: 'ash-waste', labelKey: 'crematoriumEnvironmentalHub.categories.ashWaste' },
+  { id: 'drainage', labelKey: 'crematoriumEnvironmentalHub.categories.drainage' },
+  { id: 'maintenance', labelKey: 'crematoriumEnvironmentalHub.categories.maintenance' },
+  { id: 'other', labelKey: 'crematoriumEnvironmentalHub.categories.other' },
+]);
+
+export const INDIAN_STATE_UT_OPTIONS = Object.freeze([
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
+  'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
+  'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
+  'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+  'Uttarakhand', 'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh',
+  'Lakshadweep', 'Puducherry',
+]);
+
+const verifiedAt = '2026-12-25';
+
+export const CREMATORIUM_ENVIRONMENTAL_SOURCES = Object.freeze([
+  {
+    id: 'cpcb-spcb-pcc-directory',
+    schemaVersion: CREMATORIUM_ENVIRONMENTAL_SCHEMA_VERSION,
+    version: 1,
+    title: 'SPCBs and PCCs directory',
+    issuingAuthority: 'Central Pollution Control Board',
+    jurisdiction: 'India; State and Union Territory directory',
+    sourceType: 'official_directory',
+    authorityScope: 'Contact discovery only; confirm current jurisdiction and complaint procedure with the listed board or committee.',
+    publicationDate: '2026-09-29',
+    effectiveDate: null,
+    lastVerifiedAt: verifiedAt,
+    canonicalUrl: 'https://cpcb.gov.in/spcbs-pccs',
+    status: 'active_reference',
+    bindingStatus: 'directory_not_a_rule',
+    summary: 'The CPCB page links to the State Pollution Control Board and Pollution Control Committee directory. It does not establish which authority handles an individual facility concern.',
+    changeHistory: [{ version: 1, changedAt: verifiedAt, note: 'Initial source record; publication date taken from the directory linked on the CPCB page.' }],
+  },
+  {
+    id: 'cpcb-green-crematorium-proposal-2015-16',
+    schemaVersion: CREMATORIUM_ENVIRONMENTAL_SCHEMA_VERSION,
+    version: 1,
+    title: 'Annual Report 2015–16: Technical Proposal for Green Crematorium',
+    issuingAuthority: 'Central Pollution Control Board',
+    jurisdiction: 'India; historical technical reference',
+    sourceType: 'historical_technical_proposal',
+    authorityScope: 'Historical proposal only; not a current emission limit, permit condition, or facility-specific compliance finding.',
+    publicationDate: '2015-2016',
+    effectiveDate: null,
+    lastVerifiedAt: verifiedAt,
+    canonicalUrl: 'https://cpcb.nic.in/openpdffile.php?id=UmVwb3J0RmlsZXMvNjE0XzE1MjYzMDE0ODhfbWVkaWFwaG90bzEyMzg3LnBkZg%3D%3D#page=82',
+    status: 'historical_reference',
+    bindingStatus: 'non_binding_historical_proposal',
+    summary: 'The CPCB annual report contains a section describing a technical proposal for greener crematoria. The proposal is shown as historical context and must not be treated as a current universal requirement.',
+    changeHistory: [{ version: 1, changedAt: verifiedAt, note: 'Initial historical source record; no current facility applicability inferred.' }],
+  },
+  {
+    id: 'moefcc-environment-rules-index',
+    schemaVersion: CREMATORIUM_ENVIRONMENTAL_SCHEMA_VERSION,
+    version: 1,
+    title: 'MoEFCC Rules and Regulations index',
+    issuingAuthority: 'Ministry of Environment, Forest and Climate Change',
+    jurisdiction: 'India; central rules index',
+    sourceType: 'official_rules_index',
+    authorityScope: 'Use the dated notification itself to determine whether a rule applies; this index is not a facility-level assessment.',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerifiedAt: verifiedAt,
+    canonicalUrl: 'https://moef.gov.in/rules-regulations-3/',
+    status: 'active_reference',
+    bindingStatus: 'index_requires_rule_review',
+    summary: 'Official index for published environmental rules and notifications. No crematorium-specific duty is inferred from the index alone.',
+    changeHistory: [{ version: 1, changedAt: verifiedAt, note: 'Initial source record; the index does not state one publication date.' }],
+  },
+  {
+    id: 'moefcc-cpcb-institutional-overview',
+    schemaVersion: CREMATORIUM_ENVIRONMENTAL_SCHEMA_VERSION,
+    version: 1,
+    title: 'Central Pollution Control Board institutional overview',
+    issuingAuthority: 'Ministry of Environment, Forest and Climate Change',
+    jurisdiction: 'India; institutional overview',
+    sourceType: 'official_institutional_overview',
+    authorityScope: 'General institutional information only; does not determine the competent authority for a specific facility or complaint.',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerifiedAt: verifiedAt,
+    canonicalUrl: 'https://moef.gov.in/central-pollution-control-board',
+    status: 'active_reference',
+    bindingStatus: 'informational',
+    summary: 'MoEFCC overview of CPCB. Use the State or Union Territory regulator directory and local authority publications for a location-specific route.',
+    changeHistory: [{ version: 1, changedAt: verifiedAt, note: 'Initial institutional source record; no publication date displayed.' }],
+  },
+]);
+
+// No facility-specific environmental compliance record is included until an official,
+// dated facility source has been reviewed and approved by a maintainer.
+export const FACILITY_ENVIRONMENTAL_RECORDS = Object.freeze([]);

@@ -1,0 +1,14 @@
+.shelter-access { max-width: 52rem; line-height: 1.6; overflow-wrap: anywhere; }
+.shelter-access :is(article,aside,fieldset,figure) { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .8rem; min-width: 0; }
+.shelter-access :is(label,p) { display: block; margin-block: .65rem; }
+.shelter-access :is(select,button,input[type=number]) { max-width: 100%; font: inherit; padding: .55rem; margin: .2rem; border: 1px solid currentColor; background: var(--bg-surface); color: var(--text-primary); border-radius: .5rem; }
+.shelter-access :is(button,summary) { cursor: pointer; font-weight: bold; }
+.shelter-access a { text-decoration: underline; }
+.shelter-access dl div { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--border-main); }
+.shelter-access svg { width: 100%; max-height: 22rem; }
+.shelter-access :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media print {
+  .shelter-access :is(button,fieldset,details,figure) { display: none; }
+  .shelter-access article { break-inside: avoid; }
+  .shelter-access a::after { content: " (" attr(href) ")"; }
+}

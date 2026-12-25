@@ -1,0 +1,1 @@
+export default [{path:'bus-route-diversion-alternate-stop',title:'Bus route diversion notice and alternate stop finder',summary:'Verify official diversion notices, alternate stops and accessible transfer arrangements.',load:()=>import('../../features/5549-bus-route-diversion-alternate-stop/Workspace.jsx')}];

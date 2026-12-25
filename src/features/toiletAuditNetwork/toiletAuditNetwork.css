@@ -1,0 +1,466 @@
+/* Responsive, accessible, print-safe styles for Public Toilet Audit Network (#4317).
+ * Uses Civic Help Setu theme CSS custom properties for dark/light contrast. */
+
+.tan-workspace {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+.tan-workspace *,
+.tan-workspace *::before,
+.tan-workspace *::after {
+  box-sizing: border-box;
+}
+
+.tan-crosslinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.tan-crosslink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tan-crosslink:hover {
+  border-color: var(--accent-main);
+}
+
+.tan-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.tan-notice--warning {
+  border-left: 4px solid #d97706;
+}
+
+.tan-notice--danger {
+  border-left: 4px solid #dc2626;
+}
+
+.tan-notice--info {
+  border-left: 4px solid var(--accent-main);
+}
+
+.tan-notice--success {
+  border-left: 4px solid #15803d;
+}
+
+.tan-tablist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.35rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+}
+
+.tan-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.tan-tab[aria-selected="true"] {
+  background: var(--primary-main, #1d4ed8);
+  color: #ffffff;
+}
+
+.tan-tab:focus-visible,
+.tan-workspace button:focus-visible,
+.tan-workspace input:focus-visible,
+.tan-workspace select:focus-visible,
+.tan-workspace textarea:focus-visible,
+.tan-workspace a:focus-visible {
+  outline: 3px solid var(--accent-main, #0284c7);
+  outline-offset: 2px;
+}
+
+.tan-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-main);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.tan-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tan-muted {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.tan-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.tan-step-card {
+  border: 1px solid var(--border-main);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  background: var(--bg-card, var(--bg-main));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.tan-step-card.is-highlighted {
+  border-color: var(--accent-main);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+.tan-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.tan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tan-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tan-input,
+.tan-select,
+.tan-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.tan-textarea {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.tan-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.85rem;
+}
+
+.tan-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.tan-chip button {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.tan-records-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.tan-record-card {
+  border: 1px solid var(--border-main);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  background: var(--bg-surface);
+  overflow-wrap: anywhere;
+}
+
+.tan-record-card.is-stale {
+  border-left: 4px solid #d97706;
+}
+
+.tan-record-card.is-conflicting {
+  border-left: 4px solid #b91c1c;
+}
+
+.tan-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.tan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.tan-badge--ok {
+  border-color: rgba(21, 128, 61, 0.45);
+  background: rgba(21, 128, 61, 0.1);
+}
+
+.tan-badge--warn {
+  border-color: rgba(217, 119, 6, 0.5);
+  background: rgba(217, 119, 6, 0.12);
+}
+
+.tan-badge--danger {
+  border-color: rgba(185, 28, 28, 0.45);
+  background: rgba(185, 28, 28, 0.1);
+}
+
+.tan-separation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.tan-sep-box {
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-main);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.tan-sep-box h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+}
+
+.tan-sep-box ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.tan-dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.tan-dim-item {
+  padding: 0.65rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-card, var(--bg-main));
+  font-size: 0.82rem;
+}
+
+.tan-checklist-group {
+  border: 1px solid var(--border-main);
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  margin: 0 0 0.85rem;
+}
+
+.tan-checklist-group legend {
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0 0.35rem;
+}
+
+.tan-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.tan-check-label input[type="checkbox"] {
+  margin-top: 0.2rem;
+  min-width: 18px;
+  min-height: 18px;
+}
+
+.tan-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.85rem;
+}
+
+.tan-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.tan-btn--primary {
+  background: var(--primary-main, #1d4ed8);
+  border-color: var(--primary-main, #1d4ed8);
+  color: #ffffff;
+}
+
+.tan-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tan-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tan-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.tan-table th,
+.tan-table td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--border-main);
+  vertical-align: top;
+}
+
+.tan-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent-main, #0284c7);
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.tan-skeleton {
+  height: 110px;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-main);
+  opacity: 0.7;
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .tan-panel {
+    padding: 0.95rem;
+  }
+
+  .tan-tablist {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .tan-no-print,
+  .tan-tablist,
+  .tan-crosslinks,
+  nav,
+  header .page-header-actions {
+    display: none !important;
+  }
+
+  .tan-panel,
+  .tan-record-card {
+    border: 1px solid #333333;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

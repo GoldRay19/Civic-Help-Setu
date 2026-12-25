@@ -1,0 +1,393 @@
+.agri-procurement {
+  padding: 1.4rem 1rem 3rem;
+  color: var(--text-primary);
+}
+
+.agri-procurement__container {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+}
+
+.agri-procurement__section,
+.agri-procurement__notice {
+  margin: 1.1rem 0;
+  padding: 1.15rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.85rem;
+  background: var(--bg-surface);
+}
+
+.agri-procurement__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border-color: var(--warning, #d97706);
+  line-height: 1.55;
+}
+
+.agri-procurement__notice svg {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.agri-procurement__section > p,
+.agri-procurement__source-card p,
+.agri-procurement__route-note p,
+.agri-procurement__timeline > p,
+.agri-procurement__section li {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.agri-procurement__source-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(200px, 1fr) auto;
+  align-items: end;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.agri-procurement__source-toolbar label,
+.agri-procurement__form-grid label,
+.agri-procurement__record-fields label,
+.agri-procurement__notes-label,
+.agri-procurement__summary label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 650;
+}
+
+.agri-procurement__searchbox,
+.agri-procurement input:not([type="checkbox"]),
+.agri-procurement select,
+.agri-procurement textarea {
+  min-height: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  background: var(--bg-main);
+  font: inherit;
+}
+
+.agri-procurement__searchbox {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.agri-procurement__searchbox input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.agri-procurement input:focus-visible,
+.agri-procurement select:focus-visible,
+.agri-procurement textarea:focus-visible,
+.agri-procurement button:focus-visible,
+.agri-procurement a:focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.agri-procurement__source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 0.8rem;
+}
+
+.agri-procurement__source-card {
+  min-width: 0;
+  padding: 0.95rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.7rem;
+  background: var(--bg-main);
+}
+
+.agri-procurement__source-card h3 {
+  margin: 0.55rem 0;
+}
+
+.agri-procurement__source-card dl {
+  display: grid;
+  gap: 0.42rem;
+  margin: 0.8rem 0;
+}
+
+.agri-procurement__source-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.5rem;
+}
+
+.agri-procurement__source-card dt {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.agri-procurement__source-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.86rem;
+}
+
+.agri-procurement__source-card a,
+.agri-procurement__route-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent-main);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+
+.agri-procurement__tags,
+.agri-procurement__route-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.agri-procurement__tags span {
+  padding: 0.2rem 0.48rem;
+  border: 1px solid var(--border-main);
+  border-radius: 99px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.agri-procurement__tags .agri-procurement__warning-tag {
+  color: var(--warning, #b45309);
+}
+
+.agri-procurement__scope-note,
+.agri-procurement__uncertainty,
+.agri-procurement__route-note,
+.agri-procurement__privacy,
+.agri-procurement__empty,
+.agri-procurement__error {
+  margin: 0.85rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.55rem;
+  background: var(--bg-main);
+  line-height: 1.5;
+}
+
+.agri-procurement__uncertainty,
+.agri-procurement__privacy {
+  border-color: var(--warning, #d97706);
+}
+
+.agri-procurement__route-note > p:last-child {
+  margin-bottom: 0;
+}
+
+.agri-procurement__route-links {
+  margin: 0.6rem 0;
+}
+
+.agri-procurement__form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.agri-procurement__record-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+}
+
+.agri-procurement__record-fields legend,
+.agri-procurement__evidence legend {
+  padding: 0 0.3rem;
+  font-weight: 750;
+}
+
+.agri-procurement__wide {
+  grid-column: 1 / -1;
+}
+
+.agri-procurement__notes-label {
+  margin: 1rem 0;
+}
+
+.agri-procurement textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.agri-procurement__notes-label small {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.agri-procurement__evidence {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+}
+
+.agri-procurement__evidence label,
+.agri-procurement__specific-route {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.agri-procurement__evidence input,
+.agri-procurement__specific-route input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+}
+
+.agri-procurement__specific-route {
+  margin: 0.9rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.55rem;
+}
+
+.agri-procurement__timeline {
+  margin: 1.2rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+}
+
+.agri-procurement__event-list {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.35rem;
+}
+
+.agri-procurement__event-list li {
+  position: relative;
+  padding: 0.6rem 2.7rem 0.6rem 0.6rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+}
+
+.agri-procurement__event-list p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.agri-procurement__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.agri-procurement button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent-main);
+  border-radius: 0.5rem;
+  color: var(--text-on-accent, #fff);
+  background: var(--accent-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.agri-procurement button.secondary,
+.agri-procurement button.icon-button {
+  border-color: var(--border-main);
+  color: var(--text-primary);
+  background: var(--bg-main);
+}
+
+.agri-procurement button.icon-button {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  min-height: 2rem;
+  padding: 0.25rem;
+}
+
+.agri-procurement__error {
+  border-color: var(--danger, #dc2626);
+}
+
+.agri-procurement__summary {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+  background: var(--bg-main);
+}
+
+.agri-procurement__summary textarea {
+  min-height: 28rem;
+  font: 0.85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.agri-procurement__feedback {
+  min-height: 1.5rem;
+  color: var(--success, #15803d);
+}
+
+@media (max-width: 760px) {
+  .agri-procurement__source-toolbar,
+  .agri-procurement__form-grid,
+  .agri-procurement__record-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .agri-procurement__wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .agri-procurement__source-card dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .agri-procurement {
+    padding: 0;
+    background: #fff;
+    color: #111;
+  }
+
+  .agri-procurement__section,
+  .agri-procurement__source-card {
+    break-inside: avoid;
+    background: #fff;
+    color: #111;
+  }
+
+  .agri-procurement__source-toolbar,
+  .agri-procurement__actions,
+  .agri-procurement__timeline .secondary,
+  .agri-procurement__event-list .icon-button,
+  .agri-procurement__summary button {
+    display: none;
+  }
+}

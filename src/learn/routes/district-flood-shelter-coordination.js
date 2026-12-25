@@ -1,0 +1,1 @@
+export default [{path:'district-flood-shelter-coordination',title:'District flood shelter capacity and notice coordination',summary:'Verify shelter source dates, capacity definitions, accessibility details and official notices.',load:()=>import('../../features/5445-flood-shelter-coordination/Workspace.jsx')}];

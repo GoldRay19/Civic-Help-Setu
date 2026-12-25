@@ -1,3 +1,4 @@
+import RuleReview from '../components/civilCorrection/RuleReview';
 import { useState, useEffect, useMemo } from 'react';
 import {
   AlertTriangle,
@@ -40,6 +41,8 @@ import CrematoriumCorrectionQueue from '../components/admin/CrematoriumCorrectio
 import PdsObservationQueue from '../components/admin/PdsObservationQueue';
 import WaterTankerReviewQueue from '../components/admin/WaterTankerReviewQueue';
 import ClinicalEstablishmentReviewQueue from '../components/admin/ClinicalEstablishmentReviewQueue';
+import PublicChildcareReviewQueue from '../components/admin/PublicChildcareReviewQueue';
+import ApprenticeshipComplianceReviewQueue from '../components/admin/ApprenticeshipComplianceReviewQueue';
 import PatientRightsReviewQueue from '../components/admin/PatientRightsReviewQueue';
 import StudentGrievanceReviewQueue from '../components/admin/StudentGrievanceReviewQueue';
 import MedicinePriceReviewQueue from '../components/admin/MedicinePriceReviewQueue';
@@ -52,6 +55,8 @@ import RoadHazardReviewQueue from '../components/admin/RoadHazardReviewQueue';
 import PedestrianBarrierReviewQueue from '../components/admin/PedestrianBarrierReviewQueue';
 import AddressChangeCorrectionQueue from '../components/admin/AddressChangeCorrectionQueue';
 import RuleConsole from '../components/admin/schemeRules/RuleConsole';
+import ShelterReview from '../components/shelterAccess/ShelterReview';
+import ChildcareReview from '../components/childcare/Review';
 import ProvenanceReviewQueue from '../components/admin/ProvenanceReviewQueue';
 import CivicReleaseProvenanceLedgerPanel from '../components/admin/CivicReleaseProvenanceLedgerPanel';
 import CivicChaosResiliencePanel from '../components/admin/CivicChaosResiliencePanel';
@@ -62,6 +67,7 @@ import TransitConcessionReviewQueue from '../components/admin/TransitConcessionR
 import FareRevisionReviewQueue from '../components/admin/FareRevisionReviewQueue';
 import VeterinaryReviewQueue from '../components/veterinary/ReviewQueue';
 import InclusiveEducationCorrectionReviewQueue from '../components/admin/InclusiveEducationCorrectionReviewQueue';
+import MigrantPortabilitySourceReviewQueue from '../components/admin/MigrantPortabilitySourceReviewQueue';
 import UnclaimedPropertyReviewQueue from '../components/admin/UnclaimedPropertyReviewQueue';
 import TradeLicenceNocCorrectionQueue from '../components/admin/TradeLicenceNocCorrectionQueue';
 import SchoolTransferCorrectionReviewQueue from '../components/admin/SchoolTransferCorrectionReviewQueue';
@@ -127,7 +133,6 @@ import WardIssueHeatmap from '../components/analytics/WardIssueHeatmap';
 import AccessibilityInspectorPanel from '../components/AccessibilityInspectorPanel';
 import MultiRegionHealthPanel from '../components/admin/MultiRegionHealthPanel';
 import GlossaryContentPanel from '../components/admin/GlossaryContentPanel';
-
 
 const Admin = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -326,7 +331,7 @@ const Admin = () => {
 
   const activeServices = useMemo(() => services.filter((svc) => !isArchived(svc)), [services]);
   const archivedServices = useMemo(() => services.filter(isArchived), [services]);
-  
+
   // Combine catalog view and ownership filter logic safely
   const currentCatalogBase = catalogView === 'archived' ? archivedServices : activeServices;
   const shownServices = useMemo(
@@ -580,7 +585,7 @@ const Admin = () => {
     (sum, svc) => sum + getServiceLinkReviewSummary(svc, linkHealthRecords).needsReviewCount,
     0
   );
-  
+
   return (
     <div
       className="section animate-fade-in"
@@ -814,17 +819,11 @@ const Admin = () => {
                 : []),
               { id: 'conflicts', label: 'Requirement Conflicts', badge: null },
               { id: 'civic-works', label: 'Ward Public Works', badge: null },
-
               { id: 'agent-review', label: 'Agent Review Studio', badge: null },
               { id: 'agent-eval-harness', label: 'Agent Eval Harness', badge: null },
               { id: 'tool-registry', label: 'Tool Registry & Capabilities', badge: null },
-
-
               { id: 'model-gateway', label: 'Model Gateway & Residency', badge: null },
-
-
               { id: 'ward-analytics', label: 'Ward Civic Analytics', badge: null },
-
               { id: 'pedestrian-barriers', label: 'Pedestrian Route Barriers', badge: null },
               { id: 'public-projects', label: 'Public Project Timeline', badge: null },
               { id: 'provenance-reviews', label: 'Knowledge Provenance', badge: null },
@@ -832,9 +831,6 @@ const Admin = () => {
               { id: 'chaos-resilience', label: 'Chaos & Resilience Suite', badge: null },
               { id: 'counter-demand', label: 'Counter Demand & Staffing', badge: null },
               { id: 'multi-region', label: 'Multi-Region Topology & Lag', badge: null },
-
-
-
               { id: 'audit', label: 'Audit Trail Logs', badge: null },
               { id: 'digital-twin', label: 'Digital Twin Simulation', badge: null },
             ].map((tab) => {
@@ -1081,7 +1077,7 @@ const Admin = () => {
                 <ServiceOwnershipModal
                   auditLogs={auditLogs}
                   isOpen={ownershipModal.isOpen}
-                  onClose={() => setOwnershipModal({ isOpen: false, service: null })}
+                  onClose={() => setOwnershipModal({ isOpen: true === false, service: null })}
                   service={ownershipModal.service}
                   current={ownershipModal.service ? ownership[ownershipModal.service.id] : null}
                   users={users}
@@ -1259,17 +1255,19 @@ const Admin = () => {
                   <TenderCorrectionQueue />
                 </div>
                 <CommunityFacilityCorrectionQueue />
-<div style={{ marginTop: '2rem' }}>
-            <WaterTankerReviewQueue />
-          </div>
-          <ClinicalEstablishmentReviewQueue />
-          <PatientRightsReviewQueue />
-          <StudentGrievanceReviewQueue />
-          <MedicinePriceReviewQueue />
-          <GroundwaterReviewQueue />
-          <div style={{ marginTop: '2rem' }}>
-            <RentalCorrectionQueue />
-          </div>
+                <div style={{ marginTop: '2rem' }}>
+                  <WaterTankerReviewQueue />
+                </div>
+                <ClinicalEstablishmentReviewQueue />
+                <PublicChildcareReviewQueue />
+                <ApprenticeshipComplianceReviewQueue />
+                <PatientRightsReviewQueue />
+                <StudentGrievanceReviewQueue />
+                <MedicinePriceReviewQueue />
+                <GroundwaterReviewQueue />
+                <div style={{ marginTop: '2rem' }}>
+                  <RentalCorrectionQueue />
+                </div>
                 <div style={{ marginTop: '2rem' }}>
                   <LibraryCorrectionQueue />
                 </div>
@@ -1277,6 +1275,7 @@ const Admin = () => {
                 <FareRevisionReviewQueue />
                 <VeterinaryReviewQueue />
                 <InclusiveEducationCorrectionReviewQueue />
+                <MigrantPortabilitySourceReviewQueue />
                 <UnclaimedPropertyReviewQueue />
                 <TradeLicenceNocCorrectionQueue />
                 <SchoolTransferCorrectionReviewQueue />
@@ -1457,7 +1456,7 @@ const Admin = () => {
                 </div>
               </div>
             )}
-            
+
             {/* Community Discrepancy Audits Tab */}
             {activeTab === 'community-audits' && (
               <div>
@@ -1920,7 +1919,6 @@ const Admin = () => {
               </div>
             )}
 
-
             {/* Human-in-the-Loop Agent Review Studio Tab */}
             {activeTab === 'agent-review' && (
               <div>
@@ -2006,6 +2004,9 @@ const Admin = () => {
             {activeTab === 'provenance-reviews' && (
               <div>
                 <RuleConsole key={user?.id} getToken={getSessionToken} />
+                <ShelterReview key={user?.id} getToken={getSessionToken} />
+                <RuleReview />
+                <ChildcareReview key={user?.id} getToken={getSessionToken} />
                 <ProvenanceReviewQueue />
               </div>
             )}
@@ -2035,9 +2036,6 @@ const Admin = () => {
             {activeTab === 'multi-region' && (
               <div>
                 <MultiRegionHealthPanel />
-
-
-
               </div>
             )}
 
@@ -2059,70 +2057,70 @@ const Admin = () => {
             {/* Import Console Tab */}
             {activeTab === 'imports' && canImportServices && <ImportConsole />}
           </div>
+        </div>
 
         {/* Modals */}
         <>
-        <ConfirmationDialog
-          isOpen={Boolean(pendingAction)}
-          title={pendingAction?.dialog.title}
-          message={pendingAction?.dialog.message}
-          itemName={pendingAction?.dialog.itemName}
-          confirmLabel={
-            actionError
-              ? 'Try again'
-              : pendingAction?.dialog.confirmLabel
-          }
-          cancelLabel={pendingAction?.dialog.cancelLabel}
-          variant="danger"
-          isLoading={isActionRunning}
-          errorMessage={actionError}
-          onConfirm={runPendingAction}
-          onCancel={handleCancelPendingAction}
-        />
+          <ConfirmationDialog
+            isOpen={Boolean(pendingAction)}
+            title={pendingAction?.dialog.title}
+            message={pendingAction?.dialog.message}
+            itemName={pendingAction?.dialog.itemName}
+            confirmLabel={
+              actionError
+                ? 'Try again'
+                : pendingAction?.dialog.confirmLabel
+            }
+            cancelLabel={pendingAction?.dialog.cancelLabel}
+            variant="danger"
+            isLoading={isActionRunning}
+            errorMessage={actionError}
+            onConfirm={runPendingAction}
+            onCancel={handleCancelPendingAction}
+          />
 
-        <ServiceModal
-          isOpen={serviceModal.isOpen}
-          serviceToEdit={serviceModal.service}
-          onClose={() =>
-            setServiceModal({ isOpen: false, service: null, serviceId: null, draftId: null, focusField: null })
-          }
-          onSave={handleSaveService}
-          onSaveDraft={handleSaveDraft}
-          focusField={serviceModal.focusField}
-        />
+          <ServiceModal
+            isOpen={serviceModal.isOpen}
+            serviceToEdit={serviceModal.service}
+            onClose={() =>
+              setServiceModal({ isOpen: false, service: null, serviceId: null, draftId: null, focusField: null })
+            }
+            onSave={handleSaveService}
+            onSaveDraft={handleSaveDraft}
+            focusField={serviceModal.focusField}
+          />
 
-        <ReportResolutionModal
-          isOpen={reportModal.isOpen}
-          report={reportModal.report}
-          onClose={() =>
-            setReportModal({ isOpen: false, report: null })
-          }
-          onResolve={handleResolveReport}
-          onDismiss={handleDismissReport}
-          onEditService={handleEditServiceFromReport}
-        />
+          <ReportResolutionModal
+            isOpen={reportModal.isOpen}
+            report={reportModal.report}
+            onClose={() =>
+              setReportModal({ isOpen: false, report: null })
+            }
+            onResolve={handleResolveReport}
+            onDismiss={handleDismissReport}
+            onEditService={handleEditServiceFromReport}
+          />
 
-        <RoleManagementModal
-          isOpen={roleModal.isOpen}
-          targetUser={roleModal.targetUser}
-          onClose={() =>
-            setRoleModal({ isOpen: false, targetUser: null })
-          }
-          onSaveRole={handleSaveRole}
-        />
+          <RoleManagementModal
+            isOpen={roleModal.isOpen}
+            targetUser={roleModal.targetUser}
+            onClose={() =>
+              setRoleModal({ isOpen: false, targetUser: null })
+            }
+            onSaveRole={handleSaveRole}
+          />
 
-        <ServiceSubmissionReviewModal
-          isOpen={submissionModal.isOpen}
-          submission={submissionModal.submission}
-          onClose={() =>
-            setSubmissionModal({ isOpen: false, submission: null })
-          }
-          onApprove={handleApproveSubmission}
-          onReject={handleRejectSubmission}
-        />
+          <ServiceSubmissionReviewModal
+            isOpen={submissionModal.isOpen}
+            submission={submissionModal.submission}
+            onClose={() =>
+              setSubmissionModal({ isOpen: false, submission: null })
+            }
+            onApprove={handleApproveSubmission}
+            onReject={handleRejectSubmission}
+          />
         </>
       </div>
-    </div>
     </div>
   );
 };

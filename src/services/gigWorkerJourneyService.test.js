@@ -4,6 +4,8 @@ import {
   FRAMEWORK_TIERS,
   LINK_HEALTH_STATUS,
   SCHEME_LIFECYCLE_STATUS,
+  SOURCE_REVIEW_DRAFT_STATUS,
+  SOURCE_REVIEW_ISSUE_TYPES,
   SOURCE_EVALUATION_STATUS,
   WORK_ARRANGEMENT_IDS,
 } from '../data/gigWorkerJourneyData.js';
@@ -13,9 +15,11 @@ import {
   buildPrintableJourneySummary,
   buildStateJourneyView,
   createTimelineEntry,
+  createSourceCorrectionDraft,
   evaluateSchemeSourceStatus,
   exportJourneySummaryJson,
   exportJourneySummaryMarkdown,
+  exportSourceCorrectionDraftsJson,
   sortTimelineEntries,
   summarizeDocumentReadiness,
   updateTimelineEntry,
@@ -24,6 +28,61 @@ import {
 } from './gigWorkerJourneyService.js';
 
 describe('gigWorkerJourneyService (#3780)', () => {
+  it('keeps district context separate from verified central and state rules', () => {
+    const view = buildStateJourneyView({
+      state: 'Karnataka',
+      district: 'Mysuru',
+      arrangement: 'platform',
+      referenceDate: '2026-12-19',
+    });
+    expect(view.state).toBe('Karnataka');
+    expect(view.district).toBe('Mysuru');
+    expect(view.jurisdictionScope.central.level).toBe('CENTRAL');
+    expect(view.jurisdictionScope.state.state).toBe('Karnataka');
+    expect(view.jurisdictionScope.district.status).toBe('CONTEXT_ONLY_UNVERIFIED');
+    expect(view.jurisdictionScope.district.verifiedRuleCount).toBe(0);
+    expect(view.jurisdictionScope.district.message).toContain('no district-specific');
+
+    const privateValue = buildStateJourneyView({ state: 'Karnataka', district: '9876543210' });
+    expect(privateValue.district).toBe('');
+    expect(privateValue.jurisdictionScope.district.status).toBe('INPUT_REJECTED_FOR_PRIVACY');
+
+    const summary = buildPrintableJourneySummary({ state: 'Karnataka', district: 'Mysuru' });
+    expect(exportJourneySummaryMarkdown(summary)).toContain('Mysuru');
+  });
+
+  it('validates, deduplicates, privacy-checks, and labels source correction drafts as unsubmitted', () => {
+    const input = {
+      schemeId: 'central_eshram_nduw',
+      state: 'Rajasthan',
+      district: 'Jaipur',
+      issueType: SOURCE_REVIEW_ISSUE_TYPES.BROKEN_LINK,
+      sourceUrl: 'https://eshram.gov.in/',
+      note: 'The source link appears to have moved.',
+      id: 'draft-1',
+      createdAt: '2026-12-19T12:00:00.000Z',
+    };
+    const created = createSourceCorrectionDraft(input);
+    expect(created.ok).toBe(true);
+    expect(created.entry.status).toBe(SOURCE_REVIEW_DRAFT_STATUS);
+    expect(created.entry.submitted).toBe(false);
+    expect(createSourceCorrectionDraft(input, [created.entry])).toMatchObject({
+      ok: true,
+      duplicate: true,
+      entry: { id: 'draft-1' },
+    });
+
+    expect(createSourceCorrectionDraft({ ...input, sourceUrl: 'javascript:alert(1)' }).ok).toBe(false);
+    expect(createSourceCorrectionDraft({ ...input, note: 'Call me at 9876543210' }).ok).toBe(false);
+    expect(createSourceCorrectionDraft({ ...input, issueType: 'unknown' }).ok).toBe(false);
+    expect(createSourceCorrectionDraft({ ...input, id: '9876543210' }).ok).toBe(false);
+
+    const exported = JSON.parse(exportSourceCorrectionDraftsJson([created.entry]));
+    expect(exported.submitted).toBe(false);
+    expect(exported.drafts[0].status).toBe(SOURCE_REVIEW_DRAFT_STATUS);
+    expect(exported.notice).toContain('No report was sent');
+  });
+
   it('separates central framework from state-specific implementation for notified states', () => {
     const rj = buildStateJourneyView({ state: 'Rajasthan', arrangement: 'platform' });
     expect(rj.centralSchemes.every((s) => s.tier === FRAMEWORK_TIERS.CENTRAL)).toBe(true);

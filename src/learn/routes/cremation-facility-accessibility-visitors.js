@@ -1,0 +1,1 @@
+export default [{path:'cremation-facility-accessibility-visitors',title:'Cremation facility accessibility and visitor information',summary:'Prepare an enquiry about step-free access, public facilities and visitor arrangements.',load:()=>import('../../features/5551-cremation-facility-accessibility-visitors/Workspace.jsx')}];

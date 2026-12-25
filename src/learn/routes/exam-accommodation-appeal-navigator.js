@@ -1,0 +1,1 @@
+export default [{path:'exam-accommodation-appeal-navigator',title:'Higher education exam accommodation and appeal navigator',summary:'Prepare an accommodation request and verify policy, deadlines and confidential review routes.',load:()=>import('../../features/5446-exam-accommodation-navigator/Workspace.jsx')}];

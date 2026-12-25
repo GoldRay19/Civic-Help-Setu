@@ -1,0 +1,1 @@
+export default [{path:'state-entrance-exam-counselling',title:'State entrance exam counselling document checklist',summary:'Prepare documents and verify current counselling dates, rules and reporting instructions.',load:()=>import('../../features/5238-entrance-counselling-checklist/Workspace.jsx')}];

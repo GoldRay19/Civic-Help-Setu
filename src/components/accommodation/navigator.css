@@ -1,0 +1,8 @@
+.workplace-guide { max-width: 52rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+.workplace-guide section { padding-block: 1.25rem; border-bottom: 1px solid currentColor; }
+.workplace-guide :is(label, small, select, input[type=date]) { display: block; margin-block: .75rem; }
+.workplace-guide :is(select, input[type=date]) { max-width: 100%; padding: .5rem; font: inherit; }
+.workplace-guide blockquote { padding: 1rem; border-inline-start: .25rem solid currentColor; margin: 1rem 0; }
+.workplace-guide a { color: inherit; text-decoration: underline; }
+.workplace-guide button { margin: .5rem; }
+.workplace-guide :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

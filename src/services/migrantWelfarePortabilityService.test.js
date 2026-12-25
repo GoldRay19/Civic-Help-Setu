@@ -4,6 +4,9 @@ import {
   ENTITLEMENT_LAYERS,
   RULE_VERIFICATION_STATUS,
   SAMPLE_MIGRANT_FIXTURES,
+  SOURCE_REVIEW_DRAFT_STATUS,
+  SOURCE_REVIEW_PENDING_STATUS,
+  SOURCE_REVIEW_ISSUE_TYPES,
   TRANSFER_MODES,
 } from '../data/migrantWelfarePortabilityData.js';
 import {
@@ -12,9 +15,11 @@ import {
   buildUpdateChecklist,
   compareStatePortability,
   createHandoverEntry,
+  createSourceReviewDraft,
   evaluatePortabilityRule,
   exportCaseSummaryJson,
   exportCaseSummaryMarkdown,
+  exportSourceReviewDraftsJson,
   safeOfficialPortalUrl,
   summarizeHandoverTracker,
   updateHandoverEntryStatus,
@@ -22,6 +27,69 @@ import {
 } from './migrantWelfarePortabilityService.js';
 
 describe('migrantWelfarePortabilityService (#3779)', () => {
+  it('keeps origin/destination districts as context and exposes explicit authority scope without inventing district routes', () => {
+    const result = compareStatePortability({
+      originState: 'Uttar Pradesh',
+      originDistrict: 'Prayagraj',
+      destinationState: 'Maharashtra',
+      destinationDistrict: 'Pune',
+      referenceDate: '2026-12-19',
+    });
+    expect(result.originDistrict).toBe('Prayagraj');
+    expect(result.destinationDistrict).toBe('Pune');
+    expect(result.authorityScope.central.level).toBe('CENTRAL');
+    expect(result.authorityScope.originState.state).toBe('Uttar Pradesh');
+    expect(result.authorityScope.destinationState.state).toBe('Maharashtra');
+    expect(result.authorityScope.originDistrict).toMatchObject({
+      district: 'Prayagraj',
+      authorityName: null,
+      status: 'DISTRICT_ROUTE_NOT_VERIFIED',
+    });
+    expect(result.authorityScope.destinationDistrict.message).toContain('verified here');
+
+    const sensitiveDistrict = compareStatePortability({
+      originState: 'Uttar Pradesh',
+      originDistrict: '9876543210',
+      destinationState: 'Maharashtra',
+    });
+    expect(sensitiveDistrict.originDistrict).toBe('');
+  });
+
+  it('creates deduplicated, private, explicitly unsubmitted source review drafts', () => {
+    const draftInput = {
+      ruleId: 'central_onorc_ration',
+      issueType: SOURCE_REVIEW_ISSUE_TYPES.STALE_SOURCE,
+      originState: 'Uttar Pradesh',
+      originDistrict: 'Prayagraj',
+      destinationState: 'Maharashtra',
+      destinationDistrict: 'Pune',
+      sourceUrl: 'https://nfsa.gov.in/',
+      note: 'Please recheck the current official notice date.',
+      id: 'review-1',
+      createdAt: '2026-12-19T12:00:00.000Z',
+    };
+    const created = createSourceReviewDraft(draftInput);
+    expect(created.ok).toBe(true);
+    expect(created.entry.status).toBe(SOURCE_REVIEW_DRAFT_STATUS);
+    expect(created.entry.submitted).toBe(false);
+    expect(createSourceReviewDraft(draftInput, [created.entry])).toMatchObject({
+      ok: true,
+      duplicate: true,
+      entry: { id: 'review-1' },
+    });
+    expect(createSourceReviewDraft({ ...draftInput, sourceUrl: 'https://unofficial.example/' }).ok).toBe(false);
+    expect(createSourceReviewDraft({ ...draftInput, issueType: 'unknown' }).ok).toBe(false);
+    expect(createSourceReviewDraft({ ...draftInput, note: 'Call me 9876543210' }).ok).toBe(false);
+
+    const exported = JSON.parse(exportSourceReviewDraftsJson([created.entry]));
+    expect(exported.containsSubmittedReports).toBe(false);
+    expect(exported.drafts[0].status).toBe(SOURCE_REVIEW_DRAFT_STATUS);
+    expect(exported.notice).toContain('No report was submitted to an authority');
+    const submitted = JSON.parse(exportSourceReviewDraftsJson([{ ...created.entry, submitted: true }]));
+    expect(submitted.containsSubmittedReports).toBe(true);
+    expect(submitted.drafts[0].status).toBe(SOURCE_REVIEW_PENDING_STATUS);
+  });
+
   it('models central, origin-state, and destination-state entitlements separately with sources, verified dates, and caveats', () => {
     const result = compareStatePortability({
       originState: 'Uttar Pradesh',

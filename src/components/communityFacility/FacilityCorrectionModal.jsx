@@ -1,246 +1,184 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import AccessibleModal from '../common/AccessibleModal';
-import { Send, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Send } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
-import { generateCommunityFacilityCorrectionSeal as generateCorrectionSeal } from '../../utils/correctionSeals.js';
+import { FACILITY_CORRECTION_TYPES, validateFacilityCorrectionReport } from '../../services/communityFacilityCorrectionService.js';
 
-export default function FacilityCorrectionModal({
-  isOpen,
-  onClose,
-  facility,
-}) {
+const TYPE_LABELS = {
+  incorrect_hours: 'Opening hours are incorrect',
+  facility_closed: 'Facility is closed or no longer operating',
+  outdated_contact: 'Public contact information is outdated',
+  incorrect_map_pin: 'Map pin or public location is incorrect',
+  other: 'Other public listing information is incorrect',
+};
+
+const newIdempotencyKey = () => globalThis.crypto?.randomUUID?.()
+  || `facility-report-${Date.now()}-${Math.random().toString(36).slice(2, 14)}`;
+
+export default function FacilityCorrectionModal({ isOpen, onClose, facility }) {
   const { toast } = useToast();
-  const [proposedChange, setProposedChange] = useState('');
-  const [officialSourceUrl, setOfficialSourceUrl] = useState('');
-  const [contributorRole, setContributorRole] = useState('citizen');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedReceipt, setSubmittedReceipt] = useState(null);
+  const initialDraft = () => ({
+    correctionType: 'incorrect_hours',
+    state: facility?.state || facility?.jurisdiction?.states?.[0] || '',
+    district: facility?.district || facility?.jurisdiction?.districts?.[0] || '',
+    listedInformation: '',
+    proposedInformation: '',
+    description: '',
+    referenceUrl: '',
+    referenceAuthority: '',
+    referenceDate: '',
+  });
+  const [draft, setDraft] = useState(initialDraft);
+  const [phase, setPhase] = useState('draft');
+  const [errors, setErrors] = useState([]);
+  const [failure, setFailure] = useState('');
+  const [receipt, setReceipt] = useState(null);
+  const keyRef = useRef({ signature: '', value: '' });
+  const titleId = 'facility-correction-heading';
 
   if (!isOpen || !facility) return null;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!proposedChange.trim() || proposedChange.length < 10) {
-      toast?.warning?.('Please provide at least 10 characters describing the correction.');
-      return;
-    }
-    if (!officialSourceUrl.startsWith('https://')) {
-      toast?.warning?.('Official source must be a secure https URL pointing to official municipal records.');
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch('/api/community-facility-corrections', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          facilityId: facility.id,
-          facilityName: facility.name,
-          proposedChange,
-          officialSourceUrl,
-          contributorRole,
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setSubmittedReceipt(data);
-        toast?.success?.('Correction submitted for municipal administrator review.');
-      } else {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Submission failed');
-      }
-    } catch {
-      // Fallback for local demo/offline: generate client-side seal
-      const localSeal = generateCorrectionSeal(facility.id, new Date().toISOString());
-      setSubmittedReceipt({
-        ok: true,
-        submissionId: `sub_local_${Date.now()}`,
-        verificationSeal: localSeal,
-        message: 'Saved to queue for municipal administrator review.',
-      });
-      toast?.success?.('Correction registered with verification seal.');
-    } finally {
-      setIsSubmitting(false);
-    }
+  const change = (field, value) => {
+    setDraft((current) => ({ ...current, [field]: value }));
+    setErrors([]);
+    setFailure('');
+    setPhase('draft');
   };
 
-  const handleReset = () => {
-    setSubmittedReceipt(null);
-    setProposedChange('');
-    setOfficialSourceUrl('');
+  const reset = () => {
+    setDraft(initialDraft());
+    setPhase('draft');
+    setErrors([]);
+    setFailure('');
+    setReceipt(null);
+    keyRef.current = { signature: '', value: '' };
     onClose();
   };
 
+  const submit = async (event) => {
+    event.preventDefault();
+    const result = validateFacilityCorrectionReport({
+      facilityId: facility.id,
+      facilityName: facility.name,
+      correctionType: draft.correctionType,
+      jurisdiction: { state: draft.state, district: draft.district },
+      listedInformation: draft.listedInformation,
+      proposedInformation: draft.proposedInformation,
+      description: draft.description,
+      referenceUrl: draft.referenceUrl,
+      referenceAuthority: draft.referenceAuthority,
+      referenceDate: draft.referenceDate,
+    });
+    if (!result.valid) {
+      setErrors(result.errors);
+      setPhase('error');
+      return;
+    }
+
+    const signature = JSON.stringify(result.value);
+    if (keyRef.current.signature !== signature) keyRef.current = { signature, value: newIdempotencyKey() };
+    setPhase('submitting');
+    setFailure('');
+    try {
+      const response = await fetch('/api/community-facility-corrections/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': keyRef.current.value },
+        body: JSON.stringify(result.value),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'The report was not submitted. Please retry.');
+      setReceipt(data);
+      setPhase('submitted');
+      toast?.success?.('Your report was received for moderator review. The public listing has not changed.');
+    } catch (error) {
+      setFailure(error.message || 'The report service is unavailable. Your report was not confirmed.');
+      setPhase('error');
+    }
+  };
+
+  const labelStyle = { display: 'grid', gap: '0.3rem', color: 'var(--text-primary)', fontSize: '0.9rem' };
+  const controlStyle = { boxSizing: 'border-box', width: '100%', padding: '0.65rem', borderRadius: '0.5rem', border: '1px solid var(--border-main)', background: 'var(--bg-main)', color: 'var(--text-primary)', font: 'inherit' };
+
   return (
-    <AccessibleModal
-      isOpen={isOpen}
-      onClose={handleReset}
-      title="Suggest Correction or Gazette Update"
-      subtitle={`Verified audit revision for ${facility.name}`}
-      maxWidth="580px"
-    >
-      {submittedReceipt ? (
-        <div style={{ textAlign: 'center', padding: '1.5rem 0' }}>
-          <div style={{ display: 'inline-flex', padding: '0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: 'var(--success, #16a34a)', marginBottom: '1rem' }}>
-            <CheckCircle2 size={36} />
+    <AccessibleModal isOpen={isOpen} onClose={reset} title="Report incorrect public facility information" maxWidth="640px">
+      {phase === 'submitted' && receipt ? (
+        <section aria-labelledby={titleId}>
+          <div role="status" aria-live="polite" style={{ display: 'grid', justifyItems: 'center', gap: '0.75rem', textAlign: 'center' }}>
+            <CheckCircle2 size={36} aria-hidden="true" />
+            <h4 id={titleId}>Report submitted for moderator review</h4>
+            <p>{receipt.message}</p>
+            <p><strong>Receipt:</strong> <code>{receipt.reportId}</code></p>
+            <p><strong>Status:</strong> Submitted — awaiting moderator review</p>
+            <p>The report is not an official finding, and the listing has not changed.</p>
+            <button type="button" onClick={reset}>Close</button>
           </div>
-          <h4 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-            Correction Submitted for Administrator Review
-          </h4>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '420px', margin: '0 auto 1.5rem', lineHeight: 1.5 }}>
-            Thank you for helping maintain civic data integrity. A civic data moderator will verify your submission against the provided municipal source URL before publication.
-          </p>
-
-          <div style={{ backgroundColor: 'var(--bg-main)', border: '1px solid var(--border-light)', borderRadius: '0.5rem', padding: '0.75rem 1rem', maxWidth: '360px', margin: '0 auto 1.5rem', textAlign: 'left', fontSize: '0.8rem' }}>
-            <div style={{ color: 'var(--text-tertiary)', marginBottom: '0.2rem' }}>Verification Seal:</div>
-            <div style={{ fontWeight: 700, fontFamily: 'monospace', color: 'var(--accent-main)' }}>
-              {submittedReceipt.verificationSeal}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleReset}
-            style={{
-              padding: '0.6rem 1.5rem',
-              backgroundColor: 'var(--accent-main)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '0.5rem',
-              fontWeight: 600,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-            }}
-          >
-            Close
-          </button>
-        </div>
+        </section>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label htmlFor="contributor-role" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-              Your Role / Relationship
-            </label>
-            <select
-              id="contributor-role"
-              value={contributorRole}
-              onChange={(e) => setContributorRole(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                borderRadius: '0.5rem',
-                border: '1px solid var(--border-main)',
-                backgroundColor: 'var(--bg-main)',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-              }}
-            >
-              <option value="citizen">Citizen / Resident</option>
-              <option value="rwa_representative">Resident Welfare Association (RWA) Officer</option>
-              <option value="facility_caretaker">Facility Caretaker / Gate Supervisor</option>
-              <option value="official_staff">Municipal Corporation Administrative Staff</option>
-            </select>
+        <form onSubmit={submit} noValidate aria-labelledby={titleId}>
+          <p id={titleId}>Suggest a correction for <strong>{facility.name}</strong>. Reports are unverified until a moderator reviews them. Submission does not update the public listing.</p>
+          <div role="note" style={{ display: 'flex', gap: '0.6rem', padding: '0.8rem', marginBottom: '1rem', border: '1px solid var(--border-main)', borderRadius: '0.6rem' }}>
+            <AlertTriangle size={18} aria-hidden="true" />
+            <span>Do not include personal names, phone numbers, email addresses, identity numbers, passwords, or OTPs. For a public contact correction, link to the official page instead of typing contact details.</span>
           </div>
 
-          <div>
-            <label htmlFor="correction-notes" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-              Proposed Correction or Updated Rule
+          <div style={{ display: 'grid', gap: '0.9rem' }}>
+            <label style={labelStyle}>
+              <span>What appears incorrect? (required)</span>
+              <select style={controlStyle} value={draft.correctionType} onChange={(event) => change('correctionType', event.target.value)} required>
+                {FACILITY_CORRECTION_TYPES.map((type) => <option key={type} value={type}>{TYPE_LABELS[type]}</option>)}
+              </select>
             </label>
-            <textarea
-              id="correction-notes"
-              rows={4}
-              value={proposedChange}
-              onChange={(e) => setProposedChange(e.target.value)}
-              placeholder="Describe the update (e.g. Revised security deposit tariff, updated lead time window, new sound NOC requirement under recent municipal circular)..."
-              required
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                borderRadius: '0.5rem',
-                border: '1px solid var(--border-main)',
-                backgroundColor: 'var(--bg-main)',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-                resize: 'vertical',
-                boxSizing: 'border-box',
-              }}
-            />
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>
-              Minimum 10 characters. Do not include personal names or phone numbers.
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
+              <label style={labelStyle}>
+                <span>State or Union Territory (required)</span>
+                <input style={controlStyle} value={draft.state} maxLength={100} onChange={(event) => change('state', event.target.value)} required />
+              </label>
+              <label style={labelStyle}>
+                <span>District (optional)</span>
+                <input style={controlStyle} value={draft.district} maxLength={100} onChange={(event) => change('district', event.target.value)} />
+              </label>
             </div>
-          </div>
-
-          <div>
-            <label htmlFor="source-url" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '0.25rem' }}>
-              Official Government / Municipal Source URL (Mandatory)
+            <label style={labelStyle}>
+              <span>Information currently shown (optional)</span>
+              <input style={controlStyle} value={draft.listedInformation} maxLength={300} onChange={(event) => change('listedInformation', event.target.value)} />
             </label>
-            <input
-              id="source-url"
-              type="url"
-              value={officialSourceUrl}
-              onChange={(e) => setOfficialSourceUrl(e.target.value)}
-              placeholder="https://mcdonline.nic.in/... or https://bbmp.gov.in/..."
-              required
-              style={{
-                width: '100%',
-                padding: '0.6rem 0.75rem',
-                borderRadius: '0.5rem',
-                border: '1px solid var(--border-main)',
-                backgroundColor: 'var(--bg-main)',
-                color: 'var(--text-primary)',
-                fontSize: '0.85rem',
-                boxSizing: 'border-box',
-              }}
-            />
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.25rem' }}>
-              Must be a secure https link to a municipal portal, government resolution, or gazette order.
-            </div>
+            <label style={labelStyle}>
+              <span>Suggested public correction (optional)</span>
+              <input style={controlStyle} value={draft.proposedInformation} maxLength={500} onChange={(event) => change('proposedInformation', event.target.value)} />
+            </label>
+            <label style={labelStyle}>
+              <span>What did you observe? (required)</span>
+              <textarea style={controlStyle} rows={4} value={draft.description} maxLength={1200} onChange={(event) => change('description', event.target.value)} required />
+            </label>
+            <fieldset style={{ border: '1px solid var(--border-main)', borderRadius: '0.6rem', padding: '0.8rem' }}>
+              <legend>Optional reference (not verified by this app)</legend>
+              <label style={{ ...labelStyle, marginBottom: '0.7rem' }}>
+                <span>Public HTTPS source URL</span>
+                <input style={controlStyle} type="url" value={draft.referenceUrl} maxLength={2048} onChange={(event) => change('referenceUrl', event.target.value)} placeholder="https://..." />
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
+                <label style={labelStyle}>
+                  <span>Issuing authority named on source</span>
+                  <input style={controlStyle} value={draft.referenceAuthority} maxLength={160} onChange={(event) => change('referenceAuthority', event.target.value)} />
+                </label>
+                <label style={labelStyle}>
+                  <span>Source publication date, if shown</span>
+                  <input style={controlStyle} type="date" value={draft.referenceDate} onChange={(event) => change('referenceDate', event.target.value)} />
+                </label>
+              </div>
+              <small>A supplied link and date remain user-provided until a moderator checks the original source.</small>
+            </fieldset>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-            <button
-              type="button"
-              onClick={handleReset}
-              style={{
-                padding: '0.6rem 1.25rem',
-                backgroundColor: 'var(--bg-main)',
-                color: 'var(--text-secondary)',
-                border: '1px solid var(--border-main)',
-                borderRadius: '0.5rem',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: 'pointer',
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              style={{
-                padding: '0.6rem 1.25rem',
-                backgroundColor: 'var(--accent-main)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '0.5rem',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                opacity: isSubmitting ? 0.7 : 1,
-              }}
-            >
-              <Send size={14} /> {isSubmitting ? 'Submitting...' : 'Submit for Review'}
-            </button>
+          {errors.length > 0 && <div role="alert" style={{ marginTop: '1rem' }}><strong>Review these fields:</strong><ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul></div>}
+          {failure && <p role="alert">{failure} Your draft remains in this open form. Retry when ready.</p>}
+          {phase === 'submitting' && <p role="status" aria-live="polite">Submitting report…</p>}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+            <button type="button" onClick={reset}>Cancel</button>
+            <button type="submit" disabled={phase === 'submitting'}><Send size={14} aria-hidden="true" /> {failure ? 'Retry report' : phase === 'submitting' ? 'Submitting…' : 'Submit for moderator review'}</button>
           </div>
         </form>
       )}
     </AccessibleModal>
   );
 }
-

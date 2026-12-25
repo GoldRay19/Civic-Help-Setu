@@ -1,0 +1,7 @@
+.device-lifecycle { max-width: 50rem; margin: auto; padding: 1rem; overflow-wrap: anywhere; }
+.device-lifecycle :is(label, select, input[type=date], small) { display: block; margin-block: .6rem; max-width: 100%; }
+.device-lifecycle :is(select, input[type=date]) { font: inherit; padding: .55rem; box-sizing: border-box; }
+.device-lifecycle section { border-bottom: 1px solid currentColor; padding-block: 1rem; }
+.device-lifecycle button { margin: .3rem; white-space: normal; }
+.device-lifecycle a { color: inherit; text-decoration: underline; }
+.device-lifecycle :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

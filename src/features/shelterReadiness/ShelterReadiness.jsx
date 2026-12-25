@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { LanguageContext } from '../../context/LanguageContext';
 import { useOptionalAuth } from '../../context/AuthContext';
-import { attributes, transports, facilities, sources, capacityConfidence, checkFreshness, matchStatus, reportKinds, reportReasons, states } from './model';
+import { attributes, transports, facilities, sources, capacityConfidence, checkFreshness, matchStatus, reportKinds, reportReasons, states, auditTargets, auditValues, auditConfidence, createCommunityAudit, summarizeCommunityAudits } from './model';
 import { shelterText } from './messages';
 import './shelterReadiness.css';
 
@@ -80,6 +80,9 @@ export default function ShelterReadiness() {
   const [unknown, setUnknown] = useState(true);
   const [showMap, setShowMap] = useState(true);
   const [checks, setChecks] = useState({});
+  const [communityAudits, setCommunityAudits] = useState([]);
+  const [auditDraft, setAuditDraft] = useState({ facilityId: facilities[0]?.id || '', target: 'approachRoute', attribute: 'stepFree', value: 'unknown', confidence: 'directObservation', observedAt: '' });
+  const [auditMessage, setAuditMessage] = useState('');
   const [online, setOnline] = useState(() => navigator.onLine);
   const [reports, setReports] = useState([]);
   const [queue, setQueue] = useState(null);
@@ -128,6 +131,13 @@ export default function ShelterReadiness() {
     } catch { setMessage('error'); }
     finally { setBusy(false); }
   }
+  function recordCommunityAudit(event) {
+    event.preventDefault();
+    const result = createCommunityAudit(auditDraft);
+    if (!result.valid) { setAuditMessage(result.error); return; }
+    setCommunityAudits(old => [...old, result.record]);
+    setAuditMessage('auditSaved');
+  }
   return <main className="shelter-readiness" lang={language}>
     <h1>{t('title')}</h1>
     <p>{t('intro')}</p>
@@ -164,8 +174,21 @@ export default function ShelterReadiness() {
           <p>{t('official')} · <a href={source.url}>{source.title}</a></p>
           <p>{source.authority} · {t('sourcePeriod')}: {source.period} · {t('checked')}: {source.checked}</p>
           <p><strong>{t('historical')}</strong></p>
-          <dl>{attributes.map(key => <div key={key}><dt>{t(key)}</dt>
-            <dd>{f.attributes[key] == null ? t('unknown') : t(f.attributes[key] ? 'yes' : 'no')}</dd></div>)}</dl>
+        <dl>{attributes.map(key => {
+          const shelterAudit = summarizeCommunityAudits(communityAudits, f.id, 'shelter', key);
+          const routeAudit = summarizeCommunityAudits(communityAudits, f.id, 'approachRoute', key);
+          const auditText = summary => {
+            const metadata = summary.lastAuditedAt ? ` · ${t('confidence')}: ${t(summary.confidence)} · ${t('lastAudited')}: ${new Date(summary.lastAuditedAt).toLocaleString(language)}` : '';
+            if (summary.status === 'conflicting') return t('conflicting') + metadata;
+            if (summary.status === 'communityObservation') return `${t('communityObservation')}: ${t(summary.value)}${metadata}`;
+            return t('unverified') + metadata;
+          };
+          return <div key={key}><dt>{t(key)}</dt><dd>
+            <p>{t('official')}: {f.attributes[key] == null ? t('notPublished') : t(f.attributes[key] ? 'yes' : 'no')}</p>
+            <p>{t('shelter')}: {auditText(shelterAudit)}</p>
+            <p>{t('approachRoute')}: {auditText(routeAudit)}</p>
+          </dd></div>;
+        })}</dl>
           <p>{t('capacity')}: {t('unknown')}</p>
           <p>{t('transport')}</p>
           <dl>{transports.map(key => <div key={key}><dt>{t(key)}</dt><dd>{t('unknown')}</dd></div>)}</dl>
@@ -179,6 +202,40 @@ export default function ShelterReadiness() {
           <LocalCheck required={required} t={t} onSave={value => setChecks(old => ({ ...old, [f.id]: value }))} />
         </article>;
       })}
+    </section>
+    <section className="shelter-audit" aria-labelledby="route-audit-heading">
+      <h2 id="route-audit-heading">{t('auditHeading')}</h2>
+      <p>{t('auditPrivacy')}</p>
+      <p>{t('auditSourceNote')}</p>
+      <p>{t('routeSourceNote')} <a href={sources.balasore.evacuationReference} target="_blank" rel="noreferrer">{sources.balasore.title} · {sources.balasore.evacuationSection}</a></p>
+      <form onSubmit={recordCommunityAudit}>
+        <label>{t('list')}<select value={auditDraft.facilityId} onChange={e => setAuditDraft(old => ({ ...old, facilityId: e.target.value }))}>
+          {facilities.map(item => <option key={item.id} value={item.id}>{item.name} · {item.district}, {item.state}</option>)}
+        </select></label>
+        <label>{t('auditTarget')}<select value={auditDraft.target} onChange={e => setAuditDraft(old => ({ ...old, target: e.target.value }))}>
+          {auditTargets.map(value => <option key={value} value={value}>{t(value)}</option>)}
+        </select></label>
+        <label>{t('attribute')}<select value={auditDraft.attribute} onChange={e => setAuditDraft(old => ({ ...old, attribute: e.target.value }))}>
+          {[...attributes, ...transports].map(value => <option key={value} value={value}>{t(value)}</option>)}
+        </select></label>
+        <label>{t('observedValue')}<select value={auditDraft.value} onChange={e => setAuditDraft(old => ({ ...old, value: e.target.value }))}>
+          {auditValues.map(value => <option key={value} value={value}>{t(value)}</option>)}
+        </select></label>
+        <label>{t('confidence')}<select value={auditDraft.confidence} onChange={e => setAuditDraft(old => ({ ...old, confidence: e.target.value }))}>
+          {auditConfidence.map(value => <option key={value} value={value}>{t(value)}</option>)}
+        </select></label>
+        <label>{t('time')}<input type="datetime-local" required value={auditDraft.observedAt} onChange={e => setAuditDraft(old => ({ ...old, observedAt: e.target.value }))} /></label>
+        <button type="submit">{t('recordAudit')}</button>
+      </form>
+      <p role="status" aria-live="polite">{auditMessage && t(auditMessage)}</p>
+      {communityAudits.length ? <ul className="shelter-audit-list">{communityAudits.map((record, index) => {
+        const summary = summarizeCommunityAudits(communityAudits, record.facilityId, record.target, record.attribute);
+        const item = facilities.find(f => f.id === record.facilityId);
+        return <li key={`${record.facilityId}-${record.target}-${record.attribute}-${record.observedAt}-${index}`}>
+          <strong>{item?.name}</strong> · {t(record.target)} · {t(record.attribute)}: {t(record.value)} · {t(record.confidence)} · {t('lastAudited')}: {new Date(record.observedAt).toLocaleString(language)} · {summary.status === 'conflicting' ? t('conflicting') : t('communityObservation')}
+        </li>;
+      })}</ul> : <p>{t('noAudit')}</p>}
+      <p>{t('reportCorrectionNote')}</p>
     </section>
     <button type="button" className="shelter-actions" onClick={() => window.print()}>{t('print')}</button>
     <section className="shelter-actions"><h2>{t('observations')}</h2>

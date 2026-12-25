@@ -27,6 +27,9 @@ import {
   NO_CREDENTIALS_NOTICE,
   RULE_VERIFICATION_STATUS,
   SCHEMA_VERSION,
+  SOURCE_REVIEW_DRAFT_STATUS,
+  SOURCE_REVIEW_ISSUE_TYPES,
+  SOURCE_REVIEW_PENDING_STATUS,
   STALE_VERIFICATION_DAYS,
   STATE_PORTABILITY_RULES,
   TRANSFER_MODES,
@@ -45,6 +48,7 @@ const OFFICIAL_STATUTORY_HOSTS = new Set([
 
 const VALID_HANDOVER_TYPES = new Set(HANDOVER_ITEM_TYPES.map((t) => t.id));
 const VALID_HANDOVER_STATUSES = new Set(HANDOVER_STATUSES.map((s) => s.id));
+const VALID_SOURCE_REVIEW_ISSUES = new Set(Object.values(SOURCE_REVIEW_ISSUE_TYPES));
 
 const PROHIBITED_PII_PATTERNS = [
   { code: 'AADHAAR', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/ },
@@ -272,13 +276,17 @@ function getValidatedStatePortals(stateName) {
  */
 export function compareStatePortability({
   originState = '',
+  originDistrict = '',
   destinationState = '',
+  destinationDistrict = '',
   benefitCategory = 'ALL',
   referenceDate = DEFAULT_REFERENCE_DATE,
   customRules = null,
 } = {}) {
   const cleanOrigin = typeof originState === 'string' ? originState.trim() : '';
   const cleanDest = typeof destinationState === 'string' ? destinationState.trim() : '';
+  const cleanOriginDistrict = cleanDistrictContext(originDistrict);
+  const cleanDestinationDistrict = cleanDistrictContext(destinationDistrict);
   const categoryFilter = BENEFIT_CATEGORY_IDS.includes(benefitCategory) ? benefitCategory : 'ALL';
 
   const originProfile = cleanOrigin ? getValidatedStatePortals(cleanOrigin) : null;
@@ -412,18 +420,39 @@ export function compareStatePortability({
   const allEvaluatedRules = [...centralRules, ...originRules, ...destinationRules];
   const humanVerificationRules = allEvaluatedRules.filter((r) => r.requiresHumanVerification);
   const reRegistrationRules = allEvaluatedRules.filter((r) => r.requiresReRegistration);
+  const authorityScope = {
+    central: {
+      level: 'CENTRAL',
+      authoritySourceRecords: authorityRecords(centralRules),
+    },
+    originState: {
+      level: 'STATE',
+      state: cleanOrigin,
+      authoritySourceRecords: authorityRecords(originRules),
+    },
+    destinationState: {
+      level: 'STATE',
+      state: cleanDest,
+      authoritySourceRecords: authorityRecords(destinationRules),
+    },
+    originDistrict: districtAuthorityScope(cleanOrigin, cleanOriginDistrict),
+    destinationDistrict: districtAuthorityScope(cleanDest, cleanDestinationDistrict),
+  };
 
   return {
     schemaVersion: SCHEMA_VERSION,
     referenceDate,
     originState: cleanOrigin,
+    originDistrict: cleanOriginDistrict,
     destinationState: cleanDest,
+    destinationDistrict: cleanDestinationDistrict,
     benefitCategory: categoryFilter,
     isSameState,
     hasMissingData: missingDataWarnings.length > 0,
     missingDataWarnings,
     originProfile,
     destinationProfile,
+    authorityScope,
     centralRules,
     originRules,
     destinationRules,
@@ -451,6 +480,110 @@ export function compareStatePortability({
       ).length,
     },
   };
+}
+
+function cleanDistrictContext(value) {
+  if (typeof value !== 'string') return '';
+  const district = value.trim().slice(0, 80);
+  return validateNoCredentialsOrSensitivePII({ district }).safe ? district : '';
+}
+
+function authorityRecords(rules) {
+  return rules.map((rule) => ({
+    name: rule.sourceName || '',
+    sourceUrl: rule.sourceUrl || null,
+    status: rule.evaluatedStatus,
+  }));
+}
+
+function districtAuthorityScope(state, district) {
+  return {
+    level: 'DISTRICT',
+    state: state || null,
+    district: district || null,
+    authorityName: null,
+    status: district ? 'DISTRICT_ROUTE_NOT_VERIFIED' : 'DISTRICT_NOT_SELECTED',
+    message: district
+      ? `District "${district}" is recorded as user context only. No district-specific portability rule or receiving office is verified here.`
+      : 'No district-specific portability rule or receiving office is verified here.',
+  };
+}
+
+/**
+ * Prepares a private source correction/review note. It is not submitted to an authority
+ * or a reviewer and must never be presented as a confirmed moderation report.
+ */
+export function createSourceReviewDraft(input = {}, existingDrafts = []) {
+  const payload = input && typeof input === 'object' ? input : {};
+  const ruleId = typeof payload.ruleId === 'string' ? payload.ruleId.trim().slice(0, 140) : '';
+  const issueType = payload.issueType;
+  const sourceUrlText = typeof payload.sourceUrl === 'string' ? payload.sourceUrl.trim() : '';
+  const sourceUrl = sourceUrlText ? safeOfficialPortalUrl(sourceUrlText) : null;
+  const note = typeof payload.note === 'string' ? payload.note.trim().slice(0, 800) : '';
+  const corridor = {
+    originState: typeof payload.originState === 'string' ? payload.originState.trim().slice(0, 80) : '',
+    originDistrict: cleanDistrictContext(payload.originDistrict),
+    destinationState: typeof payload.destinationState === 'string' ? payload.destinationState.trim().slice(0, 80) : '',
+    destinationDistrict: cleanDistrictContext(payload.destinationDistrict),
+  };
+
+  if (!ruleId) return { ok: false, error: 'Select a rule or source record for the review draft.' };
+  if (!VALID_SOURCE_REVIEW_ISSUES.has(issueType)) {
+    return { ok: false, error: 'Choose a listed source review issue type.' };
+  }
+  if (sourceUrlText && !sourceUrl) {
+    return { ok: false, error: 'Use an HTTPS government or statutory source URL without embedded credentials.' };
+  }
+  const safeInput = validateNoCredentialsOrSensitivePII({ ruleId, issueType, sourceUrl, note, corridor });
+  if (!safeInput.safe) {
+    return { ok: false, error: 'Sensitive personal or credential data is not allowed in source review drafts.' };
+  }
+
+  const dedupeKey = [ruleId, issueType, corridor.originState, corridor.originDistrict,
+    corridor.destinationState, corridor.destinationDistrict, sourceUrl || '']
+    .map((value) => String(value).trim().toLowerCase()).join('|');
+  const drafts = Array.isArray(existingDrafts) ? existingDrafts : [];
+  const duplicate = drafts.find((draft) => draft && [
+    draft.ruleId, draft.issueType, draft.corridor?.originState, draft.corridor?.originDistrict,
+    draft.corridor?.destinationState, draft.corridor?.destinationDistrict, draft.sourceUrl || '',
+  ].map((value) => String(value || '').trim().toLowerCase()).join('|') === dedupeKey);
+  if (duplicate) return { ok: true, duplicate: true, entry: duplicate };
+
+  const id = payload.id || `migrant-source-review-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const createdAt = payload.createdAt || new Date().toISOString();
+  if (!validateNoCredentialsOrSensitivePII({ id, createdAt }).safe) {
+    return { ok: false, error: 'Draft metadata contains a value that cannot be saved safely.' };
+  }
+
+  return {
+    ok: true,
+    duplicate: false,
+    entry: {
+      id,
+      ruleId,
+      issueType,
+      corridor,
+      sourceUrl,
+      note,
+      status: SOURCE_REVIEW_DRAFT_STATUS,
+      createdAt,
+      submitted: false,
+    },
+  };
+}
+
+export function exportSourceReviewDraftsJson(drafts = []) {
+  const safeDrafts = Array.isArray(drafts) ? drafts : [];
+  return JSON.stringify({
+    exportType: 'LOCAL_MIGRANT_PORTABILITY_SOURCE_REVIEW_DRAFTS',
+    containsSubmittedReports: safeDrafts.some((draft) => Boolean(draft?.submitted)),
+    notice: 'Submitted reports were sent only to the Civic Help Setu human review queue. No report was submitted to an authority and no guidance was automatically changed.',
+    drafts: safeDrafts.map((draft) => ({
+      ...draft,
+      status: draft?.submitted ? SOURCE_REVIEW_PENDING_STATUS : SOURCE_REVIEW_DRAFT_STATUS,
+      submitted: Boolean(draft?.submitted),
+    })),
+  }, null, 2);
 }
 
 /**
@@ -642,9 +775,12 @@ export function buildPrintableCaseSummary({
     heading: copy.title,
     corridor: {
       originState: comparison?.originState || 'Not selected',
+      originDistrict: comparison?.originDistrict || '',
       destinationState: comparison?.destinationState || 'Not selected',
+      destinationDistrict: comparison?.destinationDistrict || '',
       requiresHumanVerification: Boolean(comparison?.requiresHumanVerification),
     },
+    authorityScope: comparison?.authorityScope || {},
     guardrails: [NO_CREDENTIALS_NOTICE, NO_AUTO_TRANSFER_NOTICE],
     rulesSummary: {
       central: comparison?.centralRules || [],
@@ -674,6 +810,7 @@ export function exportCaseSummaryMarkdown(summary) {
     `# ${summary.heading}`,
     '',
     `- **Corridor**: ${summary.corridor.originState} -> ${summary.corridor.destinationState}`,
+    `- **District Context**: ${summary.corridor.originDistrict || 'Origin not provided'} -> ${summary.corridor.destinationDistrict || 'Destination not provided'} (district-specific rules and offices are not verified here)`,
     `- **Generated On**: ${summary.generatedOn}`,
     `- **Language**: ${summary.language}`,
     `- **Human Verification Required**: ${summary.corridor.requiresHumanVerification ? 'YES' : 'NO'}`,

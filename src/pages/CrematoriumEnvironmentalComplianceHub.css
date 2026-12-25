@@ -1,0 +1,407 @@
+.crematorium-environmental-hub {
+  padding: 1.5rem 1rem 3rem;
+}
+
+.crematorium-environmental-hub__container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.crematorium-environmental-hub__notice,
+.crematorium-environmental-hub__privacy-warning,
+.crematorium-environmental-hub__errors {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.75rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.crematorium-environmental-hub__notice {
+  margin: 1rem 0 1.5rem;
+  border-color: var(--warning, #d97706);
+}
+
+.crematorium-environmental-hub__notice p,
+.crematorium-environmental-hub__privacy-warning p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.crematorium-environmental-hub__section {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.9rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.crematorium-environmental-hub__section h2,
+.crematorium-environmental-hub__section h3 {
+  color: var(--text-primary);
+}
+
+.crematorium-environmental-hub__section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.crematorium-environmental-hub__section-head h2 {
+  margin: 0 0 0.35rem;
+}
+
+.crematorium-environmental-hub__section-head p,
+.crematorium-environmental-hub__section > p {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.crematorium-environmental-hub__search {
+  display: grid;
+  gap: 0.3rem;
+  min-width: min(100%, 260px);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.crematorium-environmental-hub__search-control {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+  background: var(--bg-main);
+}
+
+.crematorium-environmental-hub__search-control input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.crematorium-environmental-hub__source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 0.9rem;
+}
+
+.crematorium-environmental-hub__source-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.7rem;
+  background: var(--bg-main);
+}
+
+.crematorium-environmental-hub__source-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.crematorium-environmental-hub__status,
+.crematorium-environmental-hub__source-kind {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-main);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.crematorium-environmental-hub__status.is-current {
+  color: var(--success, #15803d);
+}
+
+.crematorium-environmental-hub__status.is-stale,
+.crematorium-environmental-hub__status.is-unknown,
+.crematorium-environmental-hub__status.is-future-dated {
+  color: var(--warning, #b45309);
+}
+
+.crematorium-environmental-hub__source-card h3 {
+  margin: 0.8rem 0;
+  font-size: 1rem;
+}
+
+.crematorium-environmental-hub__source-card dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.crematorium-environmental-hub__source-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.8fr) minmax(0, 1.2fr);
+  gap: 0.5rem;
+}
+
+.crematorium-environmental-hub__source-card dt {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.crematorium-environmental-hub__source-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.crematorium-environmental-hub__source-card p {
+  line-height: 1.5;
+}
+
+.crematorium-environmental-hub__source-caveat,
+.crematorium-environmental-hub__stale-note {
+  padding: 0.6rem;
+  border-left: 3px solid var(--accent-main);
+  background: var(--bg-surface);
+  font-size: 0.83rem;
+}
+
+.crematorium-environmental-hub__stale-note {
+  border-left-color: var(--warning, #d97706);
+}
+
+.crematorium-environmental-hub a {
+  color: var(--accent-main);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.crematorium-environmental-hub a:focus-visible,
+.crematorium-environmental-hub button:focus-visible,
+.crematorium-environmental-hub input:focus-visible,
+.crematorium-environmental-hub select:focus-visible,
+.crematorium-environmental-hub textarea:focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.crematorium-environmental-hub__empty {
+  padding: 1rem;
+  border: 1px dashed var(--border-main);
+  border-radius: 0.65rem;
+  background: var(--bg-main);
+  line-height: 1.5;
+}
+
+.crematorium-environmental-hub__inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.crematorium-environmental-hub__inline-links span {
+  color: var(--text-secondary);
+}
+
+.crematorium-environmental-hub__form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.crematorium-environmental-hub__form-grid label {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+
+.crematorium-environmental-hub__form-grid input,
+.crematorium-environmental-hub__form-grid select,
+.crematorium-environmental-hub__form-grid textarea {
+  width: 100%;
+  min-height: 2.65rem;
+  box-sizing: border-box;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.5rem;
+  background: var(--bg-main);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.crematorium-environmental-hub__form-grid small {
+  color: var(--text-secondary);
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.crematorium-environmental-hub__full-width {
+  grid-column: 1 / -1;
+}
+
+.crematorium-environmental-hub__evidence {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.6rem;
+}
+
+.crematorium-environmental-hub__evidence label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.crematorium-environmental-hub__evidence input {
+  margin-top: 0.2rem;
+}
+
+.crematorium-environmental-hub__privacy-warning {
+  display: block;
+  margin: 1rem 0;
+  border-color: var(--warning, #d97706);
+}
+
+.crematorium-environmental-hub__errors {
+  display: block;
+  margin: 1rem 0;
+  border-color: var(--danger, #dc2626);
+}
+
+.crematorium-environmental-hub__errors ul {
+  margin-bottom: 0;
+}
+
+.crematorium-environmental-hub__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.crematorium-environmental-hub button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--accent-main);
+  border-radius: 0.5rem;
+  background: var(--accent-main);
+  color: var(--text-on-accent, #fff);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crematorium-environmental-hub button.secondary {
+  border-color: var(--border-main);
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.crematorium-environmental-hub__routing,
+.crematorium-environmental-hub__summary {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.65rem;
+  background: var(--bg-main);
+}
+
+.crematorium-environmental-hub__routing ol {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.3rem;
+}
+
+.crematorium-environmental-hub__routing li {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.crematorium-environmental-hub__routing li span,
+.crematorium-environmental-hub__routing > p,
+.crematorium-environmental-hub__summary > p,
+.crematorium-environmental-hub__correction > p {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.crematorium-environmental-hub__routing li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: fit-content;
+}
+
+.crematorium-environmental-hub__summary-editor {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+
+.crematorium-environmental-hub__summary-editor textarea {
+  width: 100%;
+  min-height: 24rem;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  padding: 0.75rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.4rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: 0.86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.crematorium-environmental-hub__feedback {
+  min-height: 1.5rem;
+  color: var(--success, #15803d);
+}
+
+@media (max-width: 700px) {
+  .crematorium-environmental-hub__section-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .crematorium-environmental-hub__form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .crematorium-environmental-hub__full-width {
+    grid-column: auto;
+  }
+}
+
+@media print {
+  .crematorium-environmental-hub {
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+
+  .crematorium-environmental-hub__section,
+  .crematorium-environmental-hub__source-card {
+    break-inside: avoid;
+    border-color: #777;
+    color: #111;
+    background: #fff;
+  }
+
+  .crematorium-environmental-hub__actions,
+  .crematorium-environmental-hub__search,
+  .crematorium-environmental-hub__correction,
+  .crematorium-environmental-hub__summary button {
+    display: none;
+  }
+}

@@ -1,0 +1,336 @@
+.cba-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  color: var(--text-primary, #0f172a);
+}
+
+.cba-page * {
+  box-sizing: border-box;
+}
+
+.cba-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.75rem 1rem;
+  background: var(--accent-main, #0f766e);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  z-index: 100;
+}
+
+.cba-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.cba-panel {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.85rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  margin-bottom: 1.25rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.cba-hero {
+  border-left: 5px solid var(--accent-main, #0f766e);
+}
+
+.cba-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary, #475569);
+}
+
+.cba-hero h1 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: clamp(1.4rem, 2.8vw, 2rem);
+  line-height: 1.25;
+}
+
+.cba-subtitle {
+  margin: 0 0 0.85rem;
+  color: var(--text-secondary, #475569);
+  line-height: 1.55;
+}
+
+.cba-callout {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-left: 4px solid #0369a1;
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+  background: var(--bg-secondary, #f8fafc);
+  line-height: 1.5;
+}
+
+.cba-callout--warn {
+  border-left-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.cba-callout--privacy {
+  border-left-color: #0f766e;
+  background: #f0fdfa;
+  color: #134e4a;
+}
+
+.cba-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.cba-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.cba-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.cba-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.cba-field input,
+.cba-field select,
+.cba-field textarea {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.5rem;
+  background: var(--bg-primary, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+}
+
+.cba-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.cba-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+.cba-checkbox-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+}
+
+.cba-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--accent-main, #0f766e);
+  border-radius: 0.5rem;
+  background: var(--accent-main, #0f766e);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cba-btn--secondary {
+  background: var(--bg-secondary, #f1f5f9);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-main, #94a3b8);
+}
+
+.cba-btn--danger {
+  background: #ffffff;
+  color: #991b1b;
+  border-color: #dc2626;
+}
+
+.cba-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.cba-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.cba-badge--statutory_fee {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #7dd3fc;
+}
+
+.cba-badge--optional_service {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+
+.cba-badge--donation {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.cba-badge--unverified_charge {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.cba-badge--verified {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.cba-badge--unverified {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.cba-provenance-box {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.65rem;
+  padding: 1rem;
+  background: var(--bg-secondary, #f8fafc);
+  margin: 0.85rem 0;
+}
+
+.cba-provenance-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.cba-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+
+.cba-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.cba-table th,
+.cba-table td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+  vertical-align: top;
+}
+
+.cba-table th {
+  background: var(--bg-secondary, #f1f5f9);
+  font-weight: 700;
+}
+
+.cba-line-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.65rem;
+  padding: 0.9rem;
+  margin-bottom: 0.85rem;
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.cba-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+.cba-metric-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.cba-metric-card span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+}
+
+.cba-metric-card strong {
+  font-size: 1.2rem;
+}
+
+.cba-pre {
+  background: var(--bg-secondary, #f8fafc);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.6rem;
+  padding: 1rem;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.cba-error-list {
+  border: 1px solid #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.cba-sr-status {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+@media print {
+  .cba-no-print,
+  .cba-skip-link {
+    display: none !important;
+  }
+
+  .cba-page {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .cba-panel {
+    border: 1px solid #94a3b8;
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .cba-pre {
+    border: 1px solid #64748b;
+    background: #ffffff;
+  }
+}

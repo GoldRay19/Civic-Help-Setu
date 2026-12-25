@@ -426,6 +426,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated device-local school transfer checklist progress and sanitized preparation notes (zero OTPs, passwords, Aadhaar, or student PII)'
   },
+  'chs_school_continuity_planner_v1': {
+    owner: 'Features/SchoolContinuityPlanner',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Local-only drafts saved only with explicit consent; supports per-child reset, JSON export, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated multi-child isolated school transfer continuity checklists, subject mappings, and timeline drafts (no Aadhaar, OTPs, passwords, phone numbers, emails, or student IDs)'
+  },
   'chs_scholarship_reconciliation_v1': {
     owner: 'Civic/ScholarshipReconciliationWorkspace',
     storageType: 'localStorage',
@@ -512,7 +520,7 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Only stored with explicit user consent; supports clearing and full purge on consent withdrawal',
     consentRequired: true,
-    description: 'Consent-gated local state-to-state portability checklist progress, document readiness ticks, and masked interstate case handover tracker (zero Aadhaar, bank/IFSC, or credentials)'
+    description: 'Consent-gated local portability checklist, district context, document readiness, masked handover tracker, and source-review drafts with submission status (zero Aadhaar, bank/IFSC, or credentials)'
   },
   'chs_gig_worker_journey_v1': {
     owner: 'Civic/GigWorkerJourney',
@@ -520,7 +528,7 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Only stored with explicit user consent; supports individual deletion and full purge on consent withdrawal',
     consentRequired: true,
-    description: 'Consent-gated local-only document readiness statuses, evidence preparation ticks, and manual status timeline entries for Gig & Platform Worker Registration Journey (zero credentials or sensitive PII)'
+    description: 'Consent-gated local-only document readiness, evidence ticks, manual status timeline, district context, and unsubmitted source correction drafts for Gig & Platform Worker Registration Journey (zero credentials or sensitive PII)'
   },
   'chs_bocw_benefit_reconciliation_v1': {
     owner: 'Civic/BocwBenefitReconciliation',
@@ -528,7 +536,7 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Only stored with explicit user consent; supports clearing and full purge on consent withdrawal',
     consentRequired: true,
-    description: 'Consent-gated local BOCW worker registration dates, 4-stage checklist progress, and masked grievance evidence log (zero sensitive uploads, Aadhaar, PAN, bank/IFSC, or credentials)'
+    description: 'Consent-gated local BOCW jurisdiction context, registration dates, checklist progress, masked evidence chronology, and private source-review drafts (no sensitive uploads, Aadhaar, PAN, bank/IFSC, or credentials)'
   },
   'chs_cooperative_housing_v1': {
     owner: 'Civic/CooperativeHousingWorkspace',
@@ -538,6 +546,22 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated cooperative housing complaint preparation drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_irrigation_canal_v1': {
+    owner: 'Civic/IrrigationCanalWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports export, immediate deletion, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated irrigation canal water-access grievance drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
+  },
+  'chs_cemetery_navigator_v1': {
+    owner: 'Civic/CemeteryNavigatorWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports export, immediate deletion, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated public cemetery non-PII checklist states, masked receipt/correspondence/reference suffixes, and handoff response milestones (zero file uploads, deceased names, family PII, Aadhaar, PAN, phone, or credentials)'
+  },
   'chs_data_quality_portal_v1': {
     owner: 'Civic/DataQualityLineageWorkspace',
     storageType: 'localStorage',
@@ -545,6 +569,38 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent and isolated per account reference; supports export, deletion, and purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated, account-isolated validation rule configurations, correction-request preparation drafts, and reviewed notice text (zero raw files or personal identifiers)'
+  },
+  'chs_product_safety_v1': {
+    owner: 'Civic/ProductSafetyWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports immediate deletion, rollback, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated consumer product safety evidence checklists, private incident chronologies, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
+  },
+  'chs_waterbody_safety_directory_v1': {
+    owner: 'Civic/WaterbodySafetyDirectoryWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports immediate deletion and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated waterbody safety watchlist selections, preparation checklist state, and non-PII notes (zero raw bytes, exact sensitive GPS coordinates, Aadhaar, PAN, phone, email, or tokens)'
+  },
+  'chs_apprenticeship_compliance_explorer_v1': {
+    owner: 'Civic/ApprenticeshipComplianceExplorer',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports JSON export, immediate deletion, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated local apprenticeship pre-joining checklist progress and non-sensitive notes (zero OTPs, Aadhaar, PAN, bank/IFSC, phone, email, or compliance certifications)'
+  },
+  'chs_mediation_directory_v1': {
+    owner: 'Civic/MediationDirectoryWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports export, immediate deletion, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated mediation triage selections, preparation checklist progress, and non-PII notes (zero Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
   'chs_weighbridge_calibration_v1': {
     owner: 'Civic/WeighbridgeCalibrationWorkspace',
@@ -658,6 +714,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated private clinical establishment explorer stage, disclosure checklist ticks, and sanitized non-PII notes (zero OTPs, passwords, Aadhaar, ABHA, PAN, phone, email, or patient records)'
   },
+  'chs_public_childcare_explorer_v1': {
+    owner: 'Civic/PublicChildcareExplorer',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored when explicit device-local consent is enabled; supports sanitized JSON draft export, immediate deletion, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated public childcare explorer caregiver checklist ticks and facility-level observation notes (zero children names, images/videos, DOBs, individual attendance logs, OTPs, passwords, Aadhaar, PAN, phone, or email)'
+  },
   'chs_patient_rights_records_v1': {
     owner: 'Civic/PatientRightsMedicalRecordWorkflow',
     storageType: 'localStorage',
@@ -713,6 +777,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored when explicit browser-local consent is enabled; supports JSON export, immediate deletion, and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated National Trust Legal Guardianship LLC checklist ticks, preparation stage, coarse State/UT reference, and sanitized non-PII prep notes (zero Aadhaar, UDID numbers, PAN, phone, email, bank/IFSC, or case files)'
+  },
+  'chs_apprenticeship_cert_navigator_v1': {
+    owner: 'Features/ApprenticeshipCertificateNavigator',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored when explicit device-local consent is enabled; supports clear, sanitized export, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated sanitized apprenticeship certificate verification and correction checklist, masked references, provider-change metadata, and acknowledgement chronology (zero Aadhaar, PAN, bank/IFSC, passwords, OTPs, or certificate QR secrets)'
   }
 };
 

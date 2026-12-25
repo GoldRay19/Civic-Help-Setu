@@ -1,0 +1,14 @@
+.family-handoff { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: .7rem; line-height: 1.6; overflow-wrap: anywhere; }
+.family-handoff summary { cursor: pointer; font-weight: bold; }
+.family-handoff :is(label,p,article,button) { display: block; margin-block: .7rem; }
+.family-handoff article { border-inline-start: .25rem solid currentColor; padding-inline-start: .8rem; }
+.family-handoff :is(select,input:not([type=checkbox])) { display: block; width: 100%; padding: .5rem; font: inherit; background: var(--bg-surface); color: var(--text-primary); border: 1px solid currentColor; }
+.family-handoff a { text-decoration: underline; }
+.family-handoff :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media print {
+  body.family-print > :not(:has(.family-handoff)),
+  body.family-print *:has(.family-handoff) > :not(.family-handoff):not(:has(.family-handoff)),
+  .family-print .family-handoff :is(.family-tools,button),
+  body:not(.family-print) .family-handoff { display: none !important; }
+  .family-print .family-handoff a::after { content: " (" attr(href) ")"; }
+}

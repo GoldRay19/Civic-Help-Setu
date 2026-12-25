@@ -1,0 +1,323 @@
+/* Responsive, theme-token-compliant styles for PDS ePoS Case Builder (#4307) */
+
+.pds-epos-root {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pds-epos-banner {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.pds-epos-banner--warn {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.pds-epos-banner--error {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.pds-epos-banner--ok {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.pds-epos-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-main);
+  padding-bottom: 0.5rem;
+}
+
+.pds-epos-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.pds-epos-tab[aria-selected='true'] {
+  background: var(--accent-main);
+  color: #0b1220;
+  border-color: var(--accent-main);
+}
+
+.pds-epos-tab:focus-visible,
+.pds-epos-btn:focus-visible,
+.pds-epos-input:focus-visible,
+.pds-epos-select:focus-visible,
+.pds-epos-textarea:focus-visible,
+.pds-epos-link:focus-visible {
+  outline: 3px solid var(--accent-main);
+  outline-offset: 2px;
+}
+
+.pds-epos-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-main);
+  border-radius: 0.85rem;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pds-epos-card h2,
+.pds-epos-card h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.pds-epos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 680px) {
+  .pds-epos-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .pds-epos-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pds-epos-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.pds-epos-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pds-epos-input,
+.pds-epos-select,
+.pds-epos-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.pds-epos-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.pds-epos-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.pds-epos-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pds-epos-btn--primary {
+  background: var(--accent-main);
+  border-color: var(--accent-main);
+  color: #0b1220;
+}
+
+.pds-epos-btn--danger {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #dc2626;
+}
+
+.pds-epos-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pds-epos-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pds-epos-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border-main);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.pds-epos-badge--verified {
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #047857;
+}
+
+.pds-epos-badge--conflicting,
+.pds-epos-badge--stale,
+.pds-epos-badge--missing {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #b45309;
+}
+
+.pds-epos-badge--unsupported,
+.pds-epos-badge--retired {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #b91c1c;
+}
+
+.pds-epos-split-block {
+  border-left: 3px solid var(--border-main);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.87rem;
+  line-height: 1.45;
+  background: var(--bg-surface);
+  border-radius: 0 0.45rem 0.45rem 0;
+}
+
+.pds-epos-split-block--official {
+  border-left-color: #10b981;
+}
+
+.pds-epos-split-block--tip {
+  border-left-color: var(--accent-main);
+}
+
+.pds-epos-split-block--maintainer {
+  border-left-color: #f59e0b;
+}
+
+.pds-epos-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.pds-epos-chip {
+  font-size: 0.78rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-main);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+.pds-epos-checklist-item {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.55rem;
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.pds-epos-evidence-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.55rem;
+  background: var(--bg-surface);
+}
+
+.pds-epos-evidence-thumb {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-main);
+}
+
+.pds-epos-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent-main);
+  text-decoration: underline;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.pds-epos-muted {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.pds-epos-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media print {
+  .pds-epos-no-print {
+    display: none !important;
+  }
+  .pds-epos-card {
+    break-inside: avoid;
+    border-color: #999;
+  }
+}

@@ -1,0 +1,7 @@
+.device-support { max-width: 54rem; line-height: 1.65; overflow-wrap: anywhere; }
+.device-support section { margin-block: 1.5rem; padding: 1rem; border: 1px solid currentColor; border-radius: .8rem; }
+.device-support :is(label,p,article) { display: block; margin-block: .75rem; }
+.device-support :is(select,input[type=date]) { display: block; width: 100%; min-width: 0; padding: .6rem; font: inherit; background: var(--bg-surface); color: var(--text-primary); border: 1px solid currentColor; border-radius: .45rem; }
+.device-support a { text-decoration: underline; }
+.device-support .btn { white-space: normal; max-width: 100%; }
+.device-support :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

@@ -1,0 +1,15 @@
+.library-access { margin-block: 1rem; padding: 1rem; border: 1px solid var(--border-main); border-radius: .8rem; line-height: 1.55; overflow-wrap: anywhere; }
+.library-access summary { font-size: 1.12rem; font-weight: bold; cursor: pointer; }
+.library-access p { margin-block: .9rem; }
+.library-access .la-controls { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; }
+.library-access :is(label, button) { min-width: 0; max-width: 100%; white-space: normal; }
+.library-access :is(select, input[type=search]) { display: block; width: 100%; padding: .6rem; border-radius: .4rem; border: 1px solid currentColor; background: var(--bg-surface); color: var(--text-primary); font: inherit; }
+.library-access .la-scroll { overflow: auto; max-height: 65vh; }
+.library-access table { width: 100%; border-spacing: 0; }
+.library-access :is(th, td) { padding: .75rem; border-bottom: 1px solid var(--border-main); text-align: start; vertical-align: top; }
+.library-access td { min-width: min(18rem, 65vw); }
+.library-access th { background: var(--bg-surface); }
+.library-access thead th { position: sticky; top: 0; }
+.library-access small { display: block; margin-top: .55rem; }
+.library-access a { text-decoration: underline; }
+.library-access :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
