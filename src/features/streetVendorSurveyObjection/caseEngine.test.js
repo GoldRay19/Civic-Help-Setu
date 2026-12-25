@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  CITY_TVC_DIRECTORY,
   EMPTY_CASE,
   EVIDENCE_CHECKLIST_GROUPS,
+  getSourceFreshness,
   LOCAL_IMPLEMENTATION_CHECKPOINTS,
+  searchCityTvcDirectory,
   SAMPLE_SCENARIOS,
   STATUTORY_GUIDANCE,
   VERIFIED_OFFICIAL_SOURCES,
@@ -227,6 +230,59 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
     });
     expect(isSafeHttpUrl('javascript:alert(1)')).toBe(false);
     expect(WORKSPACE_METADATA.dataVersion).toMatch(/^\d{4}\.\d{2}\.\d+$/);
+  });
+
+  it('routes city directory searches only to sourced entries and labels the MCD help desk scope', () => {
+    expect(searchCityTvcDirectory('Delhi')).toEqual(CITY_TVC_DIRECTORY);
+    expect(searchCityTvcDirectory('MCD')).toHaveLength(1);
+    expect(searchCityTvcDirectory('Pune')).toEqual([]);
+    expect(CITY_TVC_DIRECTORY[0]).toMatchObject({
+      city: 'Delhi',
+      localAuthority: 'Municipal Corporation of Delhi (MCD)',
+      directTvcContactStatus: 'not_published',
+      phone: '155305',
+      email: 'support-mcd@mcd.nic.in',
+      lastVerifiedDate: '2026-12-25',
+    });
+    expect(CITY_TVC_DIRECTORY[0].coverage).toContain('MCD areas only');
+  });
+
+  it('flags an expired city contact source at the configured freshness boundary', () => {
+    expect(getSourceFreshness('2026-12-25', '2027-03-24')).toBe('current');
+    expect(getSourceFreshness('2026-12-25', '2027-03-25')).toBe('stale');
+    expect(getSourceFreshness('unknown', '2027-03-25')).toBe('unverified');
+    expect(getSourceFreshness('2027-03-26', '2027-03-25')).toBe('unverified');
+  });
+
+  it('keeps the official city source and dated grievance chronology in private exports', () => {
+    const caseData = {
+      ...EMPTY_CASE,
+      timelineEntries: [
+        {
+          id: 'local-entry-1',
+          date: '2026-12-20',
+          type: 'objection_filing',
+          authority: 'Local authority',
+          reference: 'REF-1',
+          status: 'submitted',
+          followUpDate: '',
+          notes: 'Acknowledgement recorded.',
+        },
+      ],
+    };
+    const payload = buildMaskedExportPayload(caseData, 'en', '2026-12-25');
+    const mcdSource = payload.verifiedSources.find(
+      (source) => source.id === 'src-mcd-street-vendor-portal',
+    );
+    const summary = buildMaskedSummaryText(caseData, 'en', '2026-12-25');
+
+    expect(mcdSource).toMatchObject({
+      url: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+      lastVerifiedDate: '2026-12-25',
+    });
+    expect(summary).toContain('2026-12-20 | objection_filing | submitted');
+    expect(summary).toContain('MCD Street Vendor Citizen Portal');
+    expect(summary).toContain('Verified: 2026-12-25');
   });
 
   it('never declares vending entitlement or relocation invalidity in summary text', () => {

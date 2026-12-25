@@ -162,4 +162,39 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(preview).not.toContain('9876501234');
     expect(preview).not.toContain('vendor.a@example.org');
   });
+
+  it('shows sourced city support and an explicit no-record state for unsupported cities', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <StreetVendorSurveyWorkspace />
+        </MemoryRouter>,
+      );
+    });
+
+    clickButtonByText('Statutory vs. Local');
+    const cityInput = container.querySelector('#svso-city-search');
+    expect(cityInput.labels[0].textContent).toContain('City or local body');
+    expect(container.textContent).toContain('155305');
+    expect(container.textContent).toContain('A direct TVC phone or email is not published');
+    expect(container.textContent).toContain('Verified: 2026-12-25');
+    expect(container.querySelector('a[href="https://mcdonline.nic.in/stvendor/web/citizen/info"]'))
+      .not.toBeNull();
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value',
+      ).set;
+      setter.call(cityInput, 'Pune');
+      cityInput.dispatchEvent(new Event('input', { bubbles: true }));
+      cityInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(container.textContent).toContain('No verified TVC or street-vendor contact is indexed');
+    expect(container.querySelector('#svso-tvc-directory-entry')).toBeNull();
+  });
 });

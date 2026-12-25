@@ -13,7 +13,7 @@ export const WORKSPACE_METADATA = Object.freeze({
   issueNumber: 5480,
   title: 'Public Street Vendor Survey Objection and Certificate Renewal Case Workspace',
   schemaVersion: '1.0.0',
-  dataVersion: '2026.12.1',
+  dataVersion: '2026.12.2',
   lastUpdated: '2026-12-25',
   statutoryReviewedAt: '2026-12-25',
   storageKey: 'chs_street_vendor_survey_objection_v1',
@@ -136,7 +136,68 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
     verificationStatus: 'verified_official',
     note: 'Separate from statutory CoV: PM SVANidhi is a working-capital loan scheme for vendors, not a substitute for TVC survey certification or vending zone permissions.',
   },
+  {
+    id: 'src-mcd-street-vendor-portal',
+    title: 'MCD Street Vendor Citizen Portal — information and help desk',
+    authority: 'Municipal Corporation of Delhi (MCD)',
+    jurisdiction: 'MCD areas, Delhi; other Delhi local bodies are not covered by this entry',
+    tier: 'local_reference',
+    url: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+    effectiveDate: 'Not stated on the portal page',
+    lastVerifiedDate: '2026-12-25',
+    version: 'Official citizen portal; page publication date not shown',
+    verificationStatus: 'verified_official',
+    note: 'The portal shows Citizen Response Centre/help-desk number 155305. This is portal support, not a direct TVC contact. Ask MCD to confirm the active ward/zone TVC and filing route.',
+  },
 ]);
+
+export const CITY_TVC_DIRECTORY = Object.freeze([
+  Object.freeze({
+    id: 'delhi-mcd-street-vendor-helpdesk',
+    city: 'Delhi',
+    localAuthority: 'Municipal Corporation of Delhi (MCD)',
+    coverage: 'MCD areas only. Confirm the responsible local body for the vending site; this entry does not cover every Delhi jurisdiction.',
+    committee: 'Ward/zone Town Vending Committee (TVC)',
+    directTvcContactStatus: 'not_published',
+    helpdeskLabel: 'MCD Citizen Response Centre / street-vendor portal help desk',
+    phone: '155305',
+    email: 'support-mcd@mcd.nic.in',
+    portalUrl: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+    sourceId: 'src-mcd-street-vendor-portal',
+    lastVerifiedDate: '2026-12-25',
+  }),
+]);
+
+export const SOURCE_FRESHNESS_DAYS = 90;
+
+function parseSourceDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value
+    ? null
+    : parsed;
+}
+
+export function getSourceFreshness(
+  lastVerifiedDate,
+  referenceDate = new Date().toISOString().slice(0, 10),
+) {
+  const verified = parseSourceDate(lastVerifiedDate);
+  const reference = parseSourceDate(referenceDate);
+  if (!verified || !reference || verified > reference) return 'unverified';
+  const elapsedDays = Math.floor((reference.getTime() - verified.getTime()) / 86400000);
+  return elapsedDays >= SOURCE_FRESHNESS_DAYS ? 'stale' : 'current';
+}
+
+export function searchCityTvcDirectory(cityQuery = '') {
+  const query = String(cityQuery).trim().toLowerCase();
+  if (!query) return [...CITY_TVC_DIRECTORY];
+  return CITY_TVC_DIRECTORY.filter((entry) =>
+    [entry.city, entry.localAuthority, entry.committee].some((value) =>
+      value.toLowerCase().includes(query),
+    ),
+  );
+}
 
 /**
  * Tier 1: General Central Statutory Process Guidance.

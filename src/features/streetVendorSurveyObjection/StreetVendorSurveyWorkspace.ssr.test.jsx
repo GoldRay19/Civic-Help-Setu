@@ -16,7 +16,7 @@ describe('StreetVendorSurveyWorkspace SSR & Route (#5480)', () => {
     expect(html).toContain('Non-Adjudication Notice');
     expect(html).toContain('does not determine vending entitlement');
     expect(html).toContain('Schema v1.0.0');
-    expect(html).toContain('Data v2026.12.1');
+    expect(html).toContain('Data v2026.12.2');
     expect(html).toContain('Missing Survey Entry');
     expect(html).toContain('Duplicate Certificates');
     expect(html).toContain('Zone Revision');

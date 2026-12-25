@@ -5,6 +5,7 @@ import {
   CASE_STATUS_OPTIONS,
   CERTIFICATE_CATEGORY_OPTIONS,
   EVIDENCE_CHECKLIST_GROUPS,
+  getSourceFreshness,
   LOCAL_IMPLEMENTATION_CHECKPOINTS,
   NOTICE_ISSUER_OPTIONS,
   RECORD_REQUEST_STEPS,
@@ -15,6 +16,7 @@ import {
   VENDING_ZONE_OPTIONS,
   VERIFIED_OFFICIAL_SOURCES,
   WORKSPACE_METADATA,
+  searchCityTvcDirectory,
 } from './catalog.js';
 import {
   analyzeCaseRecords,
@@ -51,6 +53,7 @@ export default function StreetVendorSurveyWorkspace() {
   );
   const [activeTab, setActiveTab] = useState('record');
   const [activeScenarioId, setActiveScenarioId] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
   const [caseData, setCaseData] = useState(() => loadCaseOffline());
   const [storageStatus, setStorageStatus] = useState('ready');
   const [statusMessage, setStatusMessage] = useState('');
@@ -79,6 +82,10 @@ export default function StreetVendorSurveyWorkspace() {
   const sortedTimeline = useMemo(
     () => sortTimelineEntries(caseData.timelineEntries),
     [caseData.timelineEntries],
+  );
+  const cityDirectoryResults = useMemo(
+    () => searchCityTvcDirectory(cityQuery),
+    [cityQuery],
   );
 
   const persist = (next) => {
@@ -756,6 +763,63 @@ export default function StreetVendorSurveyWorkspace() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="svso-card" aria-labelledby="svso-tvc-directory-heading">
+            <h2 id="svso-tvc-directory-heading">{t.tvcDirectoryHeading}</h2>
+            <p>{t.tvcDirectoryIntro}</p>
+            <div className="svso-field">
+              <label htmlFor="svso-city-search">{t.citySearchLabel}</label>
+              <input
+                id="svso-city-search"
+                type="search"
+                value={cityQuery}
+                onChange={(event) => setCityQuery(event.target.value)}
+                maxLength={100}
+                autoComplete="off"
+              />
+            </div>
+            <p className="svso-source-meta">{t.cityDirectoryListNote}</p>
+            {cityDirectoryResults.length === 0 ? (
+              <p role="status" aria-live="polite">{t.cityDirectoryNoMatch}</p>
+            ) : (
+              <ul className="svso-source-list" aria-label={t.tvcDirectoryHeading}>
+                {cityDirectoryResults.map((entry) => {
+                  const freshness = getSourceFreshness(entry.lastVerifiedDate);
+                  const freshnessLabel =
+                    freshness === 'current'
+                      ? t.cityDirectoryCurrent
+                      : freshness === 'stale'
+                        ? t.cityDirectoryStale
+                        : t.cityDirectoryUnverified;
+                  const source = VERIFIED_OFFICIAL_SOURCES.find(
+                    (item) => item.id === entry.sourceId,
+                  );
+
+                  return (
+                    <li id="svso-tvc-directory-entry" key={entry.id} className="svso-source-item">
+                      <h3>{entry.city} · {entry.localAuthority}</h3>
+                      <p>{entry.coverage}</p>
+                      <p>
+                        <strong>{t.cityDirectoryContactLabel}:</strong> {entry.helpdeskLabel} ·{' '}
+                        {entry.phone} · {entry.email}
+                      </p>
+                      <p>{t.cityDirectoryNoDirectContact}</p>
+                      {source && isSafeHttpUrl(source.url) && (
+                        <p>
+                          <a href={source.url} target="_blank" rel="noreferrer noopener">
+                            {source.title}
+                          </a>
+                        </p>
+                      )}
+                      <p className="svso-source-meta">
+                        {freshnessLabel} · {t.cityDirectoryContactLabel} verified: {entry.lastVerifiedDate}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </section>
         </div>
       )}
