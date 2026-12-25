@@ -7,8 +7,9 @@ import {
   reasons,
   actions,
 } from '../../../src/features/domesticWorker/catalog.js';
+import { wageSourcesAsReviewRecords } from '../../../src/features/domesticWorker/wageNotifications.js';
 
-const catalogue = indexRecords(records);
+const catalogue = indexRecords([...records, ...wageSourcesAsReviewRecords()]);
 const limit = createRateLimiter({ limit: 12, windowMs: 60000 });
 const initial = { state: 'approved', revision: 0, reason: null };
 export function handlerFor({
