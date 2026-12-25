@@ -1,0 +1,38 @@
+.hfr-container { max-width: 860px; }
+.hfr section { margin: 2.5rem 0; }
+.hfr-card {
+  border: 1px solid var(--border-main);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  background: var(--bg-card);
+  overflow-wrap: anywhere;
+}
+.hfr-card h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+.hfr-steps { list-style: none; padding: 0; }
+.hfr-muted { color: var(--text-muted); font-size: 0.9rem; }
+.hfr-warning, .hfr-error { border-left: 4px solid currentColor; padding-left: 0.6rem; font-weight: 600; }
+.hfr-badge { display: inline-block; border: 1px solid currentColor; border-radius: 99px; padding: 0.1rem 0.7rem; }
+.hfr a { text-decoration: underline; }
+.hfr-scroll { overflow-x: auto; }
+.hfr table { border-collapse: collapse; width: 100%; min-width: 30rem; }
+.hfr caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
+.hfr th, .hfr td { border: 1px solid var(--border-main); padding: 0.5rem; text-align: left; vertical-align: top; }
+.hfr-field, .hfr-controls label { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.75rem; }
+.hfr select, .hfr textarea, .hfr input[type='month'], .hfr button {
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg-card);
+  border: 1px solid var(--border-main);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  max-width: 100%;
+}
+.hfr button { cursor: pointer; min-width: 44px; font-weight: 600; }
+.hfr-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.hfr-roles { border: 1px solid var(--border-main); border-radius: 10px; padding: 0.25rem 1rem; display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.hfr-roles label { min-height: 44px; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+/* No display change here: it would remove the disclosure arrow. */
+.hfr summary { padding: 0.7rem 0; cursor: pointer; }
+.hfr :focus-visible { outline: 3px solid var(--accent-main); outline-offset: 2px; }

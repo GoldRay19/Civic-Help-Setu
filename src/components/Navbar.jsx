@@ -584,6 +584,7 @@ const EXPLORE_LINKS = [
   { to: '/wildlife-rescue-routing', label: 'Wildlife Rescue & Forest Department Routing' },
   { to: '/patient-medical-record-request', label: 'Patient Medical Record Copy Request Guide' },
   { to: '/hospital-grievance-escalation', label: 'Public Hospital Grievance & Escalation Guide' },
+  { to: '/learn/hospital-feedback-recovery', label: 'Government Hospital Patient Feedback & Service Recovery' },
   { to: '/blood-bank-licence-directory', label: 'Blood Bank Licence & Availability Sources' },
   { to: '/electricity-connection-navigator', label: 'Electricity Connection, Load & Name Transfer Navigator' },
   { to: '/plastic-producer-responsibility', label: 'Plastic Waste Producer Responsibility Explainer' },
