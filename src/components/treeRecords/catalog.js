@@ -59,3 +59,35 @@ export function reviewId(body) {
   const record = records.find(r => r.id === body.project && r.revision === body.revision);
   return record ? [record.id, record.revision, body.topic, body.reason].join('_') : null;
 }
+
+// Editorial guidance has its own version, independent of the moderated source revision.
+export const guidance = {
+  Karnataka: {
+    version: 'KA-1',
+    steps: [
+      'Ask the Bengaluru Tree Officer for the signed memorandum, amendments and site tree list. Compare the notice date with the BBMP index.',
+      'Match the planting plan to the memorandum. Request the site, dated completion record and responsible agency.',
+      'Ask for the field report for that batch and any replacement record. Check translocated trees separately.'
+    ]
+  },
+  Delhi: {
+    version: 'DL-1',
+    steps: [
+      'Ask the Delhi Forest Department Tree Officer for Form E, its enclosed tree list and any later order. Confirm the start date directly.',
+      'Match the compensatory site in Form E with the Forest Department planting register and dated batch count.',
+      'Request the corresponding inspection register and later replacement entries. Compare only the same site and batch.'
+    ]
+  }
+};
+
+export function searchRecords(query, state, district, filter) {
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  return records.filter(r => {
+    if ((state && state !== r.state) || (district && district !== r.district)) return false;
+    if (filter === 'conflict' && !r.conflict) return false;
+    if (filter === 'unknown' && r.plants != null) return false;
+    const text = [r.id, r.name, r.state, r.district, r.authority, r.source, r.period,
+      r.permission, r.planting, r.inspection, r.conflict].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+}

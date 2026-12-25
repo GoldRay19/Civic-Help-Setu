@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import TreeRecords from './TreeRecords';
 import { records, lookup } from './catalog';
-import { blank, freshness, restoreDraft, saveDraft, summary, validCase } from './case';
+import { blank, freshness, restoreDraft, saveDraft, summary, transition, validCase } from './case';
 import PublicTreePermissionGuidePage from '../../pages/PublicTreePermissionGuidePage';
 
 const [depot, metro, centre] = records;
@@ -77,4 +77,48 @@ it('requires consent, never sends private text and handles failed requests hones
     project: centre.id, revision: 1, topic: 'permission', reason: 'location', consent: true
   });
   expect(screen.getByDisplayValue(draft.notes)).toBeTruthy();
+});
+
+it('combines search with evidence gaps and resets the list', () => {
+  render(<TreeRecords />);
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'BENGALURU officer' } });
+  fireEvent.change(screen.getByLabelText('Evidence gaps'), { target: { value: 'unknown' } });
+  expect(screen.getByRole('button', { name: metro.name })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: depot.name })).toBeNull();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Delhi' } });
+  expect(screen.getByText(/No matching records/)).toBeTruthy();
+  fireEvent.click(screen.getByText('Reset filters'));
+  for (const r of records) expect(screen.getByRole('button', { name: r.name })).toBeTruthy();
+});
+
+it('preserves status changes and rejects injected fields, invalid reminders and credentials', () => {
+  const next = transition(draft, { stage: 'followup', reminder: '2028-02-29' });
+  expect(transition(next, { notes: '' }).history).toHaveLength(1);
+  expect(restoreDraft(depot, saveDraft(depot, next)).data).toEqual(next);
+  expect(validCase({ ...next, history: [{ ...next.history[0], notes: 'hidden' }] })).toBe(false);
+  expect(validCase({ ...next, reminder: '2027-02-29' })).toBe(false);
+  for (const notes of ['OTP 4567', 'password example', '१२३४ ५६७८ ९०१२']) {
+    expect(validCase({ ...next, notes })).toBe(false);
+  }
+  const old = JSON.parse(saveDraft(depot, next));
+  delete old.guidance;
+  delete old.data.history;
+  delete old.data.reminder;
+  expect(restoreDraft(depot, JSON.stringify(old)).data).toMatchObject({ stage: 'checking', done: [], notes: draft.notes });
+});
+
+it('prints the selected jurisdiction and includes observations only by choice', () => {
+  render(<TreeRecords />);
+  fireEvent.click(screen.getByRole('button', { name: centre.name }));
+  fireEvent.change(screen.getByLabelText('Private notes'), { target: { value: draft.notes } });
+  fireEvent.change(screen.getByLabelText('Observation for summary'), { target: { value: draft.observation } });
+  const print = () => document.querySelector('.tree-print').textContent;
+  expect(print()).toContain('DL-1');
+  expect(print()).not.toContain(draft.observation);
+  fireEvent.click(screen.getByLabelText(/Include my unverified/));
+  expect(print()).toContain(draft.observation);
+  expect(print()).not.toContain(draft.notes);
+  fireEvent.change(screen.getByLabelText('Private notes'), { target: { value: 'OTP 1234' } });
+  expect(document.querySelector('.tree-print')).toBeNull();
+  expect(screen.getByText('Download summary').disabled).toBe(true);
 });
