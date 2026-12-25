@@ -1,0 +1,61 @@
+.bp-page .pass-rules {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.bp-page .bp-alert {
+  color: #543709;
+}
+.pass-rules .bp-card {
+  background: var(--bg-card, #fff);
+  color: var(--text-primary, #172033);
+}
+.pass-rules dt {
+  font-weight: 700;
+}
+.pass-rules dd {
+  margin: 0 0 0.75rem;
+}
+.pass-rules h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.4rem;
+}
+.pass-rules a,
+.pass-manual summary {
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pass-rules .bp-field,
+.pass-rules select {
+  min-width: 0;
+}
+.pass-rules .pass-url {
+  display: none;
+}
+.bp-page :is(.pass-rules, .pass-manual) :focus-visible {
+  outline: 3px solid currentColor;
+}
+@media print {
+  .bp-page .pass-manual,
+  .pass-rules .pass-report,
+  .pass-rules button,
+  .pass-rules .bp-fields {
+    display: none;
+  }
+  .pass-rules .pass-url,
+  .pass-rules .bp-grid {
+    display: block;
+  }
+  .pass-rules article {
+    break-before: page;
+  }
+  .pass-rules li {
+    break-inside: avoid;
+  }
+  .bp-page .pass-rules .bp-card {
+    background: white;
+    color: black;
+    padding: 0;
+    border: none;
+    font-size: 10pt;
+  }
+}
