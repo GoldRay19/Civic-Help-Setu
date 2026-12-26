@@ -1,0 +1,62 @@
+.mcl-directory {
+  max-width: 54rem;
+  margin: auto;
+  padding: clamp(.85rem, 3vw, 2rem);
+  color: var(--text-primary, #102c40);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.mcl-directory h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); line-height: 1.2; }
+.mcl-directory h2 { font-size: 1.4rem; }
+.mcl-directory :where(p, label, section, fieldset) { margin-block: .75rem; }
+.mcl-directory :where(label, button, legend) { font-weight: 600; }
+.mcl-directory :where(label, select, input[type=search]) { display: block; min-width: 0; }
+.mcl-directory :is(select, input[type=search], button) {
+  box-sizing: border-box;
+  font: inherit;
+  max-width: 100%;
+  min-height: 2.8rem;
+  padding: .45rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+}
+.mcl-directory :is(select, input[type=search]) {
+  width: 100%;
+  color: inherit;
+  background: var(--surface-card, Canvas);
+}
+.mcl-directory button {
+  color: white;
+  background: #15534f;
+  cursor: pointer;
+  margin-block: .25rem;
+  white-space: normal;
+}
+.mcl-directory button:disabled { opacity: .65; cursor: default; }
+.mcl-directory a { color: inherit; text-decoration: underline; }
+.mcl-directory :focus-visible { outline: 3px solid #c27107; outline-offset: 3px; }
+.mcl-directory :where(input,button,h1) { scroll-margin-top: 7rem; }
+.mcl-directory :where(.mcl-results, .mcl-items) { list-style: none; padding: 0; }
+.mcl-directory :where(li, fieldset, .mcl-source) {
+  padding: 1rem;
+  margin-bottom: .85rem;
+  min-width: 0;
+  border: 1px solid var(--border-main, #94a7b3);
+  border-radius: .75rem;
+}
+.mcl-directory :is(.mcl-source, [role=alert]) { border-inline-start: .25rem solid #c27107; padding-inline: 1rem; }
+.mcl-directory input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; margin-inline-end: .65rem; }
+.mcl-directory .mcl-items label { cursor: pointer; min-height: 2rem; }
+@media (min-width: 40rem) {
+  .mcl-directory :where(.mcl-results,.mcl-filters) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+}
+@media print {
+  .mcl-directory .mcl-controls, body:has(.mcl-directory) :where(nav,header,footer,aside) { display: none !important; }
+  .mcl-directory, .mcl-directory * { background: white !important; color: black !important; }
+  .mcl-directory li { break-inside: avoid; }
+  .mcl-source a::after { content: ' ' attr(href); display: block; }
+}

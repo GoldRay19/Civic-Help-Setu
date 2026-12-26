@@ -84,7 +84,7 @@ export default function DocumentChecklistPrintView({ initialService = null, init
     <main className="mx-auto max-w-3xl px-4 py-6 text-slate-900 dark:text-slate-100">
       <section
         aria-label="Checklist print controls"
-        className="checklist-print-controls checklist-print-controls--responsive print:hidden mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900"
+        className="checklist-print-controls print:hidden checklist-print-controls--responsive mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900"
       >
         <div className="checklist-print-controls__top flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -94,6 +94,9 @@ export default function DocumentChecklistPrintView({ initialService = null, init
             </p>
           </div>
           <div className="checklist-print-controls__actions flex flex-wrap gap-2">
+            <Link to="/learn/municipal-document-checklists" className="underline">
+              Check municipal document formats and validity
+            </Link>
             {activeService?.id && (
               <Link
                 to={`/services/${activeService.id}`}

@@ -119,6 +119,7 @@ import civicSurveys from "./_lib/handlers/civic-surveys.js";
 import firewallScan from "./_lib/handlers/firewall-scan.js";
 import noticeOrderExplainer from "./_lib/handlers/notice-order-explainer.js";
 import caregiverDocumentChecklist from "./_lib/handlers/caregiver-document-checklist.js";
+import municipalChecklists from "./_lib/handlers/municipal-checklists.js";
 import seniorProxyAssistance from "./_lib/handlers/senior-proxy-assistance.js";
 import mgnregaEvidenceBuilder from "./_lib/handlers/mgnrega-evidence-builder.js";
 import pmKisanExceptionGuide from "./_lib/handlers/pm-kisan-exception-guide.js";
@@ -389,6 +390,7 @@ const baseHandlers = {
   "accessibility-accommodation": accessibilityAccommodation,
   "privacy-exports": privacyExports,
   "caregiver-document-checklist": caregiverDocumentChecklist,
+  "municipal-checklists": municipalChecklists,
   "pm-kisan-exception-guide": pmKisanExceptionGuide,
   "scheme-renewal-calendar": schemeRenewalCalendar,
   "scholarship-delay-tracker": scholarshipDelayTracker,
@@ -881,6 +883,7 @@ export function createApiDispatcher({
     }
 
     try {
+      if (routeHandler === municipalChecklists) return await municipalChecklists(req, res);
       // Private checklist codes and snapshots must never enter cache or replay storage.
       if (routeHandler === bereavement) return await bereavement(req, res);
       // Cemetery drafts and review submissions contain private preparation data.
