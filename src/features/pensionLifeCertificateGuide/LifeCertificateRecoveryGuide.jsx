@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { safeHttpUrl } from '../../utils/safeContent.js';
 import {
   ADMINISTRATION_CATEGORIES,
+  ADMINISTRATION_PROCESS_COMPARISON,
   DECEASED_PENSIONER_GUIDANCE,
   FAILURE_SCENARIOS,
   GUIDE_VERIFIED_DATE,
@@ -19,6 +20,7 @@ import {
   diagnoseFailureScenario,
   filterPathways,
   getChannelsForPathway,
+  getEscalationGuidanceForPathway,
   getPathwayById,
 } from './recoveryEngine.js';
 import { clearGuideState, loadGuideState, saveGuideState } from './storage.js';
@@ -35,7 +37,7 @@ function getCategoryBadgeLabel(categoryId) {
 
 export default function LifeCertificateRecoveryGuide() {
   const [initialState] = useState(() => loadGuideState());
-  const [largeText, setLargeText] = useState(false);
+  const [largeText, setLargeText] = useState(Boolean(initialState.largeText));
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
   );
@@ -80,8 +82,8 @@ export default function LifeCertificateRecoveryGuide() {
   }, []);
 
   useEffect(() => {
-    saveGuideState({ records, checkedSteps });
-  }, [records, checkedSteps]);
+    saveGuideState({ records, checkedSteps, largeText });
+  }, [records, checkedSteps, largeText]);
 
   const filteredPathways = useMemo(
     () => filterPathways({ administrationCategory: administrationFilter, search: searchQuery }),
@@ -107,6 +109,11 @@ export default function LifeCertificateRecoveryGuide() {
         submittedOffline: selectedScenarioId === 'offline_submission',
       }),
     [selectedScenarioId],
+  );
+
+  const escalationGuidance = useMemo(
+    () => getEscalationGuidanceForPathway(selectedPathway.id, selectedScenarioId),
+    [selectedPathway.id, selectedScenarioId],
   );
 
   const liveSensitivityWarning = useMemo(
@@ -233,8 +240,12 @@ export default function LifeCertificateRecoveryGuide() {
 
   const pathwayStaleness = checkVerificationStaleness(
     selectedPathway.lastVerifiedDate,
-    GUIDE_VERIFIED_DATE,
+    todayIso(),
   );
+
+  const sensitivityDescribedBy = liveSensitivityWarning.blocked
+    ? 'plcr-form-privacy-hint plcr-privacy-alert'
+    : 'plcr-form-privacy-hint';
 
   return (
     <div className="plcr-guide" data-large-text={largeText ? 'true' : 'false'}>
@@ -242,10 +253,15 @@ export default function LifeCertificateRecoveryGuide() {
         Skip to main content
       </a>
 
-      <main id="plcr-main" aria-label="Public Pension Life Certificate Submission Channel and Failure Recovery Guide">
+      <main
+        id="plcr-main"
+        aria-label="Public Pension Life Certificate Submission Channel and Failure Recovery Guide"
+      >
         <header className="plcr-header">
           <div>
-            <p className="plcr-eyebrow">Cross-Channel Senior-Friendly Guide · Issue #5484</p>
+            <p className="plcr-eyebrow">
+              Cross-Channel Senior-Friendly Guide · Central, State &amp; Employer Pathways
+            </p>
             <h1>Public Pension Life Certificate Submission Channel and Failure Recovery Guide</h1>
             <p className="plcr-subtitle">
               Compare official submission channels across Central, State/UT, and Employer-administered
@@ -276,11 +292,11 @@ export default function LifeCertificateRecoveryGuide() {
           </div>
         </header>
 
-        <div role="note" className="plcr-notice plcr-notice-info">
+        <div role="note" aria-label="Non-inference boundary" className="plcr-notice plcr-notice-info">
           <strong>Important Boundary:</strong> {NON_INFERENCE_NOTICE}
         </div>
 
-        <div role="note" className="plcr-notice plcr-notice-privacy">
+        <div role="note" aria-label="Privacy policy" className="plcr-notice plcr-notice-privacy">
           <strong>Zero Biometrics / Zero Credentials Policy:</strong> {PRIVACY_NOTICE}
         </div>
 
@@ -326,10 +342,7 @@ export default function LifeCertificateRecoveryGuide() {
 
           <div className="plcr-grid" aria-label="Pension administration process comparison">
             {ADMINISTRATION_CATEGORIES.map((category) => (
-              <article
-                key={category.id}
-                className={`plcr-card plcr-card-${category.id}`}
-              >
+              <article key={category.id} className={`plcr-card plcr-card-${category.id}`}>
                 <span className={`plcr-badge plcr-badge-${category.id}`}>
                   {category.shortLabel}
                 </span>
@@ -339,7 +352,41 @@ export default function LifeCertificateRecoveryGuide() {
             ))}
           </div>
 
-          <div className="plcr-filter-row" role="group" aria-label="Filter by administering authority category">
+          <div className="plcr-table-wrap">
+            <table className="plcr-table">
+              <caption>
+                Process Differences: Central vs. State/UT vs. Employer-Administered Pensions
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Administration Type</th>
+                  <th scope="col">Administering Authorities</th>
+                  <th scope="col">Typical Submission Cycle</th>
+                  <th scope="col">Digital &amp; Assisted Options</th>
+                  <th scope="col">Escalation Portal / Authority</th>
+                  <th scope="col">Key Distinction</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ADMINISTRATION_PROCESS_COMPARISON.map((row) => (
+                  <tr key={row.categoryId}>
+                    <th scope="row">{row.categoryLabel}</th>
+                    <td>{row.authorities}</td>
+                    <td>{row.cycle}</td>
+                    <td>{row.digitalAndAssisted}</td>
+                    <td>{row.escalationSystem}</td>
+                    <td>{row.keyPitfall}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            className="plcr-filter-row"
+            role="group"
+            aria-label="Filter by administering authority category"
+          >
             <button
               type="button"
               className="plcr-btn plcr-btn-secondary"
@@ -376,7 +423,9 @@ export default function LifeCertificateRecoveryGuide() {
           </div>
 
           {filteredPathways.length === 0 ? (
-            <p role="status">No pension pathways match your current filter. Try selecting All Authorities.</p>
+            <p role="status">
+              No pension pathways match your current filter. Try selecting All Authorities.
+            </p>
           ) : (
             <div className="plcr-grid">
               {filteredPathways.map((pathway) => {
@@ -410,6 +459,11 @@ export default function LifeCertificateRecoveryGuide() {
                           <a href={safeSource} target="_blank" rel="noopener noreferrer">
                             {safeSource}
                           </a>
+                        </li>
+                      )}
+                      {pathway.sourceScopeNote && (
+                        <li>
+                          <strong>Source scope:</strong> {pathway.sourceScopeNote}
                         </li>
                       )}
                     </ul>
@@ -472,6 +526,11 @@ export default function LifeCertificateRecoveryGuide() {
                           </a>
                         </li>
                       )}
+                      {channel.sourceScopeNote && (
+                        <li>
+                          <strong>Source scope:</strong> {channel.sourceScopeNote}
+                        </li>
+                      )}
                     </ul>
                     <p>
                       <strong>Important:</strong> {channel.requirementsNote}
@@ -509,14 +568,62 @@ export default function LifeCertificateRecoveryGuide() {
               </p>
             )}
           </div>
+
+          {/* Cross-Channel Comparison Matrix */}
+          <div className="plcr-table-wrap">
+            <table className="plcr-table">
+              <caption>Cross-Channel Submission Comparison Matrix</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Channel</th>
+                  <th scope="col">Mode / Assisted</th>
+                  <th scope="col">Issuing Authority</th>
+                  <th scope="col">Applicable Period &amp; Fee Note</th>
+                  <th scope="col">Official Source &amp; Last Verified</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SUBMISSION_CHANNELS.map((channel) => {
+                  const channelUrl = safeHttpUrl(channel.sourceUrl);
+                  return (
+                    <tr key={channel.id}>
+                      <th scope="row">{channel.label}</th>
+                      <td>
+                        {channel.modeType.toUpperCase()}
+                        {channel.isAssistedService ? ' · Assisted' : ' · Self-service'}
+                      </td>
+                      <td>{channel.issuingAuthority}</td>
+                      <td>
+                        {channel.applicablePeriod}
+                        {channel.feeAndAvailabilityNote
+                          ? ` (${channel.feeAndAvailabilityNote})`
+                          : ''}
+                      </td>
+                      <td>
+                        {channelUrl ? (
+                          <a href={channelUrl} target="_blank" rel="noopener noreferrer">
+                            {channelUrl}
+                          </a>
+                        ) : (
+                          'Confirm directly with administering authority'
+                        )}
+                        <br />
+                        Verified: {channel.lastVerifiedDate}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         {/* Section 2: Failure Recovery Scenario Selector */}
         <section className="plcr-section" aria-labelledby="plcr-recovery-heading">
-          <h2 id="plcr-recovery-heading">2. Failure Recovery Scenarios &amp; Next Steps</h2>
+          <h2 id="plcr-recovery-heading">2. Failure Recovery Scenarios &amp; Escalation Steps</h2>
           <p>
             Choose the situation that best matches your case to get targeted recovery steps,
-            officially documented fallback channels, and escalation notes.
+            officially documented fallback channels, and escalation notes for non-updated status.
           </p>
 
           <div className="plcr-filter-row" role="group" aria-label="Select failure or case scenario">
@@ -539,9 +646,7 @@ export default function LifeCertificateRecoveryGuide() {
 
           <article
             className={
-              activeDiagnosis.isDeceasedCase
-                ? 'plcr-section plcr-section-deceased'
-                : 'plcr-card'
+              activeDiagnosis.isDeceasedCase ? 'plcr-section plcr-section-deceased' : 'plcr-card'
             }
             role={activeDiagnosis.isDeceasedCase ? 'alert' : 'region'}
             aria-label={activeDiagnosis.label}
@@ -566,6 +671,19 @@ export default function LifeCertificateRecoveryGuide() {
             <p>
               <strong>Boundary note:</strong> {activeDiagnosis.doNotPromiseNote}
             </p>
+
+            <h4>{escalationGuidance.heading}</h4>
+            <ol>
+              {escalationGuidance.levels.map((level) => (
+                <li key={level}>{level}</li>
+              ))}
+            </ol>
+            <p>
+              <strong>Non-sensitive details to keep ready:</strong>{' '}
+              {escalationGuidance.requiredNonSensitiveDetails.join('; ')}.{' '}
+              {escalationGuidance.neverShare}
+            </p>
+
             {activeDiagnosis.recommendedChannels.length > 0 && (
               <div>
                 <h4>Documented Options to Confirm With Your Authority</h4>
@@ -595,6 +713,7 @@ export default function LifeCertificateRecoveryGuide() {
             value={completedChecklistCount}
             max={TROUBLESHOOTING_CHECKLIST_ITEMS.length}
             aria-label="Troubleshooting checklist progress"
+            aria-valuetext={`${completedChecklistCount} of ${TROUBLESHOOTING_CHECKLIST_ITEMS.length} steps completed`}
             style={{ width: '100%', height: '1.1rem' }}
           />
           <ul className="plcr-checklist">
@@ -623,10 +742,10 @@ export default function LifeCertificateRecoveryGuide() {
           <h2 id="plcr-tracker-heading">
             4. Local Submission &amp; Acknowledgement Failure Log (No Biometric Data)
           </h2>
-          <p>
+          <p id="plcr-form-privacy-hint">
             Record the submission date, acknowledgement reference, channel, and plain failure
             message strictly on this device. This form actively blocks biometric data, Aadhaar
-            numbers, PANs, OTPs, PINs, passwords, and bank login details.
+            numbers/VIDs, PANs, phone numbers, OTPs, PINs, passwords, and bank login details.
           </p>
 
           <form className="plcr-form" onSubmit={handleAddRecord} noValidate>
@@ -714,6 +833,8 @@ export default function LifeCertificateRecoveryGuide() {
                   className="plcr-input"
                   value={acknowledgementRef}
                   maxLength={64}
+                  aria-invalid={liveSensitivityWarning.blocked ? 'true' : undefined}
+                  aria-describedby={sensitivityDescribedBy}
                   onChange={(event) => setAcknowledgementRef(event.target.value)}
                   placeholder="e.g. DLC-2026-REF-104 (no Aadhaar/OTP/PIN)"
                 />
@@ -728,6 +849,8 @@ export default function LifeCertificateRecoveryGuide() {
                   className="plcr-textarea"
                   value={failureMessage}
                   maxLength={320}
+                  aria-invalid={liveSensitivityWarning.blocked ? 'true' : undefined}
+                  aria-describedby={sensitivityDescribedBy}
                   onChange={(event) => setFailureMessage(event.target.value)}
                   placeholder="e.g. Face authentication timed out; switched to IPPB doorstep booking"
                 />
@@ -740,7 +863,10 @@ export default function LifeCertificateRecoveryGuide() {
                     checked={submittedOffline}
                     onChange={(event) => setSubmittedOffline(event.target.checked)}
                   />
-                  <span>Submitted offline (physical branch/treasury form, postal receipt, or no internet)</span>
+                  <span>
+                    Submitted offline (physical branch/treasury form, postal receipt, or no
+                    internet)
+                  </span>
                 </label>
 
                 <label className="plcr-checkbox-label">
@@ -749,7 +875,9 @@ export default function LifeCertificateRecoveryGuide() {
                     checked={authorityChanged}
                     onChange={(event) => setAuthorityChanged(event.target.checked)}
                   />
-                  <span>Pension authority changed or migrated (e.g. bank to SPARSH or treasury transfer)</span>
+                  <span>
+                    Pension authority changed or migrated (e.g. bank to SPARSH or treasury transfer)
+                  </span>
                 </label>
               </div>
 
@@ -765,6 +893,8 @@ export default function LifeCertificateRecoveryGuide() {
                       className="plcr-input"
                       maxLength={120}
                       value={previousAuthority}
+                      aria-invalid={liveSensitivityWarning.blocked ? 'true' : undefined}
+                      aria-describedby={sensitivityDescribedBy}
                       onChange={(event) => setPreviousAuthority(event.target.value)}
                       placeholder="e.g. Legacy Bank Pension Branch"
                     />
@@ -779,6 +909,8 @@ export default function LifeCertificateRecoveryGuide() {
                       className="plcr-input"
                       maxLength={120}
                       value={currentAuthority}
+                      aria-invalid={liveSensitivityWarning.blocked ? 'true' : undefined}
+                      aria-describedby={sensitivityDescribedBy}
                       onChange={(event) => setCurrentAuthority(event.target.value)}
                       placeholder="e.g. SPARSH PCDA Prayagraj"
                     />
@@ -788,7 +920,7 @@ export default function LifeCertificateRecoveryGuide() {
             </div>
 
             {liveSensitivityWarning.blocked && (
-              <p role="alert" className="plcr-notice plcr-notice-danger">
+              <p id="plcr-privacy-alert" role="alert" className="plcr-notice plcr-notice-danger">
                 {liveSensitivityWarning.message}
               </p>
             )}
@@ -869,6 +1001,12 @@ export default function LifeCertificateRecoveryGuide() {
                         {rec.currentAuthority || 'New authority'}
                       </li>
                     )}
+                    {rec.channelPathwayMismatch && (
+                      <li>
+                        <strong>Channel note:</strong> Selected channel is not standard for this
+                        pathway; confirm authority compatibility.
+                      </li>
+                    )}
                     <li>
                       <strong>Last verified:</strong> {rec.lastVerifiedDate} ·{' '}
                       <strong>Biometric data stored:</strong> No
@@ -893,7 +1031,7 @@ export default function LifeCertificateRecoveryGuide() {
           aria-labelledby="plcr-deceased-heading"
         >
           <span className="plcr-badge plcr-badge-deceased">Separate Guidance</span>
-          <h2 id="plcr-deceased-heading">{DECEASED_PENSIONER_GUIDANCE.heading}</h2>
+          <h2 id="plcr-deceased-heading">5. {DECEASED_PENSIONER_GUIDANCE.heading}</h2>
           <p role="note" className="plcr-notice plcr-notice-danger">
             <strong>Do not submit a life certificate:</strong>{' '}
             {DECEASED_PENSIONER_GUIDANCE.urgentWarning}
@@ -915,6 +1053,11 @@ export default function LifeCertificateRecoveryGuide() {
                 {safeHttpUrl(DECEASED_PENSIONER_GUIDANCE.sourceUrl)}
               </a>
             </li>
+            {DECEASED_PENSIONER_GUIDANCE.sourceScopeNote && (
+              <li>
+                <strong>Source scope:</strong> {DECEASED_PENSIONER_GUIDANCE.sourceScopeNote}
+              </li>
+            )}
             <li>
               <strong>Last verified:</strong> {DECEASED_PENSIONER_GUIDANCE.lastVerifiedDate}
             </li>
@@ -933,7 +1076,7 @@ export default function LifeCertificateRecoveryGuide() {
 
         {/* Section 6: Print-Friendly Instructions Preview */}
         <section className="plcr-section" aria-labelledby="plcr-print-heading">
-          <h2 id="plcr-print-heading">5. Print-Friendly Recovery Instructions</h2>
+          <h2 id="plcr-print-heading">6. Print-Friendly Recovery Instructions</h2>
           <p>
             Use the Print Instructions or Download Summary button at the top to keep an offline copy
             for the pensioner or family helper. No biometric data, OTPs, PINs, or bank login

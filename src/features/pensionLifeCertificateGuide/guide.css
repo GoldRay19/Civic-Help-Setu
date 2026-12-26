@@ -58,8 +58,8 @@
 
 .plcr-header h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  line-height: 1.2;
+  font-size: clamp(1.55em, 3.6vw, 2.15em);
+  line-height: 1.22;
 }
 
 .plcr-subtitle {
@@ -174,6 +174,11 @@
   font-size: 1.1em;
 }
 
+.plcr-section h4 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 1em;
+}
+
 .plcr-filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -278,6 +283,45 @@
   margin-block: 0.25rem;
 }
 
+.plcr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 0.85rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.65rem;
+}
+
+.plcr-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92em;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.plcr-table caption {
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  font-weight: 700;
+  background: #f8fafc;
+  color: #0f172a;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.plcr-table th,
+.plcr-table td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border-main, #e2e8f0);
+  vertical-align: top;
+}
+
+.plcr-table thead th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+}
+
 .plcr-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
@@ -298,6 +342,12 @@
   font-weight: 600;
 }
 
+.plcr-hint {
+  margin: 0;
+  font-size: 0.88em;
+  color: var(--text-secondary, #475569);
+}
+
 .plcr-input,
 .plcr-select,
 .plcr-textarea {
@@ -310,6 +360,12 @@
   background: #ffffff;
   color: #0f172a;
   font: inherit;
+}
+
+.plcr-input[aria-invalid='true'],
+.plcr-textarea[aria-invalid='true'] {
+  border-color: #991b1b;
+  box-shadow: 0 0 0 2px #fecaca;
 }
 
 .plcr-textarea {
@@ -386,6 +442,13 @@
   display: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .plcr-guide * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 @media print {
   .plcr-guide {
     max-width: none;
@@ -409,9 +472,23 @@
     display: block;
   }
 
+  .plcr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plcr-table-wrap {
+    overflow: visible;
+  }
+
+  .plcr-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .plcr-section,
   .plcr-card,
-  .plcr-record-item {
+  .plcr-record-item,
+  .plcr-summary-pre {
     border: 1px solid #333333;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -420,7 +497,7 @@
     color: #000000;
   }
 
-  .plcr-guide a::after {
+  .plcr-guide a[href^='http']::after {
     content: ' (' attr(href) ')';
     font-weight: 400;
     font-size: 0.85em;
