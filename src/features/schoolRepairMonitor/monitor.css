@@ -1,0 +1,51 @@
+.ng-detail:has(.srm) {
+  --surface-elevated: var(--bg-card, #edf5fa);
+  --surface-card: var(--bg-surface, white);
+  --link: var(--accent-main, #17597b);
+  overflow-wrap: anywhere;
+}
+
+.srm { overflow-wrap: anywhere; }
+.srm p, .srm li, .srm h3 { margin-block: .75rem; }
+.srm ol, .srm ul { padding-inline-start: 1.4rem; }
+.srm li { padding-block: .6rem; border-top: 1px solid var(--border-main, #ccd6dc); }
+.srm a { color: var(--accent-main, #17597b); text-decoration: underline; }
+.srm :focus-visible { outline: 3px solid var(--focus-ring, #19648c); scroll-margin-top: 8rem; }
+.srm h2 { scroll-margin-top: 8rem; }
+.srm-overview, .srm-preview, .srm-warning, .srm [role=alert] {
+  display: block;
+  margin-block: 1rem;
+  padding: 1rem;
+  border-inline-start: .3rem solid var(--accent-main, #17597b);
+  background: var(--bg-tag, #edf5fa);
+}
+.srm-preview { white-space: pre-wrap; }
+.srm-warning, .srm [role=alert] { border-color: #ca8722; }
+.srm nav { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1.3rem; }
+.srm label { display: grid; gap: .4rem; font-weight: 600; min-width: 0; }
+.srm-fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); margin-block: 1rem; align-items: end; }
+.srm input, .srm textarea, .srm select, .srm button {
+  background: var(--bg-card, white);
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  font: inherit;
+  padding: .6rem;
+}
+.srm button { width: auto; cursor: pointer; font-weight: 600; white-space: normal; }
+.srm button:hover { text-decoration: underline; }
+.srm button:disabled { opacity: .65; cursor: default; }
+.srm button[aria-current], .srm form button {
+  background: #13577a;
+  border-color: #13577a;
+  color: white;
+}
+.srm form button { margin-inline-end: 1rem; }
+.srm .srm-clear { margin-top: 2rem; }
+.srm fieldset { min-width: 0; padding: .8rem; }
+.srm .srm-check { display: flex; gap: .8rem; align-items: center; min-height: 44px; margin-block: .5rem; }
+.srm .srm-check input { width: 1.3rem; min-height: 1.3rem; flex-shrink: 0; }
