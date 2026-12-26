@@ -1,0 +1,515 @@
+.pla-page {
+  background: #f4f7fb;
+  color: #13283c;
+  padding: 2rem 1rem 3.5rem;
+  min-height: 70vh;
+  overflow-wrap: anywhere;
+}
+
+.pla-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.pla-page :focus-visible {
+  outline: 3px solid #0b5cab;
+  outline-offset: 2px;
+}
+
+.pla-skip-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pla-skip-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  background: #ffffff;
+  color: #0b4a8b;
+  border: 1px solid #b9cde2;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pla-skip-nav a:hover {
+  background: #e8f1fa;
+  text-decoration: underline;
+}
+
+.pla-hero {
+  background: #10324f;
+  color: #f8fbff;
+  border-radius: 14px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.pla-hero h1 {
+  color: #ffffff;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  line-height: 1.22;
+  margin: 0.35rem 0 0.65rem;
+}
+
+.pla-hero p {
+  color: #e4eef7;
+  max-width: 72ch;
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+
+.pla-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b7daf9;
+}
+
+.pla-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.pla-lang-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pla-lang-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #6ba0ce;
+  background: transparent;
+  color: #f4f9ff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pla-lang-btn[aria-pressed='true'] {
+  background: #ffffff;
+  color: #10324f;
+  border-color: #ffffff;
+}
+
+.pla-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  font-size: 0.86rem;
+  color: #d6e8f8;
+  margin-top: 0.75rem;
+}
+
+.pla-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.pla-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #0b4a8b;
+  background: #0b4a8b;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.pla-btn:hover {
+  background: #08396b;
+}
+
+.pla-btn-secondary {
+  background: #ffffff;
+  color: #10324f;
+  border-color: #8ca8c3;
+}
+
+.pla-btn-secondary:hover {
+  background: #e9f2fa;
+}
+
+.pla-alert {
+  border-radius: 10px;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 1rem;
+  border-left: 5px solid;
+  line-height: 1.5;
+}
+
+.pla-alert strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.pla-alert-privacy {
+  background: #e8f2fc;
+  border-color: #0b5cab;
+  color: #102a43;
+}
+
+.pla-alert-warning {
+  background: #fff6e0;
+  border-color: #a96700;
+  color: #4f2f00;
+}
+
+.pla-alert-danger {
+  background: #fdecec;
+  border-color: #a61b1b;
+  color: #551111;
+}
+
+.pla-alert-info {
+  background: #eef3f7;
+  border-color: #49657e;
+  color: #1c3144;
+}
+
+.pla-card {
+  background: #ffffff;
+  border: 1px solid #ccd9e6;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.15rem;
+}
+
+.pla-card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.7rem;
+  color: #10324f;
+}
+
+.pla-card h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.45rem;
+  color: #10324f;
+}
+
+.pla-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.pla-panel {
+  border: 1px solid #cddae7;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #f8fbfe;
+}
+
+.pla-panel-urgent {
+  background: #fff8f5;
+  border-color: #e4b4a3;
+}
+
+.pla-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+
+.pla-steps li {
+  margin-bottom: 0.45rem;
+}
+
+.pla-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.pla-field label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1b3852;
+  margin-bottom: 0.3rem;
+}
+
+.pla-field input,
+.pla-field select,
+.pla-notes-area {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #7d96ae;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #13283c;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.pla-notes-area {
+  min-height: 84px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.pla-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.pla-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 36px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pla-checkbox-label input {
+  width: 18px;
+  height: 18px;
+}
+
+.pla-records-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.pla-record {
+  background: #ffffff;
+  border: 1px solid #c7d5e2;
+  border-radius: 10px;
+  padding: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pla-record-stale {
+  border-color: #c2871e;
+}
+
+.pla-record-conflict {
+  border-left: 5px solid #a96700;
+}
+
+.pla-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pla-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #e7eff7;
+  color: #163a5c;
+}
+
+.pla-badge-stale {
+  background: #ffe8b8;
+  color: #5c3700;
+}
+
+.pla-badge-unavailable {
+  background: #e8ecf1;
+  color: #2f3e4d;
+}
+
+.pla-badge-conflict {
+  background: #ffdcb8;
+  color: #5c2d00;
+}
+
+.pla-badge-emergency {
+  background: #f9d8d5;
+  color: #6b1510;
+}
+
+.pla-provenance {
+  margin: 0.25rem 0 0;
+  padding: 0.6rem 0.75rem;
+  background: #f3f7fb;
+  border-radius: 8px;
+  font-size: 0.83rem;
+  color: #233c54;
+  line-height: 1.5;
+}
+
+.pla-provenance a {
+  color: #0b4a8b;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.pla-conflict-box {
+  background: #fff6e0;
+  border: 1px solid #d7a64d;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  color: #4f2f00;
+}
+
+.pla-conflict-box ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.pla-checklist {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.pla-checklist-item {
+  border: 1px solid #ccd9e6;
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  background: #f9fcff;
+}
+
+.pla-checklist-item.done {
+  background: #edf8f1;
+  border-color: #7eb592;
+}
+
+.pla-checklist-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.pla-checklist-item input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.pla-checklist-item small {
+  display: block;
+  color: #314b63;
+  margin-top: 0.2rem;
+  line-height: 1.45;
+}
+
+.pla-nondisclose-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.pla-nondisclose-list li {
+  margin-bottom: 0.5rem;
+}
+
+.pla-state-box {
+  background: #ffffff;
+  border: 1px dashed #8ca8c3;
+  border-radius: 12px;
+  padding: 1.75rem;
+  text-align: center;
+}
+
+.pla-status-line {
+  font-size: 0.9rem;
+  color: #28445e;
+  margin: 0 0 0.85rem;
+  font-weight: 600;
+}
+
+.pla-print-footer {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pla-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .pla-page {
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+  }
+
+  .pla-skip-nav,
+  .pla-lang-switcher,
+  .pla-actions,
+  .pla-filters-section,
+  .pla-notes-wrapper,
+  .pla-no-print {
+    display: none !important;
+  }
+
+  .pla-hero {
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+    padding: 1rem;
+  }
+
+  .pla-hero h1,
+  .pla-hero p,
+  .pla-kicker,
+  .pla-meta-row {
+    color: #000000;
+  }
+
+  .pla-card,
+  .pla-record {
+    break-inside: avoid;
+    border: 1px solid #666666;
+  }
+
+  .pla-records-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pla-provenance a::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.78rem;
+  }
+
+  .pla-print-footer {
+    display: block;
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #000000;
+    font-size: 0.85rem;
+  }
+}

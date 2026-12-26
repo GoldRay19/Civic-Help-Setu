@@ -1,0 +1,22 @@
+.deadline-monitor { overflow-wrap: anywhere; margin-block: 1rem; color: var(--tch-text); }
+.deadline-monitor select {
+  display: block; width: 100%; padding: .6rem; font: inherit;
+  color: var(--tch-text); background: var(--tch-surface); border: 1px solid currentColor;
+}
+.deadline-monitor :focus-visible { outline: 3px solid var(--tch-primary); outline-offset: 3px; }
+.deadline-monitor a { color: var(--tch-primary); text-decoration: underline; }
+.deadline-history { padding: 0; list-style: none; }
+.deadline-history li { padding: 1rem; border-left: 4px solid var(--tch-primary, #1d4ed8); background: var(--tch-surface-alt); margin-block: .8rem; }
+.deadline-history h4 { margin: 0; }
+.deadline-history dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.deadline-history dd { margin: .3rem 0; font-weight: 700; }
+.deadline-monitor fieldset { min-width: 0; }
+.deadline-monitor fieldset label, .deadline-actions { display: flex; align-items: center; gap: .75rem; min-height: 44px; }
+.deadline-actions { flex-wrap: wrap; }
+.deadline-monitor button { min-height: 44px; white-space: normal; }
+.deadline-print { display: none; }
+@media print {
+  body.printing-deadlines > :not(.deadline-print) { display: none !important; }
+  body.printing-deadlines > .deadline-print { display: block; overflow-wrap: anywhere; background: white; color: black; font: 11pt/1.4 sans-serif; }
+  .deadline-history li { break-inside: avoid; }
+}

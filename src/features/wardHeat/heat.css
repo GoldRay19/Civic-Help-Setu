@@ -1,0 +1,75 @@
+.ward-heat.section {
+  background: #fff8ed;
+  color: #32251e;
+  overflow-wrap: anywhere;
+}
+.ward-heat .container {
+  max-width: 54rem;
+}
+.ward-heat .card {
+  display: block;
+  margin: 1rem 0;
+  padding: 1.25rem;
+  background: white;
+  color: #32251e;
+}
+.ward-heat.section :is(h1, h2, h3, h4, p, label, strong, dt, dd) {
+  color: #32251e;
+}
+.ward-heat.section a {
+  color: #084c79;
+  text-decoration: underline;
+}
+.ward-heat label {
+  display: block;
+  padding: 0.6rem 0;
+  min-width: 0;
+}
+.ward-heat select {
+  width: 100%;
+  display: block;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid #79675a;
+  background: white;
+  color: #32251e;
+  border-radius: 0.45rem;
+}
+.ward-heat.section button {
+  background: #873710;
+  color: white;
+  padding: 0.75rem 1rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+.ward-heat :focus-visible {
+  outline: 3px solid #015598;
+  outline-offset: 3px;
+}
+.heat-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+}
+.heat-version {
+  border-top: 1px solid #cab9a9;
+  padding-top: 1rem;
+}
+.heat-warning {
+  background: #ffe9b7;
+  padding: 0.65rem;
+}
+@media print {
+  body:has(.heat-check)
+    *:has(.heat-check)
+    > *:not(:has(.heat-check), .heat-check),
+  .heat-check button {
+    display: none !important;
+  }
+  .heat-check a::after {
+    content: ' (' attr(href) ')';
+  }
+  .heat-check select {
+    appearance: none;
+  }
+}

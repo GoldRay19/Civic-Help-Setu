@@ -229,6 +229,9 @@ export default function ReturnGuide() {
           Check what was offered at checkout and prepare a complaint if a refund or replacement has
           not arrived.
         </p>
+        <Link to="/learn/ecommerce-evidence-builder">
+          Build a refund, replacement or chargeback evidence index
+        </Link>
         <PolicyGuide />
         <Notes />
         <h2>Where to take the complaint</h2>

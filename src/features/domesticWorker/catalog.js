@@ -61,7 +61,54 @@ export const records = [
     'https://labour.maharashtra.gov.in/en/contact-us-1',
     'Ask the Commissioner’s office in Mumbai for the labour office serving your work district and the appropriate unpaid wage complaint process.',
   ],
-].map(([id, area, topic, title, authority, url, tip]) => ({
+  [
+    'dl-minimum-wage-order',
+    'DL',
+    'Wages',
+    'Minimum wage order (general scheduled-employment notice)',
+    'Labour Commissioner, Government of NCT of Delhi',
+    'https://labour.delhi.gov.in/labour/current-minimum-wage-rate',
+    'The department lists an order published 15 April 2025 and effective 1 April 2025 for scheduled employments. This listing does not confirm that a category covers domestic work. Do not use a rate without checking the occupation, area, effective period and current order with the department.',
+    {
+      occupationScope: 'Scheduled employments; domestic-work coverage is not confirmed by this listing.',
+      noticeDate: '2025-04-15',
+      effectiveFrom: '2025-04-01',
+      effectiveUntil: null,
+      applicability: 'unconfirmed',
+      documentUrl: 'https://labour.delhi.gov.in/sites/default/files/Labour/generic_multiple_files/da15april2025.pdf',
+    },
+    '2026-12-25',
+  ],
+  [
+    'mh-domestic-worker-wage-history',
+    'MH',
+    'Wages',
+    'Domestic-worker minimum-wage notice dated 30 December 2011 (historical reference)',
+    'Labour Department, Government of Maharashtra',
+    'https://labour.maharashtra.gov.in/en/publication/gr?page=15',
+    'The department index lists a 30 December 2011 domestic-worker minimum-wage notice. Its present rate, effective period and later amendments are not confirmed here. Treat this as a historical reference and ask the department for the current applicable notification.',
+    {
+      occupationScope: 'Domestic workers (as titled in the department index).',
+      noticeDate: '2011-12-30',
+      effectiveFrom: null,
+      effectiveUntil: null,
+      applicability: 'historical_reference',
+      documentUrl: null,
+    },
+    '2026-12-25',
+  ],
+  [
+    'mh-domestic-worker-board',
+    'MH',
+    'Welfare',
+    'Domestic Workers Welfare Board information',
+    'Development Commissioner of Unorganized Labour, Maharashtra Labour Department',
+    'https://labour.maharashtra.gov.in/en/node/1195',
+    'The department page describes the state-level Domestic Workers Welfare Board. Board registration and scheme information are separate from minimum-wage coverage; this page does not establish an individual worker’s eligibility or current benefit.',
+    null,
+    '2026-12-25',
+  ],
+].map(([id, area, topic, title, authority, url, tip, wageDetails = null, sourceCheckedDate = null]) => ({
   id,
   area,
   topic,
@@ -70,9 +117,10 @@ export const records = [
   url,
   tip,
   version: 1,
-  published: null,
-  checked: '2026-12-24',
+  published: wageDetails?.noticeDate || null,
+  checked: sourceCheckedDate || '2026-12-24',
   days: topic === 'Wages' ? 30 : 90,
+  wageDetails,
 }));
 
 export const today = () => new Date().toISOString().slice(0, 10);
@@ -100,6 +148,18 @@ export function indexRecords(rows) {
       (row.published !== null && (!validDate(row.published) || row.published > row.checked))
     )
       throw Error('Incomplete source');
+    if (
+      row.wageDetails &&
+      (row.topic !== 'Wages' ||
+        !['unconfirmed', 'historical_reference'].includes(row.wageDetails.applicability) ||
+        !row.wageDetails.occupationScope?.trim() ||
+        !validDate(row.wageDetails.noticeDate) ||
+        (row.wageDetails.effectiveFrom !== null && !validDate(row.wageDetails.effectiveFrom)) ||
+        (row.wageDetails.effectiveUntil !== null && !validDate(row.wageDetails.effectiveUntil)) ||
+        (row.wageDetails.documentUrl &&
+          new URL(row.wageDetails.documentUrl).host !== hosts[row.area][0]))
+    )
+      throw Error('Invalid wage notice metadata');
     const url = new URL(row.url);
     if (
       url.protocol !== 'https:' ||
@@ -161,7 +221,7 @@ export function status(row, decision, day = today()) {
   );
 }
 export function citation(r, state) {
-  return [
+  const fields = [
     r.id,
     r.title,
     r.authority,
@@ -170,7 +230,15 @@ export function citation(r, state) {
     'Published ' + (r.published || 'date unavailable'),
     'Checked ' + r.checked,
     state,
-  ].join(' · ');
+  ];
+  if (r.wageDetails) {
+    fields.push(
+      'Occupation scope ' + r.wageDetails.occupationScope,
+      'Effective from ' + (r.wageDetails.effectiveFrom || 'not stated'),
+      'Applicability ' + r.wageDetails.applicability.replace('_', ' '),
+    );
+  }
+  return fields.join(' · ');
 }
 export const reasons = [
   'Broken link',

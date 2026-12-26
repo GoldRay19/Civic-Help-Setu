@@ -1,7 +1,7 @@
 /**
  * @file surveyEngine.js
  * @description Pure domain engine for the Government Land Survey Boundary Notice and
- * Objection Preparation Workspace (#5472). Handles multi-notice management, masked
+ * Objection Preparation Workspace (#5492). Handles multi-notice management, masked
  * identifiers, conflicting map versions, rescheduled hearings, joint-parcel parties,
  * missing notice pages, state-specific workflows, chronology, checklists, and
  * masked-by-default neutral summary export — strictly without determining ownership,
@@ -50,6 +50,7 @@ export function getStateWorkflow(stateId) {
  */
 export function normalizeNoticeRecord(input = {}) {
   const stateId = STATE_WORKFLOWS[input.stateId] ? input.stateId : 'other';
+  const recordId = String(input.id || `notice-${Date.now()}`);
   const rawParcelRef = String(input.rawParcelRef ?? input.parcelRef ?? '').trim();
   const rawSurveyRef = String(input.rawSurveyRef ?? input.surveyRef ?? '').trim();
 
@@ -80,7 +81,7 @@ export function normalizeNoticeRecord(input = {}) {
     ? input.mapVersions.map((mv, idx) => ({
         id: String(mv?.id || `map-${idx + 1}`),
         sourceLabel: redactSensitiveText(String(mv?.sourceLabel ?? `Map Sheet ${idx + 1}`).trim()).text,
-        versionDate: String(mv?.versionDate ?? '').trim(),
+        versionDate: normalizeISODate(mv?.versionDate),
         recordedArea: redactSensitiveText(String(mv?.recordedArea ?? '').trim()).text,
         scaleNote: redactSensitiveText(String(mv?.scaleNote ?? '').trim()).text,
         discrepancyNote: redactSensitiveText(String(mv?.discrepancyNote ?? '').trim()).text,
@@ -90,7 +91,7 @@ export function normalizeNoticeRecord(input = {}) {
   const hearingHistory = Array.isArray(input.hearingHistory)
     ? input.hearingHistory
         .map((h) => ({
-          date: String(h?.date ?? '').trim(),
+          date: normalizeISODate(h?.date),
           status: HEARING_STATUS_LABEL_MAP[h?.status] ? h.status : 'scheduled',
           note: redactSensitiveText(String(h?.note ?? '').trim()).text,
           verifiedWithOffice: Boolean(h?.verifiedWithOffice),
@@ -98,8 +99,7 @@ export function normalizeNoticeRecord(input = {}) {
         .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'))
     : [];
 
-  const hearingDate = String(input.hearingDate ?? '').trim() ||
-    (hearingHistory.length > 0 ? hearingHistory[hearingHistory.length - 1].date : '');
+  const hearingDate = normalizeISODate(input.hearingDate ?? hearingHistory.at(-1)?.date ?? '');
   const hearingStatus = HEARING_STATUS_LABEL_MAP[input.hearingStatus]
     ? input.hearingStatus
     : hearingHistory.length > 1
@@ -115,7 +115,11 @@ export function normalizeNoticeRecord(input = {}) {
   const maskedSurveyRef = maskSurveyReference(rawSurveyRef);
 
   return {
-    id: String(input.id || `notice-${Date.now()}`),
+    id: recordId,
+    recordOrigin:
+      input.recordOrigin === 'synthetic_fixture' || recordId.startsWith('sample-')
+        ? 'synthetic_fixture'
+        : 'user_entered',
     stateId,
     title:
       titleClean.text ||
@@ -145,6 +149,17 @@ export function normalizeNoticeRecord(input = {}) {
       notesClean.redactionCount > 0 ||
       relatedParties.some((p) => p.piiRedacted),
   };
+}
+
+/** Accepts only real calendar dates in ISO YYYY-MM-DD form. */
+function normalizeISODate(value) {
+  const date = String(value ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
+  const [year, month, day] = date.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day
+    ? date
+    : '';
 }
 
 /**
@@ -250,7 +265,7 @@ export function resolveHearingStatus(notice) {
     (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'),
   );
   const latestEntry = history.length > 0 ? history[history.length - 1] : null;
-  const effectiveDate = latestEntry?.date || notice?.hearingDate || '';
+  const effectiveDate = notice?.hearingDate ?? latestEntry?.date ?? '';
   const status = notice?.hearingStatus || latestEntry?.status || 'scheduled';
 
   const isRescheduled =
@@ -260,7 +275,10 @@ export function resolveHearingStatus(notice) {
     history.some((h) => h.status === 'rescheduled' || h.status === 'adjourned');
 
   const isUnconfirmed = status === 'unconfirmed' || !effectiveDate;
-  const verifiedWithOffice = Boolean(latestEntry?.verifiedWithOffice);
+  const matchingEntry = history.filter((entry) => entry.date === effectiveDate).at(-1);
+  const verifiedWithOffice = Boolean(
+    effectiveDate && !isUnconfirmed && matchingEntry?.verifiedWithOffice,
+  );
 
   return {
     effectiveDate: effectiveDate || 'Date not confirmed',
@@ -288,7 +306,7 @@ export function evaluateNoticeCompleteness(notice) {
   const warnings = [];
   if (missingPageItems.length > 0) {
     warnings.push(
-      `Missing notice pages flagged: ${missingPageItems.map((m) => m.label).join('; ')}. Request a complete certified copy from the issuing office.`,
+      `Missing notice pages flagged: ${missingPageItems.map((m) => m.label).join('; ')}. Ask the issuing office how to inspect or request the complete notice.`,
     );
   }
   if (!notice?.rawSurveyRef) {
@@ -415,7 +433,7 @@ export function buildNoticeChronology(notice, customEvents = []) {
   for (const ev of customEvents || []) {
     entries.push({
       id: String(ev.id || `chron-custom-${entries.length + 1}`),
-      date: String(ev.date || '').trim(),
+      date: normalizeISODate(ev.date),
       category: redactSensitiveText(String(ev.category || 'Preparation Milestone').trim()).text,
       summary: redactSensitiveText(String(ev.summary || '').trim()).text,
       note: redactSensitiveText(String(ev.note || '').trim()).text,
@@ -423,6 +441,32 @@ export function buildNoticeChronology(notice, customEvents = []) {
   }
 
   return entries.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+}
+
+// Rebuild exportable fields from structured values. Names and parcel numbers can
+// appear in any free-text field, even when they evade pattern-based redaction.
+const exportDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
+const milestoneTypes = ['Record Request', 'Objection Filed', 'Office Verification', 'Site Observation'];
+
+function exportHistory(notice, events) {
+  const maps = notice.mapVersions.map((map, index) => ({
+    id: `map-${index + 1}`,
+    sourceLabel: `Map sheet ${index + 1}`,
+    versionDate: exportDate(map.versionDate),
+  }));
+  const hearings = notice.hearingHistory.map(({ date, status, verifiedWithOffice }) => ({
+    date: exportDate(date), status, verifiedWithOffice,
+  }));
+  const milestones = events.map(({ category, date }) => ({
+    category: milestoneTypes.includes(category) ? category : 'Preparation milestone',
+    date: exportDate(date),
+    summary: 'Details kept in private workspace',
+  }));
+  return {
+    maps,
+    hearings,
+    chronology: buildNoticeChronology({ mapVersions: maps, hearingHistory: hearings }, milestones),
+  };
 }
 
 /**
@@ -436,50 +480,54 @@ export function buildNeutralSummaryPacket({
   activeNoticeId = null,
   checkedIdsByNotice = {},
   chronologyEventsByNotice = {},
-  exposeFullRefs = false,
 } = {}) {
   const selectedNotices = activeNoticeId
     ? notices.filter((n) => n.id === activeNoticeId)
     : notices;
-  const targetNotices = selectedNotices.length > 0 ? selectedNotices : notices;
 
-  const summarizedNotices = targetNotices.map((rawNotice) => {
+  const summarizedNotices = selectedNotices.map((rawNotice, index) => {
     const evalResult = evaluateNoticeRecord(rawNotice);
     const { notice, stateWorkflow, mapConflicts, hearing, completeness, jointParcel } = evalResult;
     const checklist = buildPreparedChecklist(notice, checkedIdsByNotice[notice.id] || {});
-    const chronology = buildNoticeChronology(notice, chronologyEventsByNotice[notice.id] || []);
+    const { maps, hearings, chronology } = exportHistory(notice, chronologyEventsByNotice[notice.id] || []);
 
     return {
-      id: notice.id,
-      title: notice.title,
+      id: `notice-${index + 1}`,
+      recordOrigin: notice.recordOrigin,
+      title: `${stateWorkflow.name} survey notice`,
       stateId: stateWorkflow.id,
       stateName: stateWorkflow.name,
       issuingDepartment: stateWorkflow.issuingDepartment,
-      noticeIssuer: notice.noticeIssuer,
-      villageOrWard: notice.villageOrWard,
-      parcelReference: exposeFullRefs ? notice.rawParcelRef || notice.maskedParcelRef : notice.maskedParcelRef,
-      surveyReference: exposeFullRefs ? notice.rawSurveyRef || notice.maskedSurveyRef : notice.maskedSurveyRef,
-      identifiersMasked: !exposeFullRefs,
+      noticeIssuer: 'See original notice',
+      villageOrWard: 'Withheld',
+      parcelReference: notice.maskedParcelRef,
+      surveyReference: notice.maskedSurveyRef,
+      identifiersMasked: true,
       parcelType: notice.parcelType,
       terminology: stateWorkflow.terminology,
       officialPortals: stateWorkflow.portals.map((p) => ({
         label: p.label,
         url: p.url,
-        lastChecked: p.lastChecked,
+        issuingAuthority: p.issuingAuthority,
+        jurisdiction: p.jurisdiction,
+        publicationDate: p.publicationDate,
+        effectiveDate: p.effectiveDate,
+        lastVerifiedDate: p.lastVerifiedDate,
+        sourceStatus: p.sourceStatus,
       })),
       hearing: {
-        effectiveDate: hearing.effectiveDate,
+        effectiveDate: exportDate(hearing.effectiveDate) || 'Date not confirmed',
         statusLabel: hearing.statusLabel,
         isRescheduled: hearing.isRescheduled,
         verifiedWithOffice: hearing.verifiedWithOffice,
-        history: hearing.history,
+        history: hearings,
       },
       missingPages: completeness.missingPageItems.map((m) => m.label),
-      mapVersions: notice.mapVersions,
+      mapVersions: maps,
       mapConflictDetected: mapConflicts.hasConflict,
-      mapConflictReasons: mapConflicts.conflictReasons,
-      relatedParties: notice.relatedParties.map((p) => ({
-        label: p.label,
+      mapConflictReasons: mapConflicts.conflictReasons.map((reason) => reason.split(' (')[0]),
+      relatedParties: notice.relatedParties.map((p, partyIndex) => ({
+        label: `Party ${partyIndex + 1}`,
         role: ROLE_LABEL_MAP[p.role] || p.role,
         noticeServed: p.noticeServed,
       })),
@@ -491,14 +539,14 @@ export function buildNeutralSummaryPacket({
         checked: item.checked,
       })),
       chronology,
-      notes: notice.notes,
+      notes: '',
     };
   });
 
   const packet = {
-    schemaVersion: '1.0.0',
-    generatedReferenceDate: CATALOG_REFERENCE_DATE,
-    identifiersMaskedByDefault: !exposeFullRefs,
+    schemaVersion: '2.0.0',
+    catalogReviewedDate: CATALOG_REFERENCE_DATE,
+    identifiersMasked: true,
     nonDeterminationStatement: NON_DETERMINATION_NOTICE,
     hearingVerificationWarning: HEARING_VERIFICATION_WARNING,
     recordDistinctions: RECORD_CATEGORIES.map((c) => ({
@@ -511,8 +559,8 @@ export function buildNeutralSummaryPacket({
 
   const lines = [
     'LAND SURVEY BOUNDARY NOTICE & OBJECTION PREPARATION SUMMARY (NEUTRAL PACKET)',
-    `Reference Date: ${CATALOG_REFERENCE_DATE}`,
-    `Identifier Protection: ${exposeFullRefs ? 'User opted to reveal local parcel/survey refs (PII still redacted)' : 'Masked by default (full parcel & personal identifiers withheld)'}`,
+    `Official portal links reviewed: ${CATALOG_REFERENCE_DATE}`,
+    'Identifier Protection: Full parcel and survey references are always masked in this export.',
     '',
     `[NON-DETERMINATION] ${NON_DETERMINATION_NOTICE}`,
     `[VERIFY HEARING DATES] ${HEARING_VERIFICATION_WARNING}`,
@@ -521,6 +569,7 @@ export function buildNeutralSummaryPacket({
 
   summarizedNotices.forEach((n, index) => {
     lines.push(`--- Notice ${index + 1}: ${n.title} ---`);
+    lines.push(`Record origin: ${n.recordOrigin === 'synthetic_fixture' ? 'Synthetic sample, not a real notice' : 'User-entered; not verified by this workspace'}`);
     lines.push(`State/UT Workflow: ${n.stateName} (${n.issuingDepartment})`);
     lines.push(`Notice Issuer: ${n.noticeIssuer}`);
     lines.push(`Village / Ward: ${n.villageOrWard}`);
@@ -557,7 +606,7 @@ export function buildNeutralSummaryPacket({
 
     lines.push('Official State Portals & Provenance:');
     n.officialPortals.forEach((p) => {
-      lines.push(`  - ${p.label}: ${p.url} (Checked ${p.lastChecked})`);
+      lines.push(`  - ${p.label}: ${p.url} | Issuer: ${p.issuingAuthority} | Jurisdiction: ${p.jurisdiction} | Link reviewed: ${p.lastVerifiedDate} | Publication/effective dates: ${p.publicationDate || 'not stated'} / ${p.effectiveDate || 'not stated'} | Status: official portal link reviewed`);
     });
 
     if (n.notes) {
