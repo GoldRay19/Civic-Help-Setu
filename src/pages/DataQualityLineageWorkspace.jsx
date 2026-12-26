@@ -19,6 +19,7 @@ import {
   Trash2,
   WifiOff,
 } from 'lucide-react';
+import ReleaseCalendar from '../features/releaseCalendar/ReleaseCalendar';
 import StandardPageHeader from '../components/common/StandardPageHeader';
 import UntranslatedBadge from '../components/common/UntranslatedBadge';
 import { LanguageContext } from '../context/LanguageContext';
@@ -678,6 +679,7 @@ function DataQualityLineageWorkspaceInner({
         </div>
       )}
       <UntranslatedBadge />
+      <ReleaseCalendar offline={isOffline} t={t} />
 
       <div className="chs-dqp-toolbar chs-dqp-no-print">
         <div className="chs-dqp-toolbar-group">
