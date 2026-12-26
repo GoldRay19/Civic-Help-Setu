@@ -1,0 +1,1 @@
+export default [{path:"university-examination-form-correction-guide",title:"University examination form correction guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/university-examination-form-correction-guide/Workspace.jsx')}];
