@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import TransitNotices from '../features/transitNotices/TransitNotices';
+import { useMemo, useState } from 'react';
 
 function buildPlan(guide, values) {
   return [
@@ -85,7 +86,7 @@ export default function NSOC26GuideWorkflow({ guide }) {
     }
   }
 
-  return (
+  const panel = (
     <section className="ng-panel" aria-labelledby="ng-feature-workflow-title">
       <h2 id="ng-feature-workflow-title">{workflow.heading}</h2>
       <p className="ng-muted">{workflow.description}</p>
@@ -182,4 +183,8 @@ export default function NSOC26GuideWorkflow({ guide }) {
       </ol>
     </section>
   );
+  if (guide.id === 'urban-slum-rehabilitation-allotment-transit-rent-reference') {
+    return <><TransitNotices />{panel}</>;
+  }
+  return panel;
 }
