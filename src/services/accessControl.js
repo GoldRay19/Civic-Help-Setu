@@ -118,6 +118,8 @@ export const PERMISSIONS = {
   'communityHallDispute.audit': { roles: ['admin'], resource: 'chs_community_hall_dispute_v1', description: 'Read community hall dispute moderation audit trail' },
   'utilityMeterEvidence.review': { roles: ['admin'], resource: 'chs_utility_meter_evidence_v1', description: 'Approve, request correction, reject, or retire utility meter evidence sources and submissions' },
   'utilityMeterEvidence.audit': { roles: ['admin'], resource: 'chs_utility_meter_evidence_v1', description: 'Inspect utility meter evidence source moderation audit logs' },
+  'plannedShutdown.review': { roles: ['admin'], resource: 'chs_planned_shutdown_monitor_v1', description: 'Approve, request correction, reject, or retire planned shutdown notices and flag resolutions' },
+  'plannedShutdown.audit': { roles: ['admin'], resource: 'chs_planned_shutdown_monitor_v1', description: 'Inspect planned shutdown notice moderation audit logs' },
   'benefitReversal.submit': { roles: ['citizen', 'admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Submit source staleness, conflict, or correction flags for review' },
   'benefitReversal.review': { roles: ['admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Approve, request correction, reject, or retire benefit payment reversal sources and submissions' },
   'benefitReversal.audit': { roles: ['admin'], resource: 'chs_benefit_payment_reversal_v1', description: 'Inspect benefit payment reversal source moderation audit logs' },

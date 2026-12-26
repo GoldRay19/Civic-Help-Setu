@@ -131,6 +131,11 @@ const PATH_ALIASES = {
     '/meter-bill-correction',
     '/estimated-bill-evidence',
   ],
+  '/planned-shutdown-monitor': [
+    '/planned-shutdown-monitor',
+    '/utility-shutdown-accuracy',
+    '/shutdown-restoration-timeline',
+  ],
   '/office-token-monitor': [
     '/office-token-monitor',
     '/counter-disruption-monitor',
@@ -412,6 +417,7 @@ const EXPLORE_LINKS = [
   { to: '/product-safety-workspace', labelKey: 'nav.productSafety', fallback: 'Product Safety & Regulator Routing', icon: ShieldAlert },
   { to: '/waterbody-safety-directory', labelKey: 'nav.waterbodySafetyDirectory', fallback: 'Waterbody Safety & Access Notices', icon: Droplets },
   { to: '/utility-meter-evidence', labelKey: 'nav.utilityMeterEvidence', fallback: 'Meter & Estimated Bill Evidence', icon: ReceiptText },
+  { to: '/planned-shutdown-monitor', labelKey: 'nav.plannedShutdownMonitor', fallback: 'Planned Shutdown & Restoration Monitor', icon: MonitorCheck },
   { to: '/up-heatwave-relief', labelKey: 'nav.heatwaveRelief', fallback: 'UP Heatwave & Cooling Map', icon: Sun },
   { to: '/heatwave-action-dashboard', labelKey: 'nav.heatwaveActionDashboard', fallback: 'Heatwave Action Dashboard', icon: Sun },
   { to: '/school-transfer-certificate-follow-up', label: 'School Transfer Certificate Follow Up', icon: BookOpen },
@@ -1531,6 +1537,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/utility-meter-evidence',
                 label: t('nav.utilityMeterEvidence', 'Meter & Estimated Bill Evidence'),
                 icon: ReceiptText,
+              })}
+
+              {renderNavLink({
+                to: '/planned-shutdown-monitor',
+                activeTarget: '/planned-shutdown-monitor',
+                label: t('nav.plannedShutdownMonitor', 'Planned Shutdown & Restoration Monitor'),
+                icon: MonitorCheck,
               })}
 
               {renderNavLink({

@@ -594,6 +594,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated consumer product safety evidence checklists, private incident chronologies, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_planned_shutdown_monitor_v1': {
+    owner: 'Civic/PlannedShutdownMonitorWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports immediate clear/reset and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated planned utility shutdown checklist states, user-entered timeline observations, and redacted private notes (zero passwords, OTPs, bank/IFSC details, Aadhaar, PAN, phone, or email)'
+  },
   'chs_waterbody_safety_directory_v1': {
     owner: 'Civic/WaterbodySafetyDirectoryWorkspace',
     storageType: 'localStorage',
