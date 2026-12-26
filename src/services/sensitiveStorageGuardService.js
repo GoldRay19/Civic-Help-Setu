@@ -578,6 +578,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated consumer product safety evidence checklists, private incident chronologies, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_consumer_facilitation_v1': {
+    owner: 'Civic/ConsumerFacilitationDirectoryWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports immediate deletion, rollback, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated consumer facilitation journey progress, required/optional evidence checklist, and non-sensitive private timeline notes (zero passwords, OTPs, full IDs, bank credentials, or official case claims)'
+  },
   'chs_waterbody_safety_directory_v1': {
     owner: 'Civic/WaterbodySafetyDirectoryWorkspace',
     storageType: 'localStorage',

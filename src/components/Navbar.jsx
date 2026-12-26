@@ -100,6 +100,11 @@ const PATH_ALIASES = {
     '/product-safety-routing',
     '/consumer-product-incident-prep',
   ],
+  '/consumer-facilitation-directory': [
+    '/consumer-facilitation-directory',
+    '/consumer-facilitation-centres',
+    '/district-consumer-facilitation',
+  ],
   '/cemetery-navigator': [
     '/cemetery-navigator',
     '/cemetery-land-records',
@@ -403,6 +408,7 @@ const EXPLORE_LINKS = [
   { to: '/mediation-directory', labelKey: 'nav.mediationDirectory', fallback: 'Mediation Directory & Suitability Triage', icon: Scale },
   { to: '/data-quality-lineage', labelKey: 'nav.dataQualityPortal', fallback: 'Public Data Quality & Lineage', icon: Database },
   { to: '/product-safety-workspace', labelKey: 'nav.productSafety', fallback: 'Product Safety & Regulator Routing', icon: ShieldAlert },
+  { to: '/consumer-facilitation-directory', labelKey: 'nav.consumerFacilitationDirectory', fallback: 'Consumer Facilitation Directory', icon: Scale },
   { to: '/waterbody-safety-directory', labelKey: 'nav.waterbodySafetyDirectory', fallback: 'Waterbody Safety & Access Notices', icon: Droplets },
   { to: '/utility-meter-evidence', labelKey: 'nav.utilityMeterEvidence', fallback: 'Meter & Estimated Bill Evidence', icon: ReceiptText },
   { to: '/up-heatwave-relief', labelKey: 'nav.heatwaveRelief', fallback: 'UP Heatwave & Cooling Map', icon: Sun },

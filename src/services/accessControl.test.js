@@ -66,6 +66,7 @@ import { createCanalGovernanceEngine } from './irrigationCanalService';
 import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
 import { createSourceGovernanceEngine as createProductSafetyGovernanceEngine } from './productSafetyService';
+import { createConsumerFacilitationGovernanceEngine } from './consumerFacilitationService';
 import { executeGenerationJob, migrateSyntheticStores, runSyntheticValidation, listProfiles } from './syntheticDatasetService';
 import { moderateCommunityHallSource, readCommunityHallAuditLog } from './communityHallDisputeService';
 import { createSourceGovernanceEngine as createUtilityMeterGovernanceEngine } from './utilityMeterEvidenceService';
@@ -205,6 +206,15 @@ const CALLS = {
     }),
   'productSafety.audit': () =>
     createProductSafetyGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'consumerFacilitation.review': () =>
+    createConsumerFacilitationGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-ejagriti-portal',
+      decision: 'verified',
+      reason: 'Verified official e-Jagriti portal reference',
+    }),
+  'consumerFacilitation.audit': () =>
+    createConsumerFacilitationGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'weighbridgeCalibration.review': () => createSourceGovernanceEngine().getReviewQueue(),
   'weighbridgeCalibration.audit': () => createSourceGovernanceEngine().getAuditLog(),
 

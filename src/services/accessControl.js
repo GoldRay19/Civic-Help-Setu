@@ -110,6 +110,8 @@ export const PERMISSIONS = {
   'dataQualityPortal.audit': { roles: ['admin'], resource: 'chs_data_quality_portal_v1', description: 'Inspect hash-chained public data quality moderation audit logs' },
   'productSafety.review': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Approve, mark needs_correction, reject, or retire consumer product safety sources and user incident submissions' },
   'productSafety.audit': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Inspect consumer product safety source moderation audit trails' },
+  'consumerFacilitation.review': { roles: ['admin'], resource: 'chs_consumer_facilitation_v1', description: 'Verify, mark needs_correction, reject, or retire consumer facilitation directory sources and review flags' },
+  'consumerFacilitation.audit': { roles: ['admin'], resource: 'chs_consumer_facilitation_v1', description: 'Inspect hash-chained consumer facilitation directory moderation audit logs' },
   'weighbridgeCalibration.review': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Approve, request correction, reject, ingest, or retire weighbridge calibration sources and submissions' },
   'weighbridgeCalibration.audit': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Read weighbridge calibration source moderation audit logs' },
   'busPassNavigator.review': { roles: ['admin'], resource: 'chs_bus_pass_navigator_v1', description: 'Approve, request correction, reject, ingest, or retire bus pass sources and submissions' },
