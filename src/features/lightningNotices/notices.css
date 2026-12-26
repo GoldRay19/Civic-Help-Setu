@@ -1,0 +1,77 @@
+.lightning-hub .container {
+  max-width: 52rem;
+  overflow-wrap: anywhere;
+}
+.lightning-hub .card {
+  display: block;
+  padding: 1rem;
+  margin: 1rem 0;
+  background: white;
+  color: #172942;
+}
+.lightning-hub .card a {
+  color: #164592;
+  text-decoration: underline;
+}
+.lightning-hub label {
+  display: block;
+  padding: 0.55rem 0;
+  min-width: 0;
+}
+.lightning-hub select,
+.lightning-hub input[type='date'] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  background: white;
+  color: #172942;
+  border: 1px solid #546578;
+  border-radius: 0.4rem;
+  padding: 0.6rem;
+}
+.lightning-hub :focus-visible {
+  outline: 3px solid #1769cb;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.notice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.6rem;
+}
+@media print {
+  .lightning-hub button,
+  .lightning-hub section:not(.school-check) {
+    display: none !important;
+  }
+}
+@media print {
+  body:has(.lightning-hub) :is(header, footer, nav),
+  body:has(.lightning-hub)
+    *:has(.lightning-hub)
+    > *:not(:has(.lightning-hub), .lightning-hub) {
+    display: none !important;
+  }
+  .lightning-hub select {
+    appearance: none;
+  }
+}
+.lightning-hub.section {
+  background: #f3f7fc;
+  color: #172942;
+}
+.lightning-hub.section :is(h1, h2, h3, p, label, li, strong) {
+  color: #172942;
+}
+.lightning-hub.section a {
+  color: #164592;
+  text-decoration: underline;
+}
+.lightning-hub.section button {
+  background: #164592;
+  color: white;
+  padding: 0.7rem 1rem;
+  border-radius: 0.45rem;
+}
