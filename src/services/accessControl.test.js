@@ -46,6 +46,7 @@ import { addNotice, updateNotice, changeNoticeStatus, resetNoticesToDefault } fr
 import { moderateBarrierReport } from './barrierReportService';
 import { recordServiceReview } from './dataFreshnessTrustService';
 import { createSourceGovernanceEngine } from './weighbridgeCalibrationService';
+import { createPackagedGoodsGovernanceEngine } from './packagedGoodsEvidenceService';
 import { createSourceGovernanceEngine as createBusPassGovernanceEngine } from './busPassNavigatorService';
 import { saveLinkCheck } from './linkHealthService';
 import {
@@ -207,6 +208,8 @@ const CALLS = {
     createProductSafetyGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'weighbridgeCalibration.review': () => createSourceGovernanceEngine().getReviewQueue(),
   'weighbridgeCalibration.audit': () => createSourceGovernanceEngine().getAuditLog(),
+  'packagedGoodsGuide.review': () => createPackagedGoodsGovernanceEngine({ enforceClientPermission: true }).getReviewQueue(getCurrentActor()),
+  'packagedGoodsGuide.audit': () => createPackagedGoodsGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
 
   'busPassNavigator.review': () => createBusPassGovernanceEngine().getReviewQueue(),
   'busPassNavigator.audit': () => createBusPassGovernanceEngine().getAuditLog(),

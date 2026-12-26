@@ -610,6 +610,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated private weighment slip notes, verification-mark observations, sanitized attachment metadata, and reviewed summary drafts (zero raw binary files, Aadhaar, PAN, phone numbers, emails, IFSC, or passwords)'
   },
+  'chs_packaged_goods_evidence_v1': {
+    owner: 'Civic/PackagedGoodsEvidenceWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports immediate clear/reset and consent withdrawal purge',
+    consentRequired: true,
+    description: 'Consent-gated local packaged-goods label/receipt checklist progress, redacted product observations, and private evidence chronology (zero passwords, OTPs, Aadhaar, PAN, phone, email, or bank credentials)'
+  },
   'chs_utility_meter_evidence_v1': {
     owner: 'Civic/UtilityMeterEvidenceWorkspace',
     storageType: 'localStorage',

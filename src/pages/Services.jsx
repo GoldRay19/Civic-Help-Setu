@@ -974,6 +974,22 @@ const Services = () => {
               Weighbridge calibration &amp; measurement guide
             </Link>
             <Link
+              to="/packaged-goods-evidence-guide"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Packaged goods overcharge &amp; short-weight guide
+            </Link>
+            <Link
               to="/market-auction-transparency"
               style={{
                 padding: '0.55rem 1.25rem',
