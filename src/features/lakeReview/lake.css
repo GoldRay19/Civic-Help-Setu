@@ -1,0 +1,74 @@
+.lake-review {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lake-review :is(h3, p, label, li) {
+  display: block;
+  margin: 0.75rem 0;
+}
+.lake-review :is(input, select) {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  min-width: 0;
+  font: inherit;
+  min-height: 44px;
+}
+.lake-review .btn {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  white-space: normal;
+  margin: 0.4rem;
+  min-height: 44px;
+}
+.lake-review a {
+  color: inherit;
+  text-decoration: underline;
+}
+.lake-review :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.lake-review table,
+.lake-print table {
+  width: 100%;
+  table-layout: fixed;
+}
+.lake-review :is(th, td) {
+  text-align: left;
+  padding: 0.5rem;
+  vertical-align: top;
+}
+.lake-bar {
+  display: block;
+  background: currentColor;
+  height: 0.55rem;
+  margin: 0.5rem 0;
+}
+.lake-source {
+  font-size: 0.93rem;
+}
+.lake-print {
+  display: none;
+}
+@media print {
+  body.printing-lake > :not(.lake-print) {
+    display: none !important;
+  }
+  body.printing-lake > .lake-print {
+    display: block !important;
+    color: black;
+    background: white;
+    font: 10pt/1.35 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .lake-print .lake-source a::after {
+    content: ' (' attr(href) ')';
+  }
+  .lake-print tr {
+    break-inside: avoid;
+  }
+}
