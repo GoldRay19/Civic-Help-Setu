@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
 import { Link, useParams } from 'react-router-dom';
@@ -51,12 +51,14 @@ function GuideCard({ guide }) {
 }
 
 function GuideDetail({ guide }) {
+  const CustomWorkspace = guide.workspace;
   const [done, setDone] = useState({});
   const [jurisdiction, setJurisdiction] = useState('');
   const [authority, setAuthority] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [publicationDate, setPublicationDate] = useState('');
   const [checkedDate, setCheckedDate] = useState('');
+  const [checkedAge, setCheckedAge] = useState(Infinity);
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
   const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
@@ -67,7 +69,6 @@ function GuideDetail({ guide }) {
     try { const code = qrcode(0, 'M'); code.addData(sourceUrl); code.make(); return code.createDataURL(5, 4); }
     catch { return ''; }
   }, [sourceUrl, sourceValid]);
-  const checkedAge = checkedDate ? (Date.now() - new Date(checkedDate + 'T00:00:00').getTime()) / 86400000 : Infinity;
   const sourceStatus = !sourceUrl ? 'No source entered' : !sourceValid ? 'Enter a valid http(s) URL' : !checkedDate ? 'Not verified' : checkedAge > 30 ? 'Re-check: older than 30 days' : 'Date recorded — independently verify before relying on it';
 
   const preparationNote = useMemo(() => [
@@ -110,7 +111,7 @@ function GuideDetail({ guide }) {
       <strong>Jurisdiction and accuracy:</strong> {publicText(guide.jurisdictionNote)} Requirements, fees, deadlines, forms and competent offices can differ by State/UT and local authority. This guide is a preparation aid, not a live government service or legal determination.
     </section>
 
-    {guide.workflow && <NSOC26GuideWorkflow guide={guide} />}
+    {CustomWorkspace ? <CustomWorkspace /> : guide.workflow && <NSOC26GuideWorkflow guide={guide} />}
 
     {guide.checklist?.length > 0 && <section className="ng-panel">
       <div className="ng-panel-head"><div><h2>Preparation checklist</h2><p className="ng-muted">Tick items as you complete them. Progress remains in this page session only.</p></div><strong>{completed}/{guide.checklist.length} · {percent}%</strong></div>
@@ -123,22 +124,22 @@ function GuideDetail({ guide }) {
       </div>
     </section>}
 
-    <section className="ng-panel">
+    {!CustomWorkspace && <section className="ng-panel">
       <h2>Suggested service journey</h2>
       <ol className="ng-steps">{guide.steps.map((step, index) => <li key={publicText(step.title)}>
         <span className="ng-step-number">{index + 1}</span>
         <div><h3>{publicText(step.title)}</h3><p>{publicText(step.detail)}</p></div>
       </li>)}</ol>
-    </section>
+    </section>}
 
-    <section className="ng-panel">
+    {!CustomWorkspace && <section className="ng-panel">
       <h2>Common situations and next steps</h2>
       <div className="ng-scenarios">{guide.scenarios.map((scenario) => <article className="ng-scenario" key={publicText(scenario.title)}>
         <h3>{publicText(scenario.title)}</h3><p>{publicText(scenario.response)}</p>
       </article>)}</div>
-    </section>
+    </section>}
 
-    <section className="ng-panel">
+    {!CustomWorkspace && <section className="ng-panel">
       <h2>Verify the official source for your area</h2>
       <p className="ng-muted">Start with the responsible State/UT department, municipal or district authority, and the official service portal. The links below are discovery starting points, not confirmation that a particular local service is available.</p>
       <ul className="ng-sources">
@@ -152,14 +153,18 @@ function GuideDetail({ guide }) {
         <label>Responsible office / authority<input value={authority} onChange={(e) => setAuthority(e.target.value)} placeholder="Confirm from an official source" /></label>
         <label>Official source URL<input type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://..." /></label>
         <label>Source publication / update date<input type="date" value={publicationDate} onChange={(e) => setPublicationDate(e.target.value)} /></label>
-        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => setCheckedDate(e.target.value)} /></label>
+        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => {
+          const value = e.target.value;
+          setCheckedDate(value);
+          setCheckedAge(value ? (Date.now() - new Date(value + 'T00:00:00').getTime()) / 86400000 : Infinity);
+        }} /></label>
       </div>
       <p className="ng-status" aria-live="polite">{sourceStatus}</p>
       {sourceValid && <p><a href={sourceUrl} target="_blank" rel="noreferrer">Open entered source in a new tab</a></p>}
       {qrDataUrl && <div className="ng-qr-card"><div><strong>QR shortcut to the official source</strong><p className="ng-muted">Scan to open the URL entered above. Verify that it belongs to the responsible authority before relying on it.</p><a href={qrDataUrl} download="official-source-qr.png" className="ng-qr-download">Download QR code</a></div><img src={qrDataUrl} alt="QR code for the entered official source URL" loading="lazy" /></div>}
-    </section>
+    </section>}
 
-    <section className="ng-panel">
+    {!CustomWorkspace && <section className="ng-panel">
       <h2>Private preparation notes</h2>
       <label className="ng-notes">Notes (do not enter Aadhaar numbers, OTPs, passwords, bank details or other sensitive identifiers)<textarea value={notes} maxLength={1200} onChange={(e) => setNotes(e.target.value)} placeholder="Record questions to ask the office, missing documents, or follow-up dates." /></label>
       <div className="ng-actions">
@@ -168,7 +173,7 @@ function GuideDetail({ guide }) {
       </div>
       <p className="ng-muted" aria-live="polite">{message}</p>
       <p className="ng-privacy">Privacy: entries stay in this browser page session and are not sent to Civic Help Setu. Clear the fields before leaving a shared device. Do not upload or publish private records.</p>
-    </section>
+    </section>}
   </div>;
 }
 

@@ -1,0 +1,76 @@
+.dtc-workspace {
+  display: grid;
+  gap: 1rem;
+  color: var(--text-primary, #172033);
+}
+
+.dtc-header,
+.dtc-panel,
+.dtc-footer,
+.dtc-callout,
+.dtc-warning,
+.dtc-status {
+  border: 1px solid var(--border-main, #d7e1e8);
+  border-radius: 0.85rem;
+  background: var(--surface-card, #fff);
+  padding: clamp(0.9rem, 2.2vw, 1.35rem);
+}
+
+.dtc-header { background: var(--surface-elevated, #eff6fa); }
+.dtc-header h2 { margin: 0.2rem 0 0.6rem; font-size: clamp(1.2rem, 2.5vw, 1.6rem); }
+.dtc-header p { margin: 0.35rem 0; max-width: 75ch; }
+.dtc-eyebrow { color: var(--text-secondary, #536373); font-size: 0.85rem; font-weight: 700; }
+.dtc-callout { border-inline-start: 4px solid #a96b14; }
+.dtc-warning,.dtc-error { color: #7b241c; background: #fff5f3; border-color: #d79a91; padding: 0.8rem 1rem; border-radius: 0.55rem; }
+.dtc-status { margin: 0; color: var(--text-secondary, #536373); font-size: 0.9rem; }
+.dtc-sr-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.dtc-layout { display: grid; grid-template-columns: minmax(250px, 0.75fr) minmax(0, 2fr); gap: 1rem; align-items: start; }
+.dtc-main { min-width: 0; display: grid; gap: 1rem; }
+.dtc-panel { min-width: 0; }
+.dtc-panel h3 { margin: 0 0 0.7rem; font-size: 1.12rem; }
+.dtc-muted { color: var(--text-secondary, #536373); font-size: 0.9rem; }
+.dtc-records { position: sticky; top: 0.5rem; }
+.dtc-records > label,.dtc-fields label,.dtc-full-field { display: grid; gap: 0.35rem; font-weight: 650; font-size: 0.9rem; }
+.dtc-records > label { margin-top: 0.75rem; }
+.dtc-workspace input:not([type="checkbox"]),.dtc-workspace select,.dtc-workspace textarea { width: 100%; min-height: 2.7rem; padding: 0.55rem 0.65rem; color: inherit; font: inherit; border: 1px solid var(--border-main, #aebbc8); border-radius: 0.5rem; background: var(--surface-card, #fff); }
+.dtc-workspace textarea { min-height: 6rem; resize: vertical; }
+.dtc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.dtc-fields--timeline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.dtc-full-field { margin-top: 0.8rem; }
+.dtc-record-list { display: grid; gap: 0.5rem; list-style: none; margin: 0.75rem 0; padding: 0; }
+.dtc-record { display: grid; gap: 0.2rem; width: 100%; padding: 0.75rem; text-align: start; color: inherit; background: var(--surface-card, #fff); border: 1px solid var(--border-main, #d7e1e8); border-radius: 0.6rem; cursor: pointer; }
+.dtc-record--selected { border-color: var(--accent, #17658c); box-shadow: inset 3px 0 var(--accent, #17658c); }
+.dtc-record span,.dtc-record small { color: var(--text-secondary, #536373); }
+.dtc-record small { font-size: 0.75rem; }
+.dtc-empty { padding: 0.8rem; border: 1px dashed var(--border-main, #aebbc8); border-radius: 0.55rem; color: var(--text-secondary, #536373); }
+.dtc-actions,.dtc-panel-title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.85rem; }
+.dtc-button { min-height: 2.75rem; padding: 0.55rem 0.9rem; border: 1px solid var(--accent, #17658c); border-radius: 0.55rem; background: var(--accent, #17658c); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.dtc-button--quiet { color: var(--text-primary, #172033); background: transparent; }
+.dtc-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.dtc-provenance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin: 0; }
+.dtc-provenance > div { padding: 0.6rem; border: 1px solid var(--border-main, #e0e7ec); border-radius: 0.5rem; min-width: 0; }
+.dtc-provenance dt { color: var(--text-secondary, #536373); font-size: 0.78rem; font-weight: 700; }
+.dtc-provenance dd { margin: 0.2rem 0 0; overflow-wrap: anywhere; }
+.dtc-summary,.dtc-route-note { padding: 0.75rem; background: var(--surface-muted, #f3f7f9); border-radius: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dtc-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.dtc-checklist label,.dtc-review-confirm { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.65rem; border: 1px solid var(--border-main, #d7e1e8); border-radius: 0.5rem; }
+.dtc-checklist input,.dtc-review-confirm input { margin-top: 0.25rem; flex: none; width: 1.1rem; height: 1.1rem; }
+.dtc-timeline { display: grid; gap: 0.8rem; margin: 1rem 0 0; padding-inline-start: 1.4rem; }
+.dtc-timeline li { padding: 0.75rem; border-inline-start: 3px solid var(--accent, #17658c); background: var(--surface-muted, #f6f8f9); border-radius: 0.45rem; }
+.dtc-timeline li > strong,.dtc-timeline li > span { display: block; margin-bottom: 0.25rem; }
+.dtc-text-button { min-height: 2.4rem; margin-top: 0.4rem; border: 0; padding: 0.25rem; background: transparent; color: var(--link, #145f83); font: inherit; text-decoration: underline; cursor: pointer; }
+.dtc-export { margin-top: 1rem; padding: 0.9rem; border: 1px solid var(--border-main, #d7e1e8); border-radius: 0.65rem; }
+.dtc-export pre { max-height: 28rem; overflow: auto; padding: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-muted, #f3f7f9); border-radius: 0.45rem; font: 0.88rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.dtc-review-confirm { margin: 0.75rem 0; }
+.dtc-footer { line-height: 1.5; }
+.dtc-workspace :focus-visible { outline: 3px solid #c98215; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .dtc-layout { grid-template-columns: 1fr; }
+  .dtc-records { position: static; }
+}
+
+@media (max-width: 540px) {
+  .dtc-fields,.dtc-provenance,.dtc-checklist { grid-template-columns: 1fr; }
+  .dtc-panel-title-row { align-items: flex-start; flex-direction: column; }
+}
