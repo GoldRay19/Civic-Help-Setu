@@ -546,6 +546,7 @@ const EXPLORE_LINKS = [
   { to: '/tree-health', labelKey: 'nav.treeHealth', fallback: 'Tree Health Inventory', icon: Trees },
   { to: '/learn/climate-adaptation-town-planner', labelKey: 'nav.climateTownPlanner', fallback: 'Climate Adaptation Town Planner', icon: Trees },
   { to: '/streetlights', labelKey: 'nav.streetlights', fallback: 'Streetlight Outages', icon: Lightbulb },
+  { to: '/portal-outage-directory', label: 'Official Portal Outage & Alternate Channel Directory', icon: AlertTriangle },
   { to: '/relief-operations', labelKey: 'nav.reliefOperations', fallback: 'Disaster Relief Operations', icon: HeartHandshake },
   { to: '/ghg-inventory', labelKey: 'nav.ghgInventory', fallback: 'GHG Inventory', icon: Leaf },
   { to: '/assistant', labelKey: 'nav.assistant', fallback: 'AI Assistant', icon: Bot },

@@ -30,6 +30,7 @@ const ROUTE_METADATA = [
   { test: /^\/(?:utility-meter-evidence|meter-bill-correction|estimated-bill-evidence)\/?$/, title: 'Utility Meter Reading & Estimated Bill Correction Workspace | Civic Help Setu', description: 'Compare meter readings, estimated bills, inspection records, and official electricity or water grievance stages.' },
   { test: /^\/(?:benefit-payment-reversal|failed-credit-reconciliation|dbt-payment-reversal)\/?$/, title: 'Benefit Payment Reversal & Failed Credit Assistant | Civic Help Setu', description: 'Prepare a cross-scheme DBT payment reversal evidence checklist and find official grievance channels.' },
   { test: /^\/(?:public-childcare-explorer|childcare-facility-explorer|services\/public-childcare-explorer)\/?$/, title: 'Public Childcare Service Quality, Capacity & Inspection Explorer | Civic Help Setu', description: 'Compare publicly supported childcare facilities using verified capacity, age range, accessibility, official inspection links, moderated feedback, and complaint pathways.' },
+  { test: /^\/(?:portal-outage-directory|alternate-service-channels)\/?$/, title: 'Official Portal Outage Notice & Alternate Service Channel Directory | Civic Help Setu', description: 'Review source-attributed portal outage notices, jurisdiction boundaries, freshness flags, and authorized alternate service channels with a privacy-safe preparation checklist.' },
 ];
 
 const WORKSPACE_ROUTE_LABELS = Object.freeze({
