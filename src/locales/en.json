@@ -535,7 +535,13 @@
       "records": "1. Public Records & Search",
       "complaint": "2. Registrar Complaint Prep",
       "authorities": "3. Authorities & Governance",
-      "summary": "4. Summary, Review & Glossary"
+      "summary": "4. Summary, Review & Glossary",
+      "auditGuide": "5. Audit Filing & Member Guide"
+    },
+    "auditGuide": {
+      "disclaimerTitle": "Independent Civic-Information Guide (Not a Government Authority):",
+      "disclaimerBody": "Explains state-specific cooperative housing audit filing records, member access routes, official Registrar portal directions, and dispute escalation. We never fabricate live case status, deadlines, fees, approvals, or personal officer contacts, and never request passwords, OTPs, full identity numbers, or bank credentials.",
+      "journeyTitle": "Guided Citizen Audit & Member Access Journey"
     }
   },
   "irrigationCanal": {

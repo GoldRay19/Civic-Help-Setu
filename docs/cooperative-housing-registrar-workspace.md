@@ -74,3 +74,27 @@ Every official source captures `sourceName`, `authority`, `authorityLevel`, `jur
 4. Enter a 10-digit phone number or Aadhaar in complaint chronology -> verify real-time PII alert blocks saving locally.
 5. Open `4. Summary, Review & Glossary` -> verify `Copy Reviewed Summary` and `Print Summary` stay disabled until confirmation checkbox is checked -> edit summary text -> verify checkbox resets and buttons lock again.
 6. Sign in as `citizen` vs `admin` -> verify moderation queue is hidden/blocked (`403`) for citizens, visible for admins, blocks approving unresolved conflicts (`409`), and records hash-chained audit entries on valid moderation/appeal transitions.
+
+## 9. Audit Filing & Member Information Guide Extension (#6128)
+Rather than creating a duplicate service page, the existing `/cooperative-housing` workspace (`CooperativeHousingWorkspace`) was extended with **Tab 5: `5. Audit Filing & Member Guide`** (also reachable via `/cooperative-housing?tab=audit`).
+
+### Data Model & Sources
+- Defined in `src/data/cooperativeHousingData.js` (`AUDIT_JURISDICTION_TIERS`, `AUDIT_GUIDE_RECORDS`, `AUDIT_MEMBER_JOURNEY_STEPS`, `AUDIT_GLOSSARY_TERMS`).
+- Keeps **5 jurisdiction tiers strictly separated**: `national` (CRCS / MSCS Act), `state` (Maharashtra, Delhi, Karnataka, Uttar Pradesh), `district` (DDR / ARCS), `municipal` (structural audit / OC cell), and `agency` (certified panel auditor guidance).
+- Every record models `issuingAuthority`, `jurisdictionTier`, `jurisdiction`, `sourceUrl`, `publicationDate`, `effectiveDate`, `lastVerifiedAt`, `verificationStatus`, `availabilityStatus`, `version`, `supersedesId`, `supersededBy`, `hasConflict`, and `amendmentHistory`.
+- Uses only existing official `.gov.in` / `.nic.in` portal URLs already documented in this repository (`crcs.gov.in`, `indiacode.gov.in`, `rtionline.gov.in`, `pgportal.gov.in`, `sahakarayukta.maharashtra.gov.in`, `mahasahakar.maharashtra.gov.in`, `rcs.delhigovt.nic.in`, `sahakara.karnataka.gov.in`, `cooperative.up.gov.in`, `portal.mcgm.gov.in`).
+- **Non-fabrication guarantee:** Does not hardcode live filing statuses, unverified deadlines, exact fee tables, approvals, or personal officer phone/email contacts.
+
+### Provenance, Governance, Privacy & Journey
+- Domain logic in `src/services/cooperativeHousingService.js`:
+  - `redactSensitiveAuditText`: redacts Aadhaar, PAN, phone numbers, emails, IFSC, OTP/password/passcode/MPIN/CVV/biometric values, JWTs, and 11–18 digit numbers from logs, notes, and printable exports.
+  - `validateAuditGuideRecord` & `evaluateAuditGuideStatus`: flags `superseded`, `conflicting`, `incomplete`, `unavailable`, and `stale` records.
+  - `detectDuplicateAuditGuideRecords`: deterministic jurisdiction + authority + rule + effective date + version duplicate detection.
+  - `filterAuditGuideByJurisdiction`: keeps all 5 rule tiers separate and labelled.
+  - `evaluateAuditMemberJourney` & `buildAuditGuidePrintableSummary`: tracks plain-language step progress (`role="progressbar"`), required vs optional evidence, official next step, draft recovery (`chs_cooperative_housing_v1` additive `auditGuide` field), and printable summary separating `user_entered` notes from `official_source` records.
+  - `createAuditGuideRegistry`: supports RBAC-gated reviewer notes, status flagging, record superseding with amendment preservation, duplicate rejection, and hash-chained change history.
+
+### Verification Commands
+```bash
+npx vitest run src/services/cooperativeHousingService.test.js src/services/cooperativeHousingStorage.test.js src/pages/CooperativeHousingWorkspace.test.jsx tests/cooperative-housing-regression.test.jsx
+```

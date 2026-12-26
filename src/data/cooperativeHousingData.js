@@ -722,3 +722,535 @@ export const OFFICIAL_HANDOFF_NOTICE = Object.freeze({
 
 export const NO_GUARANTEE_DISCLAIMER =
   'Guidance, notice-day checks, and jurisdiction mappings are transparent preparation aids grounded in cited public texts. They do not guarantee complaint admission, Registrar orders, or cooperative court outcomes.';
+
+/* -------------------------------------------------------------------------- */
+/* Cooperative Housing Society Audit Filing & Member Information Guide (#6128)*/
+/* -------------------------------------------------------------------------- */
+
+export const AUDIT_JURISDICTION_TIERS = Object.freeze([
+  { id: 'national', label: 'National (Central / CRCS)', order: 1 },
+  { id: 'state', label: 'State Cooperative Act & RCS', order: 2 },
+  { id: 'district', label: 'District Deputy / Assistant Registrar (DDR / ARCS)', order: 3 },
+  { id: 'municipal', label: 'Municipal Structural & Occupancy Cell', order: 4 },
+  { id: 'agency', label: 'Society & Certified Panel Auditor Agency', order: 5 },
+]);
+
+export const AUDIT_AVAILABILITY_STATUS = Object.freeze({
+  AVAILABLE: 'available',
+  UNAVAILABLE: 'unavailable',
+});
+
+export const AUDIT_VERIFICATION_STATUS = Object.freeze({
+  VERIFIED: 'verified',
+  AWAITING_VERIFICATION: 'awaiting_verification',
+  CONFLICTING: 'conflicting',
+  SUPERSEDED: 'superseded',
+  INCOMPLETE: 'incomplete',
+  STALE: 'stale',
+});
+
+/**
+ * Source-grounded audit filing, member access, registrar contact route, and escalation records.
+ * Strictly avoids fabricating live statuses, exact fees, unpublished deadlines, or personal phone numbers.
+ */
+export const AUDIT_GUIDE_RECORDS = Object.freeze([
+  {
+    id: 'aud-nat-mscs-2023',
+    ruleCode: 'MSCS-AUDIT-MEMBER-2023',
+    version: '2.0',
+    title: 'Multi-State Cooperative Audit Filing & Member Access Rules (MSCS Amendment 2023)',
+    issuingAuthority: 'Central Registrar of Cooperative Societies (CRCS), Ministry of Cooperation',
+    jurisdictionTier: 'national',
+    jurisdiction: 'All India (Multi-State)',
+    stateKey: 'multi_state',
+    sourceUrl: 'https://crcs.gov.in/',
+    secondarySourceUrl: 'https://indiacode.gov.in/',
+    publicationDate: '2023-08-03',
+    effectiveDate: '2023-08-03',
+    lastVerifiedAt: '2026-11-20',
+    reviewIntervalDays: 180,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: 'aud-nat-mscs-2002-v1',
+    supersededBy: null,
+    summary:
+      'For cooperative housing societies operating across multiple states, annual audited accounts and audit reports are filed under the Multi-State Cooperative Societies Act, 2002 (as amended 2023). Confirm exact panel auditor empanelment and current filing forms directly on the official CRCS portal.',
+    memberAccessRoute:
+      'Request inspection of bye-laws, audited accounts, and AGM minutes from the society office in writing first. For central public authority records held by CRCS, members may use RTI Online (rtionline.gov.in).',
+    registrarContactRoute:
+      'Use only the official directory published at crcs.gov.in or submit central grievances at pgportal.gov.in. Civic Help Setu does not store live personal officer phone numbers.',
+    disputeEscalationPath:
+      '1) Written request to society board -> 2) Co-operative Ombudsman / CRCS grievance desk -> 3) Second appeal / statutory remedies where applicable.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2002-08-19',
+        changeType: 'original',
+        summary: 'Multi-State Cooperative Societies Act, 2002 enacted original audit and member inspection baseline.',
+        sourceUrl: 'https://indiacode.gov.in/',
+      },
+      {
+        version: '2.0',
+        date: '2023-08-03',
+        changeType: 'amended',
+        summary: 'Amendment Act, 2023 introduced updated governance, auditor panel, and Co-operative Ombudsman provisions.',
+        sourceUrl: 'https://crcs.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-nat-mscs-2002-v1',
+    ruleCode: 'MSCS-AUDIT-MEMBER-2002',
+    version: '1.0',
+    title: 'Multi-State Cooperative Societies Act, 2002 — Pre-2023 Audit Clause (Superseded)',
+    issuingAuthority: 'Central Registrar of Cooperative Societies (CRCS)',
+    jurisdictionTier: 'national',
+    jurisdiction: 'All India (Multi-State)',
+    stateKey: 'multi_state',
+    sourceUrl: 'https://indiacode.gov.in/',
+    publicationDate: '2002-08-19',
+    effectiveDate: '2002-08-19',
+    lastVerifiedAt: '2026-11-20',
+    reviewIntervalDays: 180,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.SUPERSEDED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: 'aud-nat-mscs-2023',
+    summary:
+      'Historical baseline retained strictly for amendment comparison. Pre-2023 provisions should not be relied upon without checking the 2023 Amendment Act.',
+    memberAccessRoute: 'Historical reference only; refer to active v2.0 record (aud-nat-mscs-2023).',
+    registrarContactRoute: 'Check active CRCS portal at crcs.gov.in.',
+    disputeEscalationPath: 'Replaced by the 2023 Amendment escalation route.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2002-08-19',
+        changeType: 'superseded',
+        summary: 'Superseded by MSCS Amendment Act, 2023 (aud-nat-mscs-2023).',
+        sourceUrl: 'https://indiacode.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-state-mh-mcs-sec81-82',
+    ruleCode: 'MH-MCS-AUDIT-81-82',
+    version: '2.1',
+    title: 'Maharashtra CHS Statutory Audit, Form O Rectification & Sec. 32 Member Access',
+    issuingAuthority: 'Commissioner for Cooperation & Registrar of Cooperative Societies, Maharashtra',
+    jurisdictionTier: 'state',
+    jurisdiction: 'Maharashtra',
+    stateKey: 'maharashtra',
+    sourceUrl: 'https://sahakarayukta.maharashtra.gov.in/',
+    secondarySourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+    publicationDate: '2014-07-02',
+    effectiveDate: '2014-07-02',
+    lastVerifiedAt: '2026-11-28',
+    reviewIntervalDays: 90,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Covers Maharashtra Co-operative Societies Act, 1960 audit placement, audit defect rectification (Form O), and member rights to inspect registers, minutes, and audited accounts (Sec. 32). Verify current copy fees and exact filing due dates in your registered bye-laws and latest MahaSahakar circular.',
+    memberAccessRoute:
+      'Submit a dated written inspection/copy request to the society Secretary under Sec. 32 and registered bye-laws. Retain the acknowledgement receipt before escalating.',
+    registrarContactRoute:
+      'Find jurisdictional DDR/ARCS office listings on sahakarayukta.maharashtra.gov.in and mahasahakar.maharashtra.gov.in (verify current desk hours before visiting).',
+    disputeEscalationPath:
+      '1) Written request to society Secretary -> 2) Complaint to jurisdictional ARCS / DDR under MCS Act -> 3) Statutory appeal / Cooperative Court where applicable.',
+    amendmentHistory: [
+      {
+        version: '2.0',
+        date: '2013-02-14',
+        changeType: 'amended',
+        summary: '97th Constitutional Amendment alignment updated audit placement and rectification reporting duties.',
+        sourceUrl: 'https://sahakarayukta.maharashtra.gov.in/',
+      },
+      {
+        version: '2.1',
+        date: '2014-07-02',
+        changeType: 'updated',
+        summary: 'Model Bye-Laws reference linked for society-level notice and copy request guidance.',
+        sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-state-mh-copyfee-conflict',
+    ruleCode: 'MH-BYELAW-COPYFEE-CONFLICT',
+    version: '1.2',
+    title: 'Maharashtra Copy Fee & Notice Period Reference (2009 vs. 2014 Model Bye-Laws)',
+    issuingAuthority: 'Commissioner for Cooperation, Maharashtra',
+    jurisdictionTier: 'state',
+    jurisdiction: 'Maharashtra',
+    stateKey: 'maharashtra',
+    sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+    publicationDate: '2014-07-02',
+    effectiveDate: '2014-07-02',
+    lastVerifiedAt: '2026-11-10',
+    reviewIntervalDays: 90,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.CONFLICTING,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    hasConflict: true,
+    conflictNote:
+      'Conflict flagged for review: some societies still enforce older 2009 registered bye-laws rather than the 2014 Model Bye-Laws. Confirm which bye-law edition is registered for your society before citing fee rates.',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Highlights divergence between older adopted bye-laws and newer Model Bye-Laws regarding copy charges and meeting notice wording.',
+    memberAccessRoute: 'Ask the society to cite the exact registered bye-law edition and Registrar adoption date.',
+    registrarContactRoute: 'Confirm registered bye-law copy via your jurisdictional DDR / ARCS desk.',
+    disputeEscalationPath: 'Attach both the society fee demand and registered bye-law extract when requesting Registrar clarification.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2009-01-01',
+        changeType: 'original',
+        summary: 'Legacy Model Bye-Laws edition still cited by some unamended societies.',
+        sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+      },
+      {
+        version: '1.2',
+        date: '2014-07-02',
+        changeType: 'conflict_flagged',
+        summary: 'Updated Model Bye-Laws introduced; society-level adoption status varies and must be checked per society.',
+        sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-state-dl-dcs-2003',
+    ruleCode: 'DL-DCS-CGHS-AUDIT',
+    version: '1.0',
+    title: 'Delhi CGHS Annual Audit, Member Inspection & RCS Escalation Guide',
+    issuingAuthority: 'Registrar of Cooperative Societies (RCS), Govt. of NCT of Delhi',
+    jurisdictionTier: 'state',
+    jurisdiction: 'Delhi',
+    stateKey: 'delhi',
+    sourceUrl: 'https://rcs.delhigovt.nic.in/',
+    publicationDate: '2007-10-19',
+    effectiveDate: '2007-10-19',
+    lastVerifiedAt: '2026-12-01',
+    reviewIntervalDays: 90,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Outlines Cooperative Group Housing Society (CGHS) statutory audit review, member access to books and minutes, and dispute reference provisions under the Delhi Co-operative Societies Act, 2003 and Rules, 2007. Confirm current audit filing circulars on the official RCS Delhi portal.',
+    memberAccessRoute:
+      'Submit a dated written request to the Managing Committee; if denied or unanswered, request inspection guidance from the zonal Assistant Registrar (CGHS cell).',
+    registrarContactRoute:
+      'Check published zonal office notices and contact routes directly at rcs.delhigovt.nic.in (no hardcoded personal contacts).',
+    disputeEscalationPath:
+      '1) Written request to CGHS committee -> 2) Zonal ARCS / RCS complaint -> 3) Statutory arbitration / Delhi Cooperative Tribunal where applicable.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2007-10-19',
+        changeType: 'original',
+        summary: 'Delhi Co-operative Societies Rules, 2007 notified under DCS Act, 2003.',
+        sourceUrl: 'https://rcs.delhigovt.nic.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-state-ka-kcs-1959',
+    ruleCode: 'KA-KCS-AUDIT-GUIDE',
+    version: '1.0',
+    title: 'Karnataka Cooperative Housing Society Audit & Member Inspection Route',
+    issuingAuthority: 'Registrar of Cooperative Societies, Government of Karnataka',
+    jurisdictionTier: 'state',
+    jurisdiction: 'Karnataka',
+    stateKey: 'karnataka',
+    sourceUrl: 'https://sahakara.karnataka.gov.in/',
+    publicationDate: '2013-02-11',
+    effectiveDate: '2013-02-11',
+    lastVerifiedAt: '2026-10-15',
+    reviewIntervalDays: 90,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Summarizes annual audit reporting, AGM presentation, and member right to inspect books/minutes under the Karnataka Co-operative Societies Act, 1959 and Rules, 1960. Always verify active filing circulars and fees on sahakara.karnataka.gov.in.',
+    memberAccessRoute:
+      'File a dated written request with the society office and retain delivery proof before approaching the jurisdictional Assistant/Joint Registrar.',
+    registrarContactRoute:
+      'Consult the official state portal at sahakara.karnataka.gov.in for circle-level office addresses and current public contact hours.',
+    disputeEscalationPath:
+      '1) Written society request -> 2) Jurisdictional Assistant/Joint Registrar -> 3) Statutory dispute reference under state rules.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2013-02-11',
+        changeType: 'original',
+        summary: 'Current published reference baseline on sahakara.karnataka.gov.in.',
+        sourceUrl: 'https://sahakara.karnataka.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-state-up-stale-circular',
+    ruleCode: 'UP-COOP-AUDIT-CIRCULAR',
+    version: '1.0',
+    title: 'Uttar Pradesh Cooperative Housing Audit & Inspection Schedule Circular (Stale)',
+    issuingAuthority: 'Registrar, Cooperative Societies, Uttar Pradesh',
+    jurisdictionTier: 'state',
+    jurisdiction: 'Uttar Pradesh',
+    stateKey: 'uttar_pradesh',
+    sourceUrl: 'https://cooperative.up.gov.in/',
+    publicationDate: '2024-06-12',
+    effectiveDate: '2024-06-12',
+    lastVerifiedAt: '2026-04-15',
+    reviewIntervalDays: 30,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.STALE,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Flags high-volatility audit and inspection schedule circular in Uttar Pradesh whose last verification date has expired. Re-verify on cooperative.up.gov.in before relying on current schedule details.',
+    memberAccessRoute: 'Send a written request to the society Secretary and check current district ARCS guidance.',
+    registrarContactRoute: 'Check official notices at cooperative.up.gov.in.',
+    disputeEscalationPath: '1) Written society request -> 2) District ARCS desk -> 3) State Registrar appeal route.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2024-06-12',
+        changeType: 'original',
+        summary: 'Initial circular reference captured; awaiting fresh verification.',
+        sourceUrl: 'https://cooperative.up.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-district-ddr-mahasahakar',
+    ruleCode: 'DIST-DDR-AUDIT-INSPECTION',
+    version: '1.0',
+    title: 'District Deputy / Assistant Registrar (DDR / ARCS) Audit Complaint Intake Guide',
+    issuingAuthority: 'District Deputy Registrar (Competent Authority) Offices',
+    jurisdictionTier: 'district',
+    jurisdiction: 'Maharashtra',
+    stateKey: 'maharashtra',
+    sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+    publicationDate: '2025-05-14',
+    effectiveDate: '2025-05-14',
+    lastVerifiedAt: '2026-12-05',
+    reviewIntervalDays: 30,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Explains how district/ward Registrar offices accept evidence-backed complaints when a housing society fails to place audit reports before members or delays inspection.',
+    memberAccessRoute:
+      'Verify district/ward mapping first — filing at the wrong district office delays processing. Keep acknowledgement receipts with inward numbers.',
+    registrarContactRoute:
+      'Use MahaSahakar / state portal inward desk listings only; live counter hours and email addresses change periodically.',
+    disputeEscalationPath:
+      '1) DDR / ARCS complaint with dated proof -> 2) Registrar inquiry/rectification direction -> 3) Appellate authority.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2025-05-14',
+        changeType: 'original',
+        summary: 'District intake checklist reference logged from official portal guidance.',
+        sourceUrl: 'https://mahasahakar.maharashtra.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-municipal-structural-oc',
+    ruleCode: 'MUNI-STRUCTURAL-AUDIT-OC',
+    version: '1.0',
+    title: 'Municipal Structural Audit & Occupation Certificate Cross-Check Advisory',
+    issuingAuthority: 'Municipal Building Proposal / Structural Audit Cell (e.g., BMC)',
+    jurisdictionTier: 'municipal',
+    jurisdiction: 'Maharashtra',
+    stateKey: 'maharashtra',
+    sourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2025-09-01',
+    effectiveDate: '2025-09-01',
+    lastVerifiedAt: '2026-12-08',
+    reviewIntervalDays: 30,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Separate from financial/statutory cooperative audits: municipal building cells require periodic structural stability audits for older buildings. Do not confuse municipal structural audits with Registrar financial audits.',
+    memberAccessRoute:
+      'Request the society building structural audit summary and OC status copy from the Managing Committee or municipal building cell.',
+    registrarContactRoute:
+      'Handled by municipal building departments (e.g., portal.mcgm.gov.in), NOT the Cooperative Registrar alone.',
+    disputeEscalationPath:
+      'Escalate building safety/OC questions to the municipal ward building department; keep financial audit issues with the Cooperative Registrar.',
+    amendmentHistory: [
+      {
+        version: '1.0',
+        date: '2025-09-01',
+        changeType: 'original',
+        summary: 'Added municipal boundary note separating structural stability audits from cooperative financial audits.',
+        sourceUrl: 'https://portal.mcgm.gov.in/',
+      },
+    ],
+  },
+  {
+    id: 'aud-agency-panel-auditor-incomplete',
+    ruleCode: 'AGENCY-PANEL-AUDITOR-FORM-O',
+    version: '0.9',
+    title: 'Certified Panel Auditor Form O Rectification Checklist (Incomplete / Unavailable Portal Link)',
+    issuingAuthority: 'Certified Cooperative Society Auditor Panel (Agency Guidance)',
+    jurisdictionTier: 'agency',
+    jurisdiction: 'All India',
+    stateKey: 'all',
+    sourceUrl: '',
+    publicationDate: '',
+    effectiveDate: '',
+    lastVerifiedAt: '',
+    reviewIntervalDays: 90,
+    verificationStatus: AUDIT_VERIFICATION_STATUS.INCOMPLETE,
+    availabilityStatus: AUDIT_AVAILABILITY_STATUS.UNAVAILABLE,
+    bindingNature: BINDING_NATURE.UNVERIFIED_SUBMISSION,
+    hasConflict: false,
+    conflictNote: '',
+    supersedesId: null,
+    supersededBy: null,
+    summary:
+      'Agency-level draft explaining how certified panel auditors tag audit defects for rectification (commonly called Form O). Source URL, publication date, and verification date are currently unavailable and awaiting reviewer verification.',
+    memberAccessRoute: 'Confirm whether your society committee submitted the rectification report to both the AGM and Registrar.',
+    registrarContactRoute: 'Official panel auditor directory link is currently unavailable here — verify directly with your State Registrar portal.',
+    disputeEscalationPath: 'Pending verified citation; treat strictly as general preparation guidance, not a binding rule.',
+    amendmentHistory: [
+      {
+        version: '0.9',
+        date: '2026-12-01',
+        changeType: 'draft_pending_review',
+        summary: 'Queued awaiting official HTTPS circular URL and publication/effective dates.',
+        sourceUrl: '',
+      },
+    ],
+  },
+]);
+
+export const AUDIT_MEMBER_JOURNEY_STEPS = Object.freeze([
+  {
+    id: 'step_identify_jurisdiction',
+    stepNumber: 1,
+    title: 'Confirm Which Law & Registrar Covers Your Society',
+    plainSummary:
+      'Check your society registration certificate to see whether it operates in one state (State Registrar under a State Act) or multiple states (Central Registrar / CRCS).',
+    officialNote: 'Jurisdiction determines which audit rules, forms, and escalation desks apply.',
+    requiredEvidence: ['Society Registration Certificate copy (masked IDs only)'],
+    optionalEvidence: ['Registered bye-laws cover page showing adoption date'],
+    glossaryKeys: ['Audit Classification', 'Jurisdiction Boundary'],
+  },
+  {
+    id: 'step_check_latest_audit',
+    stepNumber: 2,
+    title: 'Review Latest Statutory Audit & AGM Placement',
+    plainSummary:
+      'Check whether the yearly audit report was completed by a certified auditor and presented at the Annual General Meeting (AGM), and note whether any defects were flagged.',
+    officialNote: 'A missing paper in your hand is a record gap — not automatic proof that no audit occurred.',
+    requiredEvidence: ['Financial year reference and AGM notice date (if received)'],
+    optionalEvidence: ['Audit summary / classification extract', 'Form O rectification note (if applicable)'],
+    glossaryKeys: ['Statutory Audit', 'Form O (Rectification Report)'],
+  },
+  {
+    id: 'step_written_member_request',
+    stepNumber: 3,
+    title: 'Send a Dated Written Request to the Society Secretary',
+    plainSummary:
+      'Ask in writing for inspection or copies of the audit report, rectification report, and AGM minutes. Keep proof of delivery (signed receipt or registered/speed post slip).',
+    officialNote: 'Always redact Aadhaar, PAN, phone numbers, email addresses, and bank credentials before keeping digital copies.',
+    requiredEvidence: ['Dated written request copy', 'Delivery / acknowledgement proof'],
+    optionalEvidence: ['Society reply letter or fee demand notice (with personal bank digits masked)'],
+    glossaryKeys: ['Member Inspection Route'],
+  },
+  {
+    id: 'step_verify_official_source',
+    stepNumber: 4,
+    title: 'Match Your Issue Against Fresh Official Sources',
+    plainSummary:
+      'Before escalating, check whether the rule you are citing is verified and current — watch out for stale, conflicting, superseded, or unavailable source flags.',
+    officialNote: 'Civic Help Setu never replaces the official State Registrar or CRCS notification text.',
+    requiredEvidence: ['Verified source URL & last-checked date recorded in your checklist'],
+    optionalEvidence: ['Copy of conflicting circular or older bye-law clause if relevant'],
+    glossaryKeys: ['Superseded / Stale Source'],
+  },
+  {
+    id: 'step_escalate_registrar',
+    stepNumber: 5,
+    title: 'Prepare Packet & Hand Off to the Official Registrar Desk',
+    plainSummary:
+      'Combine your masked chronology, dated delivery proof, and cited sources into a printable packet, then submit directly at the official government portal or inward desk.',
+    officialNote: 'Civic Help Setu cannot file complaints on your behalf, issue rulings, or guarantee outcomes.',
+    requiredEvidence: ['Reviewed printable summary (user-entered notes clearly separated from official sources)'],
+    optionalEvidence: ['Sanitized local evidence index (SHA-256 metadata only)'],
+    glossaryKeys: ['Dispute Escalation'],
+  },
+]);
+
+export const AUDIT_GLOSSARY_TERMS = Object.freeze([
+  {
+    term: 'Statutory Audit',
+    plainMeaning:
+      'An annual independent check of a cooperative housing society’s accounts, funds, and records by a certified auditor.',
+    context: 'Separate from municipal building/structural safety audits.',
+  },
+  {
+    term: 'Audit Classification (e.g., Grade A / B / C / D)',
+    plainMeaning:
+      'A summary grading assigned by the auditor reflecting bookkeeping and compliance quality. Grading definitions vary by state law.',
+    context: 'Always check your state Cooperative Act rules for exact grading criteria.',
+  },
+  {
+    term: 'Form O (Rectification Report)',
+    plainMeaning:
+      'The formal written reply where the society Managing Committee explains how it fixed (or plans to fix) objections raised in the statutory audit.',
+    context: 'Term commonly used in Maharashtra; other states use equivalent rectification filing names.',
+  },
+  {
+    term: 'Concurrent / Test Audit',
+    plainMeaning:
+      'Extra or ongoing audits ordered under state rules (such as for larger societies or after serious member complaints).',
+    context: 'Check your state Act/Registrar notice to confirm whether it applies to your society.',
+  },
+  {
+    term: 'User-Entered Note vs. Officially Confirmed Source',
+    plainMeaning:
+      'Notes you type into your private chronology are personal tracking records only. They are never verified official case status.',
+    context: 'Civic Help Setu keeps both visually and structurally separate in exports and print views.',
+  },
+  {
+    term: 'Superseded / Unavailable / Stale Record',
+    plainMeaning:
+      'Superseded means replaced by a newer amendment; Unavailable means the source link or document could not be confirmed; Stale means overdue for re-checking.',
+    context: 'Verify directly on the official government portal before citing.',
+  },
+]);

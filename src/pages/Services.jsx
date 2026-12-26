@@ -843,7 +843,7 @@ const Services = () => {
                 alignItems: 'center',
               }}
             >
-              Cooperative Housing &amp; Registrar Prep
+              Cooperative Housing, Audit Guide &amp; Registrar Prep
             </Link>
             <Link
               to="/irrigation-canal"
