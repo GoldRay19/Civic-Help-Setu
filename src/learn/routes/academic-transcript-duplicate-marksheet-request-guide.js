@@ -1,0 +1,1 @@
+export default [{path:"academic-transcript-duplicate-marksheet-request-guide",title:"Academic transcript and duplicate marksheet request guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/academic-transcript-duplicate-marksheet-request-guide/Workspace.jsx')}];
