@@ -1,0 +1,1 @@
+export default [{path:'cyber-fraud-first-response-evidence',title:'Cyber fraud first-response and evidence preservation guide',summary:'Safety-first checklist and preparation workspace.',load:()=>import('../../features/cyber-fraud-first-response-evidence/Workspace.jsx')}];
