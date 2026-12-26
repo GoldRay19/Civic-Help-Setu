@@ -34,6 +34,8 @@ it('filters, focuses the plan, restores a private draft and invalidates review o
   const host = await mount(fetcher);
   const [area, topic] = host.querySelectorAll('select');
   expect(area.labels[0].textContent).toContain('Place of work');
+  expect(host.textContent).toContain('No state-specific domestic-worker wage notice is indexed here');
+  expect(host.textContent).toContain('This is general information, not legal advice.');
   for (const [node, value] of [
     [area, 'DL'],
     [topic, 'Wages'],
@@ -43,14 +45,20 @@ it('filters, focuses the plan, restores a private draft and invalidates review o
       node.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
-  expect(host.querySelector('[role=status]').textContent).toContain('2 results');
+  expect(host.querySelector('[role=status]').textContent).toContain('3 results');
   expect(host.querySelector('article a').hostname).toBe('labour.delhi.gov.in');
+  const wageArticle = host.querySelector('#dl-minimum-wage-order').closest('article');
+  expect(wageArticle.textContent).toContain('2025-04-15');
+  expect(wageArticle.textContent).toContain('2025-04-01');
+  expect(wageArticle.textContent).toContain('Effective until: not stated in the indexed source.');
+  expect(wageArticle.textContent).toContain('unconfirmed');
+  expect(wageArticle.textContent).not.toMatch(/₹\s*\d/);
   act(() => host.querySelector('article button').click());
   expect(document.activeElement.textContent).toContain('Private plan');
   const input = host.querySelector('input[type=file]');
   const data = {
     version: 1,
-    source: 'dl-wages',
+    source: 'dl-minimum-wage-order',
     date: '2026-01-02',
     note: 'private note',
     evidence: [],
@@ -65,7 +73,10 @@ it('filters, focuses the plan, restores a private draft and invalidates review o
       },
     ],
   });
-  await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
+  await act(async () => {
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
   expect(host.querySelector('textarea').value).toBe('private note');
   const save = host.querySelector('.dw-plan button');
   expect(save.matches(':disabled')).toBe(true);

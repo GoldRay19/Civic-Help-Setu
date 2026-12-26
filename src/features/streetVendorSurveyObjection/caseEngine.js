@@ -38,7 +38,7 @@ function parseIsoDate(value) {
   const raw = String(value ?? '').trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
   const parsed = new Date(`${raw}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== raw ? null : parsed;
 }
 
 function daysBetween(startDateStr, endDateStr) {
@@ -138,37 +138,33 @@ export function analyzeCaseRecords(caseData = {}, referenceDate = WORKSPACE_META
   const renewalElapsedDays = caseData.renewalSubmittedDate
     ? daysBetween(caseData.renewalSubmittedDate, referenceDate)
     : null;
-  const expectedWindow = Number.parseInt(String(caseData.renewalExpectedDays ?? '30'), 10);
-  const validWindow = Number.isFinite(expectedWindow) && expectedWindow > 0 ? expectedWindow : 30;
   const expiryDelta = caseData.certificateExpiryDate
     ? daysBetween(referenceDate, caseData.certificateExpiryDate)
     : null;
 
   const isExpired = expiryDelta !== null && expiryDelta < 0;
-  const isRenewalPendingPastWindow =
-    renewalElapsedDays !== null &&
-    renewalElapsedDays > validWindow &&
-    ['submitted_pending', 'delayed'].includes(caseData.renewalStatus);
+  // Only flag an explicit user-recorded delay or a user-entered certificate
+  // expiry date. Elapsed time alone is not compared with an invented default
+  // processing window; local timelines must come from the applicable notice.
   const isRenewalFlagged =
-    caseData.renewalStatus === 'delayed' || isRenewalPendingPastWindow || (isExpired && caseData.renewalStatus !== 'renewed');
+    caseData.renewalStatus === 'delayed' || (isExpired && caseData.renewalStatus !== 'renewed');
 
   if (isRenewalFlagged) {
     const parts = [];
     if (isExpired) {
       parts.push(`recorded expiry date passed ${Math.abs(expiryDelta)} day(s) ago (${caseData.certificateExpiryDate})`);
     }
-    if (renewalElapsedDays !== null && renewalElapsedDays >= 0) {
-      parts.push(`${renewalElapsedDays} day(s) elapsed since renewal submission (reference window: ${validWindow} days)`);
-    }
     if (caseData.renewalStatus === 'delayed' && parts.length === 0) {
-      parts.push('renewal status marked as delayed');
+      parts.push('renewal status explicitly marked as delayed in this case record');
+    } else if (caseData.renewalStatus === 'delayed') {
+      parts.push('renewal status explicitly marked as delayed in this case record');
     }
 
     flags.push({
       id: 'renewal_delay',
       severity: 'attention',
-      title: 'Renewal Delay / Expiry Follow-Up Needed',
-      detail: `Timeline check noted: ${parts.join('; ')}. Confirm the actual local renewal deadline, fees, and pending status with the municipal vending cell.`,
+      title: 'Recorded Renewal Delay / Expiry Follow-Up',
+      detail: `Record check noted: ${parts.join('; ')}. This is not a deadline calculation. Confirm the applicable local timeline, fees, and status with the issuing authority using its current notice.`,
       suggestedAction: 'Record your renewal acknowledgement receipt and log follow-up reminders in the Hearings & Updates tracker.',
     });
     recommendedGroups.add('incorrect_particulars');
@@ -362,7 +358,7 @@ export function buildMaskedSummaryText(
     `Notice Issuer: ${rec.noticeIssuerLabel}`,
     `Original Issuing Authority: ${rec.originalIssuingAuthority || 'Not specified'}`,
     `Current Active Committee: ${rec.currentCommitteeName || 'Not specified'}${rec.committeeChanged ? ` [Jurisdiction Change Ref: ${rec.committeeChangeOrderRef || 'pending'}]` : ''}`,
-    `Renewal Status: ${rec.renewalStatus} | Submitted: ${rec.renewalSubmittedDate || 'N/A'} | Reference Window: ${rec.renewalExpectedDays || '30'} days`,
+    `Renewal Status (as recorded): ${rec.renewalStatus} | Submitted: ${rec.renewalSubmittedDate || 'N/A'}`,
     `Objection Status: ${rec.objectionStatus}`,
     ...(rec.relocationNoticeDate || rec.relocationNoticeRef
       ? [`Relocation Notice: ${rec.relocationNoticeRef || 'No ref'} dated ${rec.relocationNoticeDate || 'No date'}`]
@@ -397,7 +393,13 @@ export function buildMaskedSummaryText(
         )),
     '',
     '5. STATUTORY PROCESS GUIDANCE (CENTRAL FRAMEWORK — SEPARATE FROM LOCAL NOTICES)',
-    ...STATUTORY_GUIDANCE.map((item) => `- ${item.section}: ${item.summary}`),
+    ...STATUTORY_GUIDANCE.map((item) => {
+      const source = VERIFIED_OFFICIAL_SOURCES.find((entry) => entry.id === item.sourceId);
+      const citation = source
+        ? ` [Source: ${source.title} — ${source.url}; last verified ${source.lastVerifiedDate}]`
+        : ' [Source unavailable; verify before relying on this guidance]';
+      return `- ${item.section}: ${item.summary}${citation}`;
+    }),
     '',
     '6. LOCAL IMPLEMENTATION NOTICES (VERIFY INDEPENDENTLY WITH LOCAL AUTHORITY)',
     `User-entered local notice summary: ${rec.localNoticeSummary || 'None entered.'}`,
