@@ -40,6 +40,11 @@ describe('landSurveyBoundaryNotice privacy & masking (#5472)', () => {
     expect(maskedKhasra).not.toContain('142');
     expect(maskedKhasra).not.toContain('19A');
 
+    const maskedTS = maskParcelReference('T.S. No. 45/12B');
+    expect(maskedTS).toContain('T.S. No.');
+    expect(maskedTS).toContain('***');
+    expect(maskedTS).not.toContain('45');
+
     expect(maskParcelReference('')).toBe('PARCEL-UNSPECIFIED');
   });
 

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import FieldRegistry from '../features/fieldRegistry/FieldRegistry';
 
 const WORKSPACE = {
   "title": "Multilingual Government Form Glossary",
@@ -212,7 +213,7 @@ function FieldControl({ field, value, onChange, index }) {
 }
 
 function SourceLink({ url, index }) {
-  let host = url;
+  let host;
   try {
     host = new URL(url).hostname.replace(/^www\./, '');
   } catch {
@@ -480,6 +481,7 @@ export default function GovernmentFormGlossaryWorkspace() {
           the responsible public authority, and keep a private record of follow-up.
         </p>
       </header>
+      <FieldRegistry />
 
       <aside className="civic-notice" role="note">
         <strong>Privacy and accuracy reminder</strong>

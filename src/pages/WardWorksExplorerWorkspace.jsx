@@ -1,3 +1,4 @@
+import WardEstimates from '../features/wardEstimates/WardEstimates';
 import { useState, useMemo } from 'react';
 import {
   VALID_VERIFICATION_STATUSES,
@@ -82,6 +83,8 @@ export default function WardWorksExplorerWorkspace() {
           and milestones with community verification. Non-comparable spend scopes are never mixed.
         </p>
       </header>
+
+      <WardEstimates />
 
       <section
         aria-label="Ward works filters"

@@ -1,0 +1,510 @@
+/* Drainage Catchment Maintenance Plan & Ward-Level Desilting Accountability Explorer (#5450) */
+
+.dcd-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 32px);
+  color: var(--text-primary, #142233);
+  font-family: inherit;
+}
+
+.dcd-shell *,
+.dcd-shell *::before,
+.dcd-shell *::after {
+  box-sizing: border-box;
+}
+
+.dcd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dcd-hero {
+  background: linear-gradient(135deg, #e7f3f9 0%, #f4f9f7 100%);
+  border: 1px solid #bfd7e4;
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 28px);
+  margin-bottom: 18px;
+}
+
+.dcd-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #165678;
+}
+
+.dcd-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  line-height: 1.22;
+  color: #102a43;
+}
+
+.dcd-hero-lead {
+  margin: 0;
+  line-height: 1.58;
+  color: #264158;
+  max-width: 82ch;
+}
+
+.dcd-banners {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.dcd-banner {
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border-left: 4px solid #16658c;
+  background: #edf6fb;
+  color: #13364b;
+}
+
+.dcd-banner--warn {
+  border-left-color: #b45309;
+  background: #fff8eb;
+  color: #5c3108;
+}
+
+.dcd-banner--danger {
+  border-left-color: #b91c1c;
+  background: #fef2f2;
+  color: #6b1414;
+}
+
+.dcd-banner--sample {
+  border-left-color: #5b21b6;
+  background: #f5f3ff;
+  color: #361868;
+}
+
+.dcd-controls-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: end;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-main, #d2dce5);
+  background: var(--surface-card, #ffffff);
+  margin-bottom: 18px;
+}
+
+.dcd-field {
+  display: grid;
+  gap: 6px;
+}
+
+.dcd-field label,
+.dcd-field-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e3a52;
+}
+
+.dcd-field input,
+.dcd-field select,
+.dcd-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #9db2c4;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.94rem;
+  color: #142233;
+  background: #ffffff;
+}
+
+.dcd-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.dcd-shell :focus-visible {
+  outline: 3px solid #0b6399;
+  outline-offset: 2px;
+}
+
+.dcd-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #d5e0e9;
+  padding-bottom: 10px;
+}
+
+.dcd-tab {
+  appearance: none;
+  border: 1px solid #bfd0de;
+  background: #f4f8fb;
+  color: #1a3850;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dcd-tab:hover {
+  background: #e6f0f7;
+}
+
+.dcd-tab[aria-selected='true'] {
+  background: #145374;
+  border-color: #145374;
+  color: #ffffff;
+}
+
+.dcd-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.dcd-card {
+  border: 1px solid var(--border-main, #d2dce5);
+  border-radius: 14px;
+  padding: clamp(16px, 2.5vw, 22px);
+  background: var(--surface-card, #ffffff);
+}
+
+.dcd-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  color: #102a43;
+}
+
+.dcd-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  color: #163a54;
+}
+
+.dcd-card p {
+  margin: 0 0 10px;
+  line-height: 1.55;
+}
+
+.dcd-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.dcd-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.dcd-stage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dcd-stage-item {
+  border: 1px solid #d4e0ea;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f9fcfe;
+}
+
+.dcd-stage-item--active {
+  border-color: #145374;
+  background: #eef6fb;
+  box-shadow: 0 0 0 1px #145374 inset;
+}
+
+.dcd-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dcd-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.dcd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.dcd-badge--official {
+  background: #e0f2fe;
+  color: #074469;
+  border-color: #93c5fd;
+}
+
+.dcd-badge--observation {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+
+.dcd-badge--private {
+  background: #f3e8ff;
+  color: #581c87;
+  border-color: #d8b4fe;
+}
+
+.dcd-badge--verified {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.dcd-badge--stale {
+  background: #ffedd5;
+  color: #7c2d12;
+  border-color: #fdba74;
+}
+
+.dcd-badge--missing,
+.dcd-badge--conflicting {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #fca5a5;
+}
+
+.dcd-badge--unavailable {
+  background: #e2e8f0;
+  color: #334155;
+  border-color: #94a3b8;
+}
+
+.dcd-badge--sample {
+  background: #ede9fe;
+  color: #4c1d95;
+  border-color: #c4b5fd;
+}
+
+.dcd-record-list {
+  display: grid;
+  gap: 14px;
+}
+
+.dcd-record-card {
+  border-radius: 12px;
+  padding: 15px 16px;
+  border: 1px solid #cddae5;
+  background: #ffffff;
+}
+
+.dcd-record-card--official {
+  border-left: 5px solid #0284c7;
+}
+
+.dcd-record-card--observation {
+  border-left: 5px solid #d97706;
+  background: #fffdf6;
+}
+
+.dcd-record-card--private {
+  border-left: 5px solid #7e22ce;
+  background: #fcfaff;
+}
+
+.dcd-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 14px;
+  margin: 10px 0;
+  font-size: 0.87rem;
+}
+
+.dcd-meta-item dt {
+  font-weight: 700;
+  color: #3b556b;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.dcd-meta-item dd {
+  margin: 2px 0 0;
+  color: #142233;
+  word-break: break-word;
+}
+
+.dcd-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.dcd-btn {
+  appearance: none;
+  border: 1px solid #145374;
+  background: #145374;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dcd-btn:hover:not(:disabled) {
+  background: #0f3f59;
+}
+
+.dcd-btn--secondary {
+  background: #ffffff;
+  color: #145374;
+}
+
+.dcd-btn--secondary:hover:not(:disabled) {
+  background: #eef6fb;
+}
+
+.dcd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dcd-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.dcd-checklist-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid #d4e0ea;
+  border-radius: 9px;
+  background: #fbfdff;
+}
+
+.dcd-checklist-item input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #145374;
+  flex-shrink: 0;
+}
+
+.dcd-state-box {
+  border: 1px dashed #8fa7bc;
+  border-radius: 12px;
+  padding: 26px 20px;
+  text-align: center;
+  background: #f6f9fc;
+}
+
+.dcd-state-box--error {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.dcd-state-box--unavailable {
+  border-color: #64748b;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.dcd-progress {
+  width: 100%;
+  height: 10px;
+  background: #e1ebf2;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.dcd-progress-fill {
+  height: 100%;
+  background: #145374;
+  transition: width 0.2s ease;
+}
+
+.dcd-link {
+  color: #0b5a8a;
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.dcd-muted {
+  color: #4b6174;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 680px) {
+  .dcd-shell {
+    padding: 12px;
+  }
+
+  .dcd-tablist {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dcd-tab {
+    text-align: left;
+    border-radius: 10px;
+  }
+
+  .dcd-controls-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .dcd-tablist,
+  .dcd-controls-bar,
+  .dcd-no-print,
+  .dcd-btn-row {
+    display: none !important;
+  }
+
+  .dcd-shell {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .dcd-card,
+  .dcd-record-card,
+  .dcd-hero {
+    break-inside: avoid;
+    border-color: #999;
+    box-shadow: none;
+  }
+}

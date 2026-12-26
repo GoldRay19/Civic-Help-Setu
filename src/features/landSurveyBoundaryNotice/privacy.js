@@ -96,10 +96,10 @@ export function redactSensitiveText(input) {
 export function maskParcelReference(rawParcelRef) {
   const { text: cleaned } = redactSensitiveText(String(rawParcelRef ?? '').trim());
   if (!cleaned) return 'PARCEL-UNSPECIFIED';
-  if (/^\*+$/.test(cleaned) || cleaned.includes('***')) return cleaned;
+
 
   const prefixMatch = cleaned.match(
-    /^(Survey(?:\s+No\.?)?|Gat(?:\s+No\.?)?|Khasra(?:\s+No\.?)?|Gata(?:\s+No\.?)?|TS(?:\s+No\.?)?|Plot(?:\s+No\.?)?|RS(?:\s+No\.?)?)\s*/i,
+    /^(Survey(?:\s+No\.?)?|Gat(?:\s+No\.?)?|Khasra(?:\s+No\.?)?|Gata(?:\s+No\.?)?|T\.?S\.?(?:\s+No\.?)?|Plot(?:\s+No\.?)?|RS(?:\s+No\.?)?|Dag(?:\s+No\.?)?|Khata(?:\s+No\.?)?|Chak(?:\s+No\.?)?|Murabba(?:\s+No\.?)?)\s*/i,
   );
   const prefix = prefixMatch ? `${prefixMatch[1].trim()} ` : 'PARCEL-';
   const remainder = (prefixMatch ? cleaned.slice(prefixMatch[0].length) : cleaned).trim();
@@ -125,7 +125,7 @@ export function maskParcelReference(rawParcelRef) {
 export function maskSurveyReference(rawSurveyRef) {
   const { text: cleaned } = redactSensitiveText(String(rawSurveyRef ?? '').trim());
   if (!cleaned) return 'SURV-REF-UNSPECIFIED';
-  if (cleaned.includes('***')) return cleaned;
+
 
   const segments = cleaned.split(/([/-])/);
   if (segments.length >= 3) {
@@ -134,7 +134,7 @@ export function maskSurveyReference(rawSurveyRef) {
       .map((seg, idx) => {
         if (seg === '/' || seg === '-') return seg;
         if (idx === 0 && /^[A-Za-z]{2,8}$/.test(seg)) return seg;
-        if (idx === lastIdx && seg.length >= 2) return `***${seg.slice(-2)}`;
+        if (idx === lastIdx && seg.length > 2) return `***${seg.slice(-2)}`;
         return '***';
       })
       .join('');
