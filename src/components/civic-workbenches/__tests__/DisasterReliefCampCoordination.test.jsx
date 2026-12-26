@@ -1,0 +1,6 @@
+import React from 'react';import {describe,it,expect} from 'vitest';import {render,screen,fireEvent} from '@testing-library/react';import DisasterReliefCampCoordination from '../DisasterReliefCampCoordination.jsx';import guide from '../../../data/civic-workbenches/disaster-relief-camp-coordination.js';
+describe('DisasterReliefCampCoordination',()=>{
+ it('renders the camp coordination dashboard and unverified warning',()=>{render(<DisasterReliefCampCoordination guide={guide}/>);expect(screen.getByRole('heading',{name:guide.title})).toBeTruthy();expect(screen.getByText(/No official source attached/)).toBeTruthy();});
+ it('filters updates by essential service topic',()=>{render(<DisasterReliefCampCoordination guide={guide}/>);fireEvent.change(screen.getByPlaceholderText('Search camp or service'),{target:{value:'water'}});expect(screen.getByText(/updates · page/)).toBeTruthy();});
+ it('gates review controls to non-resident roles',()=>{render(<DisasterReliefCampCoordination guide={guide}/>);expect(screen.queryByText(/Review and lifecycle/)).toBeNull();fireEvent.change(screen.getByLabelText('View role'),{target:{value:'reviewer'}});expect(screen.getByText(/Review and lifecycle/)).toBeTruthy();});
+});

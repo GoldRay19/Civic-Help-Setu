@@ -1,13 +1,19 @@
 /**
  * @file catalog.js
- * @description Public-information reference catalog for the Fire NOC Renewal and Inspection
- * Record Transparency Explorer (#5475).
+ * @description Reference catalog for the Public Building Fire NOC Renewal and Inspection
+ * Record Transparency Explorer (#5495).
  *
- * Strictly uses lawfully public-style civic building categories and synthetic/reference
- * dockets without restricted floor plans, security-sensitive layouts, or personal data.
+ * Uses synthetic demonstration dockets only, without restricted floor plans,
+ * security-sensitive layouts, or personal data. No building-level record is verified here.
  */
 
 export const CATALOG_REFERENCE_DATE = '2026-04-15';
+
+export const SAMPLE_DATA_DISCLOSURE =
+  'Demonstration fixtures only: every building name, docket number, date, notice, and status in this catalog is synthetic. These are not real building records and must not be relied on or submitted as evidence.';
+
+export const JURISDICTION_SOURCE_DISCLOSURE =
+  'Jurisdiction terminology and renewal-cycle examples below have not been verified against dated, record-specific official publications in this catalog. Confirm current requirements with the competent authority before relying on them. Portal links are authority home pages, not citations for an individual building record.';
 
 export const EMERGENCY_CALLOUT = {
   title: 'Immediate Fire or Life-Safety Danger? Contact Emergency Services Immediately',
@@ -91,7 +97,7 @@ export const FIRE_JURISDICTIONS = [
     statutoryAct: 'Delhi Fire Service Act, 2007 & Delhi Fire Service Rules, 2010',
     portalName: 'Delhi Fire Service Online Portal',
     portalUrl: 'https://dfs.delhigovt.nic.in',
-    verified: true,
+    verified: false,
     terminology: {
       provisional_clearance: 'Provisional Fire Safety Recommendations (via MCD/NDMC OBPS)',
       final_noc: 'Fire Safety Certificate (FSC) — Rule 35',
@@ -120,7 +126,7 @@ export const FIRE_JURISDICTIONS = [
     statutoryAct: 'Maharashtra Fire Prevention & Life Safety Measures Act, 2006 (amended 2023)',
     portalName: 'Maharashtra Fire Services / BMC AutoDCR Portal',
     portalUrl: 'https://mahafireservice.gov.in',
-    verified: true,
+    verified: false,
     terminology: {
       provisional_clearance: 'Provisional Fire NOC (Building Proposal Stage)',
       final_noc: 'Final CFO Fire NOC (Occupation Stage)',
@@ -149,7 +155,7 @@ export const FIRE_JURISDICTIONS = [
     statutoryAct: 'Karnataka Fire Force Act, 1964 & Karnataka Sakala Services Act',
     portalName: 'KSFES Citizen Portal',
     portalUrl: 'https://ksfes.karnataka.gov.in',
-    verified: true,
+    verified: false,
     terminology: {
       provisional_clearance: 'No Objection Certificate (NOC) for Building Plan',
       final_noc: 'Fire Clearance Certificate (FCC) / Final NOC',
@@ -178,7 +184,7 @@ export const FIRE_JURISDICTIONS = [
     statutoryAct: 'Tamil Nadu Fire Service Act, 1985 & TNCDBR, 2019',
     portalName: 'TNFRS Online Services Portal',
     portalUrl: 'https://tnfrs.tn.gov.in',
-    verified: true,
+    verified: false,
     terminology: {
       provisional_clearance: 'MSB / Non-MSB Plan Fire Recommendation',
       final_noc: 'Fire & Rescue Services Compliance Certificate / Final NOC',
@@ -241,7 +247,7 @@ export const BUILDING_CATEGORIES = [
 ];
 
 /**
- * Sample lawfully public civic & public-access building records covering all required test scenarios:
+ * Synthetic civic/public-access building fixtures covering the required test scenarios:
  * 1. Expired clearance
  * 2. Pending renewal
  * 3. Amended notice (with superseded notice history)
@@ -251,7 +257,7 @@ export const BUILDING_CATEGORIES = [
  *
  * Notice: No personal owner contact details, no restricted floor plans, no security-sensitive layouts.
  */
-export const SAMPLE_BUILDING_RECORDS = [
+const SAMPLE_BUILDING_RECORD_FIXTURES = [
   {
     id: 'rec-expired-market',
     buildingName: 'Ward 14 Municipal Mercantile Complex',
@@ -267,6 +273,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2025-02-09',
     lastInspectionDate: '2024-02-02',
     renewalStatus: 'not_filed_or_overdue',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Maharashtra Fire Services Public Register Entry #11842',
@@ -307,6 +315,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     lastInspectionDate: '2023-03-16',
     renewalStatus: 'pending_inspection',
     pendingApplicationNumber: 'OBPS-DFS-2026-88412',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Delhi Fire Service FSC Renewal Status Docket',
@@ -346,6 +356,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-11-30',
     lastInspectionDate: '2026-03-24',
     renewalStatus: 'active_with_amended_notice',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'TNFRS Public Compliance Corrigendum #331-CORR',
@@ -398,6 +410,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-01-19',
     lastInspectionDate: '2025-01-12',
     renewalStatus: 'wing_discrepancy',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     mixedUseComponents: [
       {
         componentName: 'Podium & Ground–2nd Floors (Group F: Mercantile Retail)',
@@ -458,6 +472,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-06-13',
     lastInspectionDate: '2026-03-02',
     renewalStatus: 'conflicting_disclosures',
+    sourceConfirmed: false,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Municipal Trade & Building Licence Portal Snapshot',
@@ -505,12 +521,19 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '',
     lastInspectionDate: '',
     renewalStatus: 'records_unavailable',
+    sourceConfirmed: false,
+    userSubmittedUnverified: false,
     sourceReferences: [],
     notices: [],
     disclosureNotes:
       'Public fire NOC and inspection records for this jurisdiction are not published online. Missing records must not be interpreted as either valid clearance or confirmed non-compliance.',
   },
 ];
+
+export const SAMPLE_BUILDING_RECORDS = SAMPLE_BUILDING_RECORD_FIXTURES.map((record) => ({
+  ...record,
+  dataProvenance: 'synthetic_fixture',
+}));
 
 /**
  * Citizen observation checklist for reporting visibly unsafe public-area conditions
