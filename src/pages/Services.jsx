@@ -894,11 +894,7 @@ const Services = () => {
               Irrigation Canal Rotation &amp; Water Access Grievance
             </Link>
             <Link
-
               to="/inland-waterways"
-
-              to="/drainage-catchment-audit"
-
               style={{
                 padding: '0.55rem 1.25rem',
                 borderRadius: '99px',
@@ -911,11 +907,23 @@ const Services = () => {
                 alignItems: 'center',
               }}
             >
-
               Inland Waterway Terminals &amp; Cargo Notices
-
+            </Link>
+            <Link
+              to="/drainage-catchment-audit"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
               Drainage Catchment &amp; Desilting Audit
-
             </Link>
             <Link
               to="/public-childcare-explorer"
@@ -1044,6 +1052,22 @@ const Services = () => {
               }}
             >
               Agricultural market auction &amp; trader licence transparency
+            </Link>
+            <Link
+              to="/university-affiliation-monitor"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              University affiliation &amp; course intake monitor
             </Link>
             <Link
               to="/inland-port-customs-directory"
