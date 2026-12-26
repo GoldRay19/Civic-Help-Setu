@@ -386,6 +386,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated public bus missed-trip observations, checklists, private non-PII notes, review queue, and audit logs (no personal identifiers or credentials)'
   },
+  'chs_bus_depot_fitness_v1': {
+    owner: 'Services/BusDepotFitnessPortal',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports sanitized JSON export and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated citizen recurring bus defect report drafts strictly separated from official fleet-level disclosures (no credentials, PII, or security vulnerabilities)'
+  },
   'chs_public_works_tracker_v1': {
     owner: 'Civic/PublicWorksMilestoneTracker',
     storageType: 'localStorage',
