@@ -1,5 +1,5 @@
 /**
- * Pure domain logic for Issue #5483:
+ * Pure domain logic for Issue #5483 / #5503:
  * Public University Degree Certificate Dispatch and Duplicate Issuance Escalation Tracker.
  *
  * Guarantees:
@@ -20,6 +20,7 @@ import {
   PAYMENT_SAFETY_NOTICE,
   POLICY_CATALOG_VERSION,
   PRIVACY_NOTICE,
+  evaluatePolicyFreshness,
   getUniversityPolicyById,
 } from './universityPolicies.js';
 
@@ -163,6 +164,7 @@ export const PROOF_DEFINITIONS = Object.freeze([
     label: 'Police loss report / FIR, affidavit, or public notice (only if required by university policy)',
     category: 'Lost-Document Proof',
     requiredFor: ['lost_document'],
+    optionalFor: ['duplicate_issuance'],
     conditional: true,
     note: 'Check your university’s current published duplicate-degree notice before preparing affidavits or notices.',
   },
@@ -175,7 +177,7 @@ export const PROOF_DEFINITIONS = Object.freeze([
   },
   {
     id: 'mismatch_comparison_note',
-    label: 'Written side-by-side summary of name mismatch (printed vs expected spelling)',
+    label: 'Written side-by-side mismatch note (printed vs. verified name)',
     category: 'Name Correction Proof',
     requiredFor: ['name_correction'],
     note: 'Do not upload raw ID documents here; note only the spelling discrepancy for the official form.',
@@ -240,13 +242,14 @@ export function isValidIsoDate(value) {
 }
 
 const CREDENTIAL_PATTERNS = [
-  { id: 'password', label: 'Password or login credential', regex: /\b(password|passwd|pwd)\s*[:=]\s*\S+/i },
+  { id: 'password', label: 'Password or login credential', regex: /\b(password|passwd|pwd|passcode|mpin|secret\s*key)\s*[:=]\s*\S+/i },
   { id: 'otp', label: 'One-Time Password (OTP)', regex: /\botp\s*[:=-]?\s*\d{4,8}\b/i },
   { id: 'pin_cvv', label: 'PIN or CVV security code', regex: /\b(cvv|cvc|upi\s*pin|atm\s*pin)\s*[:=-]?\s*\d{3,6}\b/i },
   { id: 'aadhaar', label: '12-digit Aadhaar-like number', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/ },
   { id: 'pan', label: 'PAN-like identifier', regex: /\b[A-Z]{5}\d{4}[A-Z]\b/ },
   { id: 'bank_card', label: 'Card or long bank account number', regex: /\b(?:\d[\s-]?){13,19}\b/ },
   { id: 'jwt_token', label: 'Authentication token / JWT', regex: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}\b/ },
+  { id: 'bearer_token', label: 'Bearer / API token', regex: /\bBearer\s+[A-Za-z0-9._-]{12,}\b/i },
 ];
 
 /**
@@ -267,22 +270,27 @@ const UNOFFICIAL_PAYMENT_PATTERNS = [
   {
     id: 'personal_upi',
     label: 'Personal UPI handle or transfer request',
-    regex: /\b[a-zA-Z0-9._-]{2,}@(ybl|okaxis|okhdfcbank|okicici|oksbi|paytm|axl|ibl|apl)\b/i,
+    regex: /\b[a-zA-Z0-9._-]{2,}@(upi|ybl|okaxis|okhdfcbank|okicici|oksbi|paytm|axl|ibl|apl|icici|hdfcbank|sbi|kotak|axisbank|yesbank|barodampay|idfcbank|pnb|boi|federal|indus|bandhan|airtel|jio|freecharge|amazonpay|postbank|ikwik|ptyes|ptaxis|pthdfc|ptsbi|waaxis|wahdfcbank|waicici|wasbi|yapl|rapl)\b/i,
+  },
+  {
+    id: 'upi_deeplink',
+    label: 'Direct UPI payment deep-link',
+    regex: /\bupi:\/\/pay\b/i,
   },
   {
     id: 'chat_app_payment',
     label: 'Payment requested via WhatsApp/Telegram/social chat',
-    regex: /\b(whatsapp|telegram|dm|inbox)\b.{0,35}\b(pay|fee|transfer|qr|upi|send\s*money|gpay|phonepe)\b/i,
+    regex: /\b(whatsapp|telegram|dm|inbox)\b.{0,40}\b(pay|fee|transfer|qr|upi|send\s*money|gpay|phonepe|paytm)\b|\b(pay|fee|transfer|qr|upi|send\s*money|gpay|phonepe|paytm)\b.{0,40}\b(whatsapp|telegram|dm|inbox)\b/i,
   },
   {
     id: 'agent_middleman_fee',
     label: 'Agent, middleman, or cash-in-hand fast-track fee',
-    regex: /\b(agent|middleman|broker|tout|cash\s*to\s*clerk|bribe|under\s*the\s*table|unofficial\s*fee|personal\s*account)\b/i,
+    regex: /\b(agent|middleman|broker|tout|cash\s*to\s*(clerk|peon|staff|courier)|bribe|under\s*the\s*table|unofficial\s*fee|personal\s*account|speed\s*money|backdoor|tatkal\s*(agent|degree))\b/i,
   },
   {
     id: 'guaranteed_fast_track',
     label: 'Guaranteed fast-track/urgent degree payment claim',
-    regex: /\b(pay|transfer|send)\b.{0,35}\b(guarantee[d]?|sure\s*shot|same[-\s]?day|instant\s*degree|fast[-\s]?track)\b/i,
+    regex: /\b(pay|transfer|send|fee)\b.{0,40}\b(guarantee[d]?|sure\s*shot|same[-\s]?day|instant\s*degree|fast[-\s]?track)\b|\b(guarantee[d]?|sure\s*shot|same[-\s]?day|instant\s*degree|fast[-\s]?track)\b.{0,40}\b(pay|transfer|send|fee)\b/i,
   },
 ];
 
@@ -298,6 +306,24 @@ export function checkUnofficialPaymentInstruction(text) {
     }
   }
   return findings;
+}
+
+/**
+ * Masks any sensitive credential or unofficial payment fragments in plain text
+ * as defense-in-depth before rendering/exporting summaries.
+ */
+export function redactSensitiveOutput(text) {
+  if (!text || typeof text !== 'string') return '';
+  let out = text;
+  for (const rule of CREDENTIAL_PATTERNS) {
+    const flags = rule.regex.flags.includes('g') ? rule.regex.flags : `${rule.regex.flags}g`;
+    out = out.replace(new RegExp(rule.regex.source, flags), '[REDACTED_CREDENTIAL]');
+  }
+  for (const rule of UNOFFICIAL_PAYMENT_PATTERNS) {
+    const flags = rule.regex.flags.includes('g') ? rule.regex.flags : `${rule.regex.flags}g`;
+    out = out.replace(new RegExp(rule.regex.source, flags), '[BLOCKED_UNOFFICIAL_PAYMENT]');
+  }
+  return out;
 }
 
 function collectScannableText(record) {
@@ -321,37 +347,92 @@ function collectScannableText(record) {
   return fields.filter(Boolean).join(' \n ');
 }
 
+function isProofOptionalForPath(def, activePath, record) {
+  const hasExplicitRequired =
+    (def.requiredFor || []).includes(activePath) ||
+    (def.requiredWhenAffiliated &&
+      (Boolean(record.isAffiliatedCollege) ||
+        record.dispatchMode === 'college_forwarding' ||
+        record.dispatchStatus === 'forwarded_to_college')) ||
+    (def.id === 'convocation_notice_copy' && record.dispatchStatus === 'awaiting_convocation') ||
+    ((def.id === 'postal_tracking_return_proof' || def.id === 'address_verification_proof') &&
+      record.dispatchStatus === 'returned_to_sender');
+
+  if (hasExplicitRequired) return false;
+  return (def.optionalFor || []).includes(activePath);
+}
+
 /**
- * Determines which proof checklist items apply to the active scenario path
- * and whether the request involves an affiliated college.
+ * Determines which proof checklist items apply to the active scenario path,
+ * dispatch status, and whether the request involves an affiliated college.
  */
 export function getApplicableProofDefinitions(record) {
   const path = record.scenarioPath || 'standard_issuance';
+  const affiliatedActive =
+    Boolean(record.isAffiliatedCollege) ||
+    record.dispatchMode === 'college_forwarding' ||
+    record.dispatchStatus === 'forwarded_to_college';
+  const returnedDispatch = record.dispatchStatus === 'returned_to_sender';
+  const awaitingConvocation = record.dispatchStatus === 'awaiting_convocation';
+
   return PROOF_DEFINITIONS.filter((def) => {
-    if (def.requiredWhenAffiliated) return Boolean(record.isAffiliatedCollege);
-    return (def.requiredFor || []).includes(path) || (def.optionalFor || []).includes(path);
+    if (def.requiredWhenAffiliated) return affiliatedActive;
+    if ((def.requiredFor || []).includes(path) || (def.optionalFor || []).includes(path)) {
+      return true;
+    }
+    if (
+      returnedDispatch &&
+      (def.id === 'postal_tracking_return_proof' || def.id === 'address_verification_proof')
+    ) {
+      return true;
+    }
+    if (awaitingConvocation && def.id === 'convocation_notice_copy') {
+      return true;
+    }
+    return false;
   });
 }
 
 function buildOfficialEscalationChannels(policy) {
   const links = policy.officialLinks || {};
+  const details = policy.officialLinkDetails || {};
+  const isGeneric = policy.id === 'generic_public_university';
+
   const channels = [
     {
       step: 1,
-      office: `${policy.shortName} Examination Branch / Controller of Examinations`,
+      office: isGeneric
+        ? 'Your Named University — Examination Branch / Controller of Examinations'
+        : `${policy.shortName} Examination Branch / Controller of Examinations`,
       url: safeHttpUrl(links.examBranchUrl),
-      note: 'First formal follow-up with application reference, fee proof reference, and result details.',
+      linkScope: details.examBranchUrl?.linkScope || 'university_exam_branch',
+      verificationNote:
+        details.examBranchUrl?.verificationNote ||
+        'Confirm current convocation, duplicate, and correction notices directly on the university domain.',
+      note: 'First formal follow-up with application reference, official fee proof reference, and result details.',
     },
     {
       step: 2,
-      office: `${policy.shortName} Registrar Office`,
+      office: isGeneric
+        ? 'Your Named University — Registrar Office'
+        : `${policy.shortName} Registrar Office`,
       url: safeHttpUrl(links.registrarUrl),
+      linkScope: details.registrarUrl?.linkScope || 'university_portal_homepage',
+      verificationNote:
+        details.registrarUrl?.verificationNote ||
+        'Locate current Registrar contact and circular notices on the official university portal.',
       note: 'Escalate if Examination Branch requests go unanswered or policy clarification is needed.',
     },
     {
       step: 3,
-      office: `${policy.shortName} Official Grievance / Ombudsperson Channel`,
+      office: isGeneric
+        ? 'University Student Grievance Redressal Committee (SGRC) & Ombudsperson (UGC Portal Ref)'
+        : `${policy.shortName} SGRC / Ombudsperson & Official Grievance Channel`,
       url: safeHttpUrl(links.grievanceUrl),
+      linkScope: details.grievanceUrl?.linkScope || 'university_portal_homepage',
+      verificationNote:
+        details.grievanceUrl?.verificationNote ||
+        'Locate the university’s published SGRC / Ombudsperson (Lokpal) contact on the official domain.',
       note: 'Submit concise factual chronology with numbered evidence references.',
     },
   ];
@@ -361,17 +442,23 @@ function buildOfficialEscalationChannels(policy) {
       step: 4,
       office: ugc.label,
       url: safeHttpUrl(links.ugcESamadhaanUrl || ugc.url),
+      linkScope: ugc.linkScope,
+      verificationNote: 'Statutory UGC portal for recognized universities across India.',
       note: 'External statutory grievance portal if internal university channels remain unresolved.',
     });
   }
-  if (policy.type === 'central') {
+  if (policy.type === 'central' || isGeneric) {
     const cpgrams = NATIONAL_ESCALATION_LINKS.find((item) => item.url.includes('pgportal'));
     if (cpgrams) {
       channels.push({
         step: 5,
         office: cpgrams.label,
         url: safeHttpUrl(cpgrams.url),
-        note: cpgrams.scope,
+        linkScope: cpgrams.linkScope,
+        verificationNote: 'Applies to Central Universities and central institutions.',
+        note: isGeneric
+          ? 'Central universities only; for state public universities, check your State Higher Education / Chancellor grievance portal.'
+          : cpgrams.scope,
       });
     }
   }
@@ -379,7 +466,9 @@ function buildOfficialEscalationChannels(policy) {
 }
 
 export function createCommunicationEntry(raw = {}) {
-  const date = isValidIsoDate(raw.date) ? raw.date.trim() : '';
+  const rawDate = typeof raw.date === 'string' ? raw.date.trim() : '';
+  const date = isValidIsoDate(rawDate) ? rawDate : '';
+  const dateInvalid = Boolean(rawDate) && !date;
   const channel = COMMUNICATION_CHANNELS.some((c) => c.id === raw.channel)
     ? raw.channel
     : 'university_portal';
@@ -400,6 +489,7 @@ export function createCommunicationEntry(raw = {}) {
         ? sanitizePlainText(raw.id, { max: 40, multiline: false })
         : `comm_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     date,
+    dateInvalid,
     channel,
     office,
     reference,
@@ -445,7 +535,7 @@ export function evaluateApplicationRecord(record, policyInput) {
 
   for (const def of applicableProofs) {
     const isChecked = Boolean(record.proofsAvailable?.[def.id]);
-    const isOptional = (def.optionalFor || []).includes(activePath) && !(def.requiredFor || []).includes(activePath);
+    const isOptional = isProofOptionalForPath(def, activePath, record);
     if (!isChecked) {
       if (isOptional) {
         optionalPendingProofs.push(def);
@@ -454,6 +544,15 @@ export function evaluateApplicationRecord(record, policyInput) {
       }
     }
   }
+
+  const isReturnedMail =
+    activePath === 'returned_mail' || record.dispatchStatus === 'returned_to_sender';
+  const isConvocationDelay =
+    activePath === 'convocation_delay' || record.dispatchStatus === 'awaiting_convocation';
+  const isCollegeRoutingActive =
+    Boolean(record.isAffiliatedCollege) ||
+    record.dispatchMode === 'college_forwarding' ||
+    record.dispatchStatus === 'forwarded_to_college';
 
   // Flag missing reference metadata separately from checkboxes (never asking for credentials).
   const missingMetadata = [];
@@ -467,13 +566,10 @@ export function evaluateApplicationRecord(record, policyInput) {
   ) {
     missingMetadata.push('Official fee receipt / challan reference');
   }
-  if (record.isAffiliatedCollege && !String(record.affiliatedCollegeName || '').trim()) {
+  if (isCollegeRoutingActive && !String(record.affiliatedCollegeName || '').trim()) {
     missingMetadata.push('Affiliated college name');
   }
-  if (
-    activePath === 'returned_mail' &&
-    !String(record.trackingRef || '').trim()
-  ) {
+  if (isReturnedMail && !String(record.trackingRef || '').trim()) {
     missingMetadata.push('Postal tracking reference');
   }
   if (
@@ -483,19 +579,82 @@ export function evaluateApplicationRecord(record, policyInput) {
     missingMetadata.push('Name mismatch summary (printed vs expected spelling)');
   }
 
+  // Chronological & format sanity checks (never inferring/fabricating dates).
+  const timelineWarnings = [];
+  const rawExamYear = String(record.examYear || '').trim();
+  if (rawExamYear && !/\b(19[5-9]\d|20[0-3]\d)\b/.test(rawExamYear)) {
+    timelineWarnings.push('Examination year looks unusual; enter a 4-digit year such as 2024 or 2024-25.');
+  }
+  if (
+    record.resultPublicationDate &&
+    !isValidIsoDate(record.resultPublicationDate)
+  ) {
+    timelineWarnings.push('Result publication date must be a valid YYYY-MM-DD calendar date.');
+  }
+  if (record.applicationDate && !isValidIsoDate(record.applicationDate)) {
+    timelineWarnings.push('Application date must be a valid YYYY-MM-DD calendar date.');
+  }
+  if (record.lossDate && !isValidIsoDate(record.lossDate)) {
+    timelineWarnings.push('Loss date must be a valid YYYY-MM-DD calendar date.');
+  }
+  if (
+    isValidIsoDate(record.resultPublicationDate) &&
+    isValidIsoDate(record.applicationDate) &&
+    record.applicationDate < record.resultPublicationDate
+  ) {
+    timelineWarnings.push('Application date is earlier than the result publication date — verify both dates.');
+  }
+  if (
+    activePath === 'lost_document' &&
+    isValidIsoDate(record.resultPublicationDate) &&
+    isValidIsoDate(record.lossDate) &&
+    record.lossDate < record.resultPublicationDate
+  ) {
+    timelineWarnings.push('Reported loss date precedes the result publication date — confirm dates on your records.');
+  }
+  if (
+    activePath === 'name_correction' &&
+    String(record.printedNameNote || '').trim() &&
+    String(record.expectedNameNote || '').trim() &&
+    String(record.printedNameNote || '').trim().toLowerCase() ===
+      String(record.expectedNameNote || '').trim().toLowerCase()
+  ) {
+    timelineWarnings.push('Printed and expected name notes look identical — clarify the exact spelling/initial discrepancy.');
+  }
+
+  // Policy separation & dispatch-mode compatibility checks.
+  const policyWarnings = [];
+  const policyFreshness = evaluatePolicyFreshness(policy);
+  if (policyFreshness.status !== 'current') {
+    policyWarnings.push(policyFreshness.message);
+  }
+  const dispatchModeSupported =
+    !record.dispatchMode ||
+    record.dispatchMode === 'not_selected' ||
+    (policy.dispatchModes || []).includes(record.dispatchMode);
+  if (!dispatchModeSupported) {
+    const modeLabel = DISPATCH_MODES.find((d) => d.id === record.dispatchMode)?.label || record.dispatchMode;
+    policyWarnings.push(
+      `Dispatch mode "${modeLabel}" is not listed in the ${policy.shortName} policy summary (v${policy.policyVersion}). Confirm availability directly with ${policy.shortName}.`
+    );
+  }
+  if (
+    !record.isAffiliatedCollege &&
+    (record.dispatchMode === 'college_forwarding' || record.dispatchStatus === 'forwarded_to_college')
+  ) {
+    policyWarnings.push(
+      'College forwarding/collection is selected — verify whether your college must endorse or hand over the degree certificate.'
+    );
+  }
+
   const requiredCount = applicableProofs.filter(
-    (def) => !((def.optionalFor || []).includes(activePath) && !(def.requiredFor || []).includes(activePath))
+    (def) => !isProofOptionalForPath(def, activePath, record)
   ).length;
   const availableCount = requiredCount - missingProofs.length;
   const completenessPercent =
     requiredCount > 0 ? Math.round((availableCount / requiredCount) * 100) : 100;
 
-  const isReturnedMail =
-    activePath === 'returned_mail' || record.dispatchStatus === 'returned_to_sender';
-  const isConvocationDelay =
-    activePath === 'convocation_delay' || record.dispatchStatus === 'awaiting_convocation';
-
-  const affiliatedCollegeRouting = record.isAffiliatedCollege
+  const affiliatedCollegeRouting = isCollegeRoutingActive
     ? {
         active: true,
         collegeName: sanitizePlainText(record.affiliatedCollegeName || '', { max: 140, multiline: false }),
@@ -541,6 +700,11 @@ export function evaluateApplicationRecord(record, policyInput) {
       'Verify that the original degree was previously conferred before filing a duplicate request; if never issued, switch to Standard Issuance or Convocation Delay.'
     );
   }
+  if (!dispatchModeSupported) {
+    recommendedNextActions.push(
+      `Confirm directly with ${policy.shortName} Examination Branch whether your selected dispatch/collection mode is currently offered.`
+    );
+  }
   if (missingProofs.length > 0) {
     recommendedNextActions.push(
       `Resolve ${missingProofs.length} missing proof item(s) before escalating so the university can verify your request cleanly.`
@@ -556,6 +720,8 @@ export function evaluateApplicationRecord(record, policyInput) {
 
   return {
     policy,
+    policyFreshness,
+    dispatchModeSupported,
     activePath,
     pathRule,
     readinessStatus,
@@ -563,6 +729,8 @@ export function evaluateApplicationRecord(record, policyInput) {
     missingProofs,
     optionalPendingProofs,
     missingMetadata,
+    timelineWarnings,
+    policyWarnings,
     credentialFlags,
     unofficialPaymentFlags,
     safetyWarnings,
@@ -591,27 +759,23 @@ export function buildEvidenceIndex(record, evaluationInput) {
     const isAvailable = Boolean(record.proofsAvailable?.[def.id]);
     let refNote = 'No reference entered';
     if (def.id === 'application_acknowledgement' && record.applicationRef) {
-      refNote = `Ref: ${sanitizePlainText(record.applicationRef, { max: 80, multiline: false })}${record.applicationDate ? ` (${record.applicationDate})` : ''}`;
+      refNote = `Ref: ${redactSensitiveOutput(sanitizePlainText(record.applicationRef, { max: 80, multiline: false }))}${record.applicationDate ? ` (${record.applicationDate})` : ''}`;
     } else if (def.id === 'official_fee_receipt' && record.feeReceiptRef) {
-      refNote = `Challan/Receipt Ref: ${sanitizePlainText(record.feeReceiptRef, { max: 80, multiline: false })}`;
+      refNote = `Challan/Receipt Ref: ${redactSensitiveOutput(sanitizePlainText(record.feeReceiptRef, { max: 80, multiline: false }))}`;
     } else if (def.id === 'result_publication_proof' && record.resultPublicationDate) {
       refNote = `Result date: ${record.resultPublicationDate}`;
     } else if (def.id === 'college_forwarding_letter' && record.collegeEndorsementRef) {
-      refNote = `College Ref: ${sanitizePlainText(record.collegeEndorsementRef, { max: 80, multiline: false })}`;
+      refNote = `College Ref: ${redactSensitiveOutput(sanitizePlainText(record.collegeEndorsementRef, { max: 80, multiline: false }))}`;
     } else if (def.id === 'postal_tracking_return_proof' && record.trackingRef) {
-      refNote = `Tracking Ref: ${sanitizePlainText(record.trackingRef, { max: 80, multiline: false })}`;
+      refNote = `Tracking Ref: ${redactSensitiveOutput(sanitizePlainText(record.trackingRef, { max: 80, multiline: false }))}`;
     } else if (def.id === 'convocation_notice_copy' && record.convocationCycle) {
-      refNote = `Cycle: ${sanitizePlainText(record.convocationCycle, { max: 80, multiline: false })}`;
+      refNote = `Cycle: ${redactSensitiveOutput(sanitizePlainText(record.convocationCycle, { max: 80, multiline: false }))}`;
     }
 
     let status = isAvailable ? 'available_by_applicant' : 'missing';
     if (!isAvailable && def.conditional) {
       status = 'confirm_if_required_by_university';
-    } else if (
-      !isAvailable &&
-      (def.optionalFor || []).includes(evaluation.activePath) &&
-      !(def.requiredFor || []).includes(evaluation.activePath)
-    ) {
+    } else if (!isAvailable && isProofOptionalForPath(def, evaluation.activePath, record)) {
       status = 'optional';
     }
 
@@ -635,9 +799,12 @@ export function buildEvidenceIndex(record, evaluationInput) {
       index: idx,
       code: `EV-${String(idx).padStart(2, '0')}`,
       id: `comm_${comm.id}`,
-      title: `Communication record: ${channelLabel}${comm.office ? ` — ${comm.office}` : ''}`,
+      title: `Communication record: ${channelLabel}${comm.office ? ` — ${redactSensitiveOutput(comm.office)}` : ''}`,
       category: 'Communication History',
-      reference: [comm.date || 'Date not set', comm.reference ? `Ref: ${comm.reference}` : '']
+      reference: [
+        comm.date || 'Date not set',
+        comm.reference ? `Ref: ${redactSensitiveOutput(comm.reference)}` : '',
+      ]
         .filter(Boolean)
         .join(' | '),
       status: 'recorded_in_log',
@@ -656,6 +823,20 @@ export function buildEvidenceIndex(record, evaluationInput) {
 export function buildFollowUpLetterOutline(record, policyInput, evaluationInput) {
   const policy = policyInput || getUniversityPolicyById(record.policyId);
   const evaluation = evaluationInput || evaluateApplicationRecord(record, policy);
+
+  if (evaluation.readinessStatus === 'safety_blocked') {
+    return [
+      'FOLLOW-UP OUTLINE BLOCKED FOR PRIVACY & PAYMENT SAFETY',
+      '',
+      ...evaluation.safetyWarnings.map((w) => `- ${w.message}`),
+      '',
+      'Remove the flagged credentials/identifiers or unofficial payment instructions from your session fields before copying, downloading, or printing this follow-up outline.',
+      '',
+      `Notice: ${NON_GUARANTEE_NOTICE}`,
+      `Payment safety: ${PAYMENT_SAFETY_NOTICE}`,
+    ].join('\n');
+  }
+
   const universityName =
     policy.id === 'generic_public_university' && record.customUniversityName
       ? sanitizePlainText(record.customUniversityName, { max: 140, multiline: false })
@@ -676,10 +857,15 @@ export function buildFollowUpLetterOutline(record, policyInput, evaluationInput)
     lost_document: 'Request for procedure & status — Lost original degree certificate replacement',
   };
 
+  const isCollegeInvolved =
+    record.isAffiliatedCollege ||
+    record.dispatchMode === 'college_forwarding' ||
+    record.dispatchStatus === 'forwarded_to_college';
+
   const lines = [
-    `To: Controller of Examinations / Registrar`,
+    'To: Controller of Examinations / Registrar',
     `Institution: ${universityName} (Policy ref: v${policy.policyVersion}, effective ${policy.effectiveDate})`,
-    record.isAffiliatedCollege
+    isCollegeInvolved
       ? `Through / Copy to: Principal, ${sanitizePlainText(record.affiliatedCollegeName || '[Affiliated College Name]', { max: 140, multiline: false })}`
       : null,
     '',
@@ -695,13 +881,13 @@ export function buildFollowUpLetterOutline(record, policyInput, evaluationInput)
     `- Application Reference: ${sanitizePlainText(record.applicationRef || '[Insert Reference]', { max: 80, multiline: false })}${record.applicationDate ? ` (dated ${record.applicationDate})` : ''}`,
     `- Official Fee Receipt / Challan Ref: ${sanitizePlainText(record.feeReceiptRef || '[Insert Official Receipt Ref if applicable]', { max: 80, multiline: false })}`,
     `- Dispatch Mode / Status: ${dispatchLabel} — ${statusLabel}`,
-    record.isAffiliatedCollege && record.collegeEndorsementRef
+    isCollegeInvolved && record.collegeEndorsementRef
       ? `- College Forwarding Ref: ${sanitizePlainText(record.collegeEndorsementRef, { max: 80, multiline: false })}`
       : null,
     '',
   ].filter((line) => line !== null);
 
-  if (evaluation.activePath === 'convocation_delay') {
+  if (evaluation.isConvocationDelay) {
     lines.push(
       `Convocation Note: ${record.convocationCycle ? `Referenced cycle: ${sanitizePlainText(record.convocationCycle, { max: 80, multiline: false })}. ` : ''}Please confirm the current status of conferment and whether a provisional certificate or official bona-fide letter may be issued for interim verification needs.`
     );
@@ -715,7 +901,7 @@ export function buildFollowUpLetterOutline(record, policyInput, evaluationInput)
   }
   if (evaluation.activePath === 'name_correction') {
     lines.push(
-      `Name Correction Details (separate from lost-document/duplicate filing):`
+      'Name Correction Details (separate from lost-document/duplicate filing):'
     );
     lines.push(
       `- Currently printed: ${sanitizePlainText(record.printedNameNote || '[Describe printed spelling]', { max: 140, multiline: false })}`
@@ -767,9 +953,9 @@ export function buildFollowUpLetterOutline(record, policyInput, evaluationInput)
   }
   lines.push('');
 
-  if (evaluation.missingProofs.length > 0) {
+  if (evaluation.missingProofs.length > 0 || evaluation.missingMetadata.length > 0) {
     lines.push(
-      `Note to applicant before sending: ${evaluation.missingProofs.length} proof item(s) are still marked missing in your tracker. Resolve or note them accurately before dispatch.`
+      `Note to applicant before sending: ${evaluation.missingProofs.length} proof item(s) and ${evaluation.missingMetadata.length} reference detail(s) are still marked missing in your tracker. Resolve or note them accurately before dispatch.`
     );
     lines.push('');
   }
@@ -864,6 +1050,12 @@ export function parseImportedDraft(rawJson) {
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, error: 'Draft file must contain a JSON object.' };
+  }
+  if (parsed.schemaVersion !== undefined && parsed.schemaVersion !== DRAFT_SCHEMA_VERSION) {
+    return {
+      ok: false,
+      error: `Unsupported draft schema version (${String(parsed.schemaVersion)}). Expected v${DRAFT_SCHEMA_VERSION}.`,
+    };
   }
 
   const policy = getUniversityPolicyById(parsed.policyId);

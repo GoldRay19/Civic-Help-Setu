@@ -49,6 +49,14 @@ const EVIDENCE_STATUS_LABELS = {
   recorded_in_log: 'Logged',
 };
 
+const LINK_SCOPE_LABELS = {
+  university_exam_branch: 'University Exam Branch',
+  university_portal_homepage: 'University Portal (locate current circular)',
+  statutory_grievance_portal: 'Statutory Grievance Portal',
+  digital_document_wallet: 'Digital Document Wallet',
+  national_regulator_portal: 'National Regulator Reference',
+};
+
 const EMPTY_COMM_FORM = {
   date: '',
   channel: 'university_portal',
@@ -85,6 +93,7 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
   );
 
   const readinessMeta = READINESS_LABELS[evaluation.readinessStatus] || READINESS_LABELS.incomplete_proofs;
+  const isSafetyBlocked = evaluation.readinessStatus === 'safety_blocked';
 
   const updateField = (field, value) => {
     setRecord((prev) => ({ ...prev, [field]: value }));
@@ -92,19 +101,28 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
 
   const handlePolicyChange = (newPolicyId) => {
     const nextPolicy = getUniversityPolicyById(newPolicyId);
+    const modeStillSupported =
+      !record.dispatchMode ||
+      record.dispatchMode === 'not_selected' ||
+      (nextPolicy.dispatchModes || []).includes(record.dispatchMode);
+
     setRecord((prev) => ({
       ...prev,
       policyId: nextPolicy.id,
       policyVersion: nextPolicy.policyVersion,
+      dispatchMode: modeStillSupported ? prev.dispatchMode : 'not_selected',
       // Reset policy-dependent proof ticks when switching universities so rules never silently carry over.
       proofsAvailable: {
         ...prev.proofsAvailable,
         college_forwarding_letter: false,
         loss_report_or_affidavit_if_required: false,
+        convocation_notice_copy: false,
       },
     }));
     setStatusMessage(
-      `Switched to ${nextPolicy.shortName} policy v${nextPolicy.policyVersion} (effective ${nextPolicy.effectiveDate}). Re-check university-specific proof rules.`
+      modeStillSupported
+        ? `Switched to ${nextPolicy.shortName} policy v${nextPolicy.policyVersion} (effective ${nextPolicy.effectiveDate}). Re-check university-specific proof rules.`
+        : `Switched to ${nextPolicy.shortName} policy v${nextPolicy.policyVersion} (effective ${nextPolicy.effectiveDate}). Dispatch mode was reset because the prior option is not listed for ${nextPolicy.shortName}.`
     );
   };
 
@@ -126,6 +144,10 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
       return;
     }
     const entry = createCommunicationEntry(commForm);
+    if (entry.dateInvalid) {
+      setCommError('Enter a valid calendar date in YYYY-MM-DD format.');
+      return;
+    }
     if (entry.credentialFlags.length > 0) {
       setCommError(
         `Entry blocked: remove sensitive credential/identifier (${entry.credentialFlags.map((f) => f.label).join(', ')}).`
@@ -155,6 +177,10 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
   };
 
   const handleCopyLetter = async () => {
+    if (isSafetyBlocked) {
+      setStatusMessage('Remove flagged credentials or unofficial payment instructions before copying the letter outline.');
+      return;
+    }
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(letterOutline);
@@ -180,6 +206,10 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
   };
 
   const handleDownloadLetter = () => {
+    if (isSafetyBlocked) {
+      setStatusMessage('Remove flagged credentials or unofficial payment instructions before downloading.');
+      return;
+    }
     triggerDownload(
       letterOutline,
       `degree-follow-up-${policy.id}-${record.scenarioPath}.txt`,
@@ -189,7 +219,7 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
   };
 
   const handleExportDraft = () => {
-    if (evaluation.readinessStatus === 'safety_blocked') {
+    if (isSafetyBlocked) {
       setStatusMessage('Remove flagged credentials or unofficial payment instructions before exporting.');
       return;
     }
@@ -228,7 +258,9 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
   };
 
   const handlePrint = () => {
-    window.print();
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
   };
 
   const handleTabKeyDown = (event, index) => {
@@ -243,15 +275,29 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
     tabRefs.current[nextIndex]?.focus();
   };
 
+  const handleSelectRecommendedPath = (pathId, label) => {
+    updateField('scenarioPath', pathId);
+    setActiveTab('case');
+    setStatusMessage(`Switched request path to "${label}".`);
+  };
+
   const activePathMeta =
     SCENARIO_PATHS.find((p) => p.id === evaluation.activePath) || SCENARIO_PATHS[0];
+  const dispatchModeLabel =
+    DISPATCH_MODES.find((d) => d.id === record.dispatchMode)?.label || record.dispatchMode;
+  const dispatchStatusLabel =
+    DISPATCH_STATUSES.find((s) => s.id === record.dispatchStatus)?.label || record.dispatchStatus;
 
   return (
     <div className="dct-shell">
+      <a href="#dct-workspace-nav" className="dct-skip-link dct-no-print">
+        Skip to tracker sections
+      </a>
+
       <header className="dct-header">
         <div className="dct-header-top">
           <div>
-            <p className="dct-eyebrow">Higher Education · Issue #5483</p>
+            <p className="dct-eyebrow">Higher Education · Issue #5503 (#5483)</p>
             <h1 className="dct-title">
               Public University Degree Certificate Dispatch &amp; Duplicate Issuance Escalation Tracker
             </h1>
@@ -307,12 +353,12 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
           </div>
         )}
 
-        <p className="dct-status-msg" role="status" aria-live="polite">
+        <p className="dct-status-msg dct-no-print" role="status" aria-live="polite">
           {statusMessage || 'Session runs locally in memory only — no credentials or drafts are sent to any server.'}
         </p>
       </header>
 
-      <div className="dct-tablist" role="tablist" aria-label="Tracker sections">
+      <div id="dct-workspace-nav" className="dct-tablist" role="tablist" aria-label="Tracker sections">
         {TABS.map((tab, index) => (
           <button
             key={tab.id}
@@ -364,7 +410,8 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
                 ))}
               </select>
               <span className="dct-hint">
-                Effective: {policy.effectiveDate} · Last reviewed: {policy.lastReviewedDate}
+                Effective: {policy.effectiveDate} · Last reviewed: {policy.lastReviewedDate} ·{' '}
+                {evaluation.policyFreshness.message}
               </span>
             </div>
 
@@ -411,6 +458,51 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
 
         <div className="dct-card">
           <h2>3. Academic, Application &amp; Dispatch Details</h2>
+          {(evaluation.timelineWarnings.length > 0 || evaluation.policyWarnings.length > 0) && (
+            <div className="dct-banner-stack" style={{ marginBottom: '0.85rem' }}>
+              {evaluation.timelineWarnings.map((msg, idx) => (
+                <div key={`tl-${idx}`} className="dct-banner dct-banner--warn" role="note">
+                  <strong>Check details:</strong> {msg}
+                </div>
+              ))}
+              {evaluation.policyWarnings.map((msg, idx) => (
+                <div key={`pw-${idx}`} className="dct-banner dct-banner--warn" role="note">
+                  <strong>Policy note:</strong> {msg}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {record.scenarioPath === 'standard_issuance' &&
+            record.dispatchStatus === 'returned_to_sender' && (
+              <div className="dct-banner dct-banner--warn" role="note" style={{ marginBottom: '0.85rem' }}>
+                <strong>Returned mail detected:</strong> You marked dispatch status as Returned to
+                Sender.{' '}
+                <button
+                  type="button"
+                  className="dct-btn dct-btn--secondary dct-btn--inline"
+                  onClick={() => updateField('scenarioPath', 'returned_mail')}
+                >
+                  Switch to Returned Mail Path
+                </button>
+              </div>
+            )}
+
+          {record.scenarioPath === 'standard_issuance' &&
+            record.dispatchStatus === 'awaiting_convocation' && (
+              <div className="dct-banner dct-banner--warn" role="note" style={{ marginBottom: '0.85rem' }}>
+                <strong>Convocation pending:</strong> You marked dispatch status as Awaiting
+                Convocation.{' '}
+                <button
+                  type="button"
+                  className="dct-btn dct-btn--secondary dct-btn--inline"
+                  onClick={() => updateField('scenarioPath', 'convocation_delay')}
+                >
+                  Switch to Convocation Delay Path
+                </button>
+              </div>
+            )}
+
           <div className="dct-grid">
             <div className="dct-field">
               <label htmlFor="dct-exam-year">Examination Year</label>
@@ -490,11 +582,16 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
                 value={record.dispatchMode}
                 onChange={(e) => updateField('dispatchMode', e.target.value)}
               >
-                {DISPATCH_MODES.map((mode) => (
-                  <option key={mode.id} value={mode.id}>
-                    {mode.label}
-                  </option>
-                ))}
+                {DISPATCH_MODES.map((mode) => {
+                  const listed =
+                    mode.id === 'not_selected' || (policy.dispatchModes || []).includes(mode.id);
+                  return (
+                    <option key={mode.id} value={mode.id}>
+                      {mode.label}
+                      {listed ? '' : ' (confirm availability with university)'}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -612,7 +709,7 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
               </div>
             </div>
 
-            {record.isAffiliatedCollege && (
+            {evaluation.affiliatedCollegeRouting.active && (
               <>
                 <div className="dct-field">
                   <label htmlFor="dct-college-name">Affiliated College Name</label>
@@ -838,15 +935,16 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
             <p className="dct-muted">No communication entries recorded yet.</p>
           ) : (
             <div className="dct-table-wrap">
-              <table className="dct-table">
+              <table className="dct-table dct-table--responsive">
+                <caption className="dct-sr-only">Recorded official communication history</caption>
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Office &amp; Channel</th>
-                    <th>Reference</th>
-                    <th>Outcome</th>
-                    <th>Summary</th>
-                    <th className="dct-no-print">Action</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Office &amp; Channel</th>
+                    <th scope="col">Reference</th>
+                    <th scope="col">Outcome</th>
+                    <th scope="col">Summary</th>
+                    <th scope="col" className="dct-no-print">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -859,16 +957,16 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
                       entry.outcome;
                     return (
                       <tr key={entry.id}>
-                        <td>{entry.date || '—'}</td>
-                        <td>
+                        <td data-label="Date">{entry.date || '—'}</td>
+                        <td data-label="Office & Channel">
                           <strong>{entry.office || 'University Office'}</strong>
                           <br />
                           <span className="dct-hint">{chLabel}</span>
                         </td>
-                        <td>{entry.reference || '—'}</td>
-                        <td>{outLabel}</td>
-                        <td>{entry.summary || '—'}</td>
-                        <td className="dct-no-print">
+                        <td data-label="Reference">{entry.reference || '—'}</td>
+                        <td data-label="Outcome">{outLabel}</td>
+                        <td data-label="Summary">{entry.summary || '—'}</td>
+                        <td data-label="Action" className="dct-no-print">
                           <button
                             type="button"
                             className="dct-btn dct-btn--danger"
@@ -902,26 +1000,45 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
             exact nomenclature on your university’s latest notification.
           </p>
           <div className="dct-table-wrap">
-            <table className="dct-table">
+            <table className="dct-table dct-table--responsive">
+              <caption className="dct-sr-only">
+                Comparison of provisional certificate, degree certificate, transcript, and duplicate issuance
+              </caption>
               <thead>
                 <tr>
-                  <th>Document</th>
-                  <th>Purpose</th>
-                  <th>Issued By</th>
-                  <th>Prerequisite</th>
-                  <th>Common Confusion</th>
+                  <th scope="col">Document</th>
+                  <th scope="col">Purpose</th>
+                  <th scope="col">Issued By</th>
+                  <th scope="col">Prerequisite</th>
+                  <th scope="col">Common Use</th>
+                  <th scope="col">Replaces Original Degree?</th>
+                  <th scope="col">Common Confusion</th>
+                  <th scope="col" className="dct-no-print">Path</th>
                 </tr>
               </thead>
               <tbody>
                 {DOCUMENT_DISTINCTIONS.map((doc) => (
                   <tr key={doc.id}>
-                    <td>
+                    <td data-label="Document">
                       <strong>{doc.name}</strong>
                     </td>
-                    <td>{doc.purpose}</td>
-                    <td>{doc.issuedBy}</td>
-                    <td>{doc.prerequisite}</td>
-                    <td>{doc.commonConfusion}</td>
+                    <td data-label="Purpose">{doc.purpose}</td>
+                    <td data-label="Issued By">{doc.issuedBy}</td>
+                    <td data-label="Prerequisite">{doc.prerequisite}</td>
+                    <td data-label="Common Use">{doc.commonUse}</td>
+                    <td data-label="Replaces Original Degree?">
+                      {doc.replacesOriginalDegree ? 'Yes (is original degree)' : 'No'}
+                    </td>
+                    <td data-label="Common Confusion">{doc.commonConfusion}</td>
+                    <td data-label="Path" className="dct-no-print">
+                      <button
+                        type="button"
+                        className="dct-btn dct-btn--secondary dct-btn--inline"
+                        onClick={() => handleSelectRecommendedPath(doc.recommendedPathId, doc.shortLabel)}
+                      >
+                        Track {doc.shortLabel}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -964,12 +1081,28 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
             Type: {policy.type} · State/Scope: {policy.state} · Effective: {policy.effectiveDate} ·
             Last reviewed: {policy.lastReviewedDate}
           </p>
+          <div className="dct-banner" role="note" style={{ marginBottom: '0.85rem' }}>
+            <strong>Policy verification status:</strong> {evaluation.policyFreshness.message}
+          </div>
 
           <h3>Affiliated College Routing</h3>
           <p>{policy.routingNote}</p>
 
           <h3>Convocation &amp; Dispatch Note (Non-Guaranteed)</h3>
           <p>{policy.convocationPolicy}</p>
+
+          {policy.grievanceChannelNote && (
+            <>
+              <h3>Escalation Order</h3>
+              <p>{policy.grievanceChannelNote}</p>
+            </>
+          )}
+
+          <h3>Path-Specific Policy Note ({activePathMeta.shortLabel})</h3>
+          <p>{evaluation.pathRule.summary}</p>
+          {evaluation.pathRule.extraProofRule && (
+            <p className="dct-muted">{evaluation.pathRule.extraProofRule}</p>
+          )}
 
           <h3>Official Payment Channels Only</h3>
           <p>{policy.officialPaymentChannels}</p>
@@ -1005,7 +1138,15 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
                 >
                   {channel.office}
                 </a>{' '}
+                <span className="dct-badge dct-badge--scope">
+                  {LINK_SCOPE_LABELS[channel.linkScope] || 'Official Reference'}
+                </span>{' '}
                 — {channel.note}
+                {channel.verificationNote && (
+                  <span className="dct-hint" style={{ display: 'block', marginTop: '0.15rem' }}>
+                    {channel.verificationNote}
+                  </span>
+                )}
               </li>
             ))}
           </ol>
@@ -1047,14 +1188,26 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
             Fill your personal name and enrolment details offline on your final letter. Never paste
             passwords, OTPs, or unofficial payment details.
           </p>
+          {isSafetyBlocked && (
+            <div className="dct-banner dct-banner--danger" role="alert" style={{ marginBottom: '0.75rem' }}>
+              <strong>Letter preview &amp; export blocked:</strong> Remove the flagged credentials or
+              unofficial payment instructions before copying, downloading, or printing.
+            </div>
+          )}
           <div className="dct-btn-row dct-no-print">
-            <button type="button" className="dct-btn" onClick={handleCopyLetter}>
+            <button
+              type="button"
+              className="dct-btn"
+              onClick={handleCopyLetter}
+              disabled={isSafetyBlocked}
+            >
               Copy Letter Outline
             </button>
             <button
               type="button"
               className="dct-btn dct-btn--secondary"
               onClick={handleDownloadLetter}
+              disabled={isSafetyBlocked}
             >
               Download .txt Outline
             </button>
@@ -1070,26 +1223,27 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
         <div className="dct-card">
           <h2>Numbered Evidence Index</h2>
           <div className="dct-table-wrap">
-            <table className="dct-table">
+            <table className="dct-table dct-table--responsive">
+              <caption className="dct-sr-only">Numbered index of proofs and communication logs</caption>
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Evidence Item</th>
-                  <th>Category</th>
-                  <th>Reference / Date</th>
-                  <th>Status</th>
+                  <th scope="col">Code</th>
+                  <th scope="col">Evidence Item</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Reference / Date</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {evidenceIndex.map((item) => (
                   <tr key={item.code}>
-                    <td>
+                    <td data-label="Code">
                       <strong>{item.code}</strong>
                     </td>
-                    <td>{item.title}</td>
-                    <td>{item.category}</td>
-                    <td>{item.reference}</td>
-                    <td>{EVIDENCE_STATUS_LABELS[item.status] || item.status}</td>
+                    <td data-label="Evidence Item">{item.title}</td>
+                    <td data-label="Category">{item.category}</td>
+                    <td data-label="Reference / Date">{item.reference}</td>
+                    <td data-label="Status">{EVIDENCE_STATUS_LABELS[item.status] || item.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1101,6 +1255,7 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
               type="button"
               className="dct-btn dct-btn--secondary"
               onClick={handleExportDraft}
+              disabled={isSafetyBlocked}
             >
               Export Sanitized JSON Draft
             </button>
@@ -1129,7 +1284,7 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
           <h2>Case Summary (Printable Packet)</h2>
           <p>
             <strong>University Policy:</strong> {policy.name} (v{policy.policyVersion}, effective{' '}
-            {policy.effectiveDate})
+            {policy.effectiveDate}, reviewed {policy.lastReviewedDate})
           </p>
           <p>
             <strong>Path:</strong> {activePathMeta.label} | <strong>Exam Year:</strong>{' '}
@@ -1137,13 +1292,49 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
           </p>
           <p>
             <strong>Result Publication:</strong> {record.resultPublicationDate || '—'} |{' '}
-            <strong>Application Ref:</strong> {record.applicationRef || '—'} |{' '}
+            <strong>Application Ref:</strong> {record.applicationRef || '—'}
+            {record.applicationDate ? ` (${record.applicationDate})` : ''} |{' '}
             <strong>Fee Receipt Ref:</strong> {record.feeReceiptRef || '—'}
           </p>
-          {record.isAffiliatedCollege && (
+          <p>
+            <strong>Dispatch Mode:</strong> {dispatchModeLabel} |{' '}
+            <strong>Dispatch Status:</strong> {dispatchStatusLabel}
+          </p>
+          {evaluation.isReturnedMail && (
+            <p>
+              <strong>Tracking Ref:</strong> {record.trackingRef || '—'} |{' '}
+              <strong>Return Reason:</strong> {record.returnedReason || '—'}
+            </p>
+          )}
+          {evaluation.isConvocationDelay && (
+            <p>
+              <strong>Convocation Cycle / Notice:</strong> {record.convocationCycle || '—'}
+            </p>
+          )}
+          {evaluation.isNameCorrectionPath && (
+            <p>
+              <strong>Printed Name:</strong> {record.printedNameNote || '—'} |{' '}
+              <strong>Expected Name:</strong> {record.expectedNameNote || '—'}
+            </p>
+          )}
+          {evaluation.isLostDocumentPath && (
+            <p>
+              <strong>Reported Loss Date:</strong> {record.lossDate || '—'}
+            </p>
+          )}
+          {evaluation.affiliatedCollegeRouting.active && (
             <p>
               <strong>Affiliated College:</strong> {record.affiliatedCollegeName || '—'} |{' '}
               <strong>Forwarding Ref:</strong> {record.collegeEndorsementRef || '—'}
+            </p>
+          )}
+          {(evaluation.missingProofs.length > 0 || evaluation.missingMetadata.length > 0) && (
+            <p>
+              <strong>Pending Before Submission:</strong>{' '}
+              {[
+                ...evaluation.missingMetadata,
+                ...evaluation.missingProofs.map((p) => p.label),
+              ].join('; ')}
             </p>
           )}
         </div>
@@ -1156,13 +1347,14 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
         <div className="dct-card">
           <h2>Numbered Evidence Index</h2>
           <table className="dct-table">
+            <caption className="dct-sr-only">Printable numbered evidence index</caption>
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Evidence Item</th>
-                <th>Category</th>
-                <th>Reference</th>
-                <th>Status</th>
+                <th scope="col">Code</th>
+                <th scope="col">Evidence Item</th>
+                <th scope="col">Category</th>
+                <th scope="col">Reference</th>
+                <th scope="col">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -1177,6 +1369,17 @@ export default function DegreeCertificateTracker({ initialPolicyId = 'sppu', ini
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="dct-card">
+          <h2>Official Registrar, Exam Branch &amp; Grievance Channels</h2>
+          <ul className="dct-list">
+            {evaluation.escalationChannels.map((channel) => (
+              <li key={`print-ch-${channel.step}`}>
+                <strong>{channel.office}:</strong> {channel.url} — {channel.note}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>
