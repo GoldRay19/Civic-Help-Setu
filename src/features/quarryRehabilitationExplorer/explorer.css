@@ -1,0 +1,525 @@
+/* Responsive, accessible, print-ready styles for Quarry Rehabilitation Explorer (#6224) */
+
+.qre-page {
+  padding-block: clamp(1.2rem, 3vw, 2.25rem);
+  color: var(--text-primary, #f8fafc);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.qre-container {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(0.85rem, 3vw, 1.5rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.qre-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+  font-size: 0.92rem;
+}
+
+.qre-page :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 2px;
+}
+
+.qre-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.qre-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.qre-header-main {
+  flex: 1 1 28rem;
+}
+
+.qre-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-main, #38bdf8);
+}
+
+.qre-header h1 {
+  margin: 0.25rem 0 0.45rem;
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(1.38rem, 3vw, 2rem);
+  line-height: 1.22;
+}
+
+.qre-lead {
+  margin: 0;
+  color: var(--text-secondary, #b4b4bd);
+  max-width: 70ch;
+}
+
+.qre-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Banners */
+.qre-banner {
+  border-radius: 10px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.9rem;
+  background: var(--bg-card, #121212);
+}
+
+.qre-banner-info {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.qre-banner-warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.qre-banner-danger {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.qre-banner p {
+  margin: 0.25rem 0 0;
+  font-size: 0.92rem;
+}
+
+.qre-banner strong {
+  display: inline-block;
+}
+
+/* Badges */
+.qre-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.qre-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.16rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-primary, #f8fafc);
+}
+
+.qre-badge-ok {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.qre-badge-warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.qre-badge-alert {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.16);
+}
+
+.qre-badge-info {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+/* Buttons */
+.qre-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-primary, #f8fafc);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qre-btn:hover {
+  background: var(--glass-bg-hover, rgba(255, 255, 255, 0.12));
+}
+
+.qre-btn-primary {
+  background: var(--accent-main, #38bdf8);
+  border-color: var(--accent-main, #38bdf8);
+  color: #06131f;
+}
+
+.qre-btn-primary:hover {
+  background: var(--accent-hover, #7dd3fc);
+}
+
+/* Simulation / State Toolbar */
+.qre-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-main, rgba(255, 255, 255, 0.22));
+  background: var(--glass-bg-subtle, rgba(255, 255, 255, 0.02));
+  font-size: 0.85rem;
+}
+
+.qre-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+/* Tabs */
+.qre-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.45rem;
+}
+
+.qre-tab {
+  min-height: 2.3rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #b4b4bd);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qre-tab[aria-selected='true'] {
+  color: var(--text-primary, #f8fafc);
+  border-color: var(--accent-main, #38bdf8);
+  background: var(--accent-light, rgba(56, 189, 248, 0.14));
+}
+
+/* KPI summary strip */
+.qre-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.1rem;
+}
+
+.qre-stat-card {
+  border-radius: 10px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  background: var(--bg-card, #121212);
+  padding: 0.75rem 0.9rem;
+}
+
+.qre-stat-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.qre-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #b4b4bd);
+  margin-top: 0.15rem;
+}
+
+/* Filters */
+.qre-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  background: var(--bg-card, #121212);
+}
+
+.qre-field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary, #b4b4bd);
+  margin-bottom: 0.25rem;
+}
+
+.qre-input,
+.qre-select,
+.qre-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.25));
+  background: var(--bg-surface, #0e0e11);
+  color: var(--text-primary, #f8fafc);
+  padding: 0.48rem 0.65rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.qre-textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+/* Cards & layout */
+.qre-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 0.9rem;
+}
+
+.qre-card {
+  border-radius: 12px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  background: var(--bg-card, #121212);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.qre-card-selected {
+  border-color: var(--accent-main, #38bdf8);
+  box-shadow: 0 0 0 1px var(--accent-main, #38bdf8);
+}
+
+.qre-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.qre-meta-line {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary, #b4b4bd);
+}
+
+.qre-card-actions {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.qre-section {
+  border-radius: 12px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  background: var(--bg-card, #121212);
+  padding: 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.qre-section h2,
+.qre-section h3 {
+  margin-top: 0;
+}
+
+.qre-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.85rem;
+}
+
+.qre-subbox {
+  border-radius: 9px;
+  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.12));
+  background: var(--bg-surface, #0e0e11);
+  padding: 0.8rem;
+}
+
+.qre-subbox-planned {
+  border-left: 3px solid var(--accent-main, #38bdf8);
+}
+
+.qre-subbox-verified {
+  border-left: 3px solid #10b981;
+}
+
+.qre-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.qre-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.qre-table th,
+.qre-table td {
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.12));
+  vertical-align: top;
+}
+
+.qre-table th {
+  font-weight: 700;
+  color: var(--text-secondary, #b4b4bd);
+  white-space: nowrap;
+}
+
+.qre-link {
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+}
+
+.qre-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0.6rem 0 0;
+}
+
+.qre-dl dt {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary, #b4b4bd);
+  font-weight: 700;
+}
+
+.qre-dl dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.9rem;
+}
+
+.qre-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.82rem;
+  padding: 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.14));
+  background: var(--bg-surface, #0e0e11);
+  margin: 0.6rem 0 0;
+}
+
+.qre-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.qre-list li {
+  margin-bottom: 0.45rem;
+}
+
+.qre-empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  border-radius: 12px;
+  border: 1px dashed var(--border-main, rgba(255, 255, 255, 0.22));
+  background: var(--bg-card, #121212);
+}
+
+.qre-skeleton {
+  height: 4.5rem;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.11) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .qre-header-actions {
+    width: 100%;
+  }
+
+  .qre-btn {
+    width: 100%;
+  }
+
+  .qre-tablist {
+    gap: 0.3rem;
+  }
+
+  .qre-tab {
+    flex: 1 1 auto;
+    font-size: 0.84rem;
+    padding: 0.4rem 0.65rem;
+  }
+}
+
+@media print {
+  .qre-no-print,
+  .qre-toolbar,
+  .qre-tablist,
+  .qre-header-actions,
+  .qre-back-link,
+  .qre-filters {
+    display: none !important;
+  }
+
+  .qre-page,
+  .qre-section,
+  .qre-card,
+  .qre-subbox,
+  .qre-banner,
+  .qre-pre {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #999999 !important;
+    box-shadow: none !important;
+  }
+
+  .qre-meta-line,
+  .qre-lead,
+  .qre-dl dt,
+  .qre-table th,
+  .qre-stat-label {
+    color: #333333 !important;
+  }
+
+  .qre-link {
+    color: #000000 !important;
+  }
+}

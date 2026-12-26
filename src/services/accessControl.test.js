@@ -62,7 +62,9 @@ import {
 } from './publicProjectService';
 import { createDraftSource, reviewAndPublishSource } from './legalSourceService';
 import { createSourceGovernanceEngine as createCooperativeHousingGovernanceEngine } from './cooperativeHousingService';
+import { createAllotmentGovernanceEngine } from './publicHousingAllotmentService';
 import { createCanalGovernanceEngine } from './irrigationCanalService';
+import { createWaterwayGovernanceEngine } from './inlandWaterwayService';
 import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
 import { createSourceGovernanceEngine as createProductSafetyGovernanceEngine } from './productSafetyService';
@@ -70,6 +72,7 @@ import { createConsumerFacilitationGovernanceEngine } from './consumerFacilitati
 import { executeGenerationJob, migrateSyntheticStores, runSyntheticValidation, listProfiles } from './syntheticDatasetService';
 import { moderateCommunityHallSource, readCommunityHallAuditLog } from './communityHallDisputeService';
 import { createSourceGovernanceEngine as createUtilityMeterGovernanceEngine } from './utilityMeterEvidenceService';
+import { createPlannedShutdownGovernanceEngine } from './plannedShutdownMonitorService';
 import { createWaterbodySafetyGovernanceEngine } from './waterbodySafetyService';
 import { createMediationGovernanceEngine } from './mediationDirectoryService';
 
@@ -170,6 +173,14 @@ const CALLS = {
     }),
   'cooperativeHousing.audit': () =>
     createCooperativeHousingGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'publicHousingAllotment.review': () =>
+    createAllotmentGovernanceEngine({ enforceClientPermission: true }).reviewRecord(getCurrentActor(), {
+      recordId: 'nat-mohua-pmay-u-framework',
+      decision: 'verified',
+      note: 'Verified official MoHUA portal URL',
+    }),
+  'publicHousingAllotment.audit': () =>
+    createAllotmentGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'irrigationCanal.review': () =>
     createCanalGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'source',
@@ -179,6 +190,15 @@ const CALLS = {
     }),
   'irrigationCanal.audit': () =>
     createCanalGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'inlandWaterway.review': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-iwai-portal',
+      decision: 'approved',
+      reason: 'Verified official IWAI portal source',
+    }),
+  'inlandWaterway.audit': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'cemeteryNavigator.review': () =>
     createCemeteryGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'source',
@@ -235,6 +255,15 @@ const CALLS = {
     }),
   'utilityMeterEvidence.audit': () =>
     createUtilityMeterGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
+  'plannedShutdown.review': () =>
+    createPlannedShutdownGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'notice',
+      targetId: 'psn-up-elec-2026-004',
+      decision: 'approved',
+      reason: 'Verified against official UPPCL portal notice',
+    }),
+  'plannedShutdown.audit': () =>
+    createPlannedShutdownGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
   'waterbodySafetyDirectory.review': () =>
     createWaterbodySafetyGovernanceEngine({ enforceClientPermission: true }).getReviewQueue(getCurrentActor()),
   'waterbodySafetyDirectory.audit': () =>
