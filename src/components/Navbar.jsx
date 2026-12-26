@@ -180,6 +180,11 @@ const PATH_ALIASES = {
     '/mandi-auction-transparency',
     '/trader-licence-transparency',
   ],
+  '/inland-port-customs-directory': [
+    '/inland-port-customs-directory',
+    '/inland-port-customs',
+    '/customs-facilitation-directory',
+  ],
   '/agricultural-procurement-dispute': [
     '/agricultural-procurement-dispute',
     '/procurement-weighment-dispute',
@@ -397,6 +402,7 @@ const EXPLORE_LINKS = [
   { to: '/crematorium-environmental-compliance', labelKey: 'nav.crematoriumEnvironmentalHub', fallback: 'Crematorium Environmental Information', icon: ShieldCheck },
   { to: '/weighbridge-calibration-guide', labelKey: 'nav.weighbridgeCalibration', fallback: 'Weighbridge & Market Measurement', icon: Scale },
   { to: '/market-auction-transparency', labelKey: 'nav.marketAuctionTransparency', fallback: 'Market Auction & Trader Licence', icon: Store },
+  { to: '/inland-port-customs-directory', labelKey: 'nav.inlandPortCustoms', fallback: 'Inland Port Customs Directory', icon: Landmark },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
