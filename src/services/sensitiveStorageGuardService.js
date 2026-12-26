@@ -610,6 +610,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated private weighment slip notes, verification-mark observations, sanitized attachment metadata, and reviewed summary drafts (zero raw binary files, Aadhaar, PAN, phone numbers, emails, IFSC, or passwords)'
   },
+  'chs_pds_weighing_scale_v1': {
+    owner: 'Civic/PdsWeighingScaleTrackerPage',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports immediate clear, schema migration rollback, and consent withdrawal purge',
+    consentRequired: true,
+    description: 'Consent-gated local draft notes, checklist progress, and redacted personal chronology for PDS Weighing Scale Verification Tracker (zero passwords, OTPs, full Aadhaar, full ration card numbers, or bank credentials)'
+  },
   'chs_utility_meter_evidence_v1': {
     owner: 'Civic/UtilityMeterEvidenceWorkspace',
     storageType: 'localStorage',

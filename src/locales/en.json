@@ -120,6 +120,7 @@
     "crematoriumEnvironmentalHub": "Crematorium Environmental Information",
     "weighbridgeCalibration": "Weighbridge & Market Measurement",
     "marketAuctionTransparency": "Market Auction & Trader Licence",
+    "pdsWeighingScaleTracker": "PDS Weighing Scale Verification",
     "agriculturalProcurementDispute": "Agricultural Procurement Dispute Builder",
     "busPassNavigator": "Bus Pass & Concession Navigator",
     "communityHallDispute": "Community Hall Fee & Dispute Assistant",
@@ -974,6 +975,19 @@
       "user-marked-contacted": "You marked an external contact as made. This is not verified by the app.",
       "response-recorded": "You marked a response as recorded. This is not verified by the app.",
       "closed-by-user": "You marked this private worksheet closed."
+    }
+  },
+  "pdsWeighingScale": {
+    "eyebrow": "Public Distribution System · Legal Metrology",
+    "badge": "Independent Civic Guidance",
+    "title": "PDS Weighing Scale Verification & Complaint Tracker",
+    "subtitle": "Understand ration shop weighing-scale verification marks, compare printed receipt evidence, separate official rules by jurisdiction, and prepare a redacted complaint summary.",
+    "tabs": {
+      "guided": "1. Scale & Receipt Check",
+      "authorities": "2. Authorities & Rules",
+      "chronology": "3. Evidence & Chronology",
+      "summary": "4. Glossary & Print Summary",
+      "review": "5. Public Record Review"
     }
   },
   "marketAuctionTransparency": {

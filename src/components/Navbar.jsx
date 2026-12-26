@@ -175,6 +175,11 @@ const PATH_ALIASES = {
     '/public-weighbridge-calibration',
     '/weighbridge-complaint-guide',
   ],
+  '/pds-weighing-scale-tracker': [
+    '/pds-weighing-scale-tracker',
+    '/ration-scale-verification',
+    '/fps-scale-complaint-tracker',
+  ],
   '/market-auction-transparency': [
     '/market-auction-transparency',
     '/mandi-auction-transparency',
@@ -396,6 +401,7 @@ const EXPLORE_LINKS = [
   { to: '/cremation-booking-fee-audit', label: 'Cremation Fee & Receipt Audit', icon: ReceiptText },
   { to: '/crematorium-environmental-compliance', labelKey: 'nav.crematoriumEnvironmentalHub', fallback: 'Crematorium Environmental Information', icon: ShieldCheck },
   { to: '/weighbridge-calibration-guide', labelKey: 'nav.weighbridgeCalibration', fallback: 'Weighbridge & Market Measurement', icon: Scale },
+  { to: '/pds-weighing-scale-tracker', labelKey: 'nav.pdsWeighingScaleTracker', fallback: 'PDS Weighing Scale Verification', icon: Scale },
   { to: '/market-auction-transparency', labelKey: 'nav.marketAuctionTransparency', fallback: 'Market Auction & Trader Licence', icon: Store },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
@@ -1584,6 +1590,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/pds-epos-case-builder',
                 label: t('nav.pdsEposCaseBuilder', 'PDS ePoS & Ration Denial'),
                 icon: Store,
+              })}
+
+              {renderNavLink({
+                to: '/pds-weighing-scale-tracker',
+                activeTarget: '/pds-weighing-scale-tracker',
+                label: t('nav.pdsWeighingScaleTracker', 'PDS Weighing Scale Verification'),
+                icon: Scale,
               })}
 
               {renderNavLink({
