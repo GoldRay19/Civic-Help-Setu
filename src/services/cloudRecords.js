@@ -114,6 +114,7 @@ export const DEVICE_ONLY_STORES = [
   { key: 'civicbridge_continuity_recommendations_v1', reason: 'Continuity drill recommendations remain on device.' },
   { key: 'civicbridge_senior_tribunal_petitions', reason: 'Senior citizen maintenance tribunal petitions remain on device.' },
   { key: 'civicbridge_rera_complaints', reason: 'RERA dispute complaints and statutory interest calculations remain on device.' },
+  { key: 'civicbridge_rera_quarterly_disclosures_v1', reason: 'RERA quarterly disclosure comparison drafts and user-entered buyer query notes remain on device.' },
   { key: 'civicbridge_abc_conflict_records', reason: 'Stray animal conflict and ABC incident records remain on device.' },
   { key: 'civicbridge_noise_pollution_logs', reason: 'Noise pollution logs and escalation drafts remain on device.' },
   { key: 'civicbridge_solid_waste_audits', reason: 'Solid waste segregation audit logs remain on device.' },
