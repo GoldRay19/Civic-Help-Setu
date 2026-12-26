@@ -4,6 +4,7 @@ import {
   TENANT_DEPOSIT_STORAGE_KEY,
   clearTenantWorkspaceState,
   getTenantStorageConsent,
+  loadTenantWorkspaceDraftStatus,
   loadTenantWorkspaceState,
   saveTenantWorkspaceState,
   setTenantStorageConsent,
@@ -76,5 +77,25 @@ describe('tenantDepositDisputeStorage (#3807)', () => {
     );
     expect(badSave.saved).toBe(false);
     expect(badSave.reason).toContain('prohibited_sensitive_data');
+  });
+
+  it('reports draft recovery and corrupted storage states cleanly', () => {
+    const storage = createMemoryStorage();
+    expect(loadTenantWorkspaceDraftStatus({ storage, actorId: 'tenant-a' }).recovered).toBe(false);
+
+    setTenantStorageConsent(true, storage, 'tenant-a');
+    saveTenantWorkspaceState(
+      { evidenceLedger: [{ id: 'ev1', title: 'Move-in inventory note' }] },
+      { storage, actorId: 'tenant-a' }
+    );
+    const recovered = loadTenantWorkspaceDraftStatus({ storage, actorId: 'tenant-a' });
+    expect(recovered.consentGranted).toBe(true);
+    expect(recovered.recovered).toBe(true);
+    expect(recovered.corrupted).toBe(false);
+
+    storage.setItem(TENANT_DEPOSIT_STORAGE_KEY, '{not-valid-json');
+    const corrupted = loadTenantWorkspaceDraftStatus({ storage, actorId: 'tenant-a' });
+    expect(corrupted.corrupted).toBe(true);
+    expect(corrupted.recovered).toBe(false);
   });
 });

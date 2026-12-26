@@ -92,6 +92,11 @@ const PATH_ALIASES = {
     '/cooperative-housing-records',
     '/registrar-complaint-prep',
   ],
+  '/tenant-deposit-dispute': [
+    '/tenant-deposit-dispute',
+    '/deposit-dispute-ledger',
+    '/rent-authority-routes',
+  ],
   '/irrigation-canal': [
     '/irrigation-canal',
     '/canal-rotation-schedule',
@@ -428,6 +433,7 @@ const EXPLORE_LINKS = [
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
+  { to: '/tenant-deposit-dispute', labelKey: 'nav.tenantDepositDispute', fallback: 'Tenant Deposit Dispute & Legal Aid', icon: Scale },
   { to: '/public-housing-allotment', labelKey: 'nav.publicHousingAllotment', fallback: 'Public Housing Draw & Waitlist', icon: Building2 },
   { to: '/mediation-directory', labelKey: 'nav.mediationDirectory', fallback: 'Mediation Directory & Suitability Triage', icon: Scale },
   { to: '/data-quality-lineage', labelKey: 'nav.dataQualityPortal', fallback: 'Public Data Quality & Lineage', icon: Database },
