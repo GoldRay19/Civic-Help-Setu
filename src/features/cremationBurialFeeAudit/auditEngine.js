@@ -2,12 +2,13 @@
  * @file auditEngine.js
  * @description Deterministic fee schedule resolution, receipt line-item audit,
  * bundled/optional/missing-receipt classification, dispute case tracking, and
- * privacy-redacted printable summary builder (#5474).
+ * privacy-redacted printable summary builder (#5494).
  */
 
 import {
   CHARGE_CATEGORIES,
   CHARGE_CATEGORY_META,
+  CATALOG_DATA_DISCLOSURE,
   COMPLAINT_STATUSES,
   DISPUTE_CATEGORIES,
   FACILITIES,
@@ -19,6 +20,17 @@ import {
 import { isSafeHttpUrl, redactCaseForExport, redactTextForExport } from './privacy.js';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function labelScheduleStatus(status, isSyntheticSchedule) {
+  if (!isSyntheticSchedule) return status;
+  const exampleStatuses = {
+    optional_service_verified: 'optional_service_listed_in_example',
+    exceeds_published_schedule: 'exceeds_example_schedule',
+    below_published_schedule: 'below_example_schedule',
+    matches_published_schedule: 'matches_example_schedule',
+  };
+  return exampleStatuses[status] || status;
+}
 
 export function todayIsoDate() {
   return new Date().toISOString().slice(0, 10);
@@ -110,7 +122,7 @@ export function findApplicableSchedule({ authorityId, facilityId, facilityClass,
 }
 
 /**
- * Classifies and compares receipt line items against the resolved published schedule.
+ * Classifies and compares receipt line items against the selected schedule data.
  * Guarantee: never labels a charge "illegal" solely because it is absent from an incomplete schedule.
  */
 export function auditReceiptLineItems({
@@ -120,6 +132,9 @@ export function auditReceiptLineItems({
 } = {}) {
   const scheduleItems = schedule?.items || [];
   const isIncompleteSchedule = !schedule || schedule.scheduleCompleteness !== 'complete';
+  const isSyntheticSchedule = schedule?.dataProvenance === 'synthetic_fixture';
+  const scheduleRateLabel =
+    isSyntheticSchedule ? 'example schedule rate' : 'published schedule rate';
 
   const summary = {
     totalBilledInr: 0,
@@ -149,13 +164,16 @@ export function auditReceiptLineItems({
     const effectiveCategory = matchedScheduleItem
       ? matchedScheduleItem.chargeCategory
       : declaredCategory;
+    const totalsCategory = raw.isBundled
+      ? CHARGE_CATEGORIES.UNVERIFIED_CHARGE
+      : effectiveCategory;
 
     summary.totalBilledInr += billedAmount;
-    if (effectiveCategory === CHARGE_CATEGORIES.STATUTORY_FEE) {
+    if (totalsCategory === CHARGE_CATEGORIES.STATUTORY_FEE) {
       summary.statutoryBilledInr += billedAmount;
-    } else if (effectiveCategory === CHARGE_CATEGORIES.OPTIONAL_SERVICE) {
+    } else if (totalsCategory === CHARGE_CATEGORIES.OPTIONAL_SERVICE) {
       summary.optionalBilledInr += billedAmount;
-    } else if (effectiveCategory === CHARGE_CATEGORIES.DONATION) {
+    } else if (totalsCategory === CHARGE_CATEGORIES.DONATION) {
       summary.donationBilledInr += billedAmount;
     } else {
       summary.unverifiedBilledInr += billedAmount;
@@ -234,7 +252,7 @@ export function auditReceiptLineItems({
           'Optional service billed without confirmed family consent or presented as compulsory; eligible for itemized refund request.';
       } else if (variance !== null && variance > 0) {
         auditStatus = 'exceeds_published_schedule';
-        explanation = `Consented optional service billed INR ${billedAmount}, which is INR ${variance} above the published schedule rate of INR ${approved}.`;
+        explanation = `Consented optional service billed INR ${billedAmount}, which is INR ${variance} above the ${scheduleRateLabel} of INR ${approved}.`;
       } else if (approved === null) {
         auditStatus = isIncompleteSchedule
           ? 'absent_from_incomplete_schedule'
@@ -254,7 +272,7 @@ export function auditReceiptLineItems({
         matchedScheduleItem,
         approvedAmountInr: approved,
         varianceInr: variance,
-        auditStatus,
+        auditStatus: labelScheduleStatus(auditStatus, schedule?.dataProvenance === 'synthetic_fixture'),
         legalDetermination: 'not_a_legal_finding',
         explanation,
       };
@@ -278,19 +296,21 @@ export function auditReceiptLineItems({
         matchedScheduleItem,
         approvedAmountInr: approved,
         varianceInr: variance,
-        auditStatus:
+        auditStatus: labelScheduleStatus(
           variance > 0
             ? 'exceeds_published_schedule'
             : variance < 0
               ? 'below_published_schedule'
               : 'matches_published_schedule',
+          isSyntheticSchedule,
+        ),
         legalDetermination: 'not_a_legal_finding',
         explanation:
           variance > 0
-            ? `Billed INR ${billedAmount} against published schedule fee of INR ${approved} (difference: INR ${variance}).`
+            ? `Billed INR ${billedAmount} against ${scheduleRateLabel} of INR ${approved} (difference: INR ${variance}).`
             : variance < 0
-              ? `Billed INR ${billedAmount}, below published ceiling of INR ${approved} (possible concession or subsidy).`
-              : `Matches published schedule rate of INR ${approved}.`,
+              ? `Billed INR ${billedAmount}, below ${scheduleRateLabel} ceiling of INR ${approved} (possible concession or subsidy).`
+              : `Matches ${scheduleRateLabel} of INR ${approved}.`,
       };
     }
 
@@ -325,7 +345,9 @@ export function auditReceiptLineItems({
     receiptGuidance:
       receiptPresent === false
         ? 'No printed receipt was issued. Record the date, counter/wing, payment mode, and amount paid, and request an official duplicate receipt or counterfoil entry before seeking refund review.'
-        : 'Compare each printed line item with the published schedule and retain a copy of the receipt for grievance review.',
+        : isSyntheticSchedule
+          ? 'Compare each printed line item with a current facility-specific official schedule. Built-in rates are examples only; retain your receipt and request written clarification for any unexplained item.'
+          : 'Compare each printed line item with the published schedule and retain a copy of the receipt for grievance review.',
   };
 }
 
@@ -465,6 +487,7 @@ export function buildExportSummary(
 
   const lines = [
     'PUBLIC CREMATION & BURIAL FEE RECEIPT AUDIT SUMMARY',
+    `DATA LIMITATION: ${CATALOG_DATA_DISCLOSURE}`,
     '====================================================',
     `Case Reference: ${safeCase.caseId}`,
     `Privacy Mode: ${safeCase.redactionApplied ? 'Names and family details redacted (default)' : 'Unredacted family details included by user choice'}`,
@@ -475,18 +498,18 @@ export function buildExportSummary(
     `Disputed Charge Category: ${disputeLabel}`,
     `Applicant / Family Reference: ${safeCase.applicantName} | Deceased Reference: ${safeCase.deceasedName}`,
     '',
-    'SOURCE PROVENANCE & VALIDITY DATES',
-    '----------------------------------',
+    'EXAMPLE SOURCE FIELDS & VALIDITY DATES — UNVERIFIED',
+    '---------------------------------------------------',
   ];
 
   if (schedule) {
-    lines.push(`Schedule Version: ${schedule.scheduleVersion}`);
-    lines.push(`Effective Period: ${schedule.effectiveFrom} to ${schedule.effectiveTo}`);
+    lines.push(`Example Schedule Version: ${schedule.scheduleVersion}`);
+    lines.push(`Example Effective Period: ${schedule.effectiveFrom} to ${schedule.effectiveTo}`);
     lines.push(`Schedule Completeness: ${schedule.scheduleCompleteness}`);
-    lines.push(`Official Source: ${schedule.provenance.sourceTitle} (${schedule.provenance.sourceRef})`);
-    lines.push(`Published: ${schedule.provenance.publishedDate} | Last Verified: ${schedule.provenance.verifiedDate}`);
+    lines.push(`Example source fields (unverified): ${schedule.provenance.sourceTitle} (${schedule.provenance.sourceRef})`);
+    lines.push(`Example dates (unverified): ${schedule.provenance.publishedDate} | ${schedule.provenance.verifiedDate}`);
     if (isSafeHttpUrl(schedule.provenance.sourceUrl)) {
-      lines.push(`Official Source URL: ${schedule.provenance.sourceUrl}`);
+      lines.push(`Authority homepage (not a schedule citation): ${schedule.provenance.sourceUrl}`);
     }
     if (scheduleResolution.revisionNote) {
       lines.push(`Revision Note: ${scheduleResolution.revisionNote}`);
@@ -498,7 +521,7 @@ export function buildExportSummary(
   lines.push('', 'LINE-ITEM RECEIPT COMPARISON', '----------------------------');
   for (const item of auditResult.items) {
     const approvedText =
-      item.approvedAmountInr !== null ? `Published INR ${item.approvedAmountInr}` : 'No published rate matched';
+      item.approvedAmountInr !== null ? `Example INR ${item.approvedAmountInr}` : 'No example rate matched';
     lines.push(
       `- ${item.label} | Category: ${item.categoryLabel} | Billed: INR ${item.billedAmount} | ${approvedText} | Status: ${item.auditStatus}`,
     );
@@ -511,7 +534,7 @@ export function buildExportSummary(
   lines.push(`Optional Services Billed: INR ${auditResult.summary.optionalBilledInr} (Disputed optional: INR ${auditResult.summary.disputedOptionalInr})`);
   lines.push(`Voluntary Donations Billed: INR ${auditResult.summary.donationBilledInr}`);
   lines.push(`Unverified / Bundled Charges: INR ${auditResult.summary.unverifiedBilledInr}`);
-  lines.push(`Verifiable Schedule Difference: INR ${auditResult.summary.verifiableOverchargeInr}`);
+  lines.push(`Example Schedule Difference (not an official finding): INR ${auditResult.summary.verifiableOverchargeInr}`);
 
   if (safeCase.notes) {
     lines.push('', 'ORGANIZER NOTES (REDACTED)', '--------------------------', safeCase.notes);

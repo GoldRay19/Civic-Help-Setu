@@ -6,12 +6,13 @@ import CremationBurialFeeAudit from './CremationBurialFeeAudit.jsx';
 import { createAuditCase } from './auditEngine.js';
 import { CHARGE_CATEGORIES } from './catalog.js';
 
-describe('CremationBurialFeeAudit SSR & route contract (#5474)', () => {
+describe('CremationBurialFeeAudit SSR & route contract (#5494)', () => {
   it('exposes a valid auto-discovered learn route entry', () => {
     expect(routes).toHaveLength(1);
     expect(routes[0].path).toBe('cremation-burial-fee-audit');
     expect(routes[0].path.startsWith('/')).toBe(false);
     expect(routes[0].title).toBeTruthy();
+    expect(routes[0].summary).toContain('synthetic and unverified');
     expect(typeof routes[0].load).toBe('function');
   });
 
@@ -54,7 +55,8 @@ describe('CremationBurialFeeAudit SSR & route contract (#5474)', () => {
     );
 
     expect(html).toContain('Public Cremation and Burial Fee Receipt Audit');
-    expect(html).toContain('Source Provenance &amp; Validity Period');
+    expect(html).toContain('Example Source Fields — Not Verified');
+    expect(html).toContain('Demonstration catalog — fee and contact details are unverified.');
     expect(html).toContain('MCD/PH/CR/2025/042');
     expect(html).toContain('Print offline summary');
     expect(html).toContain('[REDACTED-NAME]');

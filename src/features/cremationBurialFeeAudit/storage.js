@@ -1,7 +1,7 @@
 /**
  * @file storage.js
  * @description Offline browser persistence for the Public Cremation and Burial Fee Receipt
- * Audit and Refund Request Organizer (#5474). Safely degrades when storage is unavailable.
+ * Audit and Refund Request Organizer (#5494). Safely degrades when storage is unavailable.
  */
 
 export const STORAGE_KEY = 'chs_cremation_burial_fee_audit_organizer_v1';

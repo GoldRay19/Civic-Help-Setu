@@ -75,6 +75,11 @@
   color: #78350f;
 }
 
+[data-theme='dark'] .cba-callout--warn {
+  background: rgba(180, 83, 9, 0.18);
+  color: var(--text-primary, #f8fafc);
+}
+
 .cba-callout--privacy {
   border-left-color: #0f766e;
   background: #f0fdfa;
