@@ -1,0 +1,1 @@
+export default [{path:"ews-certificate-application-preparation-guide",title:"EWS certificate application preparation guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/ews-certificate-application-preparation-guide/Workspace.jsx')}];
