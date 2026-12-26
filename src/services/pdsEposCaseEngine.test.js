@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PDS_EPOS_SOURCE_CATALOG } from '../data/pdsEposSourceCatalog.js';
 import { PDS_EPOS_EDGE_FIXTURES } from '../data/pdsEposSourceFixtures.js';
 import {
+  addPdsProcessEvent,
   evaluateRationDiscrepancy,
   evaluateSourceFreshness,
   generateCaseSummary,
@@ -37,6 +38,12 @@ describe('pdsEposCaseEngine', () => {
     expect(validatePdsEposRecord(PDS_EPOS_EDGE_FIXTURES.invalidDate).valid).toBe(false);
     expect(validatePdsEposRecord(PDS_EPOS_EDGE_FIXTURES.unsafeUrl).valid).toBe(false);
     expect(validatePdsEposRecord(PDS_EPOS_EDGE_FIXTURES.validMinimal).valid).toBe(true);
+    expect(
+      validatePdsEposRecord({
+        ...PDS_EPOS_EDGE_FIXTURES.validMinimal,
+        source: { ...PDS_EPOS_EDGE_FIXTURES.validMinimal.source, effectiveDate: '2026-02-30' },
+      }).valid,
+    ).toBe(false);
   });
 
   it('prevents duplicate record IDs and invalid records during batch import', () => {
@@ -121,6 +128,88 @@ describe('pdsEposCaseEngine', () => {
       records: catalog,
     });
     expect(rti.steps.some((s) => s.record?.id === 'PDS-IN-RTI-009')).toBe(true);
+  });
+
+  it('routes new dealer and acknowledgement cases without making an entitlement or filing claim', () => {
+    const catalog = getPdsEposCatalog({ referenceDate: REF_DATE });
+    const dealer = mapCaseToAuthorities({
+      issueType: 'stock_or_price_notice_not_displayed',
+      state: 'Delhi',
+      records: catalog,
+    });
+    expect(dealer.steps.some((step) => step.authorityLevel === 'institutional')).toBe(true);
+    expect(dealer.steps.some((step) => step.record?.id === 'PDS-IN-VIG-013')).toBe(true);
+    const followUp = mapCaseToAuthorities({
+      issueType: 'grievance_acknowledgement_or_response',
+      state: 'Delhi',
+      records: catalog,
+    });
+    expect(followUp.steps[0].stage).toContain('acknowledgement');
+    expect(followUp.steps[0].record?.id).toBe('PDS-DL-FCS-001');
+    const observation = evaluateRationDiscrepancy({
+      issueType: 'entitlement_category_or_quantity_dispute',
+      cardCategory: 'unsure',
+    });
+    expect(observation.flags.entitlementNeedsOfficialConfirmation).toBe(true);
+    expect(observation.observations.join(' ')).toContain('No entitlement is calculated');
+  });
+
+  it('records a private, date-ordered acknowledgement history with optional event links and rejects unsafe or duplicate entries', () => {
+    const first = addPdsProcessEvent([], {
+      date: '2026-12-24',
+      stage: 'submission_recorded_by_user',
+      actor: 'state_food_department',
+      note: 'User says an enquiry was submitted through the state portal.',
+    }, { referenceDate: REF_DATE });
+    expect(first.valid).toBe(true);
+    expect(first.event.provenance).toBe('user_entered_unverified');
+
+    const second = addPdsProcessEvent(first.events, {
+      date: '2026-12-25',
+      stage: 'acknowledgement_recorded_by_user',
+      actor: 'state_food_department',
+      relatedEventId: first.event.id,
+      note: 'A response reference was received.',
+    }, { referenceDate: REF_DATE });
+    expect(second.valid).toBe(true);
+    expect(second.events.map((event) => event.stage)).toEqual([
+      'submission_recorded_by_user',
+      'acknowledgement_recorded_by_user',
+    ]);
+
+    const duplicate = addPdsProcessEvent(second.events, {
+      date: '2026-12-25',
+      stage: 'acknowledgement_recorded_by_user',
+      actor: 'state_food_department',
+      relatedEventId: first.event.id,
+      note: 'A response reference was received.',
+    }, { referenceDate: REF_DATE });
+    expect(duplicate.valid).toBe(false);
+    expect(duplicate.duplicate).toBe(true);
+
+    expect(
+      addPdsProcessEvent(second.events, {
+        date: '2026-12-26',
+        stage: 'response_recorded_by_user',
+        actor: 'state_food_department',
+      }, { referenceDate: REF_DATE }).errors.join(' '),
+    ).toContain('future');
+    expect(
+      addPdsProcessEvent(second.events, {
+        date: '2026-12-25',
+        stage: 'response_recorded_by_user',
+        actor: 'state_food_department',
+        note: 'Call me at 9876543210',
+      }, { referenceDate: REF_DATE }).errors.join(' '),
+    ).toContain('Remove personal identifiers');
+    expect(
+      addPdsProcessEvent(first.events, {
+        date: '2026-12-23',
+        stage: 'response_recorded_by_user',
+        actor: 'state_food_department',
+        relatedEventId: first.event.id,
+      }, { referenceDate: REF_DATE }).errors.join(' '),
+    ).toContain('earlier or same-day');
   });
 
   it('never routes ration denials to unsupported consumer helpline', () => {
@@ -229,16 +318,42 @@ describe('pdsEposCaseEngine', () => {
     const summary = generateCaseSummary({
       caseForm: { issueType: 'biometric_auth_failure', state: 'Delhi', incidentDate: '2026-12-20' },
       observation: evaluateRationDiscrepancy({ issueType: 'biometric_auth_failure' }),
-      authorityMap,
+      authorityMap: {
+        ...authorityMap,
+        steps: authorityMap.steps.map((step, index) =>
+          index === 0
+            ? {
+                ...step,
+                record: {
+                  ...step.record,
+                  source: { ...step.record.source, effectiveDate: '2026-06-01' },
+                },
+              }
+            : step,
+        ),
+      },
       checklistItems: DEFAULT_CHECKLIST_TEMPLATE,
       checkedIds: { chk_date_time: true },
       evidenceItems: [{ name: 'slip.jpg', mimeType: 'image/jpeg', size: 2048, sizeLabel: '2.0 KB', metadataStripped: true }],
+      processEvents: [
+        {
+          id: 'event-1',
+          date: '2026-12-24',
+          stage: 'acknowledgement_recorded_by_user',
+          actor: 'state_food_department',
+          note: 'Redacted acknowledgement note.',
+          provenance: 'user_entered_unverified',
+        },
+      ],
       generatedAt: '2026-12-25',
     });
     expect(summary).toContain('REPORTED OBSERVATION (NOT A VERIFIED FINDING)');
     expect(summary).toContain('does NOT submit grievances');
     expect(summary).toContain('leaves Civic Help Setu');
     expect(summary).toContain('Last verified: 2026-12-25');
+    expect(summary).toContain('Effective: 2026-06-01');
+    expect(summary).toContain('USER-ENTERED PROCESS HISTORY (NOT INDEPENDENTLY VERIFIED)');
+    expect(summary).toContain('User-entered, not independently verified');
     expect(summary).toContain('[x] [Timeline]');
   });
 });

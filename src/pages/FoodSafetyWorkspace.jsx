@@ -17,6 +17,7 @@ import {
 import {
   sanitizeFoodSafetyCase,
 } from '../services/foodSafetyService.js';
+import MarketIndex from '../components/foodSafety/marketIndex/MarketIndex.jsx';
 import Schedule4AuditorCard from '../components/foodSafety/Schedule4AuditorCard.jsx';
 import AdulterationPenaltyCalculatorCard from '../components/foodSafety/AdulterationPenaltyCalculatorCard.jsx';
 import FoodSafetyCaseSummaryCard from '../components/foodSafety/FoodSafetyCaseSummaryCard.jsx';
@@ -178,6 +179,13 @@ ${c.evidenceNotes || 'None'}
                 <Download className="w-4 h-4" />
                 <span>Export Dossier (JSON)</span>
               </button>
+
+              <a
+                href="/learn/food-safety-inspection-tracker"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-orange-300 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-200 hover:bg-orange-100 dark:hover:bg-orange-900/50 transition-colors"
+              >
+                <span>Inspection Notice Tracker</span>
+              </a>
             </div>
           </div>
 
@@ -190,6 +198,8 @@ ${c.evidenceNotes || 'None'}
             </div>
           </div>
         </div>
+
+        <MarketIndex />
 
         {/* Case Selector Strip */}
         {cases.length > 0 && (
