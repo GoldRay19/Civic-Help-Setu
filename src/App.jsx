@@ -258,6 +258,7 @@ const TranslationWorkspace = lazy(() => import('./pages/TranslationWorkspace'));
 const NoticeTranslationReviewPage = lazy(() => import('./pages/NoticeTranslationReviewPage'));
 const OfflineDirectoryCacheWorkspace = lazy(() => import('./pages/OfflineDirectoryCacheWorkspace'));
 const SubmissionReceiptsWorkspace = lazy(() => import('./pages/SubmissionReceiptsWorkspace'));
+const ServiceCentreReceiptRecoveryWorkspace = lazy(() => import('./features/serviceCentreReceiptRecovery/ServiceCentreReceiptRecoveryWorkspace'));
 const StudentGrievancePortalAssistantPage = lazy(() => import('./pages/StudentGrievancePortalAssistantPage'));
 const InternationalDocumentCourierWorkspace = lazy(() => import('./pages/InternationalDocumentCourierWorkspace'));
 const InternshipAgreementBondGuide = lazy(() => import('./features/internship-guides/issue-4542/GuidePage'));
@@ -1433,6 +1434,8 @@ function AppRoot() {
                             <Route path="/offline-service-directory" element={<OfflineDirectoryCacheWorkspace />} />
                             <Route path="/submission-receipts" element={<SubmissionReceiptsWorkspace />} />
                             <Route path="/receipts" element={<SubmissionReceiptsWorkspace />} />
+                            <Route path="/service-centre-receipt-recovery" element={<ServiceCentreReceiptRecoveryWorkspace />} />
+                            <Route path="/failed-application-recovery" element={<ServiceCentreReceiptRecoveryWorkspace />} />
                             <Route path="/application-status-audit" element={<ApplicationStatusAuditWorkspace />} />
                             <Route path="/status-audit-trail" element={<ApplicationStatusAuditWorkspace />} />
                             <Route path="/bulk-edit-preview" element={<BulkEditPreviewWorkspace />} />
