@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import {
   RERA_RELIEF_TYPE,
   RERA_FORM_TYPE,
@@ -36,6 +37,7 @@ import {
 } from 'lucide-react';
 
 export default function ReraDisputeWorkspace() {
+  const inRouter = useInRouterContext();
   const [activeTab, setActiveTab] = useState('calculator');
   const [notification, setNotification] = useState(null);
 
@@ -297,6 +299,70 @@ export default function ReraDisputeWorkspace() {
             Form M (Authority) & Form N (Compensation)
           </span>
         </div>
+      </div>
+
+      {/* Companion Discovery Card: Quarterly Disclosure Workbench (#6129) */}
+      <div
+        style={{
+          background: 'rgba(56, 189, 248, 0.08)',
+          border: '1px solid rgba(56, 189, 248, 0.35)',
+          borderRadius: '0.75rem',
+          padding: '1rem 1.25rem',
+          marginBottom: '1.5rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.75rem',
+        }}
+      >
+        <div>
+          <strong style={{ color: 'var(--text-primary, #f8fafc)', fontSize: '0.95rem' }}>
+            New Companion Tool: Quarterly Disclosure Completeness &amp; Buyer Query Workbench
+          </strong>
+          <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.85rem', color: 'var(--text-secondary, #94a3b8)' }}>
+            Locate quarterly project disclosures across separated jurisdiction rules, compare reporting periods, flag missing/stale/conflicting filings, and prepare evidence-backed buyer queries.
+          </p>
+        </div>
+        {inRouter ? (
+          <Link
+            to="/learn/rera-quarterly-disclosure-workbench"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              padding: '0.5rem 0.9rem',
+              borderRadius: '0.5rem',
+              background: '#0284c7',
+              color: '#ffffff',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Open Disclosure Workbench
+          </Link>
+        ) : (
+          <a
+            href="/learn/rera-quarterly-disclosure-workbench"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              padding: '0.5rem 0.9rem',
+              borderRadius: '0.5rem',
+              background: '#0284c7',
+              color: '#ffffff',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Open Disclosure Workbench
+          </a>
+        )}
       </div>
 
       {/* Tabs Navigation */}
