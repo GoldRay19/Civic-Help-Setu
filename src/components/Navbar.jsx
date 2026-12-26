@@ -190,6 +190,11 @@ const PATH_ALIASES = {
     '/student-grievance-tracker',
     '/services/university-grievance-ombudsperson',
   ],
+  '/university-affiliation-monitor': [
+    '/university-affiliation-monitor',
+    '/college-recognition-monitor',
+    '/services/university-affiliation-monitor',
+  ],
   '/tenders': ['/tenders', '/tender-readiness'],
   '/bus-pass-navigator': [
     '/bus-pass-navigator',
@@ -573,6 +578,7 @@ const EXPLORE_LINKS = [
   { to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide' },
   { to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder' },
   { to: '/university-grievance-ombudsperson', label: 'University Student Grievance & Ombudsperson Tracker', icon: GraduationCap },
+  { to: '/university-affiliation-monitor', label: 'University Affiliation & Course Intake Monitor', icon: GraduationCap },
   { to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide' },
   { to: '/student-record-mismatch', label: 'Student Name and Date-of-Birth Record Mismatch Resolution Guide' },
   { to: '/internship-hours-safety', label: 'Internship Work-Hours, Leave and Safety Concern Guide' },
@@ -2399,6 +2405,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/degree-certificate-tracker',
                 activeTarget: '/degree-certificate-tracker',
                 label: 'Degree Certificate Dispatch & Duplicate Tracker',
+                icon: GraduationCap,
+              })}
+              {renderNavLink({
+                to: '/university-affiliation-monitor',
+                activeTarget: '/university-affiliation-monitor',
+                label: 'University Affiliation & Course Intake Monitor',
                 icon: GraduationCap,
               })}
               {renderNavLink({ to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide', activeTarget: '/abc-credit-transfer' })}

@@ -990,6 +990,22 @@ const Services = () => {
               Agricultural market auction &amp; trader licence transparency
             </Link>
             <Link
+              to="/university-affiliation-monitor"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              University affiliation &amp; course intake monitor
+            </Link>
+            <Link
               to="/agricultural-procurement-dispute"
               style={{
                 padding: '0.55rem 1.25rem',
