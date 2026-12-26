@@ -7,6 +7,7 @@
  * community evidence, preserves corrections, and blocks unsupported health claims.
  */
 
+import LakeReview from '../features/lakeReview/LakeReview';
 import WetlandReview from '../components/wetlands/WetlandReview';
 import { useEffect, useState } from 'react';
 import {
@@ -130,6 +131,7 @@ export default function WaterbodyRestorationWorkspace() {
           </div>
         )}
 
+        <LakeReview offline={isOffline} />
         <WetlandReview offline={isOffline} />
 
         {errorMsg && (

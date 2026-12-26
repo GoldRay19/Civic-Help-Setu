@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
+  AUDIT_AVAILABILITY_STATUS,
+  AUDIT_GUIDE_RECORDS,
+  AUDIT_JURISDICTION_TIERS,
+  AUDIT_VERIFICATION_STATUS,
   AUTHORITY_LEVELS,
   BINDING_NATURE,
   DEFAULT_REFERENCE_DATE,
@@ -9,23 +13,31 @@ import {
   RESPONSIBLE_AUTHORITIES,
   SCHEMA_VERSION,
   SOURCE_REVIEW_STATES,
+  buildAuditGuidePrintableSummary,
   buildStructuredComplaintSummary,
   computeRecordFingerprint,
   computeStableId,
+  createAuditGuideRegistry,
   createDefaultFilters,
   createSourceGovernanceEngine,
+  detectDuplicateAuditGuideRecords,
+  evaluateAuditGuideStatus,
+  evaluateAuditMemberJourney,
   evaluateComplaintPreparation,
   evaluateSourceFreshness,
   exportComplaintChecklistBundle,
+  filterAuditGuideByJurisdiction,
   hasForbiddenCooperativePII,
   isValidIsoDate,
   migrateCooperativeHousingState,
   prepareSummarySharePayload,
   projectPublicSocietyRecords,
   projectPublicSources,
+  redactSensitiveAuditText,
   rollbackCooperativeHousingState,
   searchAndFilterCooperativeWorkspace,
   validateAndPrepareEvidenceFile,
+  validateAuditGuideRecord,
   validateAuthorityMapping,
   validateComplaintPreparationIntake,
   validateOfficialUrl,
@@ -354,5 +366,190 @@ describe('cooperativeHousingService (#4350)', () => {
     const invalid = validateSocietyRecord({ regNo: '!!', societyName: 'A', recordType: 'bad', title: 'x', recordDate: '2099-01-01', summary: 'short' }, DEFAULT_REFERENCE_DATE);
     expect(invalid.ok).toBe(false);
     expect(invalid.errors.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('covers all 5 audit guide tiers with zero PII in committed records and keeps tiers separate (#6128)', () => {
+    const tiers = new Set(AUDIT_GUIDE_RECORDS.map((r) => r.jurisdictionTier));
+    for (const expected of AUDIT_JURISDICTION_TIERS.map((t) => t.id)) {
+      expect(tiers.has(expected)).toBe(true);
+    }
+
+    for (const rec of AUDIT_GUIDE_RECORDS) {
+      expect(hasForbiddenCooperativePII(rec), rec.id).toBe(false);
+      expect(rec.issuingAuthority).toBeTruthy();
+      expect(rec.jurisdiction).toBeTruthy();
+    }
+
+    const muniOnly = filterAuditGuideByJurisdiction(
+      AUDIT_GUIDE_RECORDS,
+      { tierFilter: 'municipal', stateKey: 'maharashtra' },
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(muniOnly.records.length).toBe(1);
+    expect(muniOnly.records[0].jurisdictionTier).toBe('municipal');
+    expect(muniOnly.groupedByTier.national.length).toBe(0);
+    expect(muniOnly.groupedByTier.state.length).toBe(0);
+  });
+
+  it('flags superseded, conflicting, incomplete, unavailable, stale, and invalid/duplicate audit records (#6128)', () => {
+    const superseded = evaluateAuditGuideStatus(
+      AUDIT_GUIDE_RECORDS.find((r) => r.id === 'aud-nat-mscs-2002-v1'),
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(superseded.isSuperseded).toBe(true);
+    expect(superseded.requiresReview).toBe(true);
+
+    const conflicting = evaluateAuditGuideStatus(
+      AUDIT_GUIDE_RECORDS.find((r) => r.id === 'aud-state-mh-copyfee-conflict'),
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(conflicting.isConflicting).toBe(true);
+
+    const stale = evaluateAuditGuideStatus(
+      AUDIT_GUIDE_RECORDS.find((r) => r.id === 'aud-state-up-stale-circular'),
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(stale.isStale).toBe(true);
+
+    const incompleteUnavailable = evaluateAuditGuideStatus(
+      AUDIT_GUIDE_RECORDS.find((r) => r.id === 'aud-agency-panel-auditor-incomplete'),
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(incompleteUnavailable.isIncomplete).toBe(true);
+    expect(incompleteUnavailable.isUnavailable).toBe(true);
+
+    const bad = validateAuditGuideRecord(
+      {
+        title: 'Bad',
+        issuingAuthority: 'Test',
+        jurisdictionTier: 'invalid_tier',
+        jurisdiction: 'Maharashtra',
+        sourceUrl: 'http://insecure.example.com',
+        publicationDate: '2026-12-20',
+        effectiveDate: '2026-12-20',
+        lastVerifiedAt: '2026-12-01',
+        availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+        verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+      },
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(bad.ok).toBe(false);
+    expect(bad.errors.length).toBeGreaterThanOrEqual(3);
+
+    const dupes = detectDuplicateAuditGuideRecords([
+      AUDIT_GUIDE_RECORDS[0],
+      { ...AUDIT_GUIDE_RECORDS[0], id: 'aud-dup-copy' },
+    ]);
+    expect(dupes.length).toBe(1);
+    expect(dupes[0].duplicateId).toBe('aud-dup-copy');
+  });
+
+  it('redacts sensitive values, separates user-entered notes from official sources, and builds printable summary (#6128)', () => {
+    const redacted = redactSensitiveAuditText(
+      'otp=123456 password: secret Aadhaar 2345 6789 0123 PAN ABCDE1234F phone +91 9820112233 email a@b.org IFSC SBIN0001234 acct 1234567890123'
+    );
+    expect(redacted).not.toContain('123456');
+    expect(redacted).not.toContain('secret');
+    expect(redacted).not.toContain('2345 6789 0123');
+    expect(redacted).not.toContain('ABCDE1234F');
+    expect(redacted).not.toContain('9820112233');
+    expect(redacted).not.toContain('a@b.org');
+    expect(redacted).not.toContain('SBIN0001234');
+    expect(redacted).not.toContain('1234567890123');
+
+    const journey = evaluateAuditMemberJourney({
+      stateKey: 'maharashtra',
+      completedStepIds: ['step_identify_jurisdiction', 'step_check_latest_audit'],
+      checkedEvidence: ['step_identify_jurisdiction:req:0', 'step_check_latest_audit:opt:0'],
+      userEntries: [
+        { id: 'n1', date: '2026-12-10', note: 'Called desk +91 9820112233 regarding Form O' },
+      ],
+      asOfDate: DEFAULT_REFERENCE_DATE,
+    });
+    expect(journey.progressPercent).toBe(40);
+    expect(journey.requiredEvidence.completed).toBe(1);
+    expect(journey.optionalEvidence.completed).toBe(1);
+    expect(journey.nextStep.id).toBe('step_written_member_request');
+    expect(journey.userEntries[0].officialConfirmed).toBe(false);
+    expect(journey.userEntries[0].sourceKind).toBe('user_entered');
+    expect(journey.userEntries[0].note).not.toContain('9820112233');
+
+    const summary = buildAuditGuidePrintableSummary({ journey, asOfDate: DEFAULT_REFERENCE_DATE });
+    expect(summary).toContain('USER-ENTERED — NOT OFFICIALLY CONFIRMED');
+    expect(summary).toContain('NOT fabricated here');
+    expect(summary).not.toContain('9820112233');
+  });
+
+  it('enforces reviewer RBAC, preserves amendment history on supersede, and chains audit history (#6128)', () => {
+    const registry = createAuditGuideRegistry({ enforceClientPermission: true });
+    const citizen = { id: 'cit-1', role: 'citizen' };
+    const admin = { id: 'adm-1', role: 'admin' };
+
+    expect(() =>
+      registry.addReviewerNote(citizen, 'aud-state-mh-mcs-sec81-82', 'Citizen trying to review')
+    ).toThrow(/Not allowed/i);
+
+    const noted = registry.addReviewerNote(
+      admin,
+      'aud-state-up-stale-circular',
+      'Re-check requested with contact 9820112233',
+      AUDIT_VERIFICATION_STATUS.STALE
+    );
+    expect(noted.note.note).not.toContain('9820112233');
+    expect(noted.record.reviewerNotes.length).toBe(1);
+
+    const superseded = registry.supersedeRecord(
+      admin,
+      'aud-state-dl-dcs-2003',
+      {
+        ruleCode: 'DL-DCS-CGHS-AUDIT',
+        version: '2.0',
+        title: 'Delhi CGHS Audit Rules (Updated Edition)',
+        issuingAuthority: 'Registrar of Cooperative Societies (RCS), Govt. of NCT of Delhi',
+        jurisdictionTier: 'state',
+        jurisdiction: 'Delhi',
+        stateKey: 'delhi',
+        sourceUrl: 'https://rcs.delhigovt.nic.in/',
+        publicationDate: '2026-10-01',
+        effectiveDate: '2026-10-01',
+        lastVerifiedAt: '2026-12-15',
+        reviewIntervalDays: 90,
+        verificationStatus: AUDIT_VERIFICATION_STATUS.VERIFIED,
+        availabilityStatus: AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+        summary: 'Updated Delhi CGHS audit rule edition preserving earlier amendment trail.',
+      },
+      DEFAULT_REFERENCE_DATE
+    );
+    expect(superseded.supersededRecord.verificationStatus).toBe(AUDIT_VERIFICATION_STATUS.SUPERSEDED);
+    expect(superseded.supersededRecord.supersededBy).toBe(superseded.newRecord.id);
+    expect(superseded.newRecord.amendmentHistory.length).toBeGreaterThanOrEqual(2);
+
+    const history = registry.getChangeHistory(admin);
+    expect(history.length).toBe(3);
+    expect(history[1].prevHash).toBe(history[0].entryHash);
+    expect(history[2].prevHash).toBe(history[1].entryHash);
+
+    expect(() =>
+      registry.addRecord(
+        { ...superseded.newRecord, id: 'dup-check-id' },
+        admin,
+        DEFAULT_REFERENCE_DATE
+      )
+    ).toThrow(/Duplicate audit guide record/i);
+
+    // Non-destructive migration preserves auditGuide draft state and redacts user entries
+    const migrated = migrateCooperativeHousingState({
+      ...LEGACY_V0_STORAGE_STATE,
+      auditGuide: {
+        stateKey: 'delhi',
+        tierFilter: 'state',
+        completedStepIds: ['step_identify_jurisdiction'],
+        checkedEvidence: ['step_identify_jurisdiction:req:0'],
+        userEntries: [{ id: 'u1', date: '2026-12-01', note: 'OTP 998877 sent' }],
+      },
+    });
+    expect(migrated.auditGuide.stateKey).toBe('delhi');
+    expect(migrated.auditGuide.userEntries[0].note).not.toContain('998877');
+    expect(migrated.auditGuide.userEntries[0].officialConfirmed).toBe(false);
   });
 });

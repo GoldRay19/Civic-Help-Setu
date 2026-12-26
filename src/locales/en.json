@@ -115,15 +115,19 @@
     "pdsEposCaseBuilder": "PDS ePoS & Ration Denial",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
+    "publicHousingAllotment": "Public Housing Draw & Waitlist",
     "irrigationCanal": "Irrigation Canal Rotation & Grievance",
+    "inlandWaterway": "Inland Waterway Terminals & Notices",
     "dataQualityPortal": "Public Data Quality & Lineage",
     "crematoriumEnvironmentalHub": "Crematorium Environmental Information",
     "weighbridgeCalibration": "Weighbridge & Market Measurement",
     "marketAuctionTransparency": "Market Auction & Trader Licence",
+    "inlandPortCustoms": "Inland Port Customs Directory",
     "agriculturalProcurementDispute": "Agricultural Procurement Dispute Builder",
     "busPassNavigator": "Bus Pass & Concession Navigator",
     "communityHallDispute": "Community Hall Fee & Dispute Assistant",
     "utilityMeterEvidence": "Meter & Estimated Bill Evidence",
+    "plannedShutdownMonitor": "Planned Shutdown & Restoration Monitor",
     "benefitPaymentReversal": "Benefit Payment Reversal Assistant",
     "womenDisabilitySupport": "Women & Disability Support",
     "caregiverBenefits": "Caregiver Benefit Directory",
@@ -535,7 +539,13 @@
       "records": "1. Public Records & Search",
       "complaint": "2. Registrar Complaint Prep",
       "authorities": "3. Authorities & Governance",
-      "summary": "4. Summary, Review & Glossary"
+      "summary": "4. Summary, Review & Glossary",
+      "auditGuide": "5. Audit Filing & Member Guide"
+    },
+    "auditGuide": {
+      "disclaimerTitle": "Independent Civic-Information Guide (Not a Government Authority):",
+      "disclaimerBody": "Explains state-specific cooperative housing audit filing records, member access routes, official Registrar portal directions, and dispute escalation. We never fabricate live case status, deadlines, fees, approvals, or personal officer contacts, and never request passwords, OTPs, full identity numbers, or bank credentials.",
+      "journeyTitle": "Guided Citizen Audit & Member Access Journey"
     }
   },
   "irrigationCanal": {
@@ -549,6 +559,22 @@
       "grievance": "2. Water-Access Grievance Prep",
       "authorities": "3. Authorities & Governance",
       "summary": "4. Summary, Review & Glossary"
+    }
+  },
+  "inlandWaterway": {
+    "eyebrow": "Inland Waterway Public Directory & Notice Tracker",
+    "title": "Inland Waterway Terminal Facility & Cargo Service Notice Directory",
+    "subtitle": "Verified directory index of inland waterway terminals, multi-agency responsibilities, officially listed cargo categories, seasonal schedules, notice timelines, tariff links, and structured enquiry preparation.",
+    "subtitlePlain": "Find inland river terminals, check passenger ferries separately from cargo handling, read closure or dredging notices, and prepare a clean service enquiry.",
+    "languageLabel": "Language",
+    "lowBandwidth": "Low-bandwidth compact mode",
+    "printSummary": "Print summary",
+    "refresh": "Refresh directory",
+    "tabs": {
+      "terminals": "1. Terminals & Search",
+      "notices": "2. Notices & Timeline",
+      "enquiry": "3. Service Enquiry Prep",
+      "reference": "4. Glossary, Tariffs & Review"
     }
   },
   "weighbridgeCalibration": {
@@ -1049,5 +1075,24 @@
       "licence-register": "Check trader licence claims against the official state/market source.",
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
     }
+  },
+  "inlandPortCustoms": {
+    "eyebrow": "Customs facilitation & notice tracker",
+    "title": "Inland Port Customs Facilitation Service Directory and Notice Tracker",
+    "subtitle": "A public guide for small traders to locate official inland port facilitation desks, verify published customs notices and amendments, check terminology in multiple languages, and prepare non-confidential enquiries.",
+    "badge": "Official sources · No legal/tax advice · No shipment IDs",
+    "disclaimerHeading": "Public guidance only — not legal or tax advice",
+    "facilitiesHeading": "Official Inland Ports & Facilitation Centres",
+    "noticesHeading": "Customs Circulars & Local Public Notice Tracker",
+    "stagesHeading": "Common Documentation Stages (Plain-Language Overview)",
+    "checklistsHeading": "Service Category & Document Preparation Checklists",
+    "glossaryHeading": "Multilingual Trade Terminology Glossary",
+    "enquiryHeading": "Structured Enquiry Preparation Template",
+    "provenanceHeading": "Data Provenance, Editorial Review & Maintenance",
+    "loading": "Loading inland port customs directory and notice status…",
+    "errorTitle": "Unable to load directory data.",
+    "unavailableTitle": "Official notice source feed is temporarily unavailable.",
+    "staleTitle": "Stale-data warning: some sources are past their 90-day review window.",
+    "summaryReady": "Draft enquiry template ready for your review. Nothing was sent."
   }
 }
