@@ -10,6 +10,7 @@ const ROUTE_METADATA = [
   { test: /^\/privacy\/?$/, title: 'Privacy Information | Civic Help Setu', description: 'Review privacy information, consent choices, and available data-management controls.' },
   { test: /^\/nearby(?:-offices)?\/?$/, title: 'Nearby Offices | Civic Help Setu', description: 'Find nearby service offices and review available location and contact information.' },
   { test: /^\/track\/?$/, title: 'Track an Application | Civic Help Setu', description: 'Review your saved application journey and available status information.' },
+  { test: /^\/(?:service-centre-receipt-recovery|failed-application-recovery)\/?$/, title: 'Service Centre Transaction Receipt & Failed Application Recovery | Civic Help Setu', description: 'Preserve masked transaction references, distinguish failed versus pending submissions, review jurisdiction-separated official sources, and print a redacted recovery summary.' },
   { test: /^\/assistant\/?$/, title: 'Civic Assistant | Civic Help Setu', description: 'Ask civic questions in everyday language and explore relevant service guidance.' },
   { test: /^\/open-source\/?$/, title: 'Open Source Community | Civic Help Setu', description: 'Learn about the Civic Help Setu project and its open-source community.' },
   { test: /^\/structured-feedback\/?$/, title: 'Share Feedback | Civic Help Setu', description: 'Share feedback about the Civic Help Setu experience.' },

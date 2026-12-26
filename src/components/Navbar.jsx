@@ -448,6 +448,7 @@ const EXPLORE_LINKS = [
   { to: '/public-exam-access-support-request', label: 'Public Exam Access Support Request', icon: BookOpen },
   { to: '/trade-licence-noc-planner', label: 'Trade Licence & NOC Planner', icon: Store },
   { to: '/fee-evidence', label: 'Fee Evidence Assistant', icon: ReceiptText },
+  { to: '/service-centre-receipt-recovery', label: 'Service Centre Receipt Recovery', icon: ReceiptText },
   { to: '/parking-fee-dispute', labelKey: 'nav.parkingFeeDispute', fallback: 'Parking Fee & Receipt Check', icon: ReceiptText },
   { to: '/rental-checklist', label: 'Rental Checklist', icon: KeyRound },
   { to: '/address-change-planner', labelKey: 'nav.addressChange', fallback: 'Address Change Planner', icon: Navigation },
