@@ -60,6 +60,7 @@ const PlasticProducerResponsibilityGuidePage = lazy(() => import('./pages/Plasti
 const OneNationOneRationCardPortabilityWorkspace = lazy(() => import('./pages/OneNationOneRationCardPortabilityWorkspace'));
 const RooftopSolarNetMeteringGuidePage = lazy(() => import('./pages/RooftopSolarNetMeteringGuidePage'));
 const LPGConnectionTransferGuidePage = lazy(() => import('./pages/LPGConnectionTransferGuidePage'));
+const LPGDeliverySubsidyGuide = lazy(() => import('./features/lpgDeliverySubsidyGuide/LPGDeliverySubsidyGuide'));
 const PublicBusPassComparisonPage = lazy(() => import('./pages/PublicBusPassComparisonPage'));
 const RailwayDivyangjanAssistancePage = lazy(() => import('./pages/RailwayDivyangjanAssistancePage'));
 const PublicFerryDisruptionBoardPage = lazy(() => import('./pages/PublicFerryDisruptionBoardPage'));
@@ -1727,6 +1728,8 @@ function AppRoot() {
                             <Route path="/plastic-producer-responsibility" element={<PlasticProducerResponsibilityGuidePage />} />
                             <Route path="/rooftop-solar-net-metering" element={<RooftopSolarNetMeteringGuidePage />} />
                             <Route path="/lpg-connection-transfer-surrender" element={<LPGConnectionTransferGuidePage />} />
+                            <Route path="/lpg-delivery-subsidy-guide" element={<LPGDeliverySubsidyGuide />} />
+                            <Route path="/lpg-subsidy-troubleshooting" element={<LPGDeliverySubsidyGuide />} />
                             <Route path="/public-bus-pass-comparison" element={<PublicBusPassComparisonPage />} />
                             <Route path="/railway-divyangjan-assistance" element={<RailwayDivyangjanAssistancePage />} />
                             <Route path="/public-ferry-disruption-board" element={<PublicFerryDisruptionBoardPage />} />

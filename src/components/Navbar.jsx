@@ -601,6 +601,7 @@ const EXPLORE_LINKS = [
   { to: '/plastic-producer-responsibility', label: 'Plastic Waste Producer Responsibility Explainer' },
   { to: '/rooftop-solar-net-metering', label: 'Rooftop Solar Net-Metering Application Guide' },
   { to: '/lpg-connection-transfer-surrender', label: 'LPG Connection Transfer & Surrender Guide' },
+  { to: '/lpg-delivery-subsidy-guide', label: 'LPG Delivery Exception & Subsidy Status Guide' },
   { to: '/public-bus-pass-comparison', label: 'Public Bus Pass Eligibility & Renewal Comparison' },
   { to: '/railway-divyangjan-assistance', label: 'Railway Divyangjan Assistance & Station Accessibility Guide' },
   { to: '/public-ferry-disruption-board', label: 'Public Ferry & Inland Water Transport Disruption Board' },
@@ -2442,6 +2443,7 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               {renderNavLink({ to: '/plastic-producer-responsibility', label: 'Plastic Waste Producer Responsibility Explainer', activeTarget: '/plastic-producer-responsibility' })}
               {renderNavLink({ to: '/rooftop-solar-net-metering', label: 'Rooftop Solar Net-Metering Application Guide', activeTarget: '/rooftop-solar-net-metering' })}
               {renderNavLink({ to: '/lpg-connection-transfer-surrender', label: 'LPG Connection Transfer & Surrender Guide', activeTarget: '/lpg-connection-transfer-surrender' })}
+              {renderNavLink({ to: '/lpg-delivery-subsidy-guide', label: 'LPG Delivery Exception & Subsidy Status Guide', activeTarget: '/lpg-delivery-subsidy-guide' })}
               {renderNavLink({ to: '/public-bus-pass-comparison', label: 'Public Bus Pass Eligibility & Renewal Comparison', activeTarget: '/public-bus-pass-comparison' })}
               {renderNavLink({ to: '/railway-divyangjan-assistance', label: 'Railway Divyangjan Assistance & Station Accessibility Guide', activeTarget: '/railway-divyangjan-assistance' })}
               {renderNavLink({ to: '/public-ferry-disruption-board', label: 'Public Ferry & Inland Water Transport Disruption Board', activeTarget: '/public-ferry-disruption-board' })}
