@@ -32,13 +32,13 @@ export default function TenantDepositRouteGuide({ state, district, agreement, ar
         <option value="licence">Leave and licence</option>
       </select>
     </label>
-    {guide.start && <p>{guide.start.text} <SourceLink source={TENANT_GUIDANCE_SOURCES[guide.start.source]} />
+    {guide.start && <p><span className="tddp-badge tddp-badge--verified">Verified Official Source</span> {guide.start.text} <SourceLink source={TENANT_GUIDANCE_SOURCES[guide.start.source]} />
       {sourceLabel(TENANT_GUIDANCE_SOURCES[guide.start.source])}</p>}
     {guide.directoryDistrict && <p>{guide.directoryDistrict} appears in the state directory. Open the directory to confirm current contact details.</p>}
     {guide.questions.length > 0 && <ul aria-label="Details to confirm">{guide.questions.map((q) => <li key={q}>{q}</li>)}</ul>}
     <ul aria-label="Other official support channels">
-      <li><SourceLink source={TENANT_GUIDANCE_SOURCES.legal} />{sourceLabel(TENANT_GUIDANCE_SOURCES.legal)}. Ask the appropriate legal-services authority about assistance and eligibility.</li>
-      <li><SourceLink source={TENANT_GUIDANCE_SOURCES.consumer} />{sourceLabel(TENANT_GUIDANCE_SOURCES.consumer)}. This is a general consumer channel. Confirm whether your matter is a consumer grievance before using it.</li>
+      <li><span className="tddp-badge tddp-badge--tier">General Guidance</span> <SourceLink source={TENANT_GUIDANCE_SOURCES.legal} />{sourceLabel(TENANT_GUIDANCE_SOURCES.legal)}. Ask the appropriate legal-services authority about assistance and eligibility.</li>
+      <li><span className="tddp-badge tddp-badge--tier">General Guidance</span> <SourceLink source={TENANT_GUIDANCE_SOURCES.consumer} />{sourceLabel(TENANT_GUIDANCE_SOURCES.consumer)}. This is a general consumer channel. Confirm whether your matter is a consumer grievance before using it.</li>
     </ul>
     <details>
       <summary>Prepare a neutral deposit letter</summary>

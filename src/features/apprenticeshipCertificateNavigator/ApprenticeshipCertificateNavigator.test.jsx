@@ -11,7 +11,9 @@ describe('ApprenticeshipCertificateNavigator UI (SSR & Accessibility)', () => {
     );
     expect(html).toContain('does NOT guarantee qualification recognition');
     expect(html).toContain('Do NOT enter full Aadhaar numbers');
-    expect(html).toContain('Source date:');
+    expect(html).toContain('Source publication date:');
+    expect(html).toContain('Publication or effective date is not stated');
+    expect(html).toContain('Official source reviewed');
     expect(html).toContain('Owner:');
     expect(html).toContain('role="tablist"');
     expect(html).toContain('role="tab"');
@@ -92,7 +94,9 @@ describe('ApprenticeshipCertificateNavigator UI (SSR & Accessibility)', () => {
     expect(routingHtml).toContain('Log portal downtime in chronology');
     expect(routingHtml).toContain('rel="noopener noreferrer"');
     expect(routingHtml).toContain('Portal ownership:');
-    expect(routingHtml).toContain('Last reviewed:');
+    expect(routingHtml).toContain('Last verified:');
+    expect(routingHtml).toContain('Official source reviewed');
+    expect(routingHtml).toContain('View source details');
   });
 
   it('renders safe privacy-guarded export preview with no raw QR secrets', () => {

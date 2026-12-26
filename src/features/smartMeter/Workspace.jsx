@@ -239,7 +239,8 @@ export default function Workspace() {
         <h2>5. Complaint, testing and review</h2>
         <p>
           Confirm current charges, deadlines and local eligibility before using these external
-          channels. Sources are manually reviewed and marked stale after 90 days.
+          channels. Sources have individual review intervals; stale or unverified details are
+          labelled for rechecking with the issuer.
         </p>
         {!h.refs.length && (
           <p role="status">

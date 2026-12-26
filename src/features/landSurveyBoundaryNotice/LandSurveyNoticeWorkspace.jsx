@@ -9,7 +9,9 @@ import {
   PARTY_ROLE_OPTIONS,
   RECORD_CATEGORIES,
   SAMPLE_SURVEY_NOTICES,
+  SYNTHETIC_FIXTURE_NOTICE,
   STATE_WORKFLOWS,
+  USER_RECORD_NOTICE,
 } from './catalog';
 import { maskParcelReference, maskSurveyReference, scanSensitiveInput } from './privacy';
 import { clearWorkspaceState, loadWorkspaceState, saveWorkspaceState } from './storage';
@@ -66,7 +68,6 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
     () => savedState?.chronologyEventsByNotice || {},
   );
   const [activeTab, setActiveTab] = useState('overview');
-  const [exposeFullRefs, setExposeFullRefs] = useState(false);
   const [exportAllNotices, setExportAllNotices] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const storageNote = useRef(null);
@@ -128,12 +129,10 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
   );
 
   function selectNotice(id) {
-    setExposeFullRefs(false);
     setActiveNoticeId(id);
   }
 
   function selectTab(id) {
-    setExposeFullRefs(false);
     setActiveTab(id);
   }
 
@@ -144,9 +143,8 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
         activeNoticeId: exportAllNotices ? null : notice.id,
         checkedIdsByNotice,
         chronologyEventsByNotice,
-        exposeFullRefs,
       }),
-    [notices, exportAllNotices, notice.id, checkedIdsByNotice, chronologyEventsByNotice, exposeFullRefs],
+    [notices, exportAllNotices, notice.id, checkedIdsByNotice, chronologyEventsByNotice],
   );
 
   useEffect(() => {
@@ -323,7 +321,6 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
     setActiveNoticeId(resetNotices[0].id);
     setCheckedIdsByNotice({});
     setChronologyEventsByNotice({});
-    setExposeFullRefs(false);
     setExportAllNotices(false);
     setAnnouncement('Cleared saved workspace data and restored synthetic sample notices.');
   };
@@ -345,7 +342,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
         </Link>
 
         <header className="lsbn-header">
-          <p className="lsbn-kicker">NSOC26 · Land Survey &amp; Demarcation Preparation (#5472)</p>
+          <p className="lsbn-kicker">NSOC26 · Land Survey &amp; Demarcation Preparation (#5492)</p>
           <h1 id="lsbn-title">
             Government Land Survey Boundary Notice &amp; Objection Preparation Workspace
           </h1>
@@ -364,6 +361,17 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
           <strong>Verify hearing &amp; measurement dates directly:</strong>{' '}
           {HEARING_VERIFICATION_WARNING}
         </div>
+
+        {notice.recordOrigin === 'synthetic_fixture' && (
+          <div className="lsbn-callout" role="note">
+            <strong>Synthetic sample:</strong> {SYNTHETIC_FIXTURE_NOTICE}
+          </div>
+        )}
+        {notice.recordOrigin === 'user_entered' && (
+          <div className="lsbn-callout" role="note">
+            <strong>User-entered record:</strong> {USER_RECORD_NOTICE}
+          </div>
+        )}
 
         <div className="lsbn-notice-bar">
           <label className="lsbn-field lsbn-notice-select">
@@ -702,8 +710,9 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
               </h2>
               <p className="lsbn-muted">
                 <strong>Issuing Department:</strong> {stateWorkflow.issuingDepartment} ·{' '}
-                <strong>Provenance Checked:</strong> {stateWorkflow.lastChecked} (Catalog ref:{' '}
-                {CATALOG_REFERENCE_DATE})
+                <strong>Portal links reviewed:</strong> {CATALOG_REFERENCE_DATE}. This review confirms
+                the destination is an official portal; it does not verify a user's notice, local
+                procedure, hearing date, or record contents.
               </p>
               <dl className="lsbn-term-grid">
                 <div>
@@ -734,13 +743,17 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
 
               <h3>Official {stateWorkflow.name} Land Record &amp; Survey Portals</h3>
               <ul className="lsbn-portal-list">
-                {stateWorkflow.portals.map((portal) => (
-                  <li key={portal.url}>
+                {stateWorkflow.portals.map((portal, portalIndex) => (
+                  <li key={`${portal.url}-${portalIndex}`}>
                     <a href={portal.url} target="_blank" rel="noopener noreferrer">
                       {portal.label}
                     </a>{' '}
                     <span className="lsbn-muted">
-                      — {portal.coverage} (Verified {portal.lastChecked})
+                      — {portal.coverage} Issuing authority: {portal.issuingAuthority}. Jurisdiction:{' '}
+                      {portal.jurisdiction}. Link last verified: {portal.lastVerifiedDate}. Publication
+                      date: {portal.publicationDate || 'not stated on this portal entry'}. Effective
+                      date: {portal.effectiveDate || 'not stated on this portal entry'}. Status: official
+                      portal link reviewed.
                     </span>
                   </li>
                 ))}
@@ -750,6 +763,12 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
 
             <div className="lsbn-card">
               <h2>Difference Between Cadastral Maps, Ownership, Possession &amp; Survey Records</h2>
+              <p className="lsbn-muted">
+                These are plain-language descriptions of document types, not legal findings. The
+                meaning and effect of a record can depend on its issuing authority, jurisdiction,
+                version, and applicable law. Ask the issuing office or a qualified professional about
+                a specific document.
+              </p>
               <div className="lsbn-explainer-grid">
                 {RECORD_CATEGORIES.map((cat) => (
                   <article key={cat.id} className="lsbn-explainer-item">
@@ -1147,9 +1166,9 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
             <div className="lsbn-card">
               <h2>Export Neutral Summary (Masked by Default)</h2>
               <p className="lsbn-muted">
-                By default, full parcel references, survey file numbers, and personal identifiers are
-                withheld or redacted. Names, localities, issuer details and free-text notes stay in the workspace. Review the preview before sharing. This summary makes no
-                ownership or boundary determination.
+                Full parcel and survey references are always masked in exports. Party labels,
+                locality, notice issuer, and private notes are omitted. Review the preview before
+                sharing. The summary makes no ownership or boundary determination.
               </p>
 
               <label className="lsbn-check-row">
@@ -1157,23 +1176,11 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
                   type="checkbox"
                   checked={exportAllNotices}
                   onChange={(e) => {
-                    setExposeFullRefs(false);
                     setExportAllNotices(e.target.checked);
                   }}
                 />
                 <span>
                   Include all {notices.length} notices in workspace (instead of active notice only)
-                </span>
-              </label>
-
-              <label className="lsbn-check-row">
-                <input
-                  type="checkbox"
-                  checked={exposeFullRefs}
-                  onChange={(e) => setExposeFullRefs(e.target.checked)}
-                />
-                <span>
-                  Include unmasked local parcel &amp; survey references in this export. Check both fields for personal details first.
                 </span>
               </label>
 
@@ -1225,6 +1232,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
                   aria-label="Neutral summary preview"
                 />
               </label>
+              <pre className="lsbn-print-summary" aria-hidden="true">{summaryPacket.textSummary}</pre>
             </div>
           </div>
         )}

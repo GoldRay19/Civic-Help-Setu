@@ -1,0 +1,1 @@
+export default [{path:'passport-appointment-document-readiness',title:'Passport appointment document readiness checklist',summary:'Safety-first checklist and preparation workspace.',load:()=>import('../../features/passport-appointment-document-readiness/Workspace.jsx')}];

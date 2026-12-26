@@ -119,6 +119,7 @@ import civicSurveys from "./_lib/handlers/civic-surveys.js";
 import firewallScan from "./_lib/handlers/firewall-scan.js";
 import noticeOrderExplainer from "./_lib/handlers/notice-order-explainer.js";
 import caregiverDocumentChecklist from "./_lib/handlers/caregiver-document-checklist.js";
+import municipalChecklists from "./_lib/handlers/municipal-checklists.js";
 import seniorProxyAssistance from "./_lib/handlers/senior-proxy-assistance.js";
 import mgnregaEvidenceBuilder from "./_lib/handlers/mgnrega-evidence-builder.js";
 import pmKisanExceptionGuide from "./_lib/handlers/pm-kisan-exception-guide.js";
@@ -197,6 +198,7 @@ import signalOutageReports from "./_lib/handlers/signal-outage-reports.js";
 import eligibilityPolicies from "./_lib/handlers/eligibility-policies.js";
 import cooperativeHousing from "./_lib/handlers/cooperative-housing.js";
 import irrigationCanal from "./_lib/handlers/irrigation-canal.js";
+import inlandWaterway from "./_lib/handlers/inland-waterway.js";
 import cemeteryNavigator from "./_lib/handlers/cemetery-navigator.js";
 import mediationDirectory from "./_lib/handlers/mediation-directory.js";
 import dataQualityLineage from "./_lib/handlers/data-quality-lineage.js";
@@ -389,6 +391,7 @@ const baseHandlers = {
   "accessibility-accommodation": accessibilityAccommodation,
   "privacy-exports": privacyExports,
   "caregiver-document-checklist": caregiverDocumentChecklist,
+  "municipal-checklists": municipalChecklists,
   "pm-kisan-exception-guide": pmKisanExceptionGuide,
   "scheme-renewal-calendar": schemeRenewalCalendar,
   "scholarship-delay-tracker": scholarshipDelayTracker,
@@ -488,6 +491,7 @@ const baseHandlers = {
   "water-meter-dispute": waterMeterDispute,
   "cooperative-housing": cooperativeHousing,
   "irrigation-canal": irrigationCanal,
+  "inland-waterway": inlandWaterway,
   "cemetery-navigator": cemeteryNavigator,
   "mediation-directory": mediationDirectory,
   "data-quality-lineage": dataQualityLineage,
@@ -833,6 +837,7 @@ export function createApiDispatcher({
       "waterbody-safety-directory",
       "cooperative-housing",
       "irrigation-canal",
+      "inland-waterway",
       "mediation-directory",
       "data-quality-lineage",
       "product-safety",
@@ -881,6 +886,7 @@ export function createApiDispatcher({
     }
 
     try {
+      if (routeHandler === municipalChecklists) return await municipalChecklists(req, res);
       // Private checklist codes and snapshots must never enter cache or replay storage.
       if (routeHandler === bereavement) return await bereavement(req, res);
       // Cemetery drafts and review submissions contain private preparation data.
