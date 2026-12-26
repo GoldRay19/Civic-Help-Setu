@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import NoticeCalendar from '../features/noticeCalendar/NoticeCalendar';
 import { publicNoticeArchiveService } from '../services/publicNoticeArchiveService';
 
 export default function PublicNoticeArchiveWorkspace() {
@@ -128,6 +129,8 @@ export default function PublicNoticeArchiveWorkspace() {
           source PDFs, and distinguish archived historical guidance from current active rules.
         </p>
       </header>
+
+      <NoticeCalendar offline={isOffline} />
 
       {isOffline && (
         <div role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">

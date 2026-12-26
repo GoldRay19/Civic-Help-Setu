@@ -5,13 +5,14 @@ import {
   restoreRtiSession, RTI_PLANNER_SOURCES, RTI_PLANNER_SUBJECTS, RTI_SESSION_KEY,
   serializeRtiSession, suggestRtiAuthority, validProofSuffix,
 } from '../../services/rtiDeadlinePlanner';
+import FirstAppealIndex from './FirstAppealIndex';
 import './planner.css';
 
 const initial = {
   scope: '', state: '', subject: '', recordRef: '', period: '', received: '',
   transfer: '', transferredReceived: '', feeSent: '', feePaid: '', reply: '',
   appeal: '', appealReceived: '', decision: '', viaAssistant: false, thirdParty: false, life: false,
-  extended: false, outcome: 'pending', proof: '',
+  extended: false, outcome: 'pending', proof: '', ruleVerified: false, triggerVerified: false,
 };
 const dateLabels = {
   received: 'Date the request was received', transfer: 'Transfer date',
@@ -20,14 +21,15 @@ const dateLabels = {
   appealReceived: 'First appeal received date', decision: 'First appeal decision received date',
 };
 
-function downloadText(text) {
+function downloadText(text, filename = 'private-rti-preparation.txt') {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
-  link.href = url; link.download = 'private-rti-preparation.txt'; link.click();
+  link.href = url; link.download = filename; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function RtiDeadlinePlanner() {
+  const [indexOpen, setIndexOpen] = useState(false);
   const [fields, setFields] = useState(initial);
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState('');
@@ -40,12 +42,17 @@ export default function RtiDeadlinePlanner() {
   const route = suggestRtiAuthority(fields);
 
   function update(key, value) {
+    const changesRule = ['scope', 'state', 'subject'].includes(key);
+    const changesTrigger = Object.hasOwn(dateLabels, key) ||
+      ['outcome', 'viaAssistant', 'thirdParty', 'life', 'extended'].includes(key);
     setFields(old => ({ ...old, [key]: value, ...(key === 'scope' ? { state: '' } : {}),
       ...(key === 'transfer' && !value ? { transferredReceived: '' } : {}),
       ...(key === 'feeSent' && !value ? { feePaid: '' } : {}),
       ...(key === 'appeal' && !value ? { appealReceived: '', decision: '', extended: false } : {}),
-      ...(key === 'outcome' && value === 'pending' ? { reply: '' } : {}) }));
-    if (Object.hasOwn(dateLabels, key) || ['scope', 'state', 'subject', 'outcome', 'viaAssistant', 'thirdParty', 'life', 'extended'].includes(key)) setPlan(null);
+      ...(key === 'outcome' && value === 'pending' ? { reply: '' } : {}),
+      ...(changesRule ? { ruleVerified: false } : {}),
+      ...(changesTrigger ? { triggerVerified: false } : {}) }));
+    if (Object.hasOwn(dateLabels, key) || ['scope', 'state', 'subject', 'outcome', 'viaAssistant', 'thirdParty', 'life', 'extended', 'ruleVerified', 'triggerVerified'].includes(key)) setPlan(null);
     setError(''); setReviewed(false);
   }
   function dateField(key, required = false) {
@@ -106,6 +113,14 @@ export default function RtiDeadlinePlanner() {
     <h2>RTI deadline and appeal planner</h2>
     <p>Prepare a private working summary. Dates are calendar-day estimates for review.
       Confirm the applicable rules and receipt dates with the authority. This tool does not file requests or give legal advice.</p>
+    <button type="button" aria-expanded={indexOpen} aria-controls="appeal-index"
+      onClick={() => setIndexOpen(!indexOpen)}>
+      {indexOpen ? 'Return to general planner' : 'Open first appeal record index'}
+    </button>
+    <div id="appeal-index" hidden={!indexOpen}>
+      <FirstAppealIndex download={downloadText} />
+    </div>
+    <div hidden={indexOpen}>
     <section>
       <h3>Find the likely record holder</h3>
       <div className="rdp-fields">
@@ -160,6 +175,8 @@ export default function RtiDeadlinePlanner() {
         {flag('thirdParty', 'Section 11 third-party consultation applies')}
         {flag('life', 'Life or liberty matter')}
         {fields.appeal && flag('extended', 'Written reasons for extended first-appeal disposal period recorded')}
+        {flag('ruleVerified', 'I checked the applicable RTI rule and authority scope against an official source.')}
+        {flag('triggerVerified', 'I checked the receipt, transfer and reply dates against my acknowledgement or records.')}
         <button type="submit">Calculate planning estimates</button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -210,7 +227,9 @@ export default function RtiDeadlinePlanner() {
       <p>First appeal goes to the senior officer designated under section 19(1). Second appeal goes to the relevant
         Central or State Information Commission under section 19(3).</p>
       <ul>{Object.values(RTI_PLANNER_SOURCES).map(source => <li key={source.url}>
-        <a href={source.url}>{source.title}</a> · checked {source.checked}
+        <a href={source.url}>{source.title}</a> · {source.issuingAuthority} · {source.jurisdiction}
+        {source.enactmentDate ? ' · enacted ' + source.enactmentDate : ''}
+        {source.effectiveDate ? ' · effective ' + source.effectiveDate : ''} · last verified (UTC) {source.lastVerifiedAt}
       </li>)}</ul>
     </section>
     <section>
@@ -247,7 +266,8 @@ export default function RtiDeadlinePlanner() {
       <p>Estimates for review. No request or appeal has been filed by this tool.</p>
       <pre>{summary}</pre>
       <h3>Official sources</h3><ul>{Object.values(RTI_PLANNER_SOURCES).map(s =>
-        <li key={s.url}><a href={s.url}>{s.title}</a> · {s.url} · checked {s.checked}</li>)}</ul>
+        <li key={s.url}><a href={s.url}>{s.title}</a> · {s.url} · last verified (UTC) {s.lastVerifiedAt}</li>)}</ul>
     </section>
+    </div>
   </div>;
 }
