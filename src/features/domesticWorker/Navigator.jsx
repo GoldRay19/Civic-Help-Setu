@@ -184,6 +184,15 @@ function Workspace({ auth }) {
           English guidance is explanatory. Translations are unofficial. Check the original for
           requirements, fees and deadlines. These details are unverified here.
         </p>
+        <p>
+          A welfare-board registration, e-Shram registration and a minimum-wage notification are
+          different things. A link to one does not establish coverage or eligibility for another.
+          No wage amount is calculated or presented as current by this navigator.
+        </p>
+        <p>
+          This is general information, not legal advice. Confirm which rule applies to your work
+          arrangement with the relevant Labour Department or a legal-aid service.
+        </p>
         <div className="dw-filters">
           <label>
             {t('worker.place', 'Place of work')}
@@ -244,8 +253,9 @@ function Workspace({ auth }) {
         <button onClick={reload}>Refresh reviews</button>
         {area === 'IN' && (
           <p>
-            Local wage contacts are available only for Delhi and Maharashtra. Elsewhere, ask your
-            district legal services authority about the right office.
+            No state-specific domestic-worker wage notice is indexed here for other States or UTs.
+            Check the relevant State/UT Labour Department for the occupation, area, effective dates
+            and any later notification. Do not apply a Delhi or Maharashtra notice to another place.
           </p>
         )}
         {!results.length && <p>No matches. Try fewer words or reset filters.</p>}
@@ -259,6 +269,29 @@ function Workspace({ auth }) {
               </h2>
               <strong>{row.title}</strong>
               <p>{citation(row, state)}</p>
+              {row.wageDetails && (
+                <section aria-label="Wage notice scope and dates">
+                  <h3>Wage notice scope</h3>
+                  <p>
+                    Occupation: {row.wageDetails.occupationScope} Notice date:{' '}
+                    {row.wageDetails.noticeDate}. Effective from:{' '}
+                    {row.wageDetails.effectiveFrom || 'not stated in the indexed source'}. Effective
+                    until: {row.wageDetails.effectiveUntil || 'not stated in the indexed source'}.
+                  </p>
+                  <p>
+                    Applicability: {row.wageDetails.applicability.replace('_', ' ')}. This navigator
+                    does not publish a wage figure or decide whether this notice applies to an
+                    individual work arrangement.
+                  </p>
+                  {row.wageDetails.documentUrl && (
+                    <p>
+                      <a href={row.wageDetails.documentUrl} target="_blank" rel="noopener noreferrer">
+                        Open the dated wage order (leaves Civic Help Setu)
+                      </a>
+                    </p>
+                  )}
+                </section>
+              )}
               {entry?.state !== 'retired' && (
                 <>
                   <a href={row.url} target="_blank" rel="noopener noreferrer">

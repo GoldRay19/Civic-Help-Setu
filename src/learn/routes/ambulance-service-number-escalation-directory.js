@@ -1,0 +1,1 @@
+export default [{path:"ambulance-service-number-escalation-directory",title:"Ambulance service number and escalation directory",summary:'Source-first public information and preparation workspace.',load:()=>import('../../features/ambulance-service-number-escalation-directory/Workspace.jsx')}];

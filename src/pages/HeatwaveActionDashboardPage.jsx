@@ -11,8 +11,6 @@ import {
   getJurisdictionDashboardSnapshot,
   submitFacilityCorrectionReport,
   getAllUserObservations,
-  getHumanReviewQueue,
-  processReviewQueueDecision,
   addCaseMilestone,
   getCaseMilestones,
   removeCaseMilestone,
@@ -22,13 +20,12 @@ import {
   searchGlossary,
   getRoleChecklist,
   setHeatwaveStorageConsent,
-  getAuditHistory,
 } from '../services/heatwaveActionDashboardService';
 import './HeatwaveActionDashboardPage.css';
 
-const TAB_KEYS = ['overview', 'workers', 'guidance', 'report', 'chronology', 'review'];
+const TAB_KEYS = ['overview', 'workers', 'guidance', 'report', 'chronology'];
 
-const REFERENCE_DATE = new Date('2026-05-20T10:00:00Z');
+const todayForDateInput = () => new Date().toISOString().slice(0, 10);
 
 export default function HeatwaveActionDashboardPage() {
   const [jurisdictionCode, setJurisdictionCode] = useState('UP-LUCKNOW');
@@ -47,22 +44,17 @@ export default function HeatwaveActionDashboardPage() {
   const [glossaryQuery, setGlossaryQuery] = useState('');
 
   // Facility correction form state
-  const [reportTargetId, setReportTargetId] = useState('cc-up-lko-01');
-  const [reportIssueType, setReportIssueType] = useState('no_water');
+  const [reportTargetId, setReportTargetId] = useState('');
+  const [reportIssueType, setReportIssueType] = useState('facility_closed');
   const [reportNote, setReportNote] = useState('');
-  const [reportShareConsent, setReportShareConsent] = useState(false);
   const [reportFeedback, setReportFeedback] = useState(null);
 
   // Private case milestone form state
   const [milestoneTitle, setMilestoneTitle] = useState('');
   const [milestoneNotes, setMilestoneNotes] = useState('');
-  const [milestoneDate, setMilestoneDate] = useState('2026-05-20');
+  const [milestoneDate, setMilestoneDate] = useState(todayForDateInput);
   const [milestoneFeedback, setMilestoneFeedback] = useState(null);
   const [exportedPreview, setExportedPreview] = useState(null);
-
-  // Human review queue rationale state
-  const [reviewRationale, setReviewRationale] = useState('');
-  const [reviewFeedback, setReviewFeedback] = useState(null);
 
   // Revision counter to refresh service-backed snapshots deterministically
   const [revision, setRevision] = useState(0);
@@ -81,7 +73,7 @@ export default function HeatwaveActionDashboardPage() {
       onlyWheelchairAccessible: onlyWheelchair,
       onlyOrsAvailable: onlyOrs,
       lowBandwidthMode,
-      asOfDate: REFERENCE_DATE,
+      asOfDate: new Date(),
     });
   }, [
     jurisdictionCode,
@@ -93,14 +85,6 @@ export default function HeatwaveActionDashboardPage() {
     revision,
   ]);
 
-  const reviewQueue = useMemo(() => {
-    void revision;
-    return getHumanReviewQueue({
-      jurisdictionCode: 'all',
-      asOfDate: REFERENCE_DATE,
-    });
-  }, [revision]);
-
   const milestones = useMemo(() => {
     void revision;
     return getCaseMilestones(jurisdictionCode);
@@ -111,11 +95,6 @@ export default function HeatwaveActionDashboardPage() {
     return getAllUserObservations();
   }, [revision]);
 
-  const auditHistory = useMemo(() => {
-    void revision;
-    return getAuditHistory();
-  }, [revision]);
-
   const steps = useMemo(() => getPlainLanguageSteps(), []);
   const glossaryEntries = useMemo(() => searchGlossary(glossaryQuery), [glossaryQuery]);
   const roleChecklist = useMemo(() => getRoleChecklist(selectedRole), [selectedRole]);
@@ -124,10 +103,12 @@ export default function HeatwaveActionDashboardPage() {
     setJurisdictionCode(nextCode);
     const nextSnap = getJurisdictionDashboardSnapshot({
       jurisdictionCode: nextCode,
-      asOfDate: REFERENCE_DATE,
+      asOfDate: new Date(),
     });
     if (nextSnap.ok && nextSnap.officialRecords.length > 0) {
       setReportTargetId(nextSnap.officialRecords[0].id);
+    } else {
+      setReportTargetId('');
     }
     setAnnouncement(
       nextSnap.ok
@@ -168,9 +149,9 @@ export default function HeatwaveActionDashboardPage() {
         targetRecordId: reportTargetId,
         issueType: reportIssueType,
         observationNote: reportNote,
-        explicitShareConsent: reportShareConsent,
+        explicitShareConsent: false,
       },
-      REFERENCE_DATE
+      new Date()
     );
     if (!res.ok) {
       setReportFeedback({ type: 'error', message: res.errors.join(' ') });
@@ -181,10 +162,8 @@ export default function HeatwaveActionDashboardPage() {
     setReportFeedback({
       type: res.isDuplicate ? 'warn' : 'success',
       message: res.isDuplicate
-        ? `Saved privately and flagged as potential duplicate of ${res.duplicateOfId}.`
-        : res.observation.explicitShareConsent
-          ? 'Saved privately and queued for human review before any public visibility.'
-          : 'Saved as a private user observation (not shared publicly).',
+        ? `Saved in this browser and flagged as a possible duplicate of ${res.duplicateOfId}. It was not sent to an authority.`
+        : 'Saved in this browser only. It was not sent to an authority or moderator.',
     });
     setRevision((r) => r + 1);
     setAnnouncement('Facility correction report recorded privately.');
@@ -200,7 +179,7 @@ export default function HeatwaveActionDashboardPage() {
         notes: milestoneNotes,
         occurredAt: milestoneDate,
       },
-      REFERENCE_DATE
+      new Date()
     );
     if (!res.ok) {
       setMilestoneFeedback({ type: 'error', message: res.errors.join(' ') });
@@ -216,7 +195,7 @@ export default function HeatwaveActionDashboardPage() {
     const bundle = exportChronology({
       jurisdictionCode,
       format,
-      asOfDate: REFERENCE_DATE,
+      asOfDate: new Date(),
     });
     setExportedPreview(bundle);
     if (typeof window !== 'undefined' && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
@@ -235,25 +214,6 @@ export default function HeatwaveActionDashboardPage() {
       }
     }
     setAnnouncement(`Prepared ${format.toUpperCase()} chronology (${bundle.entryCount} entries).`);
-  };
-
-  const handleReviewAction = (queueId, action) => {
-    const res = processReviewQueueDecision({
-      queueId,
-      action,
-      rationale: reviewRationale || `Moderator action (${action}) verified against authoritative bulletin.`,
-      asOfDate: REFERENCE_DATE,
-    });
-    if (!res.ok) {
-      setReviewFeedback({ type: 'error', message: res.error });
-      return;
-    }
-    setReviewRationale('');
-    setReviewFeedback({
-      type: 'success',
-      message: `Recorded audit action "${action}" for ${queueId}.`,
-    });
-    setRevision((r) => r + 1);
   };
 
   const workerAdvisories = snapshot.ok
@@ -361,6 +321,8 @@ export default function HeatwaveActionDashboardPage() {
       {/* No-inference & privacy guard banner */}
       <section className="heatwave-banner heatwave-banner--info" aria-label="Source integrity notice">
         <strong>Authoritative Source Policy:</strong> {copy.noInferenceNotice}
+        <p>{copy.staticAlertNotice}</p>
+        <p>This is not a diagnostic tool and does not contact emergency services. For urgent help, contact local emergency services or a medical professional.</p>
       </section>
 
       {/* Explicit error state for unknown jurisdiction */}
@@ -465,11 +427,12 @@ export default function HeatwaveActionDashboardPage() {
               <div className="heatwave-card" data-testid="low-bandwidth-summary">
                 <h2>Low-Bandwidth Text Summary ({snapshot.compactPayload.jurisdictionLabel})</h2>
                 <p className="heatwave-meta">
-                  DDMA Helpline: {snapshot.compactPayload.helpline} | Ambulance:{' '}
-                  {snapshot.compactPayload.ambulance} | Stale Alerts:{' '}
+                  DDMA Helpline: {snapshot.compactPayload.helpline || copy.unknownValue} | Ambulance:{' '}
+                  {snapshot.compactPayload.ambulance || copy.unknownValue} | Stale Alerts:{' '}
                   {snapshot.compactPayload.staleAlertCount} | Conflicts:{' '}
                   {snapshot.compactPayload.conflictCount}
                 </p>
+                {(!snapshot.compactPayload.helpline || !snapshot.compactPayload.ambulance) && <p>{copy.contactUnavailableNotice}</p>}
                 {snapshot.compactPayload.records.length === 0 ? (
                   <p>{copy.unavailableNotice}</p>
                 ) : (
@@ -491,6 +454,8 @@ export default function HeatwaveActionDashboardPage() {
                   Jurisdiction Authority:{' '}
                   {snapshot.jurisdiction.authorityName || copy.unavailableNotice}
                 </p>
+                {snapshot.jurisdiction.officialPortalUrl && <p><a href={snapshot.jurisdiction.officialPortalUrl} target="_blank" rel="noreferrer">Open this authority portal; current heat information may not be listed</a></p>}
+                <p>Only maintainer-verified records are shown here. No current facility or alert record is confirmed for this jurisdiction in this dashboard.</p>
               </div>
             ) : (
               <div className="heatwave-grid">
@@ -547,32 +512,10 @@ export default function HeatwaveActionDashboardPage() {
               </div>
             )}
 
-            <div className="heatwave-card" style={{ marginTop: '1rem' }}>
-              <h3>
-                Moderated Public Community Observations ({snapshot.publicCommunityObservations.length})
-              </h3>
-              <p className="heatwave-meta">
-                Private user drafts/reports not shared or pending moderation:{' '}
-                {snapshot.privateObservationsCount}. Community observations remain strictly separate
-                from official records.
-              </p>
-              {snapshot.publicCommunityObservations.length === 0 ? (
-                <p className="heatwave-meta">
-                  No publicly moderated community observations for this jurisdiction yet.
-                </p>
-              ) : (
-                <ul>
-                  {snapshot.publicCommunityObservations.map((obs) => (
-                    <li key={obs.id}>
-                      <span className="heatwave-badge heatwave-badge--community">
-                        {copy.communityBadge}
-                      </span>{' '}
-                      <strong>{obs.targetRecordId}</strong> ({obs.issueType}): {obs.observationNote}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <p className="heatwave-meta">
+              Browser-local observation drafts for this jurisdiction: {snapshot.privateObservationsCount}.
+              Drafts are not published, reviewed, or sent by this dashboard.
+            </p>
           </div>
         )}
 
@@ -589,6 +532,7 @@ export default function HeatwaveActionDashboardPage() {
                 <p className="heatwave-meta">
                   Labour Helpline: {snapshot.jurisdiction.labourHelpline || copy.unknownValue}
                 </p>
+                {snapshot.jurisdiction.officialPortalUrl && <p><a href={snapshot.jurisdiction.officialPortalUrl} target="_blank" rel="noreferrer">Open the authority portal; a worker advisory may not be listed</a></p>}
               </div>
             ) : (
               <div className="heatwave-grid">
@@ -718,17 +662,20 @@ export default function HeatwaveActionDashboardPage() {
         {activeTab === 'report' && (
           <div role="tabpanel" id="panel-report" aria-labelledby="tab-report">
             <div className="heatwave-card">
-              <h2>Submit Facility Correction Report (Private by Default)</h2>
+            <h2>Prepare a report about a closed or inaccessible facility</h2>
               <p className="heatwave-meta">{copy.privacyNotice}</p>
+              <p>This creates a private draft in this browser only. It is not sent to an authority or moderator and does not change a listing. Use the authority portal to find a current reporting route.</p>
+              {snapshot.jurisdiction.officialPortalUrl && <p><a href={snapshot.jurisdiction.officialPortalUrl} target="_blank" rel="noreferrer">Open the jurisdiction authority portal</a></p>}
 
               <form onSubmit={handleSubmitCorrection}>
                 <div className="heatwave-controls" style={{ borderTop: 'none', marginTop: 0 }}>
                   <div className="heatwave-field">
-                    <label htmlFor="hw-report-target">Facility / Record ID</label>
+                    <label htmlFor="hw-report-target">Facility name or public record ID</label>
                     <input
                       id="hw-report-target"
                       type="text"
                       value={reportTargetId}
+                      placeholder="Enter the public facility name or record ID"
                       onChange={(e) => setReportTargetId(e.target.value)}
                       required
                     />
@@ -743,6 +690,7 @@ export default function HeatwaveActionDashboardPage() {
                       <option value="no_water">Drinking Water Unavailable</option>
                       <option value="no_ors">ORS Packets Out of Stock</option>
                       <option value="closed_early">Shelter Closed During Listed Hours</option>
+                      <option value="accessibility_barrier">Facility is inaccessible or has an access barrier</option>
                       <option value="shade_missing">Worksite Shade Missing</option>
                       <option value="hours_changed">Operating Hours Changed</option>
                     </select>
@@ -760,20 +708,9 @@ export default function HeatwaveActionDashboardPage() {
                   />
                 </div>
 
-                <div className="heatwave-toggle-row">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={reportShareConsent}
-                      onChange={(e) => setReportShareConsent(e.target.checked)}
-                    />{' '}
-                    Submit for human moderation to share publicly (otherwise kept private only)
-                  </label>
-                </div>
-
                 <div style={{ marginTop: '0.85rem' }}>
                   <button type="submit" className="heatwave-btn">
-                    Save Observation
+                    Save private observation
                   </button>
                 </div>
               </form>
@@ -901,93 +838,6 @@ export default function HeatwaveActionDashboardPage() {
           </div>
         )}
 
-        {/* TAB 6: HUMAN REVIEW QUEUE & AUDIT HISTORY */}
-        {activeTab === 'review' && (
-          <div role="tabpanel" id="panel-review" aria-labelledby="tab-review">
-            <div className="heatwave-card">
-              <h2>Human Review Queue ({reviewQueue.queueCount})</h2>
-              <div className="heatwave-field" style={{ maxWidth: '480px' }}>
-                <label htmlFor="hw-review-rationale">Moderator Rationale (required for audit log)</label>
-                <input
-                  id="hw-review-rationale"
-                  type="text"
-                  value={reviewRationale}
-                  onChange={(e) => setReviewRationale(e.target.value)}
-                  placeholder="e.g. Verified against updated DDMA field log"
-                />
-              </div>
-              {reviewFeedback && (
-                <p role="status" className="heatwave-meta">
-                  {reviewFeedback.message}
-                </p>
-              )}
-
-              <div className="heatwave-grid" style={{ marginTop: '0.75rem' }}>
-                {reviewQueue.items.map((item) => (
-                  <article key={item.queueId} className="heatwave-card">
-                    <div className="heatwave-badges">
-                      <span className="heatwave-badge heatwave-badge--conflicting">
-                        {item.itemType}
-                      </span>
-                      <span className="heatwave-badge heatwave-badge--unknown">
-                        {item.status}
-                      </span>
-                    </div>
-                    <h3 style={{ margin: '0.2rem 0' }}>{item.title}</h3>
-                    <p className="heatwave-meta">{item.details}</p>
-                    <div className="heatwave-toggle-row">
-                      {item.itemType === 'facility_correction' ||
-                      item.itemType === 'duplicate_report' ? (
-                        <>
-                          <button
-                            type="button"
-                            className="heatwave-btn"
-                            onClick={() => handleReviewAction(item.queueId, 'approve_correction')}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            className="heatwave-btn heatwave-btn--secondary"
-                            onClick={() => handleReviewAction(item.queueId, 'reject_duplicate')}
-                          >
-                            Reject Duplicate
-                          </button>
-                        </>
-                      ) : item.itemType === 'source_conflict' ? (
-                        <button
-                          type="button"
-                          className="heatwave-btn"
-                          onClick={() => handleReviewAction(item.queueId, 'resolve_conflict')}
-                        >
-                          Resolve Conflict
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="heatwave-btn"
-                          onClick={() => handleReviewAction(item.queueId, 'mark_reverified')}
-                        >
-                          Mark Re-Verified
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              <h3 style={{ marginTop: '1.25rem' }}>Audit History ({auditHistory.length})</h3>
-              <ul>
-                {auditHistory.map((entry) => (
-                  <li key={entry.id} className="heatwave-meta">
-                    [{entry.timestamp}] <strong>{entry.actorRole}</strong> executed{' '}
-                    <code>{entry.action}</code> on <code>{entry.targetId}</code> — {entry.rationale}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
       </section>
     </main>
   );
