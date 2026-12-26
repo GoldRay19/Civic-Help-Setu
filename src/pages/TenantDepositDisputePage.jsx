@@ -10,9 +10,11 @@ import {
   PRIVACY_GUARDRAIL_NOTICE,
   REVIEW_QUEUE_STATUS,
   REVIEW_QUEUE_TYPE,
+  SOURCE_GUIDANCE_TYPE,
   SUPPORTED_TENANT_LANGUAGES,
   TENANT_DEPOSIT_GLOSSARY,
   TENANT_TRANSLATIONS,
+  USER_ENTRY_LABEL,
   USER_JOURNEY_STEPS,
 } from '../data/tenantDepositDisputeData';
 import {
@@ -20,14 +22,16 @@ import {
   DEFAULT_REFERENCE_DATE,
   buildLayeredDisputePlan,
   buildPrintableCaseSummary,
+  detectDuplicateEvidenceItem,
   exportCaseSummaryJson,
   exportCaseSummaryMarkdown,
+  getChecklistProgress,
   tenantDepositDisputeStore,
 } from '../services/tenantDepositDisputeService';
 import {
   clearTenantWorkspaceState,
   getTenantStorageConsent,
-  loadTenantWorkspaceState,
+  loadTenantWorkspaceDraftStatus,
   saveTenantWorkspaceState,
   setTenantStorageConsent,
 } from '../services/tenantDepositDisputeStorage';
@@ -82,6 +86,8 @@ function badgeClassForStatus(status) {
       return 'tddp-badge tddp-badge--verified';
     case 'CONFLICTING':
       return 'tddp-badge tddp-badge--conflicting';
+    case 'UNAVAILABLE':
+      return 'tddp-badge tddp-badge--unavailable';
     case 'STALE':
       return 'tddp-badge tddp-badge--stale';
     case 'INCOMPLETE':
@@ -117,9 +123,10 @@ function ConsentNoticeCard({ copy, consentGranted, onToggle }) {
   );
 }
 
-function renderRuleCard(rule, plainLanguage, onFlagRule) {
+function renderRuleCard(rule, plainLanguage, onFlagRule, copy = TENANT_TRANSLATIONS.en) {
   const { evaluation } = rule;
   const showWarning = evaluation.humanVerificationRequired;
+  const isGeneralGuidance = rule.guidanceType === SOURCE_GUIDANCE_TYPE.GENERAL_GUIDANCE;
 
   return (
     <article
@@ -128,10 +135,19 @@ function renderRuleCard(rule, plainLanguage, onFlagRule) {
       data-testid={`rule-card-${rule.id}`}
     >
       <div className="tddp-card-top">
-        <div>
+        <div className="tddp-badges-row">
           <span className="tddp-badge tddp-badge--tier">{rule.scopeTier}</span>
+          {rule.jurisdictionLayerLabel && (
+            <span className="tddp-badge tddp-badge--layer">{rule.jurisdictionLayerLabel}</span>
+          )}
+          {rule.municipalBody && (
+            <span className="tddp-badge tddp-badge--layer">Municipal: {rule.municipalBody}</span>
+          )}
           <span className={badgeClassForStatus(evaluation.authoritativeStatus)}>
             {evaluation.authoritativeStatus}
+          </span>
+          <span className="tddp-badge">
+            {isGeneralGuidance ? copy.generalGuidanceBadge : copy.officialSourceBadge}
           </span>
           {evaluation.sourceExpiryWarning !== 'NONE' && (
             <span className="tddp-badge tddp-badge--expiry">
@@ -153,12 +169,20 @@ function renderRuleCard(rule, plainLanguage, onFlagRule) {
 
       <dl className="tddp-meta-grid">
         <div>
-          <dt>Authority Scope</dt>
+          <dt>Issuing Authority</dt>
           <dd>{rule.authority?.name || 'UNKNOWN'}</dd>
         </div>
         <div>
           <dt>Receiving / Appellate Forum</dt>
           <dd>{evaluation.canExposeMetrics ? rule.authority?.officeRole || 'UNKNOWN' : 'Confirm with the authority'}</dd>
+        </div>
+        <div>
+          <dt>Source Version</dt>
+          <dd>v{rule.version || '1.0'}</dd>
+        </div>
+        <div>
+          <dt>Publication Date</dt>
+          <dd>{rule.publicationDate || rule.officialSource?.publicationDate || 'Not recorded'}</dd>
         </div>
         <div>
           <dt>Effective Date</dt>
@@ -177,7 +201,9 @@ function renderRuleCard(rule, plainLanguage, onFlagRule) {
           <dt>Official Source</dt>
           <dd>
             {rule.officialSource?.citation || 'MISSING'} —{' '}
-            {evaluation.safeSourceUrl && evaluation.sourceExpiryWarning !== 'STALE_LINK' ? (
+            {evaluation.safeSourceUrl &&
+            evaluation.sourceExpiryWarning !== 'STALE_LINK' &&
+            evaluation.authoritativeStatus !== 'UNAVAILABLE' ? (
               <a href={evaluation.safeSourceUrl} target="_blank" rel="noopener noreferrer">
                 {rule.officialSource?.publisher || 'Official Portal'}
               </a>
@@ -211,6 +237,20 @@ function renderRuleCard(rule, plainLanguage, onFlagRule) {
         </div>
       </dl>
 
+      {Array.isArray(rule.amendmentHistory) && rule.amendmentHistory.length > 0 && (
+        <details className="tddp-details">
+          <summary>{copy.amendmentHistoryLabel} ({rule.amendmentHistory.length})</summary>
+          <ul className="tddp-history-list">
+            {rule.amendmentHistory.map((rev, idx) => (
+              <li key={`${rule.id}-rev-${idx}`}>
+                <strong>v{rev.version}</strong> ({rev.date || 'undated'}): {rev.summary}
+                {rev.sourceCitation ? ` — ${rev.sourceCitation}` : ''}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {evaluation.warningReasons.length > 0 && (
         <div className="tddp-alert tddp-alert--warning" role="status">
           <strong>Verification / Source-Expiry Warning:</strong>{' '}
@@ -229,10 +269,12 @@ export default function TenantDepositDisputePage({
   storage = browserStorage(),
   initialOnline = typeof navigator !== 'undefined' ? navigator.onLine : true,
   initialLowBandwidth = false,
+  initialLoading = false,
   initialError = '',
   initialState = '',
   initialDistrict = '',
   initialReferenceDate = DEFAULT_REFERENCE_DATE,
+  onRetry = null,
 }) {
   const langContext = useContext(LanguageContext);
   const auth = useOptionalAuth();
@@ -244,9 +286,11 @@ export default function TenantDepositDisputePage({
   const copy = TENANT_TRANSLATIONS[activeLang] || TENANT_TRANSLATIONS.en;
 
   const [isOnline] = useState(initialOnline);
+  const [isLoading, setIsLoading] = useState(Boolean(initialLoading));
   const [lowBandwidth, setLowBandwidth] = useState(Boolean(initialLowBandwidth));
   const [pageError, setPageError] = useState(initialError);
   const [statusMessage, setStatusMessage] = useState('');
+  const [duplicateWarning, setDuplicateWarning] = useState('');
 
   const [activeTab, setActiveTab] = useState('journey');
   const tabRefs = useRef([]);
@@ -264,16 +308,20 @@ export default function TenantDepositDisputePage({
     isOutsideRentActThreshold: false,
   });
 
+  const initialDraftStatus = useMemo(
+    () => loadTenantWorkspaceDraftStatus({ storage, actorId }),
+    [storage, actorId]
+  );
+  const [draftRecovered, setDraftRecovered] = useState(initialDraftStatus.recovered);
+  const [draftCorrupted, setDraftCorrupted] = useState(initialDraftStatus.corrupted);
+
   const [consentGranted, setConsentGranted] = useState(() => {
     const granted = getTenantStorageConsent(storage, actorId);
-    if (granted) {
-      const saved = loadTenantWorkspaceState({ storage, actorId });
-      if (saved) {
-        try {
-          store.hydrateWorkspace(saved);
-        } catch {
-          // Ignore corrupted stored draft
-        }
+    if (granted && initialDraftStatus.workspaceState) {
+      try {
+        store.hydrateWorkspace(initialDraftStatus.workspaceState);
+      } catch {
+        // Handled via draftCorrupted notice
       }
     }
     return granted;
@@ -314,6 +362,7 @@ export default function TenantDepositDisputePage({
   const [revUrl, setRevUrl] = useState('');
   const [reviewerRole, setReviewerRole] = useState('reviewer');
   const [resolutionRationale, setResolutionRationale] = useState('');
+  const [reviewerNoteInput, setReviewerNoteInput] = useState('');
 
   const persistIfConsented = useCallback(() => {
     if (!consentGranted) return;
@@ -386,6 +435,9 @@ export default function TenantDepositDisputePage({
       clearTenantWorkspaceState({ storage, actorId });
       store.resetUserWorkspace();
       setConsentGranted(false);
+      setDraftRecovered(false);
+      setDraftCorrupted(false);
+      setDuplicateWarning('');
       bumpWorkspace();
       setStatusMessage('Consent withdrawn and local private ledger purged.');
     }
@@ -405,7 +457,23 @@ export default function TenantDepositDisputePage({
   const handleAddEvidence = (e) => {
     e.preventDefault();
     setPageError('');
+    setDuplicateWarning('');
     try {
+      const duplicate = detectDuplicateEvidenceItem(
+        {
+          category: evCategory,
+          title: evTitle,
+          eventDate: evDate,
+          referenceCode: evRefCode,
+        },
+        store.evidenceLedger
+      );
+      if (duplicate) {
+        setDuplicateWarning(
+          `Possible duplicate evidence detected (matches "${duplicate.title}"${duplicate.referenceCode ? ` • Ref: ${duplicate.referenceCode}` : ''}). Review your ledger before adding a duplicate.`
+        );
+        return;
+      }
       store.addEvidenceItem({
         category: evCategory,
         title: evTitle,
@@ -537,6 +605,34 @@ export default function TenantDepositDisputePage({
     }
   };
 
+  const handleAddReviewerNote = (itemId) => {
+    setPageError('');
+    try {
+      store.addReviewerNote({
+        itemId,
+        note: reviewerNoteInput,
+        actorRole: reviewerRole,
+      });
+      setReviewerNoteInput('');
+      bumpWorkspace();
+      setStatusMessage(`Reviewer note added to ${itemId}.`);
+    } catch (err) {
+      setPageError(err.message);
+    }
+  };
+
+  const handleRetry = () => {
+    setPageError('');
+    if (typeof onRetry === 'function') {
+      onRetry();
+    }
+    const nextDraft = loadTenantWorkspaceDraftStatus({ storage, actorId });
+    setDraftCorrupted(nextDraft.corrupted);
+    setDraftRecovered(nextDraft.recovered);
+    setIsLoading(false);
+    setStatusMessage('Guidance reloaded.');
+  };
+
   const handleResolveReview = (itemId, decision, markVerified = false) => {
     setPageError('');
     try {
@@ -564,6 +660,27 @@ export default function TenantDepositDisputePage({
 
   const workspaceState = store.exportWorkspaceState();
   const chronology = store.getChronology();
+  const checklistProgress = getChecklistProgress(
+    disputePlan.documentChecklist,
+    workspaceState.checklistProgress
+  );
+
+  if (isLoading) {
+    return (
+      <main className={`tddp-page ${lowBandwidth ? 'tddp-low-bandwidth' : ''}`} lang={activeLang}>
+        <div
+          className="tddp-container tddp-loading-card"
+          role="status"
+          aria-busy="true"
+          data-testid="tddp-loading-state"
+        >
+          <p>{copy.loadingMessage}</p>
+          <div className="tddp-skeleton-bar" aria-hidden="true" />
+          <div className="tddp-skeleton-bar tddp-skeleton-bar--short" aria-hidden="true" />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className={`tddp-page ${lowBandwidth ? 'tddp-low-bandwidth' : ''}`} lang={activeLang}>
@@ -622,18 +739,54 @@ export default function TenantDepositDisputePage({
           <strong>Privacy Guardrail:</strong> {PRIVACY_GUARDRAIL_NOTICE}
         </div>
 
+        {draftRecovered && (
+          <div className="tddp-alert tddp-alert--info" role="status" data-testid="draft-recovery-banner">
+            <strong>Draft Recovered:</strong> {copy.draftRecovered}
+          </div>
+        )}
+
+        {draftCorrupted && (
+          <div className="tddp-alert tddp-alert--warning" role="alert" data-testid="draft-corrupted-banner">
+            <span>
+              <strong>Draft Recovery Issue:</strong> {copy.draftCorrupted}
+            </span>
+            <div className="tddp-btn-row">
+              <button type="button" className="tddp-btn tddp-btn--sm" onClick={handleRetry}>
+                {copy.retryButton}
+              </button>
+              <button
+                type="button"
+                className="tddp-btn tddp-btn--sm tddp-btn--danger"
+                onClick={() => {
+                  clearTenantWorkspaceState({ storage, actorId });
+                  setDraftCorrupted(false);
+                  setConsentGranted(false);
+                  setStatusMessage('Corrupted local draft cleared.');
+                }}
+              >
+                Clear Saved Draft
+              </button>
+            </div>
+          </div>
+        )}
+
         {pageError && (
           <div className="tddp-alert tddp-alert--error" role="alert">
             <span>
               <strong>Action Blocked / Error:</strong> {pageError}
             </span>
-            <button
-              type="button"
-              className="tddp-btn tddp-btn--sm"
-              onClick={() => setPageError('')}
-            >
-              Dismiss
-            </button>
+            <div className="tddp-btn-row">
+              <button type="button" className="tddp-btn tddp-btn--sm" onClick={handleRetry}>
+                {copy.retryButton}
+              </button>
+              <button
+                type="button"
+                className="tddp-btn tddp-btn--sm"
+                onClick={() => setPageError('')}
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         )}
 
@@ -781,9 +934,20 @@ export default function TenantDepositDisputePage({
           <ol className="tddp-journey-list">
             {USER_JOURNEY_STEPS.map((step) => (
               <li key={step.stepNumber} className="tddp-journey-step">
-                <strong>
-                  Step {step.stepNumber}: {step.title}
-                </strong>
+                <div className="tddp-card-top">
+                  <strong>
+                    Step {step.stepNumber}: {step.title}
+                  </strong>
+                  {step.targetTab && step.targetTab !== 'journey' && (
+                    <button
+                      type="button"
+                      className="tddp-btn tddp-btn--sm"
+                      onClick={() => setActiveTab(step.targetTab)}
+                    >
+                      Open Step
+                    </button>
+                  )}
+                </div>
                 <p>{step.plainSummary}</p>
               </li>
             ))}
@@ -922,10 +1086,37 @@ export default function TenantDepositDisputePage({
             </div>
           </div>
 
+          <div className="tddp-card" data-testid="jurisdiction-breakdown">
+            <strong>Jurisdiction Layers Loaded:</strong>{' '}
+            <span className="tddp-badge tddp-badge--layer">
+              National: {disputePlan.jurisdictionBreakdown?.national?.length || 0}
+            </span>
+            <span className="tddp-badge tddp-badge--layer">
+              State: {disputePlan.jurisdictionBreakdown?.state?.length || 0}
+            </span>
+            <span className="tddp-badge tddp-badge--layer">
+              District: {disputePlan.jurisdictionBreakdown?.district?.length || 0}
+            </span>
+            <span className="tddp-badge tddp-badge--layer">
+              Municipal: {disputePlan.jurisdictionBreakdown?.municipal?.length || 0}
+            </span>
+            <span className="tddp-badge tddp-badge--layer">
+              Agency-specific: {disputePlan.jurisdictionBreakdown?.agency?.length || 0}
+            </span>
+          </div>
+
+          {disputePlan.warnings.unavailableAlerts?.length > 0 && (
+            <div className="tddp-alert tddp-alert--warning" role="status">
+              <strong>Unavailable Official Source:</strong> One or more source links for this
+              jurisdiction are currently unreachable or unavailable. Unverified claims are hidden
+              pending human review.
+            </div>
+          )}
+
           <h2>Central Rules (Advisory Model Framework &amp; Statutory Baselines)</h2>
           <div className="tddp-stack" data-testid="central-rules-list">
             {disputePlan.layeredRules.centralRules.map((rule) =>
-              renderRuleCard(rule, plainLanguage, handleFlagRuleForReview)
+              renderRuleCard(rule, plainLanguage, handleFlagRuleForReview, copy)
             )}
           </div>
 
@@ -939,7 +1130,7 @@ export default function TenantDepositDisputePage({
               </p>
             ) : (
               disputePlan.layeredRules.stateRules.map((rule) =>
-                renderRuleCard(rule, plainLanguage, handleFlagRuleForReview)
+                renderRuleCard(rule, plainLanguage, handleFlagRuleForReview, copy)
               )
             )}
           </div>
@@ -953,7 +1144,7 @@ export default function TenantDepositDisputePage({
               </p>
             ) : (
               disputePlan.layeredRules.localProcedures.map((rule) =>
-                renderRuleCard(rule, plainLanguage, handleFlagRuleForReview)
+                renderRuleCard(rule, plainLanguage, handleFlagRuleForReview, copy)
               )
             )}
           </div>
@@ -979,6 +1170,30 @@ export default function TenantDepositDisputePage({
             Never upload document scans or enter Aadhaar, PAN, OTPs, or bank account numbers.
           </p>
 
+          <div className="tddp-card" data-testid="checklist-progress">
+            <div className="tddp-card-top">
+              <strong>{copy.progressLabel}</strong>
+              <span>
+                {checklistProgress.completed}/{checklistProgress.total} ({checklistProgress.percentComplete}%) ·{' '}
+                {copy.requiredLabel}: {checklistProgress.requiredCompleted}/{checklistProgress.requiredTotal} ·{' '}
+                {copy.optionalLabel}: {checklistProgress.optionalCompleted}/{checklistProgress.optionalTotal}
+              </span>
+            </div>
+            <div
+              className="tddp-progress-track"
+              role="progressbar"
+              aria-label={copy.progressLabel}
+              aria-valuenow={checklistProgress.percentComplete}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="tddp-progress-fill"
+                style={{ width: `${checklistProgress.percentComplete}%` }}
+              />
+            </div>
+          </div>
+
           <ul className="tddp-checklist">
             {disputePlan.documentChecklist.map((item) => {
               const checked = Boolean(workspaceState.checklistProgress[item.id]);
@@ -995,7 +1210,7 @@ export default function TenantDepositDisputePage({
                       <div className="tddp-badges-row">
                         <span className="tddp-badge tddp-badge--tier">{item.scopeTier}</span>
                         <span className="tddp-badge">
-                          {item.required ? 'Required' : 'Situational'}
+                          {item.required ? copy.requiredLabel : copy.optionalLabel}
                         </span>
                         <span className="tddp-badge">Source: {item.sourceStatus}</span>
                       </div>
@@ -1008,6 +1223,11 @@ export default function TenantDepositDisputePage({
           </ul>
 
           <h2>Private Evidence Ledger (Metadata-Only, Local Device)</h2>
+          {duplicateWarning && (
+            <div className="tddp-alert tddp-alert--warning" role="alert" data-testid="duplicate-evidence-warning">
+              <strong>Duplicate Check:</strong> {duplicateWarning}
+            </div>
+          )}
           <form className="tddp-form-card" onSubmit={handleAddEvidence}>
             <div className="tddp-two-col">
               <label className="tddp-field">
@@ -1107,6 +1327,7 @@ export default function TenantDepositDisputePage({
                   <li key={ev.id} className="tddp-card">
                     <div className="tddp-card-top">
                       <div>
+                        <span className="tddp-badge tddp-badge--user">{copy.userEnteredBadge}</span>
                         <span className="tddp-badge tddp-badge--tier">{ev.visibility}</span>
                         <span className="tddp-badge">{ev.category}</span>
                         <span className="tddp-badge">{ev.status}</span>
@@ -1304,6 +1525,9 @@ export default function TenantDepositDisputePage({
               <ol className="tddp-chronology-list">
                 {chronology.map((entry) => (
                   <li key={entry.id} className="tddp-chronology-item">
+                    <span className="tddp-badge tddp-badge--user">
+                      {entry.originLabel || USER_ENTRY_LABEL}
+                    </span>{' '}
                     <strong>
                       {entry.date || 'Undated'} [{entry.kind}] {entry.title}
                     </strong>
@@ -1424,7 +1648,7 @@ export default function TenantDepositDisputePage({
                 {item.date || 'Undated'} · {item.category} · {item.title} · {item.status}
               </li>)}
             </ol>}
-            <h3>Evidence Ledger</h3>
+            <h3>Evidence Ledger ({copy.userEnteredBadge})</h3>
             {printableSummary.evidenceLedger.length === 0 ? (
               <p className="tddp-muted">No evidence records logged yet.</p>
             ) : (
@@ -1439,7 +1663,7 @@ export default function TenantDepositDisputePage({
               </ul>
             )}
 
-            <h3>Chronology, References &amp; Appeal Milestones</h3>
+            <h3>Chronology, References &amp; Appeal Milestones ({copy.userEnteredBadge})</h3>
             {printableSummary.chronology.length === 0 ? (
               <p className="tddp-muted">No dated chronology events logged yet.</p>
             ) : (
@@ -1569,6 +1793,17 @@ export default function TenantDepositDisputePage({
                 />
               </label>
             </div>
+            <label className="tddp-field">
+              <span>{copy.reviewerNotesLabel} (for authorized reviewers)</span>
+              <input
+                type="text"
+                aria-label="Reviewer note input"
+                className="tddp-input"
+                value={reviewerNoteInput}
+                onChange={(e) => setReviewerNoteInput(e.target.value)}
+                placeholder="e.g. Pending gazette PDF confirmation from state housing department."
+              />
+            </label>
           </div>
 
           <div className="tddp-stack" data-testid="review-queue-list">
@@ -1580,34 +1815,67 @@ export default function TenantDepositDisputePage({
                     <span className="tddp-badge">{item.status}</span>
                     {item.state && <span className="tddp-badge">{item.state}</span>}
                   </div>
-                  {item.status === REVIEW_QUEUE_STATUS.PENDING_REVIEW && (
-                    <div className="tddp-btn-row">
-                      <button
-                        type="button"
-                        className="tddp-btn tddp-btn--sm tddp-btn--primary"
-                        onClick={() =>
-                          handleResolveReview(item.id, REVIEW_QUEUE_STATUS.RESOLVED_ACCEPTED, true)
-                        }
-                      >
-                        Accept &amp; Mark Verified
-                      </button>
-                      <button
-                        type="button"
-                        className="tddp-btn tddp-btn--sm"
-                        onClick={() =>
-                          handleResolveReview(item.id, REVIEW_QUEUE_STATUS.RESOLVED_REJECTED, false)
-                        }
-                      >
-                        Reject
-                      </button>
-                    </div>
-                  )}
+                  <div className="tddp-btn-row">
+                    <button
+                      type="button"
+                      className="tddp-btn tddp-btn--sm"
+                      onClick={() => handleAddReviewerNote(item.id)}
+                    >
+                      Add Reviewer Note
+                    </button>
+                    {item.status === REVIEW_QUEUE_STATUS.PENDING_REVIEW && (
+                      <>
+                        <button
+                          type="button"
+                          className="tddp-btn tddp-btn--sm tddp-btn--primary"
+                          onClick={() =>
+                            handleResolveReview(item.id, REVIEW_QUEUE_STATUS.RESOLVED_ACCEPTED, true)
+                          }
+                        >
+                          Accept &amp; Mark Verified
+                        </button>
+                        <button
+                          type="button"
+                          className="tddp-btn tddp-btn--sm"
+                          onClick={() =>
+                            handleResolveReview(item.id, REVIEW_QUEUE_STATUS.RESOLVED_REJECTED, false)
+                          }
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
                 <p>{item.summary}</p>
+                {Array.isArray(item.reviewerNotes) && item.reviewerNotes.length > 0 && (
+                  <div className="tddp-reviewer-notes">
+                    <strong>{copy.reviewerNotesLabel}:</strong>
+                    <ul className="tddp-history-list">
+                      {item.reviewerNotes.map((rn, idx) => (
+                        <li key={`${item.id}-rn-${idx}`}>
+                          <strong>{rn.actorRole}</strong> ({rn.at}): {rn.note}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {item.resolutionRationale && (
                   <p className="tddp-muted">
                     <strong>Resolution ({item.resolvedByRole}):</strong> {item.resolutionRationale}
                   </p>
+                )}
+                {Array.isArray(item.auditHistory) && item.auditHistory.length > 0 && (
+                  <details className="tddp-details" data-testid={`audit-history-${item.id}`}>
+                    <summary>{copy.auditHistoryLabel} ({item.auditHistory.length})</summary>
+                    <ul className="tddp-history-list">
+                      {item.auditHistory.map((ev, idx) => (
+                        <li key={`${item.id}-audit-${idx}`}>
+                          <strong>{ev.action}</strong> by {ev.actorRole} ({ev.at}): {ev.rationale}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
                 )}
               </article>
             ))}

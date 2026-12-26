@@ -1,0 +1,416 @@
+.dco-page {
+  color: var(--text-primary, #f8fafc);
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3.5rem;
+}
+
+.dco-page a {
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dco-page :focus-visible {
+  outline: 2px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 2px;
+}
+
+.dco-header {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.dco-back-link {
+  width: fit-content;
+  font-size: 0.9rem;
+}
+
+.dco-eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary, #94a3b8);
+  margin: 0;
+}
+
+.dco-header h1 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.2;
+  margin: 0;
+}
+
+.dco-lead {
+  margin: 0;
+  color: var(--text-secondary, #cbd5e1);
+  max-width: 76ch;
+}
+
+.dco-banner {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  border-left: 4px solid var(--accent-main, #38bdf8);
+  border-radius: 0.6rem;
+  background: var(--bg-card, #121212);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.dco-banner--warn {
+  border-left-color: #f59e0b;
+}
+
+.dco-banner--danger {
+  border-left-color: #ef4444;
+}
+
+.dco-banner p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 0.92rem;
+}
+
+.dco-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  border-radius: 0.6rem;
+  background: var(--bg-card, #121212);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.dco-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.dco-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.22));
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-primary, #f8fafc);
+}
+
+.dco-badge--fresh {
+  border-color: #10b981;
+}
+
+.dco-badge--stale,
+.dco-badge--warn {
+  border-color: #f59e0b;
+}
+
+.dco-badge--unavailable,
+.dco-badge--superseded {
+  border-color: #ef4444;
+}
+
+.dco-badge--info {
+  border-color: var(--accent-main, #38bdf8);
+}
+
+.dco-card {
+  background: var(--bg-card, #121212);
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  border-radius: 0.75rem;
+  padding: 1.1rem;
+  margin-bottom: 1.15rem;
+}
+
+.dco-card h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.65rem;
+}
+
+.dco-card h3 {
+  font-size: 1rem;
+  margin: 0.85rem 0 0.4rem;
+}
+
+.dco-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.75rem;
+}
+
+.dco-field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.dco-field label {
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.dco-field input,
+.dco-field select,
+.dco-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-secondary, #0a0a0a);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+}
+
+.dco-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  margin-top: 0.65rem;
+}
+
+.dco-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.dco-btn {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.48rem 0.85rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.dco-btn:hover {
+  background: var(--glass-bg-hover, rgba(255, 255, 255, 0.14));
+}
+
+.dco-btn--primary {
+  border-color: var(--accent-main, #38bdf8);
+  background: var(--accent-light, rgba(56, 189, 248, 0.14));
+}
+
+.dco-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .dco-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dco-order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.dco-order-item {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  background: var(--bg-secondary, #0a0a0a);
+  color: var(--text-primary, #f8fafc);
+  cursor: pointer;
+  font: inherit;
+}
+
+.dco-order-item[aria-pressed='true'] {
+  border-color: var(--accent-main, #38bdf8);
+  background: var(--accent-light, rgba(56, 189, 248, 0.1));
+}
+
+.dco-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--bg-secondary, #0a0a0a);
+  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
+  font-size: 0.86rem;
+}
+
+.dco-meta-grid dt {
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.dco-meta-grid dd {
+  margin: 0.15rem 0 0;
+  word-break: break-word;
+}
+
+.dco-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.dco-tab {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.42rem 0.78rem;
+  border-radius: 0.45rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #cbd5e1);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.dco-tab[aria-selected='true'] {
+  color: var(--text-primary, #f8fafc);
+  border-color: var(--accent-main, #38bdf8);
+  background: var(--accent-light, rgba(56, 189, 248, 0.12));
+}
+
+.dco-table-wrap {
+  overflow-x: auto;
+}
+
+.dco-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.dco-table caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.45rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.dco-table th,
+.dco-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--border-light, rgba(255, 255, 255, 0.1));
+  vertical-align: top;
+  text-align: left;
+}
+
+.dco-table th {
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  background: var(--bg-secondary, #0a0a0a);
+}
+
+.dco-components-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.dco-component-box {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  background: var(--bg-secondary, #0a0a0a);
+  font-size: 0.88rem;
+}
+
+.dco-component-box h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+}
+
+.dco-lang-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.dco-chain {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.dco-chain-item {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  background: var(--bg-secondary, #0a0a0a);
+  font-size: 0.88rem;
+}
+
+.dco-muted {
+  color: var(--text-secondary, #94a3b8);
+  font-size: 0.85rem;
+}
+
+.dco-empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--border-main, rgba(255, 255, 255, 0.25));
+  border-radius: 0.6rem;
+}
+
+.dco-print-only {
+  display: none;
+}
+
+@media print {
+  .dco-no-print {
+    display: none !important;
+  }
+
+  .dco-print-only {
+    display: block;
+  }
+
+  .dco-page,
+  .dco-card,
+  .dco-banner,
+  .dco-meta-grid,
+  .dco-component-box,
+  .dco-chain-item {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #999999 !important;
+  }
+
+  .dco-layout {
+    display: block;
+  }
+
+  .dco-page a {
+    color: #000000 !important;
+    text-decoration: underline;
+  }
+}

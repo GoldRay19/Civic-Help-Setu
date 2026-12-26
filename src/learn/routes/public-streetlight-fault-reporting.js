@@ -1,0 +1,1 @@
+export default [{path:'public-streetlight-fault-reporting',title:'Public streetlight fault reporting guide',summary:'Safety-first public works reporting preparation workspace.',load:()=>import('../../features/public-streetlight-fault-reporting/Workspace.jsx')}];
