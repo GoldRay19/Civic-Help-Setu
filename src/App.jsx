@@ -579,6 +579,7 @@ const CemeteryNavigatorWorkspace = lazy(() => import('./pages/CemeteryNavigatorW
 const MediationDirectoryWorkspace = lazy(() => import('./pages/MediationDirectoryWorkspace'));
 const DataQualityLineageWorkspace = lazy(() => import('./pages/DataQualityLineageWorkspace'));
 const ProductSafetyWorkspace = lazy(() => import('./pages/ProductSafetyWorkspace'));
+const ConsumerFacilitationDirectoryWorkspace = lazy(() => import('./pages/ConsumerFacilitationDirectoryWorkspace'));
 const UtilityMeterEvidenceWorkspace = lazy(() => import('./pages/UtilityMeterEvidenceWorkspace'));
 const PlannedShutdownMonitorWorkspace = lazy(() => import('./pages/PlannedShutdownMonitorWorkspace'));
 const PropertyTaxObjectionWorkspace = lazy(() => import('./pages/PropertyTaxObjectionWorkspace'));
@@ -1231,6 +1232,9 @@ function AppRoot() {
                             <Route path="/product-safety-workspace" element={<ProductSafetyWorkspace />} />
                             <Route path="/product-safety-routing" element={<ProductSafetyWorkspace />} />
                             <Route path="/consumer-product-incident-prep" element={<ProductSafetyWorkspace />} />
+                            <Route path="/consumer-facilitation-directory" element={<ConsumerFacilitationDirectoryWorkspace />} />
+                            <Route path="/consumer-facilitation-centres" element={<ConsumerFacilitationDirectoryWorkspace />} />
+                            <Route path="/district-consumer-facilitation" element={<ConsumerFacilitationDirectoryWorkspace />} />
                             <Route path="/utility-meter-evidence" element={<UtilityMeterEvidenceWorkspace />} />
                             <Route path="/meter-bill-correction" element={<UtilityMeterEvidenceWorkspace />} />
                             <Route path="/estimated-bill-evidence" element={<UtilityMeterEvidenceWorkspace />} />

@@ -570,7 +570,6 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated irrigation canal water-access grievance drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
-
   'chs_inland_waterway_v1': {
     owner: 'Civic/InlandWaterwayWorkspace',
     storageType: 'localStorage',
@@ -578,7 +577,7 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent and scoped per account reference; supports clearing on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated, account-isolated inland waterway service enquiry drafts and low-bandwidth preference (zero Aadhaar, PAN, phone, email, IFSC, bank numbers, or restricted navigation details)'
-
+  },
   'chs_drainage_catchment_audit_v1': {
     owner: 'Civic/DrainageCatchmentAuditWorkspace',
     storageType: 'localStorage',
@@ -586,7 +585,6 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent; supports immediate deletion and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated non-identifying measurement book checklist progress and anonymized blocked-drain observation drafts (zero reporter identity, phone, email, Aadhaar, PAN, or credentials)'
-
   },
   'chs_cemetery_navigator_v1': {
     owner: 'Civic/CemeteryNavigatorWorkspace',
@@ -611,6 +609,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored with explicit user consent and scoped per account reference; supports immediate deletion, rollback, and purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated, account-isolated consumer product safety evidence checklists, private incident chronologies, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
+  },
+  'chs_consumer_facilitation_v1': {
+    owner: 'Civic/ConsumerFacilitationDirectoryWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports immediate deletion, rollback, and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated consumer facilitation journey progress, required/optional evidence checklist, and non-sensitive private timeline notes (zero passwords, OTPs, full IDs, bank credentials, or official case claims)'
   },
   'chs_planned_shutdown_monitor_v1': {
     owner: 'Civic/PlannedShutdownMonitorWorkspace',
