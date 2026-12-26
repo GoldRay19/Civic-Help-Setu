@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   CHECKLIST_TEMPLATE,
   DOCUMENT_CATEGORIES,
@@ -477,6 +478,10 @@ export default function DrainageCatchmentExplorer({
           </select>
         </div>
 
+        <div className="dcd-field">
+          <span className="dcd-muted">{resolvedGuidance.jurisdiction.drainTerminology}</span>
+          <Link className="dcd-link" to="/learn/ward-drain-register">Mumbai ward drain inspection and desilting register</Link>
+        </div>
         <div className="dcd-btn-row">
           <span className="dcd-badge dcd-badge--official">
             {resolvedGuidance.jurisdiction.shortName}

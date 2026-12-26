@@ -1,0 +1,1 @@
+export default [{path:'municipal-building-plan-approval-documents',title:'Municipal building plan approval document guide',summary:'Municipal service preparation workspace.',load:()=>import('../../features/municipal-building-plan-approval-documents/Workspace.jsx')}];

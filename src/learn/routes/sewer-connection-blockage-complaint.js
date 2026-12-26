@@ -1,0 +1,1 @@
+export default [{path:'sewer-connection-blockage-complaint',title:'Sewer connection and blockage complaint guide',summary:'Municipal service preparation workspace.',load:()=>import('../../features/sewer-connection-blockage-complaint/Workspace.jsx')}];
