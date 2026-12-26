@@ -1,7 +1,7 @@
 /**
  * @file storage.js
  * @description Offline browser persistence for the Public Hospital Medical Record Copy
- * Request and Delay Escalation Guide (#5473). Safely degrades when storage is unavailable
+ * Request and Delay Escalation Guide (#5493). Safely degrades when storage is unavailable
  * and strips any prohibited credential or file-upload keys before saving.
  */
 

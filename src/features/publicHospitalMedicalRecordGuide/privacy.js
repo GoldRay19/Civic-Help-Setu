@@ -2,7 +2,7 @@
  * @file privacy.js
  * @description Privacy-first safeguards, credential/file-upload blocking, verified procedure
  * URL validation, and default redaction for exported public hospital medical record
- * copy request summaries (#5473).
+ * copy request summaries (#5493).
  */
 
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
