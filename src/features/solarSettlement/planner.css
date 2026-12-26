@@ -1,0 +1,68 @@
+.solar-settlement {
+  max-width: 56rem;
+  margin: auto;
+  padding: clamp(.8rem, 3vw, 2rem);
+  color: var(--text-primary, #152539);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.solar-settlement :where(section, header) {
+  background: var(--surface-card, Canvas);
+  padding: clamp(.9rem, 2vw, 1.5rem);
+  margin-block: 1rem;
+  border: 1px solid var(--border-main, #aebcc8);
+  border-radius: 1rem;
+}
+.solar-settlement header { border-top: .35rem solid #da8910; }
+.solar-settlement h1 { font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.2; }
+.solar-settlement h2 { font-size: 1.35rem; }
+.solar-settlement h3 { font-size: 1.1rem; margin-top: 1rem; }
+.solar-settlement :where(p,ul,ol,dl) { margin-block: .75rem; }
+.solar-settlement :where(ul,ol) { padding-inline-start: 1.35rem; }
+.solar-settlement a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.solar-settlement label { display: block; font-weight: 600; min-width: 0; margin-top: .6rem; }
+.solar-settlement :where(input:not([type="checkbox"]),select,button) {
+  font: inherit;
+  min-height: 2.8rem;
+  box-sizing: border-box;
+  padding: .5rem;
+  border-radius: .45rem;
+  border: 1px solid currentColor;
+  margin-block: .4rem;
+  max-width: 100%;
+}
+.solar-settlement :where(input:not([type="checkbox"]),select) {
+  width: 100%;
+  display: block;
+  min-width: 0;
+  color: inherit;
+  background: var(--bg-surface, Canvas);
+}
+.solar-settlement button { color: white; background: #134a65; cursor: pointer; }
+.solar-settlement :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.solar-settlement button:focus-visible { outline-color: #ce7714; }
+.solar-settlement .ssp-field { display: flex; align-items: flex-end; gap: .5rem; }
+.ssp-field label:first-child { flex: 1; }
+.ssp-steps li { padding-block: .6rem; border-top: 1px solid var(--border-main, #aebcc8); }
+.ssp-steps label { display: flex; align-items: center; gap: .7rem; cursor: pointer; }
+.ssp-steps input { width: 1.3rem; height: 1.3rem; flex-shrink: 0; }
+.ssp-steps dt { font-weight: 600; }
+.ssp-steps dd { margin: 0; }
+.ssp-result, .ssp-warning { border-inline-start: .25rem solid #cc8112; padding-inline: 1rem; }
+.ssp-result { border-color: #319287; }
+.ssp-print { display: none; }
+@media (min-width: 42rem) {
+  .ssp-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem 1.25rem; }
+  .ssp-steps dl { display: grid; grid-template-columns: 9rem 1fr; gap: .25rem; }
+}
+@media print {
+  body:has(.solar-settlement) :is(nav,footer,aside,header:not(.solar-settlement header),[role="dialog"]),
+  .solar-settlement :is(.ssp-controls,input,select) { display: none !important; }
+  .solar-settlement, .solar-settlement * { color: black !important; background: white !important; }
+  .solar-settlement { max-width: none; padding: 0; font-size: 11pt; }
+  .solar-settlement :where(header,section) { border: 0; padding: 0; }
+  .solar-settlement :where(li, .ssp-field, .ssp-result) { break-inside: avoid; }
+  .solar-settlement :where(h2,h3) { break-after: avoid; }
+  .solar-settlement .ssp-print { display: block; font-weight: normal; }
+  .solar-settlement .ssp-sources a::after { content: ' ' attr(href); display: block; font-size: 9pt; }
+}

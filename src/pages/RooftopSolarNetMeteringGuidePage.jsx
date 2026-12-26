@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const TASKS = [
   'Identify the local distribution licensee and applicable state electricity regulator.',
@@ -224,11 +225,12 @@ export default function RooftopSolarNetMeteringGuidePage() {
     [state, utility, category, capacity, stage, notes, authority, url, pub, checked]
   );
 
+  const [openedAt] = useState(() => Date.now());
   const stale = useMemo(() => {
     const parsed = parseDateLocal(checked);
     if (!parsed) return true;
-    return Date.now() - parsed.getTime() > 90 * 86400000;
-  }, [checked]);
+    return openedAt - parsed.getTime() > 90 * 86400000;
+  }, [checked, openedAt]);
 
   const copy = async () => {
     try {
@@ -250,6 +252,9 @@ export default function RooftopSolarNetMeteringGuidePage() {
           Prepare the rooftop-solar application and inspection process, with source checks
           for state-specific regulations and utility requirements.
         </p>
+        <Link to="/learn/rooftop-solar-planner">
+          Plan your DISCOM application and check your first solar bill
+        </Link>
       </header>
 
       <div className="solar-alert" role="note">
