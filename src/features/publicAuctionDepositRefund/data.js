@@ -1,0 +1,38 @@
+export const FEATURE = {
+  id: 'public-auction-deposit-refund-explainer',
+  title: "Public Auction Notice Deposit, Bidder Refund and Forfeiture Rule Explainer",
+  summary: "Understand public-auction notice terms for bid security, deposits, refunds, deadlines and forfeiture without receiving bid-strategy or legal advice.",
+  disclaimer: "This explainer helps organise terms from a public notice. It does not interpret enforceability, recommend a bid, or replace advice from the issuing authority or a qualified legal professional.",
+  version: '1.0.0',
+  contentStatus: 'editorial-template',
+  jurisdictionNote: 'Select the jurisdiction stated in the source notice. Do not assume a national rule applies to every auction.',
+  sourcePolicy: 'Only a notice or clarification published by the issuing authority can substantiate an authority-specific term.',
+  tasks: [
+  { id: 'public-auction-deposit-refund-explainer-1', label: "Identify the issuing authority and auction reference exactly as printed.", group: "Notice identity", required: true },
+  { id: 'public-auction-deposit-refund-explainer-2', label: "Record the notice publication date, amendment number and applicable jurisdiction.", group: "Notice identity", required: true },
+  { id: 'public-auction-deposit-refund-explainer-3', label: "Locate the earnest money deposit (EMD) or bid-security amount and its stated basis.", group: "Deposit and payment", required: true },
+  { id: 'public-auction-deposit-refund-explainer-4', label: "Record permitted payment methods and the official payment destination from the notice.", group: "Deposit and payment", required: true },
+  { id: 'public-auction-deposit-refund-explainer-5', label: "Capture the bid submission deadline and any separate payment deadline.", group: "Refund conditions", required: true },
+  { id: 'public-auction-deposit-refund-explainer-6', label: "Find the conditions under which an unsuccessful bidder's deposit is returned.", group: "Refund conditions", required: false },
+  { id: 'public-auction-deposit-refund-explainer-7', label: "Find the stated refund initiation process and any authority-published timeline.", group: "Forfeiture wording", required: false },
+  { id: 'public-auction-deposit-refund-explainer-8', label: "Identify the clauses describing forfeiture and quote the triggering conditions accurately.", group: "Forfeiture wording", required: false },
+  { id: 'public-auction-deposit-refund-explainer-9', label: "Check whether the notice describes bidder withdrawal, default or payment failure separately.", group: "Deadlines and amendments", required: false },
+  { id: 'public-auction-deposit-refund-explainer-10', label: "Review corrigenda, extensions and superseding notices before relying on an earlier version.", group: "Deadlines and amendments", required: false },
+  { id: 'public-auction-deposit-refund-explainer-11', label: "Record the official clarification channel printed by the issuing authority.", group: "Official clarification", required: false },
+  { id: 'public-auction-deposit-refund-explainer-12', label: "Keep a copy of the source notice and note the page number for each extracted term.", group: "Official clarification", required: false },
+  ],
+  sourceFields: ['authority', 'jurisdiction', 'noticeReference', 'url', 'publishedAt', 'verifiedAt', 'pageReference'],
+  reviewStates: ['unverified', 'current', 'stale', 'superseded', 'unavailable'],
+};
+
+export const EMPTY_SOURCE = {
+  authority: '',
+  jurisdiction: '',
+  noticeReference: '',
+  url: '',
+  publishedAt: '',
+  verifiedAt: '',
+  pageReference: '',
+  notes: '',
+  state: 'unverified',
+};
