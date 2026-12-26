@@ -51,7 +51,11 @@ function GuideCard({ guide }) {
   </article>;
 }
 
+const WORKBENCH_PAGES = import.meta.glob('../components/civic-workbenches/*.jsx', { eager: true });
+
 function GuideDetail({ guide }) {
+  const WorkbenchPage = guide.pageComponent ? WORKBENCH_PAGES[`../components/civic-workbenches/${guide.pageComponent}.jsx`]?.default : null;
+  if (WorkbenchPage) return <WorkbenchPage guide={guide} />;
   const [done, setDone] = useState({});
   const [jurisdiction, setJurisdiction] = useState('');
   const [authority, setAuthority] = useState('');
