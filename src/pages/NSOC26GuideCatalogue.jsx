@@ -52,10 +52,17 @@ function GuideCard({ guide }) {
 }
 
 const WORKBENCH_PAGES = import.meta.glob('../components/civic-workbenches/*.jsx', { eager: true });
+const FEATURE_PAGES = import.meta.glob('../components/nsoc26-guides/*.jsx', { eager: true });
 
 function GuideDetail({ guide }) {
   const WorkbenchPage = guide.pageComponent ? WORKBENCH_PAGES[`../components/civic-workbenches/${guide.pageComponent}.jsx`]?.default : null;
   if (WorkbenchPage) return <WorkbenchPage guide={guide} />;
+  const FeaturePage = guide.pageComponent ? FEATURE_PAGES[`../components/nsoc26-guides/${guide.pageComponent}.jsx`]?.default : null;
+  if (FeaturePage) return <FeaturePage guide={guide} />;
+  return <GenericGuideDetail guide={guide} />;
+}
+
+function GenericGuideDetail({ guide }) {
   const [done, setDone] = useState({});
   const [jurisdiction, setJurisdiction] = useState('');
   const [authority, setAuthority] = useState('');
