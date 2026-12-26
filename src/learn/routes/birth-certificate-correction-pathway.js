@@ -1,0 +1,1 @@
+export default [{path:"birth-certificate-correction-pathway",title:"Birth certificate correction pathway",summary:'Source-first registrar preparation workspace.',load:()=>import('../../features/birth-certificate-correction-pathway/Workspace.jsx')}];
