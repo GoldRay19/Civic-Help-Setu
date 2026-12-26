@@ -52,7 +52,7 @@ function clickTab(tabId) {
   });
 }
 
-describe('HeatwaveActionDashboardPage (#3813)', () => {
+describe('HeatwaveActionDashboardPage (#3793)', () => {
   beforeEach(() => {
     resetHeatwaveActionStorageForTesting();
   });
@@ -70,15 +70,16 @@ describe('HeatwaveActionDashboardPage (#3813)', () => {
     host = null;
   });
 
-  it('renders accessible landmarks, official vs stale/conflict alerts, and source metadata', () => {
+  it('renders an accessible unavailable-data state and labels dated data as non-live', () => {
     renderDashboard();
 
     expect(host.querySelector('main')).not.toBeNull();
     expect(host.querySelector('[role="tablist"]')).not.toBeNull();
     expect(host.textContent).toContain('Heatwave Relief, Cooling-Shelter & Worker Protection Dashboard');
-    expect(host.textContent).toContain('Conflicting Official Bulletins Detected');
-    expect(host.textContent).toContain('Stale & Outdated Data Alerts');
-    expect(host.textContent).toContain('Charbagh Municipal Cooling Hall & Transit Shelter');
+    expect(host.textContent).toContain('not live heat alerts or real-time availability');
+    expect(host.textContent).toContain('No current facility or alert record is confirmed');
+    expect(host.textContent).not.toContain('Charbagh Municipal Cooling Hall');
+    expect(host.textContent).not.toContain('DDMA Helpline: 1077');
   });
 
   it('supports keyboard ArrowRight / ArrowLeft / Home / End navigation across tabs', () => {
@@ -95,11 +96,11 @@ describe('HeatwaveActionDashboardPage (#3813)', () => {
     act(() => {
       workersTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     });
-    expect(host.querySelector('#tab-review').getAttribute('aria-selected')).toBe('true');
+    expect(host.querySelector('#tab-chronology').getAttribute('aria-selected')).toBe('true');
 
-    const reviewTab = host.querySelector('#tab-review');
+    const lastTab = host.querySelector('#tab-chronology');
     act(() => {
-      reviewTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+      lastTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
     });
     expect(host.querySelector('#tab-overview').getAttribute('aria-selected')).toBe('true');
   });
@@ -132,11 +133,13 @@ describe('HeatwaveActionDashboardPage (#3813)', () => {
     expect(host.querySelector('[data-testid="low-bandwidth-summary"]')).not.toBeNull();
   });
 
-  it('enforces PII rejection and privacy-by-default on correction reports, plus milestone chronology and review queue', () => {
+  it('enforces PII rejection and local-only observations, plus milestone chronology export', () => {
     renderDashboard();
 
     // Tab 4: Correction report
     clickTab('tab-report');
+    setInputValue('#hw-report-target', 'sample-cooling-centre');
+    changeSelect('#hw-report-issue', 'accessibility_barrier');
     setInputValue('#hw-report-note', 'Contact gatekeeper on 9876543210');
     act(() => {
       host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -149,6 +152,9 @@ describe('HeatwaveActionDashboardPage (#3813)', () => {
       host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(host.textContent).toContain('private / private_draft');
+    expect(host.textContent).toContain('accessibility_barrier');
+    expect(host.textContent).toContain('not sent to an authority or moderator');
+    expect(host.textContent).not.toContain('Moderated Public Community Observations');
 
     // Tab 5: Milestones & export preview
     clickTab('tab-chronology');
@@ -168,17 +174,6 @@ describe('HeatwaveActionDashboardPage (#3813)', () => {
       'Logged afternoon rest period compliance check'
     );
 
-    // Tab 6: Human review queue & audit history
-    clickTab('tab-review');
-    setInputValue('#hw-review-rationale', 'Verified with district control room log.');
-    const resolveBtn = Array.from(host.querySelectorAll('button')).find((b) =>
-      b.textContent.includes('Resolve Conflict')
-    );
-    expect(resolveBtn).toBeTruthy();
-    act(() => {
-      resolveBtn.click();
-    });
-    expect(host.textContent).toContain('resolve_conflict');
-    expect(host.textContent).toContain('Verified with district control room log.');
+    expect(host.querySelector('#tab-review')).toBeNull();
   });
 });

@@ -82,6 +82,23 @@
   line-height: 1.5;
 }
 
+.fne-fixture-banner,
+.fne-unverified-banner {
+  border: 1px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.fne-fixture-banner strong,
+.fne-unverified-banner strong {
+  font-weight: 700;
+}
+
 .fne-tablist {
   display: flex;
   flex-wrap: wrap;
