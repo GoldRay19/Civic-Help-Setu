@@ -95,6 +95,7 @@ const StreetVendorCertificateGuide = lazy(() => import('./pages/StreetVendorCert
 const PublicTreePermissionGuidePage = lazy(() => import('./pages/PublicTreePermissionGuidePage'));
 const DomesticWorkerWelfareFinder = lazy(() => import('./pages/DomesticWorkerWelfareFinder'));
 const MunicipalDesiltingSchedulePage = lazy(() => import('./pages/MunicipalDesiltingSchedulePage'));
+const DrainageCatchmentAuditWorkspace = lazy(() => import('./pages/DrainageCatchmentAuditWorkspace'));
 const PublicToiletFeedbackGuidePage = lazy(() => import('./pages/PublicToiletFeedbackGuidePage'));
 const MigrantWorkerContinuityChecklist = lazy(() => import('./pages/MigrantWorkerContinuityChecklist'));
 const SchoolTransferCertificateWorkspace = lazy(() => import('./pages/SchoolTransferCertificateWorkspace'));
@@ -1730,6 +1731,8 @@ function AppRoot() {
                             <Route path="/clinical-establishment-lookup" element={<ClinicalEstablishmentLookupGuidePage />} />
                             <Route path="/public-tree-permission-guide" element={<PublicTreePermissionGuidePage />} />
                             <Route path="/municipal-desilting-schedule" element={<MunicipalDesiltingSchedulePage />} />
+                            <Route path="/drainage-catchment-audit" element={<DrainageCatchmentAuditWorkspace />} />
+                            <Route path="/desilting-measurement-audit" element={<DrainageCatchmentAuditWorkspace />} />
                             <Route path="/public-toilet-feedback" element={<PublicToiletFeedbackGuidePage />} />
                             <Route path="/sewer-septic-service-guide" element={<SewerSepticServiceGuidePage />} />
                             <Route path="/municipal-water-connection-guide" element={<MunicipalWaterConnectionGuidePage />} />

@@ -607,6 +607,7 @@ const EXPLORE_LINKS = [
   { to: '/clinical-establishment-lookup', label: 'Clinical Establishment Registration Lookup Guide' },
   { to: '/public-tree-permission-guide', label: 'Public Tree Pruning & Felling Permission Guide' },
   { to: '/municipal-desilting-schedule', label: 'Municipal Drain Desilting Schedule' },
+  { to: '/drainage-catchment-audit', label: 'Drainage Catchment & Desilting Audit' },
   { to: '/public-toilet-feedback', label: 'Public Toilet Condition & Feedback' },
   { to: '/sewer-septic-service-guide', label: 'Sewer Connection & Septic Service Guide' },
   { to: '/municipal-water-connection-guide', label: 'Municipal Water Connection & Meter Guide' },
@@ -2440,6 +2441,7 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               {renderNavLink({ to: '/clinical-establishment-lookup', label: 'Clinical Establishment Registration Lookup Guide', activeTarget: '/clinical-establishment-lookup' })}
               {renderNavLink({ to: '/public-tree-permission-guide', label: 'Public Tree Pruning & Felling Permission Guide', activeTarget: '/public-tree-permission-guide' })}
               {renderNavLink({ to: '/municipal-desilting-schedule', label: 'Municipal Drain Desilting Schedule', activeTarget: '/municipal-desilting-schedule' })}
+              {renderNavLink({ to: '/drainage-catchment-audit', label: 'Drainage Catchment & Desilting Audit', activeTarget: '/drainage-catchment-audit' })}
               {renderNavLink({ to: '/public-toilet-feedback', label: 'Public Toilet Condition & Feedback', activeTarget: '/public-toilet-feedback' })}
               {renderNavLink({ to: '/sewer-septic-service-guide', label: 'Sewer Connection & Septic Service Guide', activeTarget: '/sewer-septic-service-guide' })}
               {renderNavLink({ to: '/municipal-water-connection-guide', label: 'Municipal Water Connection & Meter Guide', activeTarget: '/municipal-water-connection-guide' })}

@@ -554,6 +554,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated irrigation canal water-access grievance drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_drainage_catchment_audit_v1': {
+    owner: 'Civic/DrainageCatchmentAuditWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports immediate deletion and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated non-identifying measurement book checklist progress and anonymized blocked-drain observation drafts (zero reporter identity, phone, email, Aadhaar, PAN, or credentials)'
+  },
   'chs_cemetery_navigator_v1': {
     owner: 'Civic/CemeteryNavigatorWorkspace',
     storageType: 'localStorage',
