@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMERGENCY_CARE_DISCLAIMER,
+  POLICY_SOURCES,
   PUBLIC_FACILITIES,
   RECORD_CATEGORIES,
   REQUESTER_SCENARIOS,
@@ -14,6 +15,7 @@ import {
   evaluateAuthorizationScenario,
   evaluateChecklistCompleteness,
   getPolicyDistinction,
+  getSourceFreshness,
   getVerifiedProceduresForFacility,
   recordFollowUpEvent,
 } from './guideEngine.js';
@@ -26,7 +28,7 @@ import {
 } from './privacy.js';
 import { loadSavedRequestCases, saveRequestCases } from './storage.js';
 
-describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (#5473)', () => {
+describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (#5493)', () => {
   it('distinguishes general guidance, facility-specific policy, and applicable legal rights', () => {
     for (const facility of PUBLIC_FACILITIES) {
       for (const scenario of REQUESTER_SCENARIOS) {
@@ -41,6 +43,9 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
 
         expect(distinction.applicableLegalRights.categoryLabel).toContain('Applicable Legal Rights');
         expect(distinction.applicableLegalRights.rights.length).toBeGreaterThan(0);
+        expect(distinction.sources.some((source) => source.id === 'nmc-records-regulation')).toBe(true);
+        expect(distinction.sources.every((source) => source.canonicalUrl && source.lastVerifiedDate)).toBe(true);
+        expect(facility.facilitySpecificPolicy.turnaroundNorm).toContain('Unknown');
       }
     }
     expect(EMERGENCY_CARE_DISCLAIMER.toLowerCase()).toContain('not for urgent clinical decisions');
@@ -61,6 +66,19 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
     expect(evalResult.selectedCoreCount).toBe(4);
   });
 
+  it('keeps a locally saved request in draft state until the user records an actual submission', () => {
+    const created = createRecordRequestCase({
+      facilityId: 'central_tertiary_aiims',
+      scenarioId: 'patient_self',
+      requestDate: '2026-12-20',
+    });
+
+    expect(created.ok).toBe(true);
+    expect(created.requestCase.facilityResponse).toBe('draft');
+    expect(created.requestCase.submissionChannel).toBe('Not specified by user');
+    expect(computeDelayAndEscalationStatus(created.requestCase, '2026-12-26').delayTier).toBe('not_submitted');
+  });
+
   it('evaluates minors scenario without assuming accompanying adult authority', () => {
     const incomplete = evaluateAuthorizationScenario('minor_parent_guardian', {
       hasGuardianId: true,
@@ -69,9 +87,9 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       isAccompanyingNonGuardian: true,
     });
     expect(incomplete.assumesAuthority).toBe(false);
-    expect(incomplete.ready).toBe(false);
-    expect(incomplete.missingEvidence.some((m) => m.includes('not automatically authorized'))).toBe(true);
-    expect(incomplete.missingEvidence.some((m) => m.includes('Birth record or court guardianship'))).toBe(true);
+    expect(incomplete.questionsRecorded).toBe(false);
+    expect(incomplete.missingEvidence.some((m) => m.includes('authority is not established'))).toBe(true);
+    expect(incomplete.missingEvidence.some((m) => m.includes('relationship or guardianship documentation'))).toBe(true);
 
     const complete = evaluateAuthorizationScenario('minor_parent_guardian', {
       hasGuardianId: true,
@@ -79,7 +97,7 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       hasRecordReference: true,
       isAccompanyingNonGuardian: false,
     });
-    expect(complete.ready).toBe(true);
+    expect(complete.questionsRecorded).toBe(true);
 
     const outline = buildPlainLanguageRequestOutline({
       facilityId: 'municipal_general_hospital',
@@ -87,11 +105,11 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       requestDate: '2026-08-01',
       checklistItems: buildDefaultChecklist(false),
     });
-    expect(outline.outlineText).toContain('minor patient (<18)');
-    expect(outline.outlineText).toContain('authority not assumed without linkage');
+    expect(outline.outlineText).toContain('Minor Patient (<18)');
+    expect(outline.outlineText).toContain('no authority is asserted here');
   });
 
-  it('evaluates deceased patients record requests with death proof, legal-heir proof, and MLC caution', () => {
+  it('keeps deceased-record authority and any MLC process for facility confirmation', () => {
     const missing = evaluateAuthorizationScenario('deceased_legal_heir', {
       hasDeathCertificate: true,
       hasApplicantId: true,
@@ -99,16 +117,16 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       isMedicoLegalCase: true,
     });
     expect(missing.assumesAuthority).toBe(false);
-    expect(missing.ready).toBe(false);
-    expect(missing.missingEvidence.some((m) => m.includes('legal-heir'))).toBe(true);
-    expect(missing.cautions.some((c) => c.includes('Medico-legal (MLC)'))).toBe(true);
+    expect(missing.questionsRecorded).toBe(false);
+    expect(missing.missingEvidence.some((m) => m.includes('separate medico-legal or post-mortem process'))).toBe(true);
+    expect(missing.cautions.some((c) => c.includes('may follow a different process'))).toBe(true);
 
     const ready = evaluateAuthorizationScenario('deceased_legal_heir', {
       hasDeathCertificate: true,
       hasApplicantId: true,
       hasLegalHeirOrRelationProof: true,
     });
-    expect(ready.ready).toBe(true);
+    expect(ready.questionsRecorded).toBe(true);
 
     const outline = buildPlainLanguageRequestOutline({
       facilityId: 'state_district_medical_college',
@@ -117,7 +135,7 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       checklistItems: buildDefaultChecklist(false),
     });
     expect(outline.outlineText).toContain('deceased patient');
-    expect(outline.outlineText).toContain('death certificate copy');
+    expect(outline.outlineText).toContain('Request concerns a deceased patient');
   });
 
   it('evaluates representative authorization without assuming authority, including incapacitated patient check', () => {
@@ -129,9 +147,9 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       hasIncapacityAttestation: false,
     });
     expect(unverifiedRep.assumesAuthority).toBe(false);
-    expect(unverifiedRep.ready).toBe(false);
-    expect(unverifiedRep.missingEvidence.some((m) => m.includes('signed by adult patient'))).toBe(true);
-    expect(unverifiedRep.missingEvidence.some((m) => m.includes('incapacity'))).toBe(true);
+    expect(unverifiedRep.questionsRecorded).toBe(false);
+    expect(unverifiedRep.missingEvidence.some((m) => m.includes('patient consent or a representative authority document'))).toBe(true);
+    expect(unverifiedRep.missingEvidence.some((m) => m.includes('patient cannot provide consent'))).toBe(true);
 
     const verifiedRep = evaluateAuthorizationScenario('authorized_representative', {
       hasSignedAuthorization: true,
@@ -140,7 +158,7 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       patientIncapacitated: true,
       hasIncapacityAttestation: true,
     });
-    expect(verifiedRep.ready).toBe(true);
+    expect(verifiedRep.questionsRecorded).toBe(true);
   });
 
   it('tracks partial copies, missing pages, and follow-up history accurately', () => {
@@ -196,7 +214,8 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
     const delay = computeDelayAndEscalationStatus(followUp.requestCase, '2026-08-10');
     expect(delay.hasPartialCopies).toBe(true);
     expect(delay.aggregateMissingPages).toBe(3);
-    expect(delay.delayTier).toBe('partial_copy_escalation_due');
+    expect(delay.delayTier).toBe('partial_copy_follow_up');
+    expect(delay.headline).toContain('no generic follow-up deadline is applied');
 
     const outline = buildPlainLanguageRequestOutline(followUp.requestCase, {
       redactSensitive: true,
@@ -212,7 +231,7 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       hasTransferSlip: true,
       hasAuthorizationOrSelfProof: true,
     });
-    expect(auth.ready).toBe(true);
+    expect(auth.questionsRecorded).toBe(true);
     expect(auth.assumesAuthority).toBe(false);
 
     const created = createRecordRequestCase({
@@ -238,17 +257,18 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
       redactSensitive: false,
       referenceDate: '2026-08-20',
     });
-    expect(outline.outlineText).toContain('Facility transfer continuity');
+    expect(outline.outlineText).toContain('Facility transfer record check');
     expect(outline.outlineText).toContain('District Hospital Ward B');
     expect(outline.outlineText).toContain('State Medical College Trauma Centre');
-    expect(outline.delayStatus.delayTier).toBe('health_dept_escalation_ready');
+    expect(outline.delayStatus.delayTier).toBe('tracking_only');
+    expect(outline.delayStatus.headline).toContain('does not establish an official deadline');
   });
 
-  it('links only to verified facility or health-department procedures and rejects unsafe URLs', () => {
+  it('does not invent facility channels and retains safe URL validation for official references', () => {
     for (const facility of PUBLIC_FACILITIES) {
       const verified = getVerifiedProceduresForFacility(facility.id);
-      expect(verified.channels.length).toBeGreaterThan(0);
-      expect(verified.escalationSteps.length).toBeGreaterThan(0);
+      expect(verified.channels).toEqual([]);
+      expect(verified.escalationSteps).toEqual([]);
       verified.channels.forEach((ch) => expect(isVerifiedProcedureUrl(ch.url)).toBe(true));
       verified.escalationSteps.forEach((st) => expect(isVerifiedProcedureUrl(st.verifiedUrl)).toBe(true));
     }
@@ -259,6 +279,14 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
     expect(isVerifiedProcedureUrl('https://random-medical-blog.example.com/guide')).toBe(false);
     expect(isVerifiedProcedureUrl('javascript:alert(1)')).toBe(false);
     expect(isVerifiedProcedureUrl('https://user:pass@mohfw.gov.in/')).toBe(false);
+  });
+
+  it('shows source jurisdiction and dates and marks old or unavailable reviews', () => {
+    expect(POLICY_SOURCES.every((source) => source.issuingAuthority && source.jurisdiction)).toBe(true);
+    expect(POLICY_SOURCES.every((source) => source.publicationDate && source.lastVerifiedDate)).toBe(true);
+    expect(getSourceFreshness(POLICY_SOURCES[0], '2026-12-26').state).toBe('current');
+    expect(getSourceFreshness(POLICY_SOURCES[0], '2028-01-01').state).toBe('stale');
+    expect(getSourceFreshness({ ...POLICY_SOURCES[0], lastVerifiedDate: null }, '2026-12-26').state).toBe('unknown');
   });
 
   it('never accepts file uploads or credentials and redacts sensitive identifiers on export', () => {
@@ -320,6 +348,8 @@ describe('Public Hospital Medical Record Copy Request & Delay Escalation Guide (
     expect(exportBundle.textSummary).not.toContain('Aarav Kulkarni');
     expect(exportBundle.textSummary).not.toContain('Meera Kulkarni');
     expect(exportBundle.textSummary).toContain('NOT FOR URGENT CLINICAL DECISIONS');
+    expect(exportBundle.textSummary).toContain('OFFICIAL SOURCE REFERENCES');
+    expect(exportBundle.textSummary).toContain('Last verified: 2026-12-26');
   });
 
   it('degrades storage calls safely when window/localStorage is unavailable', () => {

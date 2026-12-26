@@ -1,20 +1,20 @@
 /**
- * Heatwave Relief, Cooling-Shelter and Worker Protection Action Dashboard (#3813)
+ * Heatwave Relief, Cooling-Shelter and Worker Protection Action Dashboard (#3793)
  *
- * Domain models, jurisdiction-aware official fixtures, edge-case fixtures
+ * Domain models, synthetic test-only records, edge-case fixtures
  * (stale, conflicting, incomplete, unavailable), plain-language steps,
  * glossary, role-specific checklists, and multilingual UI copy.
  *
  * Design invariants:
  * - Authority, geography, service category, and effective period are explicit on every record.
- * - Official source URLs and publication / effective / verification dates are retained.
+ * - Test records retain source metadata so stale, expired and conflicting paths can be exercised.
  * - Official records are strictly distinguished from community-submitted observations.
  * - Missing, unknown, unavailable, and conflicting values are explicitly surfaced — never inferred.
  * - Zero sensitive personal data or credentials in fixtures.
  */
 
 export const HEATWAVE_MODULE_METADATA = Object.freeze({
-  issueNumber: 3813,
+  issueNumber: 3793,
   title: 'Heatwave Relief, Cooling-Shelter and Worker Protection Action Dashboard',
   domain: 'heatwave-relief-worker-protection',
   schemaVersion: '1.0.0',
@@ -80,9 +80,9 @@ export const JURISDICTIONS = Object.freeze([
     label: 'Lucknow, Uttar Pradesh (LMC / DDMA)',
     authorityName: 'Lucknow District Disaster Management Authority (DDMA) & LMC',
     officialPortalUrl: 'https://lucknow.nic.in/disaster-management/',
-    emergencyHelpline: '1077',
-    ambulanceHelpline: '108',
-    labourHelpline: '1800-180-5160',
+    emergencyHelpline: null,
+    ambulanceHelpline: null,
+    labourHelpline: null,
   },
   {
     code: 'GJ-AHMEDABAD',
@@ -91,9 +91,9 @@ export const JURISDICTIONS = Object.freeze([
     label: 'Ahmedabad, Gujarat (AMC Heat Action Plan)',
     authorityName: 'Ahmedabad Municipal Corporation (AMC) & GSDMA',
     officialPortalUrl: 'https://ahmedabadcity.gov.in/',
-    emergencyHelpline: '1077',
-    ambulanceHelpline: '108',
-    labourHelpline: '155372',
+    emergencyHelpline: null,
+    ambulanceHelpline: null,
+    labourHelpline: null,
   },
   {
     code: 'DL-NEWDELHI',
@@ -102,9 +102,9 @@ export const JURISDICTIONS = Object.freeze([
     label: 'New Delhi, NCT of Delhi (DDMA)',
     authorityName: 'Delhi Disaster Management Authority (DDMA)',
     officialPortalUrl: 'https://ddma.delhi.gov.in/',
-    emergencyHelpline: '1077',
-    ambulanceHelpline: '102',
-    labourHelpline: '155214',
+    emergencyHelpline: null,
+    ambulanceHelpline: null,
+    labourHelpline: null,
   },
   {
     code: 'MH-NAGPUR',
@@ -113,34 +113,35 @@ export const JURISDICTIONS = Object.freeze([
     label: 'Nagpur, Maharashtra (NMC / DDMA)',
     authorityName: 'Nagpur Municipal Corporation (NMC) & District Collectorate',
     officialPortalUrl: 'https://www.nmcnagpur.gov.in/',
-    emergencyHelpline: '1077',
-    ambulanceHelpline: '108',
-    labourHelpline: '1800-233-0100',
+    emergencyHelpline: null,
+    ambulanceHelpline: null,
+    labourHelpline: null,
   },
   {
     code: 'OD-SAMBALPUR',
     state: 'Odisha',
     district: 'Sambalpur',
-    label: 'Sambalpur, Odisha (Sparse / Unverified Feed Fixture)',
-    authorityName: null,
-    officialPortalUrl: null,
-    emergencyHelpline: '1077',
-    ambulanceHelpline: '108',
+    label: 'Sambalpur, Odisha (No verified dashboard records)',
+    authorityName: 'Sambalpur District Administration / District Disaster Management Authority',
+    officialPortalUrl: 'https://sambalpur.odisha.gov.in/en/directory/disaster-management',
+    emergencyHelpline: null,
+    ambulanceHelpline: null,
     labourHelpline: null,
   },
 ]);
 
 /**
- * Official records across all 4 service categories.
+ * Synthetic records for automated tests only. Never show these as public or official data.
  * Deliberately includes:
- * - Current authoritative records with complete dates & URLs
+ * - Synthetic sample records with source-shaped metadata for test coverage only
  * - A conflicting heat alert pair in UP-LUCKNOW
  * - A stale facility record (>14 days since verification)
  * - An expired temporary water point
  * - An incomplete record in DL-NEWDELHI (missing verificationDate / unknown capacity)
  * - Missing/unavailable worker compensation terms (null, never inferred)
+ * These records are passed explicitly by tests and are excluded from production snapshots.
  */
-export const OFFICIAL_HEATWAVE_RECORDS = Object.freeze([
+export const HEATWAVE_SYNTHETIC_TEST_FIXTURES = Object.freeze([
   // --- UP-LUCKNOW ---
   {
     id: 'ha-up-lko-2026-01',
@@ -707,6 +708,9 @@ export const OFFICIAL_HEATWAVE_RECORDS = Object.freeze([
   },
 ]);
 
+// Production records must be added only after maintainers verify each source and its dates.
+export const OFFICIAL_HEATWAVE_RECORDS = Object.freeze([]);
+
 /**
  * Plain-language civic action steps for heatwaves.
  */
@@ -714,37 +718,37 @@ export const PLAIN_LANGUAGE_STEPS = Object.freeze([
   {
     stepNumber: 1,
     id: 'step-check-alert',
-    title: 'Check today’s official heat alert for your district',
-    description: 'Select your city or district to see whether an official Yellow Watch, Orange Alert, or Red Emergency bulletin is currently active and when it was last verified.',
-    caution: 'If a record shows "Stale", "Conflicting", or "Unavailable", confirm via the official source URL or helpline 1077 before relying on timings.',
+    title: 'Check dated heat notices for your district',
+    description: 'The dashboard shows dated source records when maintainers have verified them. It does not monitor live alerts or predict current conditions.',
+    caution: 'Check the issuing authority’s linked source for current status. If the source is stale, conflicting, expired, or unavailable, do not rely on listed timings.',
   },
   {
     stepNumber: 2,
     id: 'step-find-shelter-water',
-    title: 'Locate the nearest verified cooling centre or water point',
-    description: 'Filter by Cooling Centre or Potable Water & ORS Point. Check wheelchair access, ORS availability, and operating hours. Turn on Low-Bandwidth mode on slow mobile data.',
-    caution: 'Community observations are clearly marked separately from official records and remain private until moderated.',
+    title: 'Check for verified cooling centres and water points',
+    description: 'When verified listings are available, filter by Cooling Centre or Potable Water & ORS Point. Confirm access and opening details with the authority before travelling. Turn on Low-Bandwidth mode on slow mobile data.',
+    caution: 'Observation drafts stay in the browser and are not sent to an authority or moderator.',
   },
   {
     stepNumber: 3,
     id: 'step-worker-protection',
-    title: 'Apply official outdoor worker rest & hydration advisories',
-    description: 'Outdoor, construction, street-vendor, and delivery workers should review the active midday rest-shade-water advisory for their jurisdiction and log any gaps.',
-    caution: 'Do not assume wage compensation amounts, legal penalties, or statutory deadlines unless explicitly listed in a current official source.',
+    title: 'Check published outdoor worker advisories',
+    description: 'Outdoor and informal workers can review a current, source-linked advisory when one is available and note questions for the relevant labour or local authority.',
+    caution: 'Do not treat general preparedness guidance as an employer rule or legal entitlement. Verify any applicable instruction with its issuing authority.',
   },
   {
     stepNumber: 4,
     id: 'step-report-correction',
-    title: 'Submit a facility correction or log a private case milestone',
-    description: 'If a cooling centre is locked, out of water, or closed, submit a non-PII facility correction report (private by default) and track your personal actions in your downloadable chronology.',
-    caution: 'Never enter Aadhaar numbers, phone numbers, OTPs, passwords, or personal identity documents.',
+    title: 'Record a facility observation or a private case milestone',
+    description: 'If a cooling centre is locked, out of water, inaccessible, or closed, save a browser-local observation and track your own actions in a downloadable chronology.',
+    caution: 'The dashboard does not send observations to authorities or moderators. Never enter Aadhaar numbers, phone numbers, OTPs, passwords, or personal identity documents.',
   },
   {
     stepNumber: 5,
     id: 'step-emergency',
-    title: 'Escalate heat-stroke symptoms immediately',
-    description: 'High body temperature (>40°C), hot dry skin without sweating, confusion, or fainting are medical emergencies. Move the person to shade, cool with wet cloths, and call 108 immediately.',
-    caution: 'This civic dashboard is an informational tool and does not replace medical triage.',
+    title: 'Get urgent help if someone appears seriously unwell',
+    description: 'Move to a cooler shaded place if it is safe to do so and contact local emergency services or a medical professional. Do not wait for this dashboard or use it to assess a condition.',
+    caution: 'This is general preparedness information, not diagnosis or medical treatment advice. Emergency services and clinicians make care decisions.',
   },
 ]);
 
@@ -756,37 +760,37 @@ export const HEATWAVE_GLOSSARY = Object.freeze([
     id: 'gl-hap',
     term: 'Heat Action Plan (HAP)',
     category: 'Governance',
-    plainLanguage: 'A city or district emergency plan published by municipal corporations and disaster authorities (DDMA/SDMA) listing heat alert thresholds, cooling centres, water points, and worker shift advisories.',
+    plainLanguage: 'A city or district plan that may describe heat preparedness roles and local response measures. Check the relevant authority’s published plan for its actual contents.',
   },
   {
     id: 'gl-alert-tiers',
     term: 'Heat Watch (Yellow) vs Heat Alert (Orange) vs Severe Emergency (Red)',
     category: 'Meteorology',
-    plainLanguage: 'IMD colour-coded warnings: Yellow indicates moderate heat watch; Orange advises avoiding midday sun and activating cooling spaces; Red signals severe heatwave emergency requiring immediate shelter and work pauses.',
+    plainLanguage: 'India Meteorological Department bulletins may use colour-coded warning levels. Read the current bulletin for its meaning and affected places; do not infer local instructions from the colour alone.',
   },
   {
     id: 'gl-ors',
     term: 'ORS (Oral Rehydration Salts) / Piyau',
     category: 'Relief Facility',
-    plainLanguage: 'ORS packets mixed in clean drinking water replace salts and fluids lost through sweating. Public "Piyau" booths distribute free potable water during summer months.',
+    plainLanguage: 'ORS means oral rehydration salts. Follow the packet directions or advice from a health professional. A piyau is a public or community drinking-water point; its availability and terms need local confirmation.',
   },
   {
     id: 'gl-official-vs-community',
     term: 'Official Record vs Community Observation',
     category: 'Data Provenance',
-    plainLanguage: 'Official Records come directly from IMD, NDMA, SDMA, DDMA, or municipal corporations with an authoritative URL. Community Observations are user-submitted field updates kept private until moderated.',
+    plainLanguage: 'An official record is published by an authority and linked to its source. A local observation is only a browser draft and is not published or reviewed by this dashboard.',
   },
   {
     id: 'gl-stale-record',
     term: 'Stale or Expired Record',
     category: 'Data Quality',
-    plainLanguage: 'A listing whose verification date exceeds its freshness threshold or whose effective end date has passed. Stale records trigger an alert and enter the human review queue.',
+    plainLanguage: 'A listing whose verification date exceeds its freshness threshold or whose effective end date has passed. Do not treat stale records as current; confirm details with the linked authority.',
   },
   {
     id: 'gl-midday-rest',
     term: 'Midday Rest-Shade-Water Window',
     category: 'Worker Protection',
-    plainLanguage: 'The peak afternoon window (commonly 12:00–15:30 or 12:00–16:00 IST, varying by state order) when official advisories recommend pausing strenuous outdoor labour and providing shade and chilled water.',
+    plainLanguage: 'Some official advisories set work, rest, shade, or water measures for hot conditions. Check the current notice for the applicable place, dates, and instructions.',
   },
 ]);
 
@@ -799,44 +803,44 @@ export const ROLE_CHECKLISTS = Object.freeze({
     roleTitle: 'Outdoor, Gig & Construction Worker',
     summary: 'Practical hydration, shade, and shift-protection steps during heatwave advisories.',
     items: [
-      { id: 'ow-1', text: 'Check today’s district alert level and recommended midday rest window before starting shift.' },
-      { id: 'ow-2', text: 'Bookmark nearest verified drinking water / ORS point along your route or worksite.' },
-      { id: 'ow-3', text: 'Take scheduled shade and water breaks every 30–45 minutes during Orange or Red alerts.' },
-      { id: 'ow-4', text: 'Watch co-workers for dizziness, cessation of sweating, or confusion; call 108 immediately if suspected.' },
+      { id: 'ow-1', text: 'Check the latest dated district advisory through the issuing authority before relying on a work or rest instruction.' },
+      { id: 'ow-2', text: 'Identify a shaded rest place and drinking-water source that you have confirmed is open.' },
+      { id: 'ow-3', text: 'Follow current instructions from your employer and the responsible local authority; ask for clarification when they conflict.' },
+      { id: 'ow-4', text: 'If you or a co-worker appears seriously unwell, seek help from local emergency services or a medical professional.' },
       { id: 'ow-5', text: 'Log missing worksite shade/water in your private chronology (without sharing personal IDs).' },
     ],
   },
   employer_supervisor: {
     roleId: 'employer_supervisor',
     roleTitle: 'Employer, Contractor & Site Supervisor',
-    summary: 'Worksite readiness and worker-protection compliance checklist under active Heat Action Plans.',
+    summary: 'Worksite preparedness prompts. Check current official instructions for the applicable site and worker group.',
     items: [
       { id: 'es-1', text: 'Verify current state Labour Department and DDMA heat advisory effective dates for your site district.' },
-      { id: 'es-2', text: 'Set up shaded rest areas with ventilation and continuous cool drinking water + ORS sachets.' },
-      { id: 'es-3', text: 'Reschedule heavy outdoor tasks to early morning or late afternoon outside peak heat hours.' },
-      { id: 'es-4', text: 'Brief site supervisors on heat-exhaustion vs heat-stroke emergency referral (108 / nearest UHC).' },
-      { id: 'es-5', text: 'Do not deduct wages or penalize hydration pauses where prohibited by active state orders (verify exact official circular).' },
+      { id: 'es-2', text: 'Review the current, dated worker-protection instructions issued for the worksite jurisdiction.' },
+      { id: 'es-3', text: 'Make water and shaded rest arrangements available and record the source of any applicable requirement.' },
+      { id: 'es-4', text: 'Tell workers how to reach local emergency services and medical care using verified local information.' },
+      { id: 'es-5', text: 'Do not infer legal duties or wage consequences from this checklist; consult the applicable official instruction.' },
     ],
   },
   vulnerable_resident: {
     roleId: 'vulnerable_resident',
     roleTitle: 'Senior Citizen, Caregiver & Vulnerable Household',
-    summary: 'Household preparedness and cooling-shelter access steps for high-risk individuals.',
+    summary: 'Household preparedness and cooling-shelter access prompts.',
     items: [
-      { id: 'vr-1', text: 'Identify the nearest wheelchair-accessible cooling centre with confirmed operating hours.' },
+      { id: 'vr-1', text: 'Ask the local authority whether a wheelchair-accessible cooling centre is listed and confirm its hours before travelling.' },
       { id: 'vr-2', text: 'Keep ORS sachets, clean water, and wet cotton cloths ready at home during power outages.' },
-      { id: 'vr-3', text: 'Avoid unverified facility listings marked Stale, Expired, or Incomplete without calling 1077 first.' },
-      { id: 'vr-4', text: 'Schedule essential clinic or ration visits before 10:30 IST or after 17:00 IST.' },
+      { id: 'vr-3', text: 'Confirm facility hours and access with the responsible authority before travelling, especially when a listing is stale or incomplete.' },
+      { id: 'vr-4', text: 'Use current local authority or health-service advice for travel and care decisions.' },
     ],
   },
   civic_responder: {
     roleId: 'civic_responder',
     roleTitle: 'Municipal Staff, Volunteer & Ward Responder',
-    summary: 'Field verification, queue moderation, and stale-data audit workflow.',
+    summary: 'Prompts for staff who maintain source records outside this dashboard; no administration queue is provided here.',
     items: [
-      { id: 'cr-1', text: 'Audit records flagged as Stale or Conflicting in the Human Review Queue every 48 hours.' },
-      { id: 'cr-2', text: 'Verify physical water availability, ORS stock, and ramp access before marking a facility re-verified.' },
-      { id: 'cr-3', text: 'Review private citizen correction reports and redact any accidental PII before public approval.' },
+      { id: 'cr-1', text: 'Keep stale or conflicting records out of any public update until an authorised maintainer checks them.' },
+      { id: 'cr-2', text: 'Record the source and verification date for facility details that an authority confirms.' },
+      { id: 'cr-3', text: 'Handle resident observations only through an authorised reporting channel and remove personal details before any public reuse.' },
       { id: 'cr-4', text: 'Retain official source URLs and verification dates on every approved status update.' },
     ],
   },
@@ -850,7 +854,7 @@ export const DASHBOARD_TRANSLATIONS = Object.freeze({
     languageName: 'English',
     eyebrow: 'Jurisdiction-Aware Heatwave Relief & Worker Action',
     title: 'Heatwave Relief, Cooling-Shelter & Worker Protection Dashboard',
-    subtitle: 'Verified official heat alerts, cooling centres, potable water points, outdoor worker advisories, private case chronologies, and human-moderated facility corrections.',
+    subtitle: 'Check dated official notices when available, prepare for heat, and keep private notes. This dashboard does not monitor live alerts or submit facility reports.',
     jurisdictionLabel: 'Select Jurisdiction',
     languageLabel: 'Language',
     lowBandwidthLabel: 'Low-Bandwidth Mode',
@@ -862,21 +866,22 @@ export const DASHBOARD_TRANSLATIONS = Object.freeze({
     unavailableNotice: 'Unavailable in current authoritative sources — never inferred.',
     unknownValue: 'Unknown / Not Specified',
     noInferenceNotice: 'Eligibility, deadlines, compensation amounts, and legal outcomes are never inferred without a current authoritative source.',
-    privacyNotice: 'Do not enter Aadhaar, phone numbers, OTPs, passwords, or personal identity records. User reports remain private until explicitly shared and moderated.',
+    staticAlertNotice: 'Dated notices and facility records are snapshots, not live heat alerts or real-time availability. Check the linked authority source before travelling or acting.',
+    contactUnavailableNotice: 'No emergency or ambulance contact has been verified for this jurisdiction in this dashboard. Use current local authority information.',
+    privacyNotice: 'Do not enter Aadhaar, phone numbers, OTPs, passwords, or personal identity records. Observation drafts stay in this browser and are not shared or submitted by this dashboard.',
     tabs: {
       overview: 'Alerts & Facilities',
       workers: 'Worker Advisories',
       guidance: 'Steps, Checklists & Glossary',
-      report: 'Report Correction',
+      report: 'Prepare a report',
       chronology: 'Private Milestones',
-      review: 'Human Review Queue',
     },
   },
   hi: {
     languageName: 'हिन्दी (Hindi)',
     eyebrow: 'क्षेत्राधिकार-आधारित हीटवेव राहत और श्रमिक सुरक्षा',
     title: 'हीटवेव राहत, कूलिंग-शेल्टर और श्रमिक सुरक्षा एक्शन डैशबोर्ड',
-    subtitle: 'आधिकारिक हीट अलर्ट, कूलिंग सेंटर, पेयजल केंद्र, बाहरी श्रमिक परामर्श, निजी केस टाइमलाइन और मानव-समीक्षित सुधार।',
+    subtitle: 'उपलब्ध होने पर तारीख वाले आधिकारिक नोटिस देखें, गर्मी के लिए तैयारी करें और निजी नोट रखें। यह डैशबोर्ड लाइव अलर्ट नहीं देखता और सुविधा रिपोर्ट जमा नहीं करता।',
     jurisdictionLabel: 'क्षेत्र चुनें',
     languageLabel: 'भाषा',
     lowBandwidthLabel: 'लो-बैंडविड्थ मोड',
@@ -888,21 +893,22 @@ export const DASHBOARD_TRANSLATIONS = Object.freeze({
     unavailableNotice: 'वर्तमान आधिकारिक स्रोत में उपलब्ध नहीं — अनुमान नहीं लगाया गया।',
     unknownValue: 'अज्ञात / निर्दिष्ट नहीं',
     noInferenceNotice: 'पात्रता, समय-सीमा, राशि या कानूनी परिणाम बिना वर्तमान आधिकारिक स्रोत के अनुमानित नहीं किए जाते।',
-    privacyNotice: 'आधार, फोन नंबर, ओटीपी, पासवर्ड या व्यक्तिगत पहचान विवरण दर्ज न करें। रिपोर्ट साझा और समीक्षित होने तक निजी रहती हैं।',
+    staticAlertNotice: 'तारीख वाले नोटिस और सुविधा रिकॉर्ड केवल स्नैपशॉट हैं, लाइव हीट अलर्ट या वास्तविक समय की उपलब्धता नहीं। यात्रा या कार्रवाई से पहले लिंक किए गए प्राधिकरण स्रोत को देखें।',
+    contactUnavailableNotice: 'इस डैशबोर्ड में इस क्षेत्र के लिए किसी आपातकालीन या एम्बुलेंस संपर्क की पुष्टि नहीं की गई है। वर्तमान स्थानीय प्राधिकरण की जानकारी का उपयोग करें।',
+    privacyNotice: 'आधार, फोन नंबर, ओटीपी, पासवर्ड या व्यक्तिगत पहचान विवरण दर्ज न करें। अवलोकन का मसौदा इसी ब्राउज़र में रहता है; डैशबोर्ड उसे साझा या जमा नहीं करता।',
     tabs: {
       overview: 'अलर्ट और केंद्र',
       workers: 'श्रमिक परामर्श',
       guidance: 'कदम, चेकलिस्ट और शब्दावली',
-      report: 'सुधार रिपोर्ट',
+      report: 'रिपोर्ट तैयार करें',
       chronology: 'निजी मील के पत्थर',
-      review: 'मानव समीक्षा कतार',
     },
   },
   ta: {
     languageName: 'தமிழ் (Tamil)',
     eyebrow: 'மாவட்ட வாரியான வெப்ப அலை நிவாரணம் & தொழிலாளர் பாதுகாப்பு',
     title: 'வெப்ப அலை நிவாரணம், குளிர் தங்குமிடம் & தொழிலாளர் பாதுகாப்பு டாஷ்போர்டு',
-    subtitle: 'அதிகாரப்பூர்வ வெப்ப எச்சரிக்கைகள், குளிர் மையங்கள், குடிநீர் நிலையங்கள், தொழிலாளர் அறிவுறுத்தல்கள் மற்றும் மனித மதிப்பாய்வு வரிசை.',
+    subtitle: 'கிடைக்கும்போது தேதியிட்ட அதிகாரப்பூர்வ அறிவிப்புகளைப் பார்த்து, வெப்பத்திற்குத் தயாராகி, தனிப்பட்ட குறிப்புகளை வைத்துக்கொள்ளுங்கள். இந்த டாஷ்போர்டு நேரடி எச்சரிக்கைகளைக் கண்காணிக்கவோ வசதி அறிக்கைகளைச் சமர்ப்பிக்கவோ செய்யாது.',
     jurisdictionLabel: 'பகுதியைத் தேர்ந்தெடுக்கவும்',
     languageLabel: 'மொழி',
     lowBandwidthLabel: 'குறைந்த அலைவரிசை முறை',
@@ -914,21 +920,22 @@ export const DASHBOARD_TRANSLATIONS = Object.freeze({
     unavailableNotice: 'தற்போதைய அதிகாரப்பூர்வ மூலத்தில் இல்லை — யூகிக்கப்படவில்லை.',
     unknownValue: 'தெரியவில்லை / குறிப்பிடப்படவில்லை',
     noInferenceNotice: 'தகுதி, காலக்கெடு, தொகை அல்லது சட்ட முடிவுகள் தற்போதைய அதிகாரப்பூர்வ ஆதாரமின்றி யூகிக்கப்படாது.',
-    privacyNotice: 'ஆதார், தொலைபேசி எண், OTP அல்லது கடவுச்சொற்களை உள்ளிட வேண்டாம். அறிக்கைகள் பகிர்ந்து மதிப்பாய்வு செய்யப்படும் வரை தனிப்பட்டதாக இருக்கும்.',
+    staticAlertNotice: 'தேதியிட்ட அறிவிப்புகளும் வசதி பதிவுகளும் நிலையான நகல்கள்; அவை நேரடி வெப்ப எச்சரிக்கையோ தற்போதைய கிடைப்போ அல்ல. பயணம் அல்லது நடவடிக்கைக்கு முன் இணைக்கப்பட்ட அதிகாரப்பூர்வ மூலத்தைச் சரிபார்க்கவும்.',
+    contactUnavailableNotice: 'இந்தப் பகுதிக்கான அவசர அல்லது ஆம்புலன்ஸ் தொடர்பு இந்த டாஷ்போர்டில் சரிபார்க்கப்படவில்லை. தற்போதைய உள்ளூர் அதிகாரப்பூர்வ தகவலைப் பயன்படுத்தவும்.',
+    privacyNotice: 'ஆதார், தொலைபேசி எண், OTP அல்லது கடவுச்சொற்களை உள்ளிட வேண்டாம். கவனிப்பு வரைவு இந்த உலாவியில் மட்டுமே இருக்கும்; இந்த டாஷ்போர்டு அதை பகிரவோ சமர்ப்பிக்கவோ செய்யாது.',
     tabs: {
       overview: 'எச்சரிக்கை & மையங்கள்',
       workers: 'தொழிலாளர் அறிவுரை',
       guidance: 'படிகள் & சொற்களஞ்சியம்',
-      report: 'திருத்தப் புகார்',
+      report: 'அறிக்கையைத் தயாரிக்கவும்',
       chronology: 'தனிப்பட்ட காலவரிசை',
-      review: 'மனித மதிப்பாய்வு',
     },
   },
   bn: {
     languageName: 'বাংলা (Bengali)',
     eyebrow: 'এলাকাভিত্তিক তাপপ্রবাহ ত্রাণ ও শ্রমিক সুরক্ষা',
     title: 'তাপপ্রবাহ ত্রাণ, কুলিং শেল্টার ও শ্রমিক সুরক্ষা অ্যাকশন ড্যাশবোর্ড',
-    subtitle: 'সরকারি তাপপ্রবাহ সতর্কতা, কুলিং সেন্টার, পানীয় জলের কেন্দ্র, শ্রমিক নির্দেশিকা এবং মানব-পর্যালোচনা সারি।',
+    subtitle: 'যেখানে পাওয়া যায় সেখানে তারিখযুক্ত সরকারি বিজ্ঞপ্তি দেখুন, গরমের জন্য প্রস্তুত হন এবং ব্যক্তিগত নোট রাখুন। এই ড্যাশবোর্ড সরাসরি সতর্কতা পর্যবেক্ষণ বা সুবিধার রিপোর্ট জমা দেয় না।',
     jurisdictionLabel: 'এলাকা নির্বাচন করুন',
     languageLabel: 'ভাষা',
     lowBandwidthLabel: 'লো-ব্যান্ডউইথ মোড',
@@ -940,14 +947,15 @@ export const DASHBOARD_TRANSLATIONS = Object.freeze({
     unavailableNotice: 'বর্তমান সরকারি সূত্রে উপলব্ধ নয় — অনুমান করা হয়নি।',
     unknownValue: 'অজানা / উল্লেখ নেই',
     noInferenceNotice: 'বর্তমান প্রামাণ্য সূত্র ছাড়া যোগ্যতা, সময়সীমা, অর্থের পরিমাণ বা আইনি ফলাফল অনুমান করা হয় না।',
-    privacyNotice: 'আধার, ফোন নম্বর, OTP বা পাসওয়ার্ড লিখবেন না। শেয়ার ও পর্যালোচিত না হওয়া পর্যন্ত রিপোর্ট ব্যক্তিগত থাকে।',
+    staticAlertNotice: 'তারিখযুক্ত বিজ্ঞপ্তি ও সুবিধার তথ্য স্থির নথি; এগুলি সরাসরি তাপ সতর্কতা বা বর্তমান প্রাপ্যতা নয়। যাত্রা বা পদক্ষেপের আগে সংযুক্ত কর্তৃপক্ষের সূত্র যাচাই করুন।',
+    contactUnavailableNotice: 'এই এলাকার জন্য কোনও জরুরি বা অ্যাম্বুলেন্স যোগাযোগ এই ড্যাশবোর্ডে যাচাই করা হয়নি। বর্তমান স্থানীয় কর্তৃপক্ষের তথ্য ব্যবহার করুন।',
+    privacyNotice: 'আধার, ফোন নম্বর, OTP বা পাসওয়ার্ড লিখবেন না। পর্যবেক্ষণের খসড়া এই ব্রাউজারেই থাকে; ড্যাশবোর্ড এটি শেয়ার বা জমা দেয় না।',
     tabs: {
       overview: 'সতর্কতা ও কেন্দ্র',
       workers: 'শ্রমিক নির্দেশিকা',
       guidance: 'ধাপ, চেকলিস্ট ও শব্দকোষ',
-      report: 'সংশোধন রিপোর্ট',
+      report: 'রিপোর্ট প্রস্তুত করুন',
       chronology: 'ব্যক্তিগত সময়রেখা',
-      review: 'মানব পর্যালোচনা সারি',
     },
   },
 });

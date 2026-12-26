@@ -1,0 +1,1 @@
+export default [{path:"ration-card-member-addition-deletion-guide",title:"Ration card member addition and deletion guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/ration-card-member-addition-deletion-guide/Workspace.jsx')}];

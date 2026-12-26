@@ -1,0 +1,54 @@
+.air-stations .container {
+  max-width: 58rem;
+  overflow-wrap: anywhere;
+}
+.air-stations :is(h1, h2, h3, p, li, table) {
+  margin: 0.85rem 0;
+}
+.air-stations .station-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.air-stations select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+.air-stations label {
+  min-width: 0;
+}
+.air-stations .card {
+  display: block;
+  padding: 1rem;
+}
+.air-stations table {
+  width: 100%;
+  table-layout: fixed;
+}
+.air-stations :is(th, td) {
+  text-align: left;
+  padding: 0.4rem;
+}
+.air-stations .station-bar {
+  display: block;
+  background: currentColor;
+  height: 0.55rem;
+  border-radius: 0.2rem;
+}
+.air-stations a {
+  color: inherit;
+  text-decoration: underline;
+}
+.air-stations .btn {
+  min-height: 44px;
+  color: inherit;
+  border: 1px solid currentColor;
+  background: transparent;
+}
+.air-stations :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
