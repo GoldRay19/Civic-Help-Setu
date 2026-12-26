@@ -90,6 +90,7 @@ export const CATALOG_REFERENCE_DATE = '2026-12-20';
 export const SAMPLE_CRZ_NOTICES = Object.freeze([
   {
     id: 'crz-ratnagiri-jetty-p1',
+    recordStatus: 'synthetic_fixture',
     docketNumber: 'MCZMA/SPCB/CRZ-PH/2026/418',
     projectName: 'Mirkarwada Coastal Jetty & Cold-Storage Expansion',
     projectSubtitle: 'Phase I Harbour Berthing & Ice Plant (Ratnagiri Harbour Cell)',
@@ -246,6 +247,7 @@ export const SAMPLE_CRZ_NOTICES = Object.freeze([
   },
   {
     id: 'crz-ratnagiri-jetty-p2',
+    recordStatus: 'synthetic_fixture',
     docketNumber: 'MCZMA/PORTS/CRZ-DEL/2026/902',
     projectName: 'Mirkarwada Coastal Jetty & Cold-Storage Expansion',
     projectSubtitle: 'Separate Ports Wing Dredging & Seawall Application (Kalbadevi Spit)',
@@ -328,6 +330,7 @@ export const SAMPLE_CRZ_NOTICES = Object.freeze([
   },
   {
     id: 'crz-ernakulam-mangrove-walkway',
+    recordStatus: 'synthetic_fixture',
     docketNumber: 'KCZMA/CRZ/2026/211',
     projectName: 'Vypeen Shoreline Protection & Mangrove Walkway Proposal',
     projectSubtitle: 'Panchayat Coastal Footbridge & Bioshield Maintenance',

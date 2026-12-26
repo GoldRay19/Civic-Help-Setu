@@ -1,0 +1,57 @@
+.transit-index {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.transit-index :is(label, h3, h4, p, details) {
+  display: block;
+  margin: 0.8rem 0;
+}
+.transit-index :is(select, input[type='search']) {
+  display: block;
+  width: 100%;
+  max-width: 33rem;
+  min-height: 44px;
+  font: inherit;
+}
+.transit-index .btn {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  min-height: 44px;
+  white-space: normal;
+}
+.transit-index article {
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.7rem;
+  margin: 0.7rem 0;
+}
+.transit-index a {
+  color: inherit;
+  text-decoration: underline;
+}
+.transit-index :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.transit-print {
+  display: none;
+}
+@media print {
+  body.printing-transit > :not(.transit-print) {
+    display: none !important;
+  }
+  body.printing-transit > .transit-print {
+    display: block !important;
+    color: black;
+    background: white;
+    font: 10pt/1.35 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .transit-print a::after {
+    content: ' (' attr(href) ')';
+  }
+  .transit-print article {
+    break-inside: avoid;
+  }
+}

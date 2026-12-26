@@ -8,7 +8,7 @@ import {
   scanSensitiveInput,
 } from './privacy.js';
 
-describe('landSurveyBoundaryNotice privacy & masking (#5472)', () => {
+describe('landSurveyBoundaryNotice privacy & masking (#5492)', () => {
   it('scans and redacts Aadhaar, PAN, phone, email, IFSC, UPI, and credentials', () => {
     const sample =
       'Contact owner@example.com or +91 9876543210, Aadhaar 1234 5678 9012, PAN ABCDE1234F, IFSC SBIN0001234, password=secret';
@@ -40,6 +40,11 @@ describe('landSurveyBoundaryNotice privacy & masking (#5472)', () => {
     expect(maskedKhasra).not.toContain('142');
     expect(maskedKhasra).not.toContain('19A');
 
+    const maskedTS = maskParcelReference('T.S. No. 45/12B');
+    expect(maskedTS).toContain('T.S. No.');
+    expect(maskedTS).toContain('***');
+    expect(maskedTS).not.toContain('45');
+
     expect(maskParcelReference('')).toBe('PARCEL-UNSPECIFIED');
   });
 
@@ -63,7 +68,7 @@ describe('landSurveyBoundaryNotice privacy & masking (#5472)', () => {
   });
 
   it('allows only HTTPS .gov.in or .nic.in portal URLs', () => {
-    expect(isVerifiedOfficialUrl('https://bhulekh.mahabhumi.gov.in/')).toBe(true);
+    expect(isVerifiedOfficialUrl('https://mahabhumi.gov.in/')).toBe(true);
     expect(isVerifiedOfficialUrl('https://bhunaksha.nic.in/')).toBe(true);
     expect(isVerifiedOfficialUrl('http://bhulekh.mahabhumi.gov.in/')).toBe(false);
     expect(isVerifiedOfficialUrl('https://unofficial-land-portal.example.com/')).toBe(false);
