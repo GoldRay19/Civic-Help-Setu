@@ -1,3 +1,4 @@
+import DeadlineMonitor from './DeadlineMonitor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -263,7 +264,7 @@ export default function TenderClarificationHistoryWorkspace({
     });
     if (!result.ok) {
       setObsError(result.error);
-      setStatusMessage(result.error);
+      setStatusMessage(''); // The inline alert already announces this error.
       return;
     }
     setObservations((prev) => [result.entry, ...prev]);
@@ -402,6 +403,8 @@ export default function TenderClarificationHistoryWorkspace({
             </div>
           </div>
         </header>
+
+        <DeadlineMonitor />
 
         {loading && (
           <section
