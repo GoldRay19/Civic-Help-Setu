@@ -1,0 +1,25 @@
+.destination-review { overflow-wrap: anywhere; padding: 1rem; margin-block: 1rem; }
+.destination-review a { color: inherit; text-decoration: underline; }
+.destination-review :is(button, select) {
+  font: inherit; color: inherit; background: transparent; border: 1px solid currentColor;
+  padding: .55rem; border-radius: .5rem; min-height: 44px; max-width: 100%;
+}
+.destination-review select { width: 100%; }
+.destination-review option { color: #172435; background: white; }
+.destination-review button { cursor: pointer; white-space: normal; }
+.destination-review button:disabled { opacity: .65; cursor: not-allowed; }
+.destination-review :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.destination-review fieldset { min-width: 0; }
+.destination-review label, .destination-actions { display: flex; align-items: center; gap: .65rem; min-height: 44px; }
+.destination-review label:first-of-type { display: block; }
+.destination-actions { flex-wrap: wrap; }
+.destination-history { padding-inline-start: 1.5rem; }
+.destination-history li { border-inline-start: 3px solid currentColor; padding-inline-start: .75rem; }
+.destination-print { display: none; }
+@media print {
+  body:has(> .selected-destination) > :not(.selected-destination) { display: none !important; }
+  body > .destination-print.selected-destination {
+    display: block; overflow-wrap: anywhere; background: white; color: black; font: 10pt/1.4 sans-serif;
+  }
+  .destination-history li { break-inside: avoid; }
+}
