@@ -1,4 +1,5 @@
-import { areas, sources } from './sources';
+import { areas, sources, sourceState } from './sources';
+export { sourceState };
 export const segment = () => ({
   alias: '',
   from: '',

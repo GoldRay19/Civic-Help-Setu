@@ -28,6 +28,13 @@ it('switches jurisdictions without mixing bills or retaining export consent', as
       ),
     );
     choose('mh');
+    expect(host.textContent).toContain('Issuing authority: Maharashtra Electricity Regulatory Commission');
+    expect(host.textContent).toContain('Last verified: 2026-12-26');
+    expect(
+      [...host.querySelectorAll('a')].some((link) =>
+        link.href.includes('mcp.mahadiscom.in/CGRF/cgrf?uiActionName=getCreateGrievance'),
+      ),
+    ).toBe(true);
     click('Add billing period');
     click('Add meter replacement');
     expect(host.querySelectorAll('fieldset')).toHaveLength(2);
