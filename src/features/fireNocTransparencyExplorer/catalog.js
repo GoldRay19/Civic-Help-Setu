@@ -267,6 +267,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2025-02-09',
     lastInspectionDate: '2024-02-02',
     renewalStatus: 'not_filed_or_overdue',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Maharashtra Fire Services Public Register Entry #11842',
@@ -307,6 +309,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     lastInspectionDate: '2023-03-16',
     renewalStatus: 'pending_inspection',
     pendingApplicationNumber: 'OBPS-DFS-2026-88412',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Delhi Fire Service FSC Renewal Status Docket',
@@ -346,6 +350,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-11-30',
     lastInspectionDate: '2026-03-24',
     renewalStatus: 'active_with_amended_notice',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'TNFRS Public Compliance Corrigendum #331-CORR',
@@ -398,6 +404,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-01-19',
     lastInspectionDate: '2025-01-12',
     renewalStatus: 'wing_discrepancy',
+    sourceConfirmed: true,
+    userSubmittedUnverified: false,
     mixedUseComponents: [
       {
         componentName: 'Podium & Ground–2nd Floors (Group F: Mercantile Retail)',
@@ -458,6 +466,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '2026-06-13',
     lastInspectionDate: '2026-03-02',
     renewalStatus: 'conflicting_disclosures',
+    sourceConfirmed: false,
+    userSubmittedUnverified: false,
     sourceReferences: [
       {
         label: 'Municipal Trade & Building Licence Portal Snapshot',
@@ -505,6 +515,8 @@ export const SAMPLE_BUILDING_RECORDS = [
     validityEndDate: '',
     lastInspectionDate: '',
     renewalStatus: 'records_unavailable',
+    sourceConfirmed: false,
+    userSubmittedUnverified: false,
     sourceReferences: [],
     notices: [],
     disclosureNotes:

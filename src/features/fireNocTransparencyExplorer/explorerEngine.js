@@ -13,6 +13,7 @@ import {
   MISSING_RECORD_LABEL,
   PORTAL_NON_DECLARATION_RULE,
   RECORD_STAGE_DEFINITIONS,
+  SAMPLE_BUILDING_RECORDS,
 } from './catalog';
 import {
   redactSensitiveText,
@@ -29,6 +30,8 @@ export const RECORD_STATUS_LABELS = {
   amended_notice: 'Active with Amended Compliance Notice',
   conflicting_records: 'Conflicting Public Records Across Sources',
   records_unavailable: 'Missing / Unavailable Public Records',
+  source_confirmed: 'Source-Confirmed — Public Record Verified',
+  user_submitted_unverified: 'User-Submitted / Unverified',
 };
 
 const UNVERIFIED_ALLEGATION_REGEX =
@@ -258,6 +261,17 @@ export function resolveBuildingRecord(rawRecord, referenceDate = CATALOG_REFEREN
   const isDateExpired =
     isValidIsoDate(sanitized.validityEndDate) && sanitized.validityEndDate < referenceDate;
 
+  // Duplicate premises detection: if another record in the catalog shares the same
+  // premises identifier (buildingName + locality + authority), flag it.
+  const premisesIdentifier = `${sanitized.buildingName}|${sanitized.locality}|${sanitized.authority?.trim() || ''}`;
+  const duplicatepremises = SAMPLE_BUILDING_RECORDS.some(
+    (other) =>
+      other.id !== rawRecord.id &&
+      other.buildingName === sanitized.buildingName &&
+      other.locality === sanitized.locality &&
+      other.authority?.trim() === sanitized.authority?.trim()
+  );
+
   let resolvedStatus = 'active_verified';
   if (
     sanitized.renewalStatus === 'records_unavailable' ||
@@ -272,6 +286,12 @@ export function resolveBuildingRecord(rawRecord, referenceDate = CATALOG_REFEREN
     resolvedStatus = 'amended_notice';
   } else if (isDateExpired || mixedUse.components.some((c) => c.derivedStatus === 'expired')) {
     resolvedStatus = 'expired';
+  } else if (duplicatepremises) {
+    resolvedStatus = 'conflicting_records';
+  } else if (sanitized.sourceConfirmed === true) {
+    resolvedStatus = 'source_confirmed';
+  } else if (sanitized.userSubmittedUnverified === true) {
+    resolvedStatus = 'user_submitted_unverified';
   }
 
   return {
@@ -296,6 +316,10 @@ export function resolveBuildingRecord(rawRecord, referenceDate = CATALOG_REFEREN
     safetyStatus: 'NOT_DETERMINED_BY_PORTAL',
     safetyDeclarationProhibited: true,
     nonDeclarationNotice: PORTAL_NON_DECLARATION_RULE,
+    // Additional metadata for navigator features
+    duplicatePremises: duplicatepremises,
+    sourceConfirmed: sanitized.sourceConfirmed === true,
+    userSubmittedUnverified: sanitized.userSubmittedUnverified === true,
   };
 }
 
