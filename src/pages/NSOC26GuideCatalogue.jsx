@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import InspectionIndex from '../features/slaughterhouse/InspectionIndex';
+import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
 import { Link, useParams } from 'react-router-dom';
@@ -56,7 +57,7 @@ function GuideDetail({ guide }) {
   const [authority, setAuthority] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [publicationDate, setPublicationDate] = useState('');
-  const [checkedDate, setCheckedDate] = useState('');
+  const [{ checkedDate, reviewedAt }, setReview] = useState({ checkedDate: '', reviewedAt: 0 });
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
   const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
@@ -67,7 +68,7 @@ function GuideDetail({ guide }) {
     try { const code = qrcode(0, 'M'); code.addData(sourceUrl); code.make(); return code.createDataURL(5, 4); }
     catch { return ''; }
   }, [sourceUrl, sourceValid]);
-  const checkedAge = checkedDate ? (Date.now() - new Date(checkedDate + 'T00:00:00').getTime()) / 86400000 : Infinity;
+  const checkedAge = checkedDate ? (reviewedAt - new Date(checkedDate + 'T00:00:00').getTime()) / 86400000 : Infinity;
   const sourceStatus = !sourceUrl ? 'No source entered' : !sourceValid ? 'Enter a valid http(s) URL' : !checkedDate ? 'Not verified' : checkedAge > 30 ? 'Re-check: older than 30 days' : 'Date recorded — independently verify before relying on it';
 
   const preparationNote = useMemo(() => [
@@ -109,6 +110,8 @@ function GuideDetail({ guide }) {
     <section className="ng-notice" role="note">
       <strong>Jurisdiction and accuracy:</strong> {publicText(guide.jurisdictionNote)} Requirements, fees, deadlines, forms and competent offices can differ by State/UT and local authority. This guide is a preparation aid, not a live government service or legal determination.
     </section>
+
+    {guide.id === 'municipal-slaughterhouse-inspection-notice-directory' && <InspectionIndex />}
 
     {guide.workflow && <NSOC26GuideWorkflow guide={guide} />}
 
@@ -152,7 +155,7 @@ function GuideDetail({ guide }) {
         <label>Responsible office / authority<input value={authority} onChange={(e) => setAuthority(e.target.value)} placeholder="Confirm from an official source" /></label>
         <label>Official source URL<input type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://..." /></label>
         <label>Source publication / update date<input type="date" value={publicationDate} onChange={(e) => setPublicationDate(e.target.value)} /></label>
-        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => setCheckedDate(e.target.value)} /></label>
+        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => setReview({ checkedDate: e.target.value, reviewedAt: Date.now() })} /></label>
       </div>
       <p className="ng-status" aria-live="polite">{sourceStatus}</p>
       {sourceValid && <p><a href={sourceUrl} target="_blank" rel="noreferrer">Open entered source in a new tab</a></p>}
