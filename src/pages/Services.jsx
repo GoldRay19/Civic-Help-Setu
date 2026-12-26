@@ -894,7 +894,11 @@ const Services = () => {
               Irrigation Canal Rotation &amp; Water Access Grievance
             </Link>
             <Link
+
+              to="/inland-waterways"
+
               to="/drainage-catchment-audit"
+
               style={{
                 padding: '0.55rem 1.25rem',
                 borderRadius: '99px',
@@ -907,7 +911,11 @@ const Services = () => {
                 alignItems: 'center',
               }}
             >
+
+              Inland Waterway Terminals &amp; Cargo Notices
+
               Drainage Catchment &amp; Desilting Audit
+
             </Link>
             <Link
               to="/public-childcare-explorer"

@@ -108,6 +108,8 @@ export const PERMISSIONS = {
   'publicHousingAllotment.audit': { roles: ['admin'], resource: 'chs_public_housing_allotment_v1', description: 'Inspect auditable change history for public housing allotment draw and waitlist records' },
   'irrigationCanal.review': { roles: ['admin'], resource: 'chs_irrigation_canal_v1', description: 'Approve, mark needs_correction, reject, or retire irrigation canal sources and public records' },
   'irrigationCanal.audit': { roles: ['admin'], resource: 'chs_irrigation_canal_v1', description: 'Inspect irrigation canal source moderation audit trails' },
+  'inlandWaterway.review': { roles: ['admin'], resource: 'chs_inland_waterway_v1', description: 'Review, flag conflicts, approve, or retire inland waterway terminal, notice, and source records' },
+  'inlandWaterway.audit': { roles: ['admin'], resource: 'chs_inland_waterway_v1', description: 'Inspect inland waterway directory editorial review audit logs' },
   'dataQualityPortal.review': { roles: ['admin'], resource: 'chs_data_quality_portal_v1', description: 'Moderate dataset provenance records and correction-request statuses' },
   'dataQualityPortal.audit': { roles: ['admin'], resource: 'chs_data_quality_portal_v1', description: 'Inspect hash-chained public data quality moderation audit logs' },
   'productSafety.review': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Approve, mark needs_correction, reject, or retire consumer product safety sources and user incident submissions' },
