@@ -58,7 +58,7 @@ afterEach(() => {
   container = null;
 });
 
-describe('MedicalRecordCopyGuide UI (#5473)', () => {
+describe('MedicalRecordCopyGuide UI (#5493)', () => {
   it('renders emergency disclaimer, privacy notice, and policy distinction without file or credential inputs', () => {
     expect(find('[data-testid="emergency-care-disclaimer"]').textContent).toContain(
       'not for urgent clinical decisions',
@@ -69,6 +69,10 @@ describe('MedicalRecordCopyGuide UI (#5473)', () => {
     expect(find('[data-testid="distinction-general"]').textContent).toContain('General Guidance');
     expect(find('[data-testid="distinction-facility"]').textContent).toContain('Facility-Specific Policy');
     expect(find('[data-testid="distinction-rights"]').textContent).toContain('NMC Code of Medical Ethics');
+    expect(find('[data-testid="source-provenance"]').textContent).toContain('Issuing authority: National Medical Commission');
+    expect(find('[data-testid="source-provenance"]').textContent).toContain('Last verified: 2026-12-26');
+    expect(find('[data-testid="verified-channels-list"]').textContent).toContain('Facility-specific channel unavailable');
+    expect(container.textContent).toContain('Follow-up preparation (no default deadline)');
     expect(container.querySelector('input[type="file"]')).toBeNull();
     expect(container.querySelector('input[type="password"]')).toBeNull();
   });
@@ -76,17 +80,17 @@ describe('MedicalRecordCopyGuide UI (#5473)', () => {
   it('supports minor, deceased, representative, and facility transfer scenarios without assuming authority', () => {
     setValue(find('#mrg-scenario'), 'minor_parent_guardian');
     expect(find('[data-testid="no-assumed-authority-notice"]').textContent).toContain(
-      'parental relationship or a valid legal guardianship order',
+      'accepted parent or guardian authority vary',
     );
 
     setValue(find('#mrg-scenario'), 'deceased_legal_heir');
     expect(find('[data-testid="no-assumed-authority-notice"]').textContent).toContain(
-      'Confidentiality obligations continue after death',
+      'does not determine who may receive a deceased person’s records',
     );
 
     setValue(find('#mrg-scenario'), 'authorized_representative');
     expect(find('[data-testid="no-assumed-authority-notice"]').textContent).toContain(
-      'zero automatic right',
+      'cannot decide whether a representative is authorized',
     );
 
     setValue(find('#mrg-scenario'), 'facility_transfer');
@@ -97,7 +101,7 @@ describe('MedicalRecordCopyGuide UI (#5473)', () => {
 
     clickButton('4. Request Outline & Redaction');
     expect(find('[data-testid="plain-language-outline"]').textContent).toContain(
-      'Facility transfer continuity',
+      'Facility transfer record check',
     );
   });
 
@@ -126,8 +130,7 @@ describe('MedicalRecordCopyGuide UI (#5473)', () => {
     setValue(find('#mrg-requester-label'), 'Kavita Iyer');
 
     const preview = find('[data-testid="export-summary-preview"]').textContent;
-    expect(preview).toContain('[REDACTED-PATIENT]');
-    expect(preview).toContain('[REDACTED-REQUESTER]');
+    expect(preview).toContain('Redaction Applied: YES');
     expect(preview).not.toContain('Suresh Iyer');
     expect(preview).not.toContain('Kavita Iyer');
     expect(preview).not.toContain('MRD/2026/505');

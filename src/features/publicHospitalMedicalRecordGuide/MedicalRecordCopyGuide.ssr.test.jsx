@@ -5,7 +5,7 @@ import routes from '../../learn/routes/public-hospital-medical-record-guide.js';
 import MedicalRecordCopyGuide from './MedicalRecordCopyGuide.jsx';
 import { buildDefaultChecklist, createRecordRequestCase } from './guideEngine.js';
 
-describe('MedicalRecordCopyGuide SSR & route contract (#5473)', () => {
+describe('MedicalRecordCopyGuide SSR & route contract (#5493)', () => {
   it('exposes a valid auto-discovered learn route entry', () => {
     expect(routes).toHaveLength(1);
     expect(routes[0].path).toBe('public-hospital-medical-record-guide');
@@ -48,6 +48,10 @@ describe('MedicalRecordCopyGuide SSR & route contract (#5473)', () => {
     expect(html).toContain('General Guidance');
     expect(html).toContain('Facility-Specific Policy');
     expect(html).toContain('Applicable Legal Rights');
+    expect(html).toContain('Source provenance and review status');
+    expect(html).toContain('Publication date: 2002-04-06');
+    expect(html).toContain('Last verified: 2026-12-26');
+    expect(html).toContain('Follow-up preparation (no default deadline)');
     expect(html).toContain('Discharge Summaries');
     expect(html).toContain('Investigation Reports');
     expect(html).toContain('Prescriptions');
