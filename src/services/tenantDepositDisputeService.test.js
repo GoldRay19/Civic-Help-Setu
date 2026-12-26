@@ -14,10 +14,15 @@ import {
   buildLayeredDisputePlan,
   buildPrintableCaseSummary,
   classifyDispute,
+  deriveJurisdictionLayer,
+  detectDuplicateEvidenceItem,
   evaluateRuleAuthoritativeStatus,
   exportCaseSummaryJson,
   exportCaseSummaryMarkdown,
+  getChecklistProgress,
+  getJurisdictionBreakdown,
   projectSafeRuleView,
+  redactSensitiveText,
   safeHttpUrl,
   validateNoCredentialsOrSensitivePII,
 } from './tenantDepositDisputeService';
@@ -351,5 +356,139 @@ describe('tenantDepositDisputeService (#3807)', () => {
     expect(updatedRule.verificationStatus).toBe(VERIFICATION_STATUS.VERIFIED);
     expect(updatedRule.officialSource.linkHealth).toBe(LINK_HEALTH_STATUS.ACTIVE);
     expect(updatedRule.lifecycleStatus).toBe(EFFECTIVE_LIFECYCLE_STATUS.CURRENT);
+  });
+
+  it('supports #6131 jurisdiction layers, unavailable status, redaction, duplicate evidence, date validation, and reviewer notes', () => {
+    // Redaction
+    const redacted = redactSensitiveText(
+      'OTP is 123456 Aadhaar 1234 5678 9012 mail user@example.com'
+    );
+    expect(redacted).not.toContain('123456');
+    expect(redacted).not.toContain('1234 5678 9012');
+    expect(redacted).not.toContain('user@example.com');
+    expect(redacted).toContain('[REDACTED:');
+
+    // Jurisdiction layers & breakdown
+    const plan = buildLayeredDisputePlan({
+      state: 'Tamil Nadu',
+      district: 'Chennai',
+      referenceDate: '2026-12-23',
+    });
+    expect(plan.jurisdictionBreakdown.national.length).toBeGreaterThan(0);
+    expect(plan.jurisdictionBreakdown.state.length).toBeGreaterThan(0);
+    expect(plan.jurisdictionBreakdown.district.length).toBeGreaterThan(0);
+    expect(plan.jurisdictionBreakdown.municipal.length).toBeGreaterThan(0);
+    expect(plan.jurisdictionBreakdown.agency.length).toBeGreaterThan(0);
+    expect(deriveJurisdictionLayer({ geography: { jurisdictionLevel: 'municipal' } })).toBe(
+      'MUNICIPAL'
+    );
+    expect(getJurisdictionBreakdown(plan.layeredRules.centralRules).agency.length).toBeGreaterThan(
+      0
+    );
+
+    // Checklist required vs optional progress
+    const progress = getChecklistProgress(
+      [
+        { id: 'r1', required: true },
+        { id: 'r2', required: true },
+        { id: 'o1', required: false },
+      ],
+      { r1: true, o1: true }
+    );
+    expect(progress).toEqual({
+      total: 3,
+      completed: 2,
+      requiredTotal: 2,
+      requiredCompleted: 1,
+      optionalTotal: 1,
+      optionalCompleted: 1,
+      percentComplete: 67,
+    });
+
+    // UNAVAILABLE status when source link is unreachable or invalid publication date
+    const unreachableRule = {
+      ...RULE_FIXTURES.find((r) => r.id === 'state-tn-tnrrrlt-2017'),
+      id: 'test-unreachable',
+      officialSource: {
+        ...RULE_FIXTURES.find((r) => r.id === 'state-tn-tnrrrlt-2017').officialSource,
+        linkHealth: LINK_HEALTH_STATUS.UNREACHABLE,
+      },
+    };
+    const unreachableEval = evaluateRuleAuthoritativeStatus(unreachableRule, {
+      referenceDate: '2026-12-23',
+    });
+    expect(unreachableEval.authoritativeStatus).toBe(VERIFICATION_STATUS.UNAVAILABLE);
+    expect(unreachableEval.sourceExpiryWarning).toBe('UNAVAILABLE');
+    expect(unreachableEval.canExposeMetrics).toBe(false);
+
+    const badPubRule = {
+      ...RULE_FIXTURES.find((r) => r.id === 'state-tn-tnrrrlt-2017'),
+      id: 'test-bad-pub-date',
+      officialSource: {
+        ...RULE_FIXTURES.find((r) => r.id === 'state-tn-tnrrrlt-2017').officialSource,
+        publicationDate: 'not-a-date',
+      },
+    };
+    const badPubEval = evaluateRuleAuthoritativeStatus(badPubRule, {
+      referenceDate: '2026-12-23',
+    });
+    expect(badPubEval.authoritativeStatus).toBe(VERIFICATION_STATUS.INCOMPLETE);
+    expect(badPubEval.canExposeMetrics).toBe(false);
+
+    // Version & amendment history projected
+    const upRule = plan.layeredRules.centralRules.find(
+      (r) => r.id === 'central-mta-2021-framework'
+    );
+    expect(upRule.version).toBe('2021.1');
+    expect(upRule.publicationDate).toBe('2021-06-02');
+    expect(upRule.amendmentHistory.length).toBeGreaterThanOrEqual(2);
+
+    // Duplicate evidence detection
+    const dupEv = detectDuplicateEvidenceItem(
+      { category: 'KEY_HANDOVER_RECORD', title: 'Key slip', eventDate: '2026-11-30' },
+      [{ category: 'KEY_HANDOVER_RECORD', title: 'key slip', eventDate: '2026-11-30', referenceCode: '' }]
+    );
+    expect(dupEv).not.toBeNull();
+
+    // Milestone date validation & user-entered labeling
+    const store = new TenantDepositDisputeStore();
+    expect(() =>
+      store.addMilestone({
+        type: 'DEMAND_NOTICE_SENT',
+        title: 'Invalid due date',
+        date: '2026-12-10',
+        dueDate: '2026-12-01',
+      })
+    ).toThrow(/cannot be earlier/);
+
+    store.addMilestone({
+      type: 'DEMAND_NOTICE_SENT',
+      title: 'Valid demand',
+      date: '2026-12-01',
+      dueDate: '2026-12-15',
+    });
+    expect(store.getChronology()[0].originLabel).toContain('User-Entered');
+
+    const md = exportCaseSummaryMarkdown(
+      buildPrintableCaseSummary({ disputePlan: plan, trackerState: store.exportWorkspaceState() })
+    );
+    expect(md).toContain('User-Entered — Not Officially Confirmed');
+
+    // Role-gated reviewer notes with immutable audit trail
+    expect(() =>
+      store.addReviewerNote({
+        itemId: 'rev-3807-1',
+        note: 'Unauthorized note',
+        actorRole: 'citizen',
+      })
+    ).toThrow(/not authorized/);
+
+    const noted = store.addReviewerNote({
+      itemId: 'rev-3807-1',
+      note: 'Awaiting official Pune DLSA PDF confirmation.',
+      actorRole: 'reviewer',
+    });
+    expect(noted.reviewerNotes.length).toBeGreaterThanOrEqual(2);
+    expect(noted.auditHistory.some((h) => h.action === 'REVIEWER_NOTE_ADDED')).toBe(true);
   });
 });

@@ -50,3 +50,20 @@ The existing ledger includes a state and arrangement-aware starting-point guide 
 Agreement details and tenancy type can be unknown. Missing details, a suspected exemption, or a licence with an incompatible statutory route require confirmation. The ledger supports receipt, clause, inspection and communication entries. Its document index and chronology appear in user-initiated exports. Letter templates are editable, remain in memory, and download only after an explicit action. They do not include ledger contents automatically.
 
 Maintainers should recheck the linked authorities and update the checked dates when changing the guide. Verify local applicability before adding a state or district. Run `npx vitest run src/services/tenantDepositGuidance.test.js src/components/tenantDeposit/TenantDepositRouteGuide.test.jsx` alongside the regression tests above. Manually check keyboard navigation, screen-reader labels, narrow layouts, letter editing and download, and local-save consent and deletion.
+
+## Issue #6131 — discoverability, provenance, audit history & accessibility polish
+
+The existing workspace (`TenantDepositDisputePage`) was extended rather than duplicated to satisfy `#6131`:
+
+- **Discoverability**: Linked in `src/pages/Services.jsx`, registered in `src/components/Navbar.jsx` (`PATH_ALIASES` and navigation list), and given page metadata in `src/components/RouteMetadata.jsx` (`/tenant-deposit-dispute`, `/deposit-dispute-ledger`, `/rent-authority-routes`).
+- **Jurisdiction & Source Provenance**: Added explicit `JURISDICTION_LAYER` labels (`National`, `State`, `District`, `Municipal`, `Agency-specific`), `getJurisdictionBreakdown()`, `SOURCE_GUIDANCE_TYPE` (`Verified Official Source` vs. `General Guidance`), `version`, `officialSource.publicationDate`, `amendmentHistory` disclosures, and `VERIFICATION_STATUS.UNAVAILABLE` for unreachable sources.
+- **Citizen Journey & Trust Boundaries**: Added guided step links, checklist `Required` vs. `Optional` progress bar (`getChecklistProgress()`), duplicate evidence detection (`detectDuplicateEvidenceItem()`), draft recovery and corrupted-draft warning/retry (`loadTenantWorkspaceDraftStatus()`), `redactSensitiveText()`, and explicit `User-Entered (Not Officially Confirmed)` labels across evidence, application references, chronology, and printable/Markdown summaries.
+- **Review Governance & Accessibility**: Added role-gated `addReviewerNote()` with immutable `auditHistory` timelines rendered in Tab 6, milestone date-order validation, loading/retry states, multilingual strings (`en`, `hi`, `bn`, `ta`), and mobile responsive rules (`@media (max-width: 640px)`).
+
+### Verification
+
+```bash
+npx vitest run src/services/tenantDepositDisputeService.test.js src/services/tenantDepositDisputeStorage.test.js src/services/tenantDepositGuidance.test.js src/components/tenantDeposit/TenantDepositRouteGuide.test.jsx src/pages/TenantDepositDisputePage.test.jsx
+npx eslint src/data/tenantDepositDisputeData.js src/services/tenantDepositDisputeService.js src/services/tenantDepositDisputeStorage.js src/components/tenantDeposit/TenantDepositRouteGuide.jsx src/pages/TenantDepositDisputePage.jsx src/pages/Services.jsx src/components/Navbar.jsx src/components/RouteMetadata.jsx
+npm run build
+```

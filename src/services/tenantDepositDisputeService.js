@@ -26,6 +26,8 @@ import {
   EVIDENCE_CATEGORIES,
   EVIDENCE_STATUS,
   EXPIRING_SOON_DAYS,
+  JURISDICTION_LAYER,
+  JURISDICTION_LAYER_LABELS,
   LINK_HEALTH_STATUS,
   MILESTONE_TYPES,
   PATHWAY_EVIDENCE_CHECKLISTS,
@@ -36,7 +38,9 @@ import {
   RULE_FIXTURES,
   RULE_SCOPE_TIER,
   SCHEMA_VERSION,
+  SOURCE_GUIDANCE_TYPE,
   STALE_VERIFICATION_DAYS,
+  USER_ENTRY_LABEL,
   VERIFICATION_STATUS,
 } from '../data/tenantDepositDisputeData.js';
 
@@ -155,6 +159,97 @@ export function validateNoCredentialsOrSensitivePII(payload) {
   };
 }
 
+export function redactSensitiveText(input) {
+  if (typeof input !== 'string' || !input) return '';
+  let redacted = input;
+  for (const pattern of PROHIBITED_PII_PATTERNS) {
+    const flags = pattern.regex.flags.includes('g')
+      ? pattern.regex.flags
+      : `${pattern.regex.flags}g`;
+    redacted = redacted.replace(new RegExp(pattern.regex.source, flags), `[REDACTED:${pattern.code}]`);
+  }
+  return redacted;
+}
+
+export function deriveJurisdictionLayer(rule) {
+  if (rule?.jurisdictionLayer && JURISDICTION_LAYER[rule.jurisdictionLayer]) {
+    return rule.jurisdictionLayer;
+  }
+  const level = String(rule?.geography?.jurisdictionLevel || '').toLowerCase();
+  if (level === 'municipal' || level === 'local_body') return JURISDICTION_LAYER.MUNICIPAL;
+  if (level === 'agency') return JURISDICTION_LAYER.AGENCY;
+  if (level === 'district') return JURISDICTION_LAYER.DISTRICT;
+  if (level === 'state' || rule?.scopeTier === RULE_SCOPE_TIER.STATE) return JURISDICTION_LAYER.STATE;
+  if (level === 'national' || rule?.scopeTier === RULE_SCOPE_TIER.CENTRAL) {
+    return JURISDICTION_LAYER.NATIONAL;
+  }
+  return JURISDICTION_LAYER.DISTRICT;
+}
+
+export function getJurisdictionBreakdown(rules = []) {
+  const breakdown = {
+    national: [],
+    state: [],
+    district: [],
+    municipal: [],
+    agency: [],
+  };
+  for (const rule of rules) {
+    const layer = deriveJurisdictionLayer(rule);
+    if (layer === JURISDICTION_LAYER.NATIONAL) breakdown.national.push(rule);
+    else if (layer === JURISDICTION_LAYER.STATE) breakdown.state.push(rule);
+    else if (layer === JURISDICTION_LAYER.DISTRICT) breakdown.district.push(rule);
+    else if (layer === JURISDICTION_LAYER.MUNICIPAL) breakdown.municipal.push(rule);
+    else if (layer === JURISDICTION_LAYER.AGENCY) breakdown.agency.push(rule);
+
+    // Also reflect municipal-body applicability without dropping primary district/agency bucket
+    if (rule?.geography?.localBody && layer !== JURISDICTION_LAYER.MUNICIPAL) {
+      breakdown.municipal.push(rule);
+    }
+  }
+  return breakdown;
+}
+
+export function getChecklistProgress(checklist = [], progressMap = {}) {
+  const items = Array.isArray(checklist) ? checklist : [];
+  const requiredItems = items.filter((item) => Boolean(item.required));
+  const optionalItems = items.filter((item) => !item.required);
+  const completed = items.filter((item) => Boolean(progressMap?.[item.id])).length;
+  const requiredCompleted = requiredItems.filter((item) => Boolean(progressMap?.[item.id])).length;
+  const optionalCompleted = optionalItems.filter((item) => Boolean(progressMap?.[item.id])).length;
+  const total = items.length;
+  return {
+    total,
+    completed,
+    requiredTotal: requiredItems.length,
+    requiredCompleted,
+    optionalTotal: optionalItems.length,
+    optionalCompleted,
+    percentComplete: total > 0 ? Math.round((completed / total) * 100) : 0,
+  };
+}
+
+export function detectDuplicateEvidenceItem(candidate, existingItems = []) {
+  const titleNorm = String(candidate?.title || '').trim().toLowerCase();
+  const category = String(candidate?.category || '').trim();
+  const eventDate = String(candidate?.eventDate || '').trim();
+  const refNorm = String(candidate?.referenceCode || '').trim().toLowerCase();
+  if (!titleNorm) return null;
+
+  return (
+    (existingItems || []).find((item) => {
+      const sameTitleAndCategory =
+        String(item.title || '').trim().toLowerCase() === titleNorm &&
+        String(item.category || '').trim() === category &&
+        String(item.eventDate || '').trim() === eventDate;
+      const sameRef =
+        Boolean(refNorm) &&
+        String(item.referenceCode || '').trim().toLowerCase() === refNorm;
+      return sameTitleAndCategory || sameRef;
+    }) || null
+  );
+}
+
 export function parseDateToUtcMs(input) {
   if (!input || typeof input !== 'string') return null;
   const trimmed = input.trim();
@@ -210,6 +305,7 @@ export function evaluateRuleAuthoritativeStatus(
   const warningReasons = [];
   const safeSourceUrl = safeHttpUrl(rule.officialSource?.url);
   const effectiveDate = rule.effectivePeriod?.effectiveDate || null;
+  const publicationDate = rule.officialSource?.publicationDate || null;
   const lastVerifiedAt = rule.effectivePeriod?.lastVerifiedAt || null;
   const expiresAt = rule.effectivePeriod?.expiresAt || null;
   const linkHealth = rule.officialSource?.linkHealth || LINK_HEALTH_STATUS.UNKNOWN;
@@ -218,6 +314,12 @@ export function evaluateRuleAuthoritativeStatus(
   const refMs = parseDateToUtcMs(referenceDate);
   const expiresMs = parseDateToUtcMs(expiresAt);
   const effectiveMs = parseDateToUtcMs(effectiveDate);
+  const publicationMs = publicationDate ? parseDateToUtcMs(publicationDate) : null;
+  const hasInvalidPublicationDate = Boolean(publicationDate) && publicationMs === null;
+
+  const isExplicitUnavailable =
+    rule.verificationStatus === VERIFICATION_STATUS.UNAVAILABLE ||
+    linkHealth === LINK_HEALTH_STATUS.UNREACHABLE;
 
   const isExpired = expiresMs !== null && refMs !== null && refMs > expiresMs;
   const isFutureEffective = effectiveMs !== null && refMs !== null && effectiveMs > refMs;
@@ -247,6 +349,8 @@ export function evaluateRuleAuthoritativeStatus(
   if (!safeSourceUrl) warningReasons.push('Missing or invalid official source URL');
   if (!effectiveDate) warningReasons.push('Missing effective date');
   else if (hasInvalidPeriod) warningReasons.push('Invalid source validity dates');
+  if (hasInvalidPublicationDate) warningReasons.push('Invalid official publication date');
+  if (isExplicitUnavailable) warningReasons.push('Official source is currently unavailable or unreachable');
   if (!lastVerifiedAt) warningReasons.push('Missing last-verified date');
   if (isFutureVerification) warningReasons.push('Verification date is in the future');
   if (linkHealth === LINK_HEALTH_STATUS.STALE_LINK || linkHealth === LINK_HEALTH_STATUS.UNREACHABLE) {
@@ -284,11 +388,14 @@ export function evaluateRuleAuthoritativeStatus(
   let authoritativeStatus = rule.verificationStatus || VERIFICATION_STATUS.UNVERIFIED;
   if (hasConflict) {
     authoritativeStatus = VERIFICATION_STATUS.CONFLICTING;
+  } else if (isExplicitUnavailable) {
+    authoritativeStatus = VERIFICATION_STATUS.UNAVAILABLE;
   } else if (isFutureVerification) {
     authoritativeStatus = VERIFICATION_STATUS.UNVERIFIED;
   } else if (
     !safeSourceUrl ||
     hasInvalidPeriod ||
+    hasInvalidPublicationDate ||
     !lastVerifiedAt ||
     rule.verificationStatus === VERIFICATION_STATUS.INCOMPLETE
   ) {
@@ -304,6 +411,7 @@ export function evaluateRuleAuthoritativeStatus(
 
   let sourceExpiryWarning = 'NONE';
   if (hasConflict) sourceExpiryWarning = 'CONFLICT';
+  else if (isExplicitUnavailable) sourceExpiryWarning = 'UNAVAILABLE';
   else if (isFutureVerification) sourceExpiryWarning = 'INCOMPLETE';
   else if (isChangedSuperseded) sourceExpiryWarning = 'CHANGED_RULE';
   else if (
@@ -328,7 +436,9 @@ export function evaluateRuleAuthoritativeStatus(
     !isStaleVerification &&
     !isFutureVerification &&
     !hasInvalidPeriod &&
+    !hasInvalidPublicationDate &&
     !isStaleOrBrokenLink &&
+    !isExplicitUnavailable &&
     !isChangedSuperseded &&
     !hasConflict;
 
@@ -361,8 +471,16 @@ export function projectSafeRuleView(
   { referenceDate = DEFAULT_REFERENCE_DATE, allRules = RULE_FIXTURES } = {}
 ) {
   const status = evaluateRuleAuthoritativeStatus(rule, { referenceDate, allRules });
+  const jurisdictionLayer = deriveJurisdictionLayer(rule);
   return {
     ...rule,
+    jurisdictionLayer,
+    jurisdictionLayerLabel: JURISDICTION_LAYER_LABELS[jurisdictionLayer] || 'District',
+    municipalBody: rule.geography?.localBody || null,
+    guidanceType: rule.guidanceType || SOURCE_GUIDANCE_TYPE.VERIFIED_OFFICIAL_SOURCE,
+    version: rule.version || '1.0',
+    publicationDate: rule.officialSource?.publicationDate || null,
+    amendmentHistory: Array.isArray(rule.amendmentHistory) ? rule.amendmentHistory : [],
     ruleSummary: status.canExposeMetrics ? rule.ruleSummary : 'Source details need confirmation before relying on this rule.',
     plainSummary: status.canExposeMetrics ? rule.plainSummary : 'Check the official source with the relevant authority.',
     evaluation: status,
@@ -560,6 +678,10 @@ export function buildLayeredDisputePlan({
   const conflicts = allEvaluated.filter(
     (r) => r.evaluation.authoritativeStatus === VERIFICATION_STATUS.CONFLICTING
   );
+  const unavailableAlerts = allEvaluated.filter(
+    (r) => r.evaluation.authoritativeStatus === VERIFICATION_STATUS.UNAVAILABLE
+  );
+  const jurisdictionBreakdown = getJurisdictionBreakdown(allEvaluated);
 
   const verifiedStateRule =
     stateRules.find((r) => r.evaluation.canExposeMetrics) || null;
@@ -678,6 +800,7 @@ export function buildLayeredDisputePlan({
       stateRules,
       localProcedures,
     },
+    jurisdictionBreakdown,
     rentAuthorityRoute,
     legalAidRoute,
     documentChecklist,
@@ -687,6 +810,7 @@ export function buildLayeredDisputePlan({
       sourceExpiryWarnings,
       changedRuleAlerts,
       staleLinkAlerts,
+      unavailableAlerts,
       conflicts,
       missingDataFlags,
     },
@@ -728,6 +852,8 @@ export function buildPrintableCaseSummary({
         id: e.id,
         date: e.eventDate,
         kind: 'EVIDENCE',
+        origin: 'USER_ENTERED',
+        originLabel: USER_ENTRY_LABEL,
         label: `[${e.category}] ${e.title} (${e.status})`,
         detail: e.referenceCode || '',
       })),
@@ -737,6 +863,8 @@ export function buildPrintableCaseSummary({
         id: r.id,
         date: r.filedDate,
         kind: 'APPLICATION_REF',
+        origin: 'USER_ENTERED',
+        originLabel: USER_ENTRY_LABEL,
         label: `${r.refNumber} — ${r.authorityOrPortal}`,
         detail: r.status || '',
       })),
@@ -744,6 +872,8 @@ export function buildPrintableCaseSummary({
       id: m.id,
       date: m.date || '',
       kind: m.type,
+      origin: 'USER_ENTERED',
+      originLabel: USER_ENTRY_LABEL,
       label: m.title,
       detail: m.summary || '',
       dueDate: m.dueDate || '',
@@ -826,7 +956,7 @@ export function exportCaseSummaryMarkdown(summary) {
   else for (const item of summary.documentIndex) {
     lines.push(`- ${item.date || 'Undated'} | ${item.category} | ${item.title} | ${item.status}`);
   }
-  lines.push('', '## Private Evidence Ledger');
+  lines.push('', '## Private Evidence Ledger (User-Entered — Not Officially Confirmed)');
   if (!summary.evidenceLedger?.length) {
     lines.push('- No evidence records logged');
   } else {
@@ -837,18 +967,18 @@ export function exportCaseSummaryMarkdown(summary) {
     }
   }
 
-  lines.push('', '## Application References');
+  lines.push('', '## Application References (User-Entered — Not Officially Confirmed)');
   if (!summary.applicationRefs?.length) {
     lines.push('- None logged');
   } else {
     for (const ref of summary.applicationRefs) {
       lines.push(
-        `- **${ref.refNumber}** | Authority/Portal: ${ref.authorityOrPortal} | Filed: ${ref.filedDate || 'N/A'} | Status: ${ref.status || 'Logged'}`
+        `- **${ref.refNumber}** | Authority/Portal: ${ref.authorityOrPortal} | Filed: ${ref.filedDate || 'N/A'} | Status (user-entered): ${ref.status || 'Logged'}`
       );
     }
   }
 
-  lines.push('', '## Event Chronology, Notices & Appeal Milestones');
+  lines.push('', '## Event Chronology, Notices & Appeal Milestones (User-Entered — Not Officially Confirmed)');
   if (!summary.chronology?.length) {
     lines.push('- No dated events logged');
   } else {
@@ -903,6 +1033,7 @@ export class TenantDepositDisputeStore {
     this.rules = initialRules.map((r) => ({ ...r }));
     this.reviewQueue = initialReviewQueue.map((q) => ({
       ...q,
+      reviewerNotes: Array.isArray(q.reviewerNotes) ? [...q.reviewerNotes] : [],
       auditHistory: Array.isArray(q.auditHistory) ? [...q.auditHistory] : [],
     }));
     this.evidenceLedger = [];
@@ -1061,12 +1192,24 @@ export class TenantDepositDisputeStore {
     }
     const cleanSummary = sanitizePlainText(summary, { max: 600, multiline: true });
     const cleanRef = sanitizePlainText(refNumber, { max: 120, multiline: false });
+    const cleanDate = String(date || '').trim();
+    const cleanDueDate = String(dueDate || '').trim();
+
+    if (cleanDate && parseDateToUtcMs(cleanDate) === null) {
+      throw new Error('Milestone event date must be a valid date.');
+    }
+    if (cleanDueDate && parseDateToUtcMs(cleanDueDate) === null) {
+      throw new Error('Response or appeal due date must be a valid date.');
+    }
+    if (cleanDate && cleanDueDate && parseDateToUtcMs(cleanDueDate) < parseDateToUtcMs(cleanDate)) {
+      throw new Error('Response or appeal due date cannot be earlier than the event date.');
+    }
 
     const check = validateNoCredentialsOrSensitivePII({
       type,
       title: cleanTitle,
-      date,
-      dueDate,
+      date: cleanDate,
+      dueDate: cleanDueDate,
       summary: cleanSummary,
       refNumber: cleanRef,
     });
@@ -1077,10 +1220,11 @@ export class TenantDepositDisputeStore {
       id: `ms-${Date.now()}-${this.milestones.length + 1}`,
       type,
       title: cleanTitle,
-      date: String(date || '').trim(),
-      dueDate: String(dueDate || '').trim(),
+      date: cleanDate,
+      dueDate: cleanDueDate,
       summary: cleanSummary,
       refNumber: cleanRef,
+      origin: 'USER_ENTERED',
       visibility: 'LOCAL_PRIVATE',
       createdAt: new Date().toISOString(),
     };
@@ -1115,6 +1259,8 @@ export class TenantDepositDisputeStore {
           id: e.id,
           date: e.eventDate,
           kind: 'EVIDENCE',
+          origin: 'USER_ENTERED',
+          originLabel: USER_ENTRY_LABEL,
           title: e.title,
           detail: `${e.category} (${e.status})${e.referenceCode ? ` • ${e.referenceCode}` : ''}`,
           dueDate: '',
@@ -1125,6 +1271,8 @@ export class TenantDepositDisputeStore {
           id: r.id,
           date: r.filedDate,
           kind: 'APPLICATION_REF',
+          origin: 'USER_ENTERED',
+          originLabel: USER_ENTRY_LABEL,
           title: `${r.refNumber} — ${r.authorityOrPortal}`,
           detail: r.status,
           dueDate: '',
@@ -1133,6 +1281,8 @@ export class TenantDepositDisputeStore {
         id: m.id,
         date: m.date || '',
         kind: m.type,
+        origin: 'USER_ENTERED',
+        originLabel: USER_ENTRY_LABEL,
         title: m.title,
         detail: m.summary || '',
         dueDate: m.dueDate || '',
@@ -1193,6 +1343,7 @@ export class TenantDepositDisputeStore {
       proposedSourceUrl: proposedSourceUrl ? safeHttpUrl(proposedSourceUrl) : '',
       submittedByRole: actorRole,
       submittedAt: now,
+      reviewerNotes: [],
       auditHistory: [
         {
           at: now,
@@ -1204,6 +1355,48 @@ export class TenantDepositDisputeStore {
     };
     this.reviewQueue = [item, ...this.reviewQueue];
     return { created: true, duplicateOf: null, item };
+  }
+
+  addReviewerNote({ itemId, note, actorRole = 'citizen' }) {
+    if (!ALLOWED_REVIEWER_ROLES.includes(actorRole)) {
+      throw new Error(`Actor role '${actorRole}' is not authorized to add reviewer notes.`);
+    }
+    const cleanNote = sanitizePlainText(note, { max: 500, multiline: true });
+    if (!cleanNote) {
+      throw new Error('Reviewer note cannot be empty.');
+    }
+    const piiCheck = validateNoCredentialsOrSensitivePII({ note: cleanNote });
+    if (!piiCheck.safe) {
+      throw new Error(
+        `Sensitive data or credentials rejected (${piiCheck.violations.join(', ')}).`
+      );
+    }
+    const idx = this.reviewQueue.findIndex((item) => item.id === itemId);
+    if (idx === -1) {
+      throw new Error(`Review queue item not found: ${itemId}`);
+    }
+    const now = new Date().toISOString();
+    const target = this.reviewQueue[idx];
+    const entry = { at: now, actorRole, note: cleanNote };
+    const updated = {
+      ...target,
+      reviewerNotes: [...(Array.isArray(target.reviewerNotes) ? target.reviewerNotes : []), entry],
+      auditHistory: [
+        ...target.auditHistory,
+        {
+          at: now,
+          actorRole,
+          action: 'REVIEWER_NOTE_ADDED',
+          rationale: cleanNote,
+        },
+      ],
+    };
+    this.reviewQueue = [
+      ...this.reviewQueue.slice(0, idx),
+      updated,
+      ...this.reviewQueue.slice(idx + 1),
+    ];
+    return updated;
   }
 
   resolveReviewItem({

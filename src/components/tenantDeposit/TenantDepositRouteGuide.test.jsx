@@ -11,6 +11,8 @@ describe('tenant deposit route guide', () => {
     const changeAgreement = vi.fn();
     render(<TenantDepositRouteGuide state="Tamil Nadu" district="Chennai" agreement={null} arrangement="unknown" onArrangementChange={() => {}} onAgreementChange={changeAgreement} onDownload={download} />);
     expect(screen.getByRole('link', { name: /Tamil Nadu Rent Authority/ })).toBeTruthy();
+    expect(screen.getByText('Verified Official Source')).toBeTruthy();
+    expect(screen.getAllByText('General Guidance').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole('link', { name: /National Consumer Helpline/ })).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Written agreement or registration/), { target: { value: 'no' } });
     expect(changeAgreement).toHaveBeenCalledWith(false);

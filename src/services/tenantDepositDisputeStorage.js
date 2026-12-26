@@ -158,6 +158,50 @@ export function loadTenantWorkspaceState({ storage = resolveStorage(), actorId =
   return env.actors[scope].workspaceState || null;
 }
 
+export function loadTenantWorkspaceDraftStatus({ storage = resolveStorage(), actorId = null } = {}) {
+  if (!storage) {
+    return { consentGranted: false, recovered: false, corrupted: false, updatedAt: null, workspaceState: null };
+  }
+  const scope = resolveActorScope(actorId);
+  let raw;
+  try {
+    raw = storage.getItem(TENANT_DEPOSIT_STORAGE_KEY);
+  } catch {
+    return { consentGranted: false, recovered: false, corrupted: true, updatedAt: null, workspaceState: null };
+  }
+  if (!raw) {
+    return { consentGranted: false, recovered: false, corrupted: false, updatedAt: null, workspaceState: null };
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.actors !== 'object') {
+      return { consentGranted: false, recovered: false, corrupted: true, updatedAt: null, workspaceState: null };
+    }
+    const actorEntry = parsed.actors[scope];
+    if (!actorEntry?.consentGranted) {
+      return { consentGranted: false, recovered: false, corrupted: false, updatedAt: null, workspaceState: null };
+    }
+    const state = actorEntry.workspaceState || null;
+    const hasDraftContent = Boolean(
+      state &&
+        ((Array.isArray(state.evidenceLedger) && state.evidenceLedger.length > 0) ||
+          (Array.isArray(state.applicationRefs) && state.applicationRefs.length > 0) ||
+          (Array.isArray(state.milestones) && state.milestones.length > 0) ||
+          (Array.isArray(state.privateNotes) && state.privateNotes.length > 0) ||
+          (state.checklistProgress && Object.keys(state.checklistProgress).length > 0))
+    );
+    return {
+      consentGranted: true,
+      recovered: hasDraftContent,
+      corrupted: false,
+      updatedAt: state?.updatedAt || null,
+      workspaceState: state,
+    };
+  } catch {
+    return { consentGranted: false, recovered: false, corrupted: true, updatedAt: null, workspaceState: null };
+  }
+}
+
 export function clearTenantWorkspaceState({ storage = resolveStorage(), actorId = null } = {}) {
   return setTenantStorageConsent(false, storage, actorId);
 }

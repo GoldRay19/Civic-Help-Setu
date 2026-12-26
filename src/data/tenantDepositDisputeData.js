@@ -29,6 +29,29 @@ export const RULE_SCOPE_TIER = Object.freeze({
   LOCAL: 'LOCAL',
 });
 
+export const JURISDICTION_LAYER = Object.freeze({
+  NATIONAL: 'NATIONAL',
+  STATE: 'STATE',
+  DISTRICT: 'DISTRICT',
+  MUNICIPAL: 'MUNICIPAL',
+  AGENCY: 'AGENCY',
+});
+
+export const JURISDICTION_LAYER_LABELS = Object.freeze({
+  NATIONAL: 'National',
+  STATE: 'State',
+  DISTRICT: 'District',
+  MUNICIPAL: 'Municipal',
+  AGENCY: 'Agency-specific',
+});
+
+export const SOURCE_GUIDANCE_TYPE = Object.freeze({
+  VERIFIED_OFFICIAL_SOURCE: 'VERIFIED_OFFICIAL_SOURCE',
+  GENERAL_GUIDANCE: 'GENERAL_GUIDANCE',
+});
+
+export const USER_ENTRY_LABEL = 'User-Entered (Not Officially Confirmed)';
+
 export const DISPUTE_CLASSIFICATION = Object.freeze({
   STATUTORY_RENT_AUTHORITY: {
     id: 'STATUTORY_RENT_AUTHORITY',
@@ -129,6 +152,7 @@ export const VERIFICATION_STATUS = Object.freeze({
   STALE: 'STALE',
   CONFLICTING: 'CONFLICTING',
   INCOMPLETE: 'INCOMPLETE',
+  UNAVAILABLE: 'UNAVAILABLE',
   UNVERIFIED: 'UNVERIFIED',
 });
 
@@ -204,6 +228,19 @@ export const TENANT_TRANSLATIONS = Object.freeze({
     revokeConsent: 'Withdraw Consent & Purge Data',
     humanVerificationBanner:
       'Human verification required: One or more rules for this jurisdiction are missing, stale, changed, or conflicting. Unverified deposit caps, deadlines, eligibility ceilings, and fees are intentionally hidden.',
+    loadingMessage: 'Loading tenancy guidance and local draft state…',
+    retryButton: 'Retry',
+    draftRecovered: 'Saved local draft recovered from this device (consent active).',
+    draftCorrupted: 'Saved local draft could not be loaded safely. You can retry or clear it.',
+    progressLabel: 'Evidence Checklist Progress',
+    requiredLabel: 'Required',
+    optionalLabel: 'Optional',
+    userEnteredBadge: 'User-Entered (Not Officially Confirmed)',
+    officialSourceBadge: 'Verified Official Source',
+    generalGuidanceBadge: 'General Guidance (Non-Statutory)',
+    amendmentHistoryLabel: 'Source Version & Amendment History',
+    auditHistoryLabel: 'Auditable Change History',
+    reviewerNotesLabel: 'Reviewer Notes',
   },
   hi: {
     title: 'किरायेदार जमानत विवाद साक्ष्य खाता और किराया प्राधिकरण मार्गदर्शक',
@@ -230,6 +267,19 @@ export const TENANT_TRANSLATIONS = Object.freeze({
     revokeConsent: 'सहमति वापस लें और डेटा मिटाएं',
     humanVerificationBanner:
       'मानव सत्यापन आवश्यक: इस चयन के कुछ नियम अधूरे, पुराने, बदले हुए या परस्पर विरोधी हैं। असत्यापित जमानत सीमा, समय-सीमा और शुल्क छिपाए गए हैं।',
+    loadingMessage: 'किराया मार्गदर्शन और स्थानीय ड्राफ्ट लोड हो रहा है…',
+    retryButton: 'पुनः प्रयास करें',
+    draftRecovered: 'इस डिवाइस से सहेजा गया स्थानीय ड्राफ्ट पुनर्प्राप्त हुआ (सहमति सक्रिय)।',
+    draftCorrupted: 'सहेजा गया ड्राफ्ट सुरक्षित रूप से लोड नहीं हो सका। पुनः प्रयास करें या साफ़ करें।',
+    progressLabel: 'दस्तावेज़ सूची प्रगति',
+    requiredLabel: 'आवश्यक',
+    optionalLabel: 'वैकल्पिक',
+    userEnteredBadge: 'उपयोगकर्ता द्वारा दर्ज (आधिकारिक पुष्टि नहीं)',
+    officialSourceBadge: 'सत्यापित आधिकारिक स्रोत',
+    generalGuidanceBadge: 'सामान्य मार्गदर्शन (गैर-वैधानिक)',
+    amendmentHistoryLabel: 'स्रोत संस्करण और संशोधन इतिहास',
+    auditHistoryLabel: 'ऑडिट करने योग्य परिवर्तन इतिहास',
+    reviewerNotesLabel: 'समीक्षक नोट्स',
   },
   bn: {
     title: 'ভাড়াটিয়া জামানত বিরোধ প্রমাণ খাতা ও রেন্ট-অথরিটি রুট ফাইন্ডার',
@@ -256,6 +306,19 @@ export const TENANT_TRANSLATIONS = Object.freeze({
     revokeConsent: 'সম্মতি প্রত্যাহার ও ডেটা মুছুন',
     humanVerificationBanner:
       'মানব যাচাইকরণ প্রয়োজন: এই নির্বাচনের কিছু নিয়ম অনুপস্থিত, পুরানো, পরিবর্তিত বা পরস্পরবিরোধী। অযাচাইকৃত জামানতের সীমা, সময়সীমা ও ফি গোপন রাখা হয়েছে।',
+    loadingMessage: 'ভাড়া নির্দেশিকা ও লোকাল খসড়া লোড হচ্ছে…',
+    retryButton: 'আবার চেষ্টা করুন',
+    draftRecovered: 'এই ডিভাইস থেকে সংরক্ষিত লোকাল খসড়া পুনরুদ্ধার হয়েছে (সম্মতি সক্রিয়)।',
+    draftCorrupted: 'সংরক্ষিত খসড়া নিরাপদে লোড করা যায়নি। পুনরায় চেষ্টা করুন।',
+    progressLabel: 'নথি তালিকার অগ্রগতি',
+    requiredLabel: 'প্রয়োজনীয়',
+    optionalLabel: 'ঐচ্ছিক',
+    userEnteredBadge: 'ব্যবহারকারী-নথিভুক্ত (সরকারিভাবে নিশ্চিত নয়)',
+    officialSourceBadge: 'যাচাইকৃত সরকারি উৎস',
+    generalGuidanceBadge: 'সাধারণ নির্দেশিকা (অ-বিধিবদ্ধ)',
+    amendmentHistoryLabel: 'উৎস সংস্করণ ও সংশোধনী ইতিহাস',
+    auditHistoryLabel: 'অডিটযোগ্য পরিবর্তনের ইতিহাস',
+    reviewerNotesLabel: 'পর্যালোচক নোট',
   },
   ta: {
     title: 'வாடகைதாரர் முன்பண தகராறு ஆதாரப் பதிவேடு & வாடகை ஆணைய வழித்தடம்',
@@ -282,6 +345,19 @@ export const TENANT_TRANSLATIONS = Object.freeze({
     revokeConsent: 'ஒப்புதலை திரும்பப் பெற்று தரவை அழி',
     humanVerificationBanner:
       'மனித சரிபார்ப்பு தேவை: தேர்ந்தெடுக்கப்பட்ட சில விதிகள் விடுபட்டுள்ளன, காலாவதியானவை, மாற்றப்பட்டவை அல்லது முரண்படுகின்றன. சரிபார்க்கப்படாத காலக்கெடு, முன்பண வரம்பு மற்றும் கட்டணங்கள் மறைக்கப்பட்டுள்ளன.',
+    loadingMessage: 'வாடகை வழிகாட்டுதல் மற்றும் உள்ளூர் வரைவு ஏற்றப்படுகிறது…',
+    retryButton: 'மீண்டும் முயற்சி செய்',
+    draftRecovered: 'இந்த சாதனத்தில் சேமிக்கப்பட்ட உள்ளூர் வரைவு மீட்கப்பட்டது (ஒப்புதல் செயலில்).',
+    draftCorrupted: 'சேமிக்கப்பட்ட வரைவை பாதுகாப்பாக ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+    progressLabel: 'ஆவணப் பட்டியல் முன்னேற்றம்',
+    requiredLabel: 'கட்டாயம்',
+    optionalLabel: 'விருப்பத்தேர்வு',
+    userEnteredBadge: 'பயனர் உள்ளீடு (அதிகாரப்பூர்வ உறுதிப்படுத்தல் அல்ல)',
+    officialSourceBadge: 'சரிபார்க்கப்பட்ட அதிகாரப்பூர்வ ஆதாரம்',
+    generalGuidanceBadge: 'பொது வழிகாட்டுதல் (சட்டப்பூர்வமற்றது)',
+    amendmentHistoryLabel: 'ஆதார பதிப்பு & திருத்த வரலாறு',
+    auditHistoryLabel: 'தணிக்கை செய்யக்கூடிய மாற்ற வரலாறு',
+    reviewerNotesLabel: 'மதிப்பாய்வாளர் குறிப்புகள்',
   },
 });
 
@@ -289,6 +365,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 1,
     id: 'classify-forum',
+    targetTab: 'journey',
     title: 'Identify Your Dispute Type & Jurisdiction Scope',
     plainSummary:
       'Select your State/UT, District (optional), and whether your issue involves deposit withholding, repair deductions, utility bills, rent-receipt refusal, or essential service shut-off.',
@@ -296,6 +373,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 2,
     id: 'inspect-three-tiers',
+    targetTab: 'routes_rules',
     title: 'Review Central, State & Local Rules Separately',
     plainSummary:
       'Distinguish non-binding central model guidance (such as the Model Tenancy Act, 2021) from your State Tenancy/Rent Act and district local procedures, checking every effective and last-verified date.',
@@ -303,6 +381,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 3,
     id: 'build-evidence-ledger',
+    targetTab: 'evidence_checklist',
     title: 'Assemble Your Private Evidence Ledger & Checklist',
     plainSummary:
       'Log dated move-in/move-out inventory photos, final utility meter readings, key handover acknowledgements, and non-PII payment metadata locally without uploading document scans or sensitive IDs.',
@@ -310,6 +389,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 4,
     id: 'send-written-demand',
+    targetTab: 'chronology',
     title: 'Issue Written Refund Demand & Track Responses',
     plainSummary:
       'Record the date you sent a calm, itemized written refund demand (referencing joint meter readings and key return) and log the landlord response in your chronology.',
@@ -317,6 +397,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 5,
     id: 'find-authority-or-legal-aid',
+    targetTab: 'routes_rules',
     title: 'Verify Official Rent Authority & Legal Aid Routes',
     plainSummary:
       'Check the competent Rent Authority, Rent Controller, Civil/Small Causes route, or District Legal Services Authority (DLSA) / Lok Adalat conciliation desk for your state.',
@@ -324,6 +405,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 6,
     id: 'track-filings-appeals',
+    targetTab: 'chronology',
     title: 'Log Application References, Hearings & Appeal Deadlines',
     plainSummary:
       'Manually track official complaint numbers, notices, hearing dates, and appeal limitation windows without storing OTPs, portal passwords, or bank account numbers.',
@@ -331,6 +413,7 @@ export const USER_JOURNEY_STEPS = Object.freeze([
   {
     stepNumber: 7,
     id: 'print-and-verify',
+    targetTab: 'summary',
     title: 'Print Case Summary & Flag Stale or Conflicting Rules',
     plainSummary:
       'Print or export a neutral chronology packet for DLSA/mediation or filing, and submit any broken link, stale date, or conflicting circular to the human review queue.',
@@ -605,6 +688,23 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'central-mta-2021-framework',
     scopeTier: RULE_SCOPE_TIER.CENTRAL,
+    jurisdictionLayer: JURISDICTION_LAYER.NATIONAL,
+    guidanceType: SOURCE_GUIDANCE_TYPE.GENERAL_GUIDANCE,
+    version: '2021.1',
+    amendmentHistory: [
+      {
+        version: '2015.0',
+        date: '2015-05-01',
+        summary: 'Draft Model Tenancy framework circulated for stakeholder consultation (superseded).',
+        sourceCitation: 'MoHUA Draft MTA 2015',
+      },
+      {
+        version: '2021.1',
+        date: '2021-06-02',
+        summary: 'Union Cabinet approved Model Tenancy Act, 2021 as an advisory model law for States/UTs.',
+        sourceCitation: 'MoHUA Model Tenancy Act, 2021 (Approved 02-06-2021)',
+      },
+    ],
     category: 'DEPOSIT_CAP_REFUND',
     pathway: 'ALL',
     disputeClassification: 'STATUTORY_RENT_AUTHORITY',
@@ -643,6 +743,7 @@ export const RULE_FIXTURES = Object.freeze([
       citation: 'MoHUA Model Tenancy Act, 2021 (Approved 02-06-2021, Sec 11 & Ch VI)',
       publisher: 'Ministry of Housing and Urban Affairs, Government of India',
       url: 'https://mohua.gov.in/',
+      publicationDate: '2021-06-02',
       linkHealth: LINK_HEALTH_STATUS.ACTIVE,
       lastCheckedAt: '2026-12-05',
     },
@@ -665,6 +766,23 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'central-mta-2015-draft-superseded',
     scopeTier: RULE_SCOPE_TIER.CENTRAL,
+    jurisdictionLayer: JURISDICTION_LAYER.NATIONAL,
+    guidanceType: SOURCE_GUIDANCE_TYPE.GENERAL_GUIDANCE,
+    version: '2015.0',
+    amendmentHistory: [
+      {
+        version: '2015.0',
+        date: '2015-05-01',
+        summary: 'Initial draft policy note published for consultation.',
+        sourceCitation: 'MoHUA Draft MTA 2015',
+      },
+      {
+        version: 'superseded',
+        date: '2021-06-02',
+        summary: 'Superseded by the approved Model Tenancy Act, 2021.',
+        sourceCitation: 'central-mta-2021-framework',
+      },
+    ],
     category: 'DEPOSIT_CAP_REFUND',
     pathway: 'ALL',
     disputeClassification: 'STATUTORY_RENT_AUTHORITY',
@@ -720,6 +838,17 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'central-nalsa-sec12-legalaid',
     scopeTier: RULE_SCOPE_TIER.CENTRAL,
+    jurisdictionLayer: JURISDICTION_LAYER.AGENCY,
+    guidanceType: SOURCE_GUIDANCE_TYPE.VERIFIED_OFFICIAL_SOURCE,
+    version: '1995.1',
+    amendmentHistory: [
+      {
+        version: '1995.1',
+        date: '1995-11-09',
+        summary: 'Legal Services Authorities Act, 1987 brought into force establishing NALSA/SLSA/DLSA legal aid.',
+        sourceCitation: 'Act 39 of 1987',
+      },
+    ],
     category: 'LEGAL_AID_ELIGIBILITY',
     pathway: 'ALL',
     disputeClassification: 'CIVIL_OR_PRE_LITIGATION_MEDIATION',
@@ -847,6 +976,17 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'state-tn-tnrrrlt-2017',
     scopeTier: RULE_SCOPE_TIER.STATE,
+    jurisdictionLayer: JURISDICTION_LAYER.STATE,
+    guidanceType: SOURCE_GUIDANCE_TYPE.VERIFIED_OFFICIAL_SOURCE,
+    version: '2019.1',
+    amendmentHistory: [
+      {
+        version: '2019.1',
+        date: '2019-02-22',
+        summary: 'TNRRRLT Act, 2017 brought into force establishing Rent Authority registration and Section 11 deposit terms.',
+        sourceCitation: 'Tamil Nadu Act 42 of 2017',
+      },
+    ],
     category: 'DEPOSIT_CAP_REFUND',
     pathway: 'ALL',
     disputeClassification: 'STATUTORY_RENT_AUTHORITY',
@@ -975,6 +1115,23 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'state-up-tenancy-act-2021',
     scopeTier: RULE_SCOPE_TIER.STATE,
+    jurisdictionLayer: JURISDICTION_LAYER.STATE,
+    guidanceType: SOURCE_GUIDANCE_TYPE.VERIFIED_OFFICIAL_SOURCE,
+    version: '2021.1',
+    amendmentHistory: [
+      {
+        version: '1972.0',
+        date: '1972-07-15',
+        summary: 'Legacy UP Act 13 of 1972 governed urban rent control (repealed for new tenancies).',
+        sourceCitation: 'UP Act 13 of 1972',
+      },
+      {
+        version: '2021.1',
+        date: '2021-08-24',
+        summary: 'UP Act 16 of 2021 enacted with Rent Authority, 2-month residential cap, and Rent Tribunal appeal route.',
+        sourceCitation: 'U.P. Act No. 16 of 2021',
+      },
+    ],
     category: 'DEPOSIT_CAP_REFUND',
     pathway: 'ALL',
     disputeClassification: 'STATUTORY_RENT_AUTHORITY',
@@ -1158,6 +1315,17 @@ export const RULE_FIXTURES = Object.freeze([
   {
     id: 'state-mh-rent-control-1999',
     scopeTier: RULE_SCOPE_TIER.STATE,
+    jurisdictionLayer: JURISDICTION_LAYER.STATE,
+    guidanceType: SOURCE_GUIDANCE_TYPE.VERIFIED_OFFICIAL_SOURCE,
+    version: '2000.1',
+    amendmentHistory: [
+      {
+        version: '2000.1',
+        date: '2000-03-31',
+        summary: 'Maharashtra Rent Control Act, 1999 enforced requiring written registration under Section 55.',
+        sourceCitation: 'Maharashtra Act 18 of 2000',
+      },
+    ],
     category: 'AUTHORITY_ROUTING',
     pathway: 'ALL',
     disputeClassification: 'RENT_CONTROLLER_OR_COMPETENT_AUTHORITY',
@@ -1714,6 +1882,13 @@ export const REVIEW_QUEUE_FIXTURES = Object.freeze([
       'Conflicting 15-day (Rs. 100 fee) vs 30-day (zero fee) pre-litigation notice requirements between Pune local memos A and B.',
     submittedByRole: 'citizen',
     submittedAt: '2026-12-10T10:15:00+05:30',
+    reviewerNotes: [
+      {
+        at: '2026-12-10T12:00:00+05:30',
+        actorRole: 'reviewer',
+        note: 'Metrics masked pending confirmation of latest Pune DLSA / district circular.',
+      },
+    ],
     auditHistory: [
       {
         at: '2026-12-10T10:15:00+05:30',

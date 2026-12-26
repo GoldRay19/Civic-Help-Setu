@@ -262,4 +262,77 @@ describe('TenantDepositDisputePage integration (#3807)', () => {
       'RESOLVED_ACCEPTED'
     );
   });
+
+  it('exposes discoverable links in Services, Navbar, and RouteMetadata and supports loading, retry, progress, duplicate check, and audit history (#6131)', () => {
+    const servicesSource = readFileSync(
+      resolve(globalThis.process.cwd(), 'src/pages/Services.jsx'),
+      'utf8'
+    );
+    const navbarSource = readFileSync(
+      resolve(globalThis.process.cwd(), 'src/components/Navbar.jsx'),
+      'utf8'
+    );
+    const metadataSource = readFileSync(
+      resolve(globalThis.process.cwd(), 'src/components/RouteMetadata.jsx'),
+      'utf8'
+    );
+    expect(servicesSource).toContain('/tenant-deposit-dispute');
+    expect(navbarSource).toContain('/tenant-deposit-dispute');
+    expect(metadataSource).toContain('tenant-deposit-dispute');
+
+    // Loading state
+    renderWorkspace({ initialLoading: true });
+    expect(host.querySelector('[data-testid="tddp-loading-state"]')).not.toBeNull();
+    act(() => root.unmount());
+    host.remove();
+
+    // Retry & normal workspace checks
+    let retried = false;
+    renderWorkspace({
+      initialError: 'Temporary check failure',
+      onRetry: () => {
+        retried = true;
+      },
+    });
+    const retryBtn = Array.from(host.querySelectorAll('.tddp-alert--error button')).find((b) =>
+      b.textContent.includes('Retry')
+    );
+    act(() => retryBtn.click());
+    expect(retried).toBe(true);
+    expect(host.querySelector('.tddp-alert--error')).toBeNull();
+
+    // Jurisdiction breakdown & amendment history
+    act(() => host.querySelector('#tddp-tab-routes_rules').click());
+    expect(host.querySelector('[data-testid="jurisdiction-breakdown"]').textContent).toContain(
+      'Municipal:'
+    );
+    expect(host.querySelector('[data-testid="central-rules-list"]').textContent).toContain(
+      'Source Version & Amendment History'
+    );
+
+    // Checklist progressbar & duplicate evidence detection
+    act(() => host.querySelector('#tddp-tab-evidence_checklist').click());
+    expect(host.querySelector('[role="progressbar"]')).not.toBeNull();
+
+    const evTitleInput = host.querySelector('input[aria-label="Evidence Title"]');
+    const evDateInput = host.querySelector('input[aria-label="Evidence Event Date"]');
+    const evForm = evTitleInput.closest('form');
+    act(() => {
+      setInputValue(evTitleInput, 'Move-out photos');
+      setInputValue(evDateInput, '2026-12-01');
+    });
+    act(() => evForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    act(() => {
+      setInputValue(evTitleInput, 'Move-out photos');
+      setInputValue(evDateInput, '2026-12-01');
+    });
+    act(() => evForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    expect(host.querySelector('[data-testid="duplicate-evidence-warning"]')).not.toBeNull();
+
+    // Auditable change history & reviewer notes in Tab 6
+    act(() => host.querySelector('#tddp-tab-glossary_review').click());
+    const auditEl = host.querySelector('[data-testid="audit-history-rev-3807-1"]');
+    expect(auditEl).not.toBeNull();
+    expect(auditEl.textContent).toContain('FLAGGED_CONFLICT');
+  });
 });
