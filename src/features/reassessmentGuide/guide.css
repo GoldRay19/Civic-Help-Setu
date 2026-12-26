@@ -1,0 +1,62 @@
+.annual-guide {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #172554;
+}
+.annual-guide :is(h2, h3, h4, p, label, details) {
+  display: block;
+  margin: 0.8rem 0;
+}
+.annual-guide :is(select, input[type='text']) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  color: #172554;
+  background: white;
+  display: block;
+}
+.annual-guide .ptax-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.annual-guide input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+}
+.annual-guide a {
+  color: #17438c;
+  text-decoration: underline;
+}
+.annual-guide :focus-visible {
+  outline: 3px solid #17438c;
+  outline-offset: 3px;
+}
+.annual-guide .ptax-btn {
+  min-height: 44px;
+  white-space: normal;
+}
+.annual-source {
+  border-left: 3px solid #0f766e;
+  padding-left: 0.75rem;
+}
+.annual-print {
+  display: none;
+}
+@media print {
+  body.printing-annual > :not(.annual-print) {
+    display: none !important;
+  }
+  body.printing-annual > .annual-print {
+    display: block !important;
+    color: black;
+    background: white;
+    font: 10pt/1.25 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .annual-print a::after {
+    content: ' (' attr(href) ')';
+  }
+  .annual-print article {
+    break-inside: avoid;
+  }
+}

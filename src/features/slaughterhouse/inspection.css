@@ -1,0 +1,60 @@
+.inspection-index {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inspection-index :is(p, label, h3, h4, details) {
+  display: block;
+  margin: 0.75rem 0;
+}
+.inspection-index :is(input, select) {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+}
+.inspection-index .btn {
+  color: inherit;
+  background: transparent;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  margin: 0.3rem;
+  white-space: normal;
+}
+.inspection-index a {
+  color: inherit;
+  text-decoration: underline;
+}
+.inspection-index article {
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.inspection-index :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.inspection-print {
+  display: none;
+}
+@media print {
+  body.printing-inspections > :not(.inspection-print),
+  .inspection-print .inspection-issue {
+    display: none !important;
+  }
+  body.printing-inspections > .inspection-print {
+    display: block !important;
+    color: black;
+    background: white;
+    font: 10pt/1.35 sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .inspection-print a::after {
+    content: ' (' attr(href) ')';
+  }
+  .inspection-print article {
+    break-inside: avoid;
+  }
+}
