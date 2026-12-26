@@ -17,6 +17,7 @@ import {
 import {
   sanitizeFoodSafetyCase,
 } from '../services/foodSafetyService.js';
+import MarketIndex from '../components/foodSafety/marketIndex/MarketIndex.jsx';
 import Schedule4AuditorCard from '../components/foodSafety/Schedule4AuditorCard.jsx';
 import AdulterationPenaltyCalculatorCard from '../components/foodSafety/AdulterationPenaltyCalculatorCard.jsx';
 import FoodSafetyCaseSummaryCard from '../components/foodSafety/FoodSafetyCaseSummaryCard.jsx';
@@ -197,6 +198,8 @@ ${c.evidenceNotes || 'None'}
             </div>
           </div>
         </div>
+
+        <MarketIndex />
 
         {/* Case Selector Strip */}
         {cases.length > 0 && (
