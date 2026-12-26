@@ -46,6 +46,17 @@ export const APPROVAL_STAGE = {
   OCCUPANCY_CERTIFICATE: 'OCCUPANCY_CERTIFICATE',
 };
 
+/**
+ * Form version information for each approval stage.
+ * Tracks the official form/version reference associated with a stage.
+ */
+export const FORM_VERSION = {
+  PLAN_SANCTION: 'BBMP-IOD-2024-v1.2',
+  PLAN_REVISION: 'BBMP-REVISED-PLAN-v1.0',
+  COMPLETION_CERTIFICATE: 'BBMP-CC-FORM-2023-v1.1',
+  OCCUPANCY_CERTIFICATE: 'BBMP-OC-FORM-2024-v1.3',
+};
+
 export const MILESTONE_STATUS = {
   NOT_STARTED: 'NOT_STARTED',
   DOCUMENT_INTAKE_AND_FEE_SCRUTINY: 'DOCUMENT_INTAKE_AND_FEE_SCRUTINY',
@@ -172,6 +183,7 @@ export const VERIFIED_AUTHORITY_DIRECTORY = {
 
 /**
  * Standard stage requirements and evidence definitions.
+ * Each stage includes form version, inspection stages, and applicable source date.
  */
 export const STAGE_REQUIREMENTS_SCHEMA = {
   [APPROVAL_STAGE.PLAN_SANCTION]: {
@@ -179,6 +191,9 @@ export const STAGE_REQUIREMENTS_SCHEMA = {
     stageTitle: 'Stage 1: Building Plan Sanction (Pre-Construction Permit)',
     description: 'Statutory approval of proposed drawings and building specifications prior to laying foundations.',
     deliverable: 'Sanction Order and Approved Building Drawings (Commencement Certificate)',
+    formVersion: FORM_VERSION.PLAN_SANCTION,
+    inspectionStages: ['DOCUMENT_INTAKE_AND_FEE_SCRUTINY', 'TECHNICAL_BYELAW_SCRUTINY', 'SITE_ENGINEER_INSPECTION'],
+    applicableSourceDate: '2025-04-01',
     requiredCategories: [
       {
         category: EVIDENCE_CATEGORY.OWNERSHIP_EVIDENCE,
@@ -228,6 +243,9 @@ export const STAGE_REQUIREMENTS_SCHEMA = {
     stageTitle: 'Stage 2: Plan Revision & Deviation Sanction',
     description: 'Application for sanctioning alterations, floor extensions, or layout revisions occurring during construction.',
     deliverable: 'Revised Sanction Order and Superimposed Deviation Drawings',
+    formVersion: FORM_VERSION.PLAN_REVISION,
+    inspectionStages: ['TECHNICAL_BYELAW_SCRUTINY', 'SITE_ENGINEER_INSPECTION', 'DEFICIENCY_NOTICE_ISSUED'],
+    applicableSourceDate: '2024-10-01',
     requiredCategories: [
       {
         category: EVIDENCE_CATEGORY.SITE_AND_DRAWINGS,
@@ -253,6 +271,9 @@ export const STAGE_REQUIREMENTS_SCHEMA = {
     stageTitle: 'Stage 3: Completion Certificate (CC)',
     description: 'Declaration of physical construction completion in accordance with sanctioned specifications.',
     deliverable: 'Municipal Building Completion Certificate (CC)',
+    formVersion: FORM_VERSION.COMPLETION_CERTIFICATE,
+    inspectionStages: ['SITE_ENGINEER_INSPECTION', 'DEFICIENCY_NOTICE_ISSUED', 'PLINTH_LEVEL_INSPECTION'],
+    applicableSourceDate: '2025-01-01',
     requiredCategories: [
       {
         category: EVIDENCE_CATEGORY.SITE_AND_DRAWINGS,
@@ -277,6 +298,9 @@ export const STAGE_REQUIREMENTS_SCHEMA = {
     stageTitle: 'Stage 4: Occupancy Certificate (OC)',
     description: 'Final municipal clearance authorizing physical habitation and enabling permanent water and electricity meters.',
     deliverable: 'Permanent Occupancy Certificate (OC)',
+    formVersion: FORM_VERSION.OCCUPANCY_CERTIFICATE,
+    inspectionStages: ['DEFICIENCY_RESOLVED', 'COMMITTEE_APPROVAL_AND_DEMAND_NOTE', 'SANCTION_ORDER_RELEASED', 'OCCUPANCY_ISSUED'],
+    applicableSourceDate: '2025-03-01',
     requiredCategories: [
       {
         category: EVIDENCE_CATEGORY.STATUTORY_NOCS,
@@ -314,6 +338,89 @@ export function isDataStale(timestamp, maxDays = 180) {
   const now = Date.now();
   const diffDays = (now - verifiedTime) / (1000 * 60 * 60 * 24);
   return diffDays > maxDays;
+}
+
+/**
+ * Provides explanations for common document mismatch checks between
+ * approved plan versions and as-built declarations.
+ * Helps users identify and rectify discrepancies before submission.
+ *
+ * @param {string} checkType Type of mismatch check ('approved-plan-vs-asbuilt', 'form-version', 'inspection-stage')
+ * @param {Object} [context] Optional context about the specific dossier (e.g., stage, jurisdiction)
+ * @returns {Object} Mismatch explanation with resolution guidance
+ */
+export function getMismatchExplanation(checkType, context = {}) {
+  const { stage = 'PLAN_SANCTION', jurisdictionKey = 'KARNATAKA_BENGALURU' } = context;
+
+  const explanations = {
+    approvedPlanVsAsBuilt: {
+      title: 'Approved Plan Version vs As-Built Declaration Mismatch',
+      explanation:
+        'The approved plan version reflects the municipality-sanctioned design, while the as-built declaration documents actual construction execution. Common mismatches include:',
+      points: [
+        'Dimension deviations (setbacks, room sizes, or total built-up area exceeding sanctioned FAR/FSI)',
+        'Material or structural system changes without re-submission',
+        'Unauthorized extensions or room additions not in the original sanction',
+        'Rainwater harvesting or energy-saving features omitted or altered from approved design',
+      ],
+      resolution: [
+        'Compare the as-built drawings side-by-side with the sanctioned set',
+        'Engage the supervising architect to certify deviations or regularize them',
+        'Submit a plan revision (PLAN_REVISION stage) for any structural or layout changes',
+        'Obtain a structural engineer\'s assessment for load-bearing modifications',
+      ],
+      legalWarning:
+        'Municipal authorities may reject the Occupancy Certificate if significant as-built deviations exist without formal plan revision.',
+    },
+    formVersionMismatch: {
+      title: 'Form Version Mismatch',
+      explanation:
+        'Each approval stage has an official form version. Using an outdated or incorrect form version may result in application rejection or processing delays.',
+      resolution: [
+        'Always use the current form version listed in FORM_VERSION for the target stage',
+        'Cross-reference the form version with the municipality\'s current portal download',
+        'If the form version is stale (older than 180 days), request the latest version from the scrutiny cell',
+      ],
+    },
+    inspectionStageMismatch: {
+      title: 'Inspection Stage Mismatch',
+      explanation:
+        'Checklist items are organized by inspection stages. Items marked as completed should align with the current milestone; skipping stages may cause scrutiny delays.',
+      resolution: [
+        'Progress through inspection stages sequentially per the milestone engine',
+        'Do not mark items as completed unless the corresponding inspection has been conducted',
+        'If advancing stages prematurely, document the reason and ensure all prior stage items remain verified',
+      ],
+    },
+  };
+
+  const key =
+    checkType === 'approved-plan-vs-asbuilt'
+      ? 'approvedPlanVsAsBuilt'
+      : checkType === 'form-version'
+      ? 'formVersionMismatch'
+      : checkType === 'inspection-stage'
+      ? 'inspectionStageMismatch'
+      : checkType;
+
+  const result = explanations[key];
+  if (!result) {
+    return {
+      title: 'Mismatch Check',
+      explanation: 'No mismatch explanation available for the specified check type.',
+      resolution: ['Verify the check type spelling and try again.'],
+    };
+  }
+
+  // Inject context-specific details if provided
+  if (context.stage) {
+    result.contextStage = context.stage;
+  }
+  if (context.jurisdictionKey) {
+    result.contextJurisdiction = context.jurisdictionKey;
+  }
+
+  return result;
 }
 
 /**
@@ -703,7 +810,7 @@ export function deleteBuildingApprovalChecklist(dossierId, ownerId) {
  * Scrubs exact names, contact details, precise survey coordinates, and credentials.
  *
  * @param {Object} dossier Raw building approval record
- * @returns {Object} Sanitized exportable object
+ * @returns {Object} Sanitized exportable object with unresolved questions for local authority
  */
 export function sanitizeBuildingPlanDataForExport(dossier) {
   if (!dossier || typeof dossier !== 'object') {
@@ -744,7 +851,51 @@ export function sanitizeBuildingPlanDataForExport(dossier) {
     }));
   }
 
+  // Compute unresolved questions for the local authority
+  const unresolvedQuestions = computeUnresolvedChecklistQuestions(sanitized.checklistItems);
+  sanitized.unresolvedQuestionsForAuthority = unresolvedQuestions;
+
   return sanitized;
+}
+
+/**
+ * Computes unresolved checklist items that need attention from the local authority.
+ * Filters items that are mandatory and not completed, grouping by category.
+ *
+ * @param {Array} checklistItems Array of checklist item objects
+ * @returns {Object} Unresolved questions grouped by category with counts
+ */
+function computeUnresolvedChecklistQuestions(checklistItems) {
+  if (!Array.isArray(checklistItems)) {
+    return { totalUnresolved: 0, byCategory: {}, details: [] };
+  }
+
+  const mandatoryItems = checklistItems.filter(
+    (item) => item.mandatory === true && item.completed === false
+  );
+
+  const byCategory = {};
+  const details = [];
+
+  mandatoryItems.forEach((item) => {
+    const category = item.category || 'Uncategorized';
+    if (!byCategory[category]) {
+      byCategory[category] = 0;
+    }
+    byCategory[category] += 1;
+    details.push({
+      itemId: item.itemId,
+      label: item.label,
+      category: item.category,
+      mandatory: item.mandatory,
+    });
+  });
+
+  return {
+    totalUnresolved: mandatoryItems.length,
+    byCategory,
+    details,
+  };
 }
 
 // In-memory registry for crowdsourced correction proposals
