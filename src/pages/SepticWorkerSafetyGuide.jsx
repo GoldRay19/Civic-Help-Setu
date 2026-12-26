@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import guide from '../data/nsoc26-guides/4753';
 
 export default function SepticWorkerSafetyGuide() {
@@ -45,6 +46,9 @@ export default function SepticWorkerSafetyGuide() {
       <h1>Septic Tank Worker Safety &amp; Provider Verification</h1>
       <p>{guide.summary}</p>
       <p>{guide.jurisdictionNote}</p>
+      <Link to="/learn/septic-desludging-tracker">
+        Prepare for desludging and track disposal receipts
+      </Link>
 
       <section>
         <h2>
