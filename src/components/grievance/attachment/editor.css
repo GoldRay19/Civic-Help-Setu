@@ -1,0 +1,32 @@
+.attachment-editor {
+  margin-block: 1rem; padding: 1rem; border: 1px solid var(--border-main, currentColor);
+  border-radius: .75rem; overflow-wrap: anywhere;
+}
+.attachment-editor fieldset { min-width: 0; padding: .6rem; }
+.attachment-editor label { display: block; margin-block: .7rem; }
+.attachment-editor :is(input:not([type=checkbox]), textarea) {
+  box-sizing: border-box; width: 100%; min-height: 44px; display: block; font: inherit;
+}
+.attachment-editor textarea { min-height: 12rem; resize: vertical; }
+.attachment-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.attachment-editor .btn {
+  min-height: 44px; white-space: normal; margin: .25rem; max-width: calc(100% - .5rem);
+  background: transparent; color: inherit; border: 1px solid currentColor;
+}
+.attachment-editor .btn:disabled { opacity: .65; cursor: not-allowed; }
+.attachment-editor :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.redact-actions { display: flex; flex-wrap: wrap; }
+.redact-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap: .5rem; }
+.redact-frame { position: relative; width: fit-content; max-width: 100%; }
+.redact-frame canvas, .attachment-editor img { display: block; max-width: 100%; height: auto; }
+.redact-frame canvas { touch-action: none; cursor: crosshair; }
+.redact-frame span {
+  position: absolute; pointer-events: none; background: rgba(0,0,0,.5);
+  outline: 2px dashed white; box-shadow: 0 0 0 3px black;
+}
+.redaction-summary { display: none; }
+@media print {
+  .attachment-editor { display: none !important; }
+  body.printing-redaction > :not(.redaction-summary) { display: none !important; }
+  body.printing-redaction > .redaction-summary { display: block; color: black; background: white; font: 11pt/1.4 sans-serif; }
+}
