@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
 import { Link, useParams } from 'react-router-dom';
@@ -46,7 +46,7 @@ function GuideCard({ guide }) {
     <h2><Link to={`/nsoc26-guides/${guide.id}`}>{getPublicGuideName(guide)}</Link></h2>
     <p>{publicText(guide.summary || 'A practical guide to prepare your next step with the responsible public authority.')}</p>
     {guide.focus && <p className="ng-muted">{publicText(guide.focus)}</p>}
-    <div className="ng-card-footer"><span>{guide.workflow?.fields?.length || 0} interactive fields</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
+    <div className="ng-card-footer"><span>{guide.workspace ? 'Interactive workspace' : `${guide.workflow?.fields?.length || 0} interactive fields`}</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
   </article>;
 }
 
@@ -57,17 +57,17 @@ function GuideDetail({ guide }) {
   const [sourceUrl, setSourceUrl] = useState('');
   const [publicationDate, setPublicationDate] = useState('');
   const [checkedDate, setCheckedDate] = useState('');
+  const [checkedAge, setCheckedAge] = useState(Infinity);
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
   const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
-  const percent = Math.round((completed / Math.max(guide.checklist.length, 1)) * 100);
+  const percent = Math.round((completed / Math.max(guide.checklist?.length || 0, 1)) * 100);
   const sourceValid = isHttpUrl(sourceUrl);
   const qrDataUrl = useMemo(() => {
     if (!sourceValid) return '';
     try { const code = qrcode(0, 'M'); code.addData(sourceUrl); code.make(); return code.createDataURL(5, 4); }
     catch { return ''; }
   }, [sourceUrl, sourceValid]);
-  const checkedAge = checkedDate ? (Date.now() - new Date(checkedDate + 'T00:00:00').getTime()) / 86400000 : Infinity;
   const sourceStatus = !sourceUrl ? 'No source entered' : !sourceValid ? 'Enter a valid http(s) URL' : !checkedDate ? 'Not verified' : checkedAge > 30 ? 'Re-check: older than 30 days' : 'Date recorded — independently verify before relying on it';
 
   const preparationNote = useMemo(() => [
@@ -79,7 +79,7 @@ function GuideDetail({ guide }) {
     'Last checked: ' + (checkedDate || 'Not supplied'),
     '',
     'Completed preparation items:',
-    ...guide.checklist.filter((item) => done[item.id]).map((item) => '- ' + item.label),
+    ...(guide.checklist || []).filter((item) => done[item.id]).map((item) => '- ' + item.label),
     '',
     'Private notes (review before sharing):',
     notes || 'None',
@@ -94,6 +94,15 @@ function GuideDetail({ guide }) {
     } catch {
       setMessage('Clipboard unavailable. Use Download note instead.');
     }
+  }
+
+  if (guide.workspace) {
+    const Workspace = guide.workspace;
+    return <div className="ng-detail">
+      <div className="ng-back"><Link to="/nsoc26-guides">← All service guides</Link></div>
+      <header className="ng-hero"><span className="ng-tag">Civic service guide</span><h1>{getPublicGuideName(guide)}</h1><p>{publicText(guide.summary)}</p></header>
+      <Workspace />
+    </div>;
   }
 
   return <div className="ng-detail">
@@ -152,7 +161,11 @@ function GuideDetail({ guide }) {
         <label>Responsible office / authority<input value={authority} onChange={(e) => setAuthority(e.target.value)} placeholder="Confirm from an official source" /></label>
         <label>Official source URL<input type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://..." /></label>
         <label>Source publication / update date<input type="date" value={publicationDate} onChange={(e) => setPublicationDate(e.target.value)} /></label>
-        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => setCheckedDate(e.target.value)} /></label>
+        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => {
+          const value = e.target.value;
+          setCheckedDate(value);
+          setCheckedAge(value ? (Date.now() - new Date(value + 'T00:00:00').getTime()) / 86400000 : Infinity);
+        }} /></label>
       </div>
       <p className="ng-status" aria-live="polite">{sourceStatus}</p>
       {sourceValid && <p><a href={sourceUrl} target="_blank" rel="noreferrer">Open entered source in a new tab</a></p>}
