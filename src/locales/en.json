@@ -78,6 +78,7 @@
     "volunteer": "Volunteer Coordination",
     "roadSafety": "Road Safety Blackspots",
     "schoolZoneSafety": "School Zone Safety",
+    "streetFoodHygieneDirectory": "Street Food Hygiene & Support",
     "rentalChecklist": "Rental Checklist",
     "neighbourhoodResource": "Neighbourhood Resource Exchange",
     "toiletAuditNetwork": "Toilet Audit Network",
@@ -1048,6 +1049,18 @@
       "fee-schedule": "Compare a fee or charge with the dated official schedule for this market.",
       "licence-register": "Check trader licence claims against the official state/market source.",
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
+    }
+  },
+  "streetFoodHygiene": {
+    "eyebrow": "Urban Livelihoods · Food Hygiene & Municipal Support",
+    "title": "Street Food Vendor Hygiene Training & Municipal Support Directory",
+    "subtitle": "Explore source-linked hygiene training, licensing desks, potable-water standards, and public-health guidance with national, state, district, municipal, and agency rules kept separate.",
+    "tabs": {
+      "directory": "1. Directory & Sources",
+      "journey": "2. Guided Journey",
+      "notes": "3. Private Notes & Drafts",
+      "summary": "4. Glossary & Print Summary",
+      "review": "5. Record Review & Audit"
     }
   }
 }

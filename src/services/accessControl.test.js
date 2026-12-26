@@ -71,6 +71,7 @@ import { moderateCommunityHallSource, readCommunityHallAuditLog } from './commun
 import { createSourceGovernanceEngine as createUtilityMeterGovernanceEngine } from './utilityMeterEvidenceService';
 import { createWaterbodySafetyGovernanceEngine } from './waterbodySafetyService';
 import { createMediationGovernanceEngine } from './mediationDirectoryService';
+import { createStreetFoodHygieneGovernanceEngine } from './streetFoodHygieneService';
 
 const memoryStorage = () => {
   const data = new Map();
@@ -238,6 +239,14 @@ const CALLS = {
     }),
   'mediationDirectory.audit': () =>
     createMediationGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'streetFoodHygiene.review': () =>
+    createStreetFoodHygieneGovernanceEngine({ enforceClientPermission: true }).reviewRecord({
+      recordId: 'sfh-nat-fostac-training',
+      nextStatus: 'stale',
+      reason: 'Scheduled link freshness re-check requested',
+    }),
+  'streetFoodHygiene.audit': () =>
+    createStreetFoodHygieneGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
 };
 
 // Some permissions are UI/API gates rather than service methods with a dedicated fixture.

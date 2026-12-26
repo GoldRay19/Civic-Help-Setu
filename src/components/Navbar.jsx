@@ -176,6 +176,11 @@ const PATH_ALIASES = {
     '/public-weighbridge-calibration',
     '/weighbridge-complaint-guide',
   ],
+  '/street-vendor-hygiene-directory': [
+    '/street-vendor-hygiene-directory',
+    '/vendor-hygiene-training',
+    '/street-food-municipal-support',
+  ],
   '/market-auction-transparency': [
     '/market-auction-transparency',
     '/mandi-auction-transparency',
@@ -398,6 +403,7 @@ const EXPLORE_LINKS = [
   { to: '/crematorium-environmental-compliance', labelKey: 'nav.crematoriumEnvironmentalHub', fallback: 'Crematorium Environmental Information', icon: ShieldCheck },
   { to: '/weighbridge-calibration-guide', labelKey: 'nav.weighbridgeCalibration', fallback: 'Weighbridge & Market Measurement', icon: Scale },
   { to: '/market-auction-transparency', labelKey: 'nav.marketAuctionTransparency', fallback: 'Market Auction & Trader Licence', icon: Store },
+  { to: '/street-vendor-hygiene-directory', labelKey: 'nav.streetFoodHygieneDirectory', fallback: 'Street Food Hygiene & Support', icon: Store },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
@@ -1585,6 +1591,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/pds-epos-case-builder',
                 activeTarget: '/pds-epos-case-builder',
                 label: t('nav.pdsEposCaseBuilder', 'PDS ePoS & Ration Denial'),
+                icon: Store,
+              })}
+
+              {renderNavLink({
+                to: '/street-vendor-hygiene-directory',
+                activeTarget: '/street-vendor-hygiene-directory',
+                label: t('nav.streetFoodHygieneDirectory', 'Street Food Hygiene & Support'),
                 icon: Store,
               })}
 

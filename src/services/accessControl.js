@@ -112,6 +112,8 @@ export const PERMISSIONS = {
   'productSafety.audit': { roles: ['admin'], resource: 'chs_product_safety_v1', description: 'Inspect consumer product safety source moderation audit trails' },
   'weighbridgeCalibration.review': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Approve, request correction, reject, ingest, or retire weighbridge calibration sources and submissions' },
   'weighbridgeCalibration.audit': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Read weighbridge calibration source moderation audit logs' },
+  'streetFoodHygiene.review': { roles: ['admin'], resource: 'chs_street_food_hygiene_v1', description: 'Validate, add, flag conflicting/stale, supersede, or review street food vendor hygiene public records' },
+  'streetFoodHygiene.audit': { roles: ['admin'], resource: 'chs_street_food_hygiene_v1', description: 'Read street food vendor hygiene directory hash-chained public record audit logs' },
   'busPassNavigator.review': { roles: ['admin'], resource: 'chs_bus_pass_navigator_v1', description: 'Approve, request correction, reject, ingest, or retire bus pass sources and submissions' },
   'busPassNavigator.audit': { roles: ['admin'], resource: 'chs_bus_pass_navigator_v1', description: 'Read bus pass source moderation audit logs' },
   'communityHallDispute.review': { roles: ['admin'], resource: 'chs_community_hall_dispute_v1', description: 'Approve, request correction, reject, ingest, or retire community hall booking and fee sources' },
