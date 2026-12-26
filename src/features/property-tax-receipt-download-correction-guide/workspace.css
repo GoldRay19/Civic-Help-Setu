@@ -1,0 +1,51 @@
+.propertytaxreceiptdownloadcorrectionguide-page{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px);color:var(--text-primary,#172033);line-height:1.55}
+.propertytaxreceiptdownloadcorrectionguide-page *{box-sizing:border-box}
+.propertytaxreceiptdownloadcorrectionguide-hero{padding:clamp(22px,4vw,38px);border:1px solid var(--border-main,#dce5ed);border-radius:20px;background:linear-gradient(135deg,#f1f7fb,#fff);box-shadow:0 8px 28px #18334d0b}
+.propertytaxreceiptdownloadcorrectionguide-eyebrow{margin:0 0 .35rem;color:#276b8d;font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.propertytaxreceiptdownloadcorrectionguide-hero h1{max-width:900px;margin:.35rem 0 .7rem;font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.16}
+.propertytaxreceiptdownloadcorrectionguide-hero>p{color:var(--text-secondary,#58697a)}
+.propertytaxreceiptdownloadcorrectionguide-notice{margin:1.2rem 0 0;padding:1rem 1.1rem;border-left:4px solid #c28b35;border-radius:10px;background:#fff8e9;color:#5c4824}
+.propertytaxreceiptdownloadcorrectionguide-progress{margin:1rem 0;padding:1.1rem 1.25rem;border:1px solid var(--border-main,#dce5ed);border-radius:14px;background:var(--surface-primary,#fff)}
+.propertytaxreceiptdownloadcorrectionguide-progress-label{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.propertytaxreceiptdownloadcorrectionguide-progress-track{height:10px;margin:.7rem 0 .35rem;overflow:hidden;border-radius:99px;background:#e7edf3}
+.propertytaxreceiptdownloadcorrectionguide-progress-track span{display:block;height:100%;border-radius:inherit;background:#347ca5;transition:width .2s ease}
+.propertytaxreceiptdownloadcorrectionguide-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.8fr);gap:1rem;align-items:start}
+.propertytaxreceiptdownloadcorrectionguide-main,.propertytaxreceiptdownloadcorrectionguide-side{display:grid;gap:1rem}
+.propertytaxreceiptdownloadcorrectionguide-card{min-width:0;padding:clamp(16px,2.5vw,24px);border:1px solid var(--border-main,#dce5ed);border-radius:16px;background:var(--surface-primary,#fff);box-shadow:0 5px 18px #18334d08}
+.propertytaxreceiptdownloadcorrectionguide-card h2{margin:.15rem 0 .8rem;font-size:1.2rem}
+.propertytaxreceiptdownloadcorrectionguide-section-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.propertytaxreceiptdownloadcorrectionguide-section-heading>span{color:var(--text-secondary,#647386);font-size:.88rem}
+.propertytaxreceiptdownloadcorrectionguide-muted{color:var(--text-secondary,#647386);font-size:.92rem}
+.propertytaxreceiptdownloadcorrectionguide-field{display:grid;gap:.3rem;margin:.6rem 0;font-size:.9rem;font-weight:650}
+.propertytaxreceiptdownloadcorrectionguide-field input,.propertytaxreceiptdownloadcorrectionguide-field select,.propertytaxreceiptdownloadcorrectionguide-source-form input,.propertytaxreceiptdownloadcorrectionguide-source-form select,.propertytaxreceiptdownloadcorrectionguide-source-controls select,.propertytaxreceiptdownloadcorrectionguide-notes{width:100%;min-height:44px;padding:.65rem .75rem;border:1px solid #cbd5df;border-radius:9px;background:var(--surface-primary,#fff);color:inherit;font:inherit}
+.propertytaxreceiptdownloadcorrectionguide-tasks{display:grid;gap:.5rem;margin-top:.9rem}
+.propertytaxreceiptdownloadcorrectionguide-task{display:flex;align-items:flex-start;gap:.75rem;padding:.85rem;border:1px solid #e1e8ef;border-radius:11px;cursor:pointer}
+.propertytaxreceiptdownloadcorrectionguide-task input{width:19px;height:19px;margin:.15rem 0 0;accent-color:#347ca5;flex:none}
+.propertytaxreceiptdownloadcorrectionguide-task span{display:grid;gap:.18rem}
+.propertytaxreceiptdownloadcorrectionguide-task small{color:var(--text-secondary,#647386)}
+.propertytaxreceiptdownloadcorrectionguide-task.is-done{border-color:#c9ded3;background:#f3f8f6}
+.propertytaxreceiptdownloadcorrectionguide-task.is-done strong{text-decoration:line-through}
+.propertytaxreceiptdownloadcorrectionguide-empty{padding:.9rem;border:1px dashed #cbd5df;border-radius:10px;color:var(--text-secondary,#647386)}
+.propertytaxreceiptdownloadcorrectionguide-source-stats{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.propertytaxreceiptdownloadcorrectionguide-source-stats span{padding:.3rem .55rem;border-radius:99px;background:#eef4f7;font-size:.82rem}
+.propertytaxreceiptdownloadcorrectionguide-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin:.75rem 0}
+.propertytaxreceiptdownloadcorrectionguide-actions button{min-height:42px;padding:.6rem .9rem;border:1px solid #276b8d;border-radius:9px;background:#276b8d;color:white;font:inherit;font-weight:700;cursor:pointer}
+.propertytaxreceiptdownloadcorrectionguide-actions button.secondary{background:transparent;color:#276b8d}
+.propertytaxreceiptdownloadcorrectionguide-actions button.danger{border-color:#a44b4b;background:#fff;color:#963f3f}
+.propertytaxreceiptdownloadcorrectionguide-source-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:1rem 0;padding:1rem;border:1px solid #dce5ed;border-radius:12px;background:#f8fafc}
+.propertytaxreceiptdownloadcorrectionguide-source-form label{display:grid;gap:.3rem;font-size:.88rem;font-weight:650}
+.propertytaxreceiptdownloadcorrectionguide-source-form .wide{grid-column:1/-1}
+.propertytaxreceiptdownloadcorrectionguide-errors{grid-column:1/-1;color:#a22;font-size:.9rem}
+.propertytaxreceiptdownloadcorrectionguide-source-list{display:grid;gap:.65rem;margin-top:1rem}
+.propertytaxreceiptdownloadcorrectionguide-source-item{display:flex;justify-content:space-between;gap:1rem;padding:.9rem;border:1px solid #e1e8ef;border-radius:11px}
+.propertytaxreceiptdownloadcorrectionguide-source-item p,.propertytaxreceiptdownloadcorrectionguide-source-item small{display:block;margin:.25rem 0;color:var(--text-secondary,#647386);font-size:.84rem}
+.propertytaxreceiptdownloadcorrectionguide-source-item a{overflow-wrap:anywhere;font-size:.86rem}
+.propertytaxreceiptdownloadcorrectionguide-source-controls{display:grid;align-content:start;gap:.4rem;min-width:115px}
+.propertytaxreceiptdownloadcorrectionguide-source-controls select{min-height:36px}
+.propertytaxreceiptdownloadcorrectionguide-source-controls .text-button{border:0;background:transparent;color:#276b8d;text-align:left;cursor:pointer}
+.propertytaxreceiptdownloadcorrectionguide-notes{min-height:120px;resize:vertical}
+.propertytaxreceiptdownloadcorrectionguide-page :focus-visible{outline:3px solid #8bc5e4;outline-offset:2px}
+@media(max-width:820px){.propertytaxreceiptdownloadcorrectionguide-layout{grid-template-columns:1fr}.propertytaxreceiptdownloadcorrectionguide-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.propertytaxreceiptdownloadcorrectionguide-side,.propertytaxreceiptdownloadcorrectionguide-source-form{grid-template-columns:1fr}.propertytaxreceiptdownloadcorrectionguide-source-form .wide{grid-column:auto}.propertytaxreceiptdownloadcorrectionguide-source-item{display:grid}.propertytaxreceiptdownloadcorrectionguide-source-controls{grid-template-columns:1fr 1fr}.propertytaxreceiptdownloadcorrectionguide-actions button{width:100%}}
+@media(prefers-reduced-motion:reduce){.propertytaxreceiptdownloadcorrectionguide-progress-track span{transition:none}}
+@media print{.propertytaxreceiptdownloadcorrectionguide-actions,.propertytaxreceiptdownloadcorrectionguide-field,.propertytaxreceiptdownloadcorrectionguide-side{display:none!important}.propertytaxreceiptdownloadcorrectionguide-page{padding:0}.propertytaxreceiptdownloadcorrectionguide-card,.propertytaxreceiptdownloadcorrectionguide-hero{box-shadow:none;break-inside:avoid}}
