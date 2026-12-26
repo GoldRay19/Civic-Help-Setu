@@ -112,7 +112,7 @@ const LanguageSwitcher = ({ variant = 'default', defaultOpen = false }) => {
                 key={l.code}
                 type="button"
                 aria-current={isSelected ? 'true' : undefined}
-                aria-label={`${l.native} (${l.label})${isSelected ? ', selected language' : ''}`
+                aria-label={`${l.native} (${l.label})${isSelected ? ', selected language' : ''}`}
                 onClick={() => {
                   setLanguage(l.code);
                   setAnnouncement(getLanguageAnnouncement(l, coverage));
