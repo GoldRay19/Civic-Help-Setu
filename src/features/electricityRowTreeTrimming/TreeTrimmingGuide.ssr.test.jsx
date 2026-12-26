@@ -5,7 +5,7 @@ import routes from '../../learn/routes/electricity-row-tree-trimming-guide';
 import { LearnIndex } from '../../learn/LearnRoutes';
 import TreeTrimmingGuide from './TreeTrimmingGuide';
 
-describe('TreeTrimmingGuide SSR smoke and route contract (#5481)', () => {
+describe('TreeTrimmingGuide SSR smoke and route contract (#5501)', () => {
   it('registers a valid unique route entry with title, summary, and loader', () => {
     expect(routes).toHaveLength(1);
     expect(routes[0].path).toBe('electricity-row-tree-trimming-guide');
@@ -20,7 +20,7 @@ describe('TreeTrimmingGuide SSR smoke and route contract (#5481)', () => {
     expect(indexHtml).toContain('href="/learn/electricity-row-tree-trimming-guide"');
   });
 
-  it('renders accessible markup, safety directive, source metadata, checklist, and separate trackers', () => {
+  it('renders accessible markup, safety directive, complaint channels, source metadata, checklist, and separate trackers', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
         <TreeTrimmingGuide />
@@ -33,9 +33,11 @@ describe('TreeTrimmingGuide SSR smoke and route contract (#5481)', () => {
     expect(html).toContain('Jurisdiction');
     expect(html).toContain('Effective date');
     expect(html).toContain('Verification status');
-    expect(html).toContain('https://www.indiacode.nic.in/');
-    expect(html).toContain('https://powermin.gov.in/');
-    expect(html).toContain('https://cea.nic.in/');
+    expect(html).toContain('How to locate Tree Authority permissions &amp; public consultation records');
+    expect(html).toContain('Official Complaint &amp; Grievance Channels by Issue Type');
+    expect(html).toContain('https://www.indiacode.nic.in/handle/123456789/15362');
+    expect(html).toContain('https://powermin.gov.in/en/content/transmission');
+    expect(html).toContain('https://cea.nic.in/wp-content/uploads/notification/2023/06/CEA_Safety_Regulations_2023.pdf');
     expect(html).toContain('https://forest.delhi.gov.in/');
     expect(html).toContain('Right-of-Way (RoW) Compensation Query Guide');
     expect(html).toContain('Documents to request');
