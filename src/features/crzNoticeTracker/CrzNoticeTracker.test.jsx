@@ -60,6 +60,9 @@ afterEach(() => {
 
 describe('CrzNoticeTracker UI (#5476)', () => {
   it('shows non-inference disclaimer, duplicate project name warning, provenance metadata, and record distinction', () => {
+    expect(find('.crz-callout--fixture').textContent).toContain('Synthetic sample data — not a real CRZ notice');
+    expect(find('.crz-callout--fixture').textContent).toContain('fictional test fixtures');
+    expect(find('.crz-storage-status').textContent).toContain('if storage is blocked');
     const nonInference = find('.crz-callout--non-inference').textContent;
     expect(nonInference).toContain('Never infer environmental approval');
     expect(nonInference).toContain('undetermined_from_single_notice');
@@ -85,6 +88,7 @@ describe('CrzNoticeTracker UI (#5476)', () => {
 
   it('supports multilingual plain-language summaries and filtering by record category', () => {
     setValue(find('#crz-language-select'), 'hi');
+    expect(find('.crz-callout--fixture').textContent).toContain('काल्पनिक नमूना डेटा');
     expect(find('h1').textContent).toContain('सार्वजनिक CRZ नोटिस');
     expect(find('.crz-summary-box').textContent).toContain('मिरकरवाड़ा बंदरगाह');
 

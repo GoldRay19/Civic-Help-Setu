@@ -81,6 +81,11 @@
   background: rgba(37, 99, 235, 0.07);
 }
 
+.crz-callout--fixture {
+  border-inline-start-color: #b45309;
+  background: rgba(180, 83, 9, 0.12);
+}
+
 .crz-callout h2 {
   margin: 0 0 0.35rem;
   font-size: 1.02rem;

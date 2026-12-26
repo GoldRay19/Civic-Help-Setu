@@ -13,10 +13,13 @@ export const CRZ_LANGUAGES = Object.freeze([
 
 export const CRZ_TRANSLATIONS = Object.freeze({
   en: {
-    kicker: 'NSOC26 · Issue #5476 · Source-Grounded Coastal Notice Workspace',
+    kicker: 'NSOC26 · Source-Grounded Coastal Notice Workspace',
     title: 'Public CRZ Notice Comment & Hearing Participation Tracker',
     subtitle:
       'Track Coastal Regulation Zone (CRZ) notices, corrigenda, deadline extensions, hearing venues, evidence references, and private versioned comment drafts without inferring legal outcomes.',
+    fixtureNoticeTitle: 'Synthetic sample data — not a real CRZ notice',
+    fixtureNoticeBody:
+      'The listed dockets, authorities, dates, hearings, documents, and .example links are fictional test fixtures. Do not rely on them or treat them as official. Verify real notice details with the issuing authority before using this workspace.',
     backToLearn: 'Back to Learning Tools',
     languageLabel: 'Language',
     noticeSelectorLabel: 'Select CRZ Public Notice Docket',
@@ -28,6 +31,8 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'Never infer environmental approval, CRZ clearance, violation, or legal status from a single notice. Always verify draft notifications, project documents, final decisions, and public comments separately.',
     privacyBanner:
       'Contributor identities are protected by default. Drafts stay private in local browser memory/storage unless you explicitly export a redacted public comment packet.',
+    storageNotice:
+      'Private drafts use browser storage when available; if storage is blocked, they remain in this browser session’s memory.',
     tabs: {
       overview: 'Notice & Record Distinction',
       updates: 'Corrigenda & Hearings',
@@ -66,10 +71,13 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'Official notice or project documents changed since this draft version was saved. Re-verify linked document references before submitting.',
   },
   hi: {
-    kicker: 'NSOC26 · इश्यू #5476 · स्रोत-आधारित तटीय नोटिस कार्यक्षेत्र',
+    kicker: 'NSOC26 · स्रोत-आधारित तटीय नोटिस कार्यक्षेत्र',
     title: 'सार्वजनिक CRZ नोटिस टिप्पणी एवं जनसुनवाई सहभागिता ट्रैकर',
     subtitle:
       'तटीय विनियमन क्षेत्र (CRZ) के नोटिस, शुद्धिपत्र, समय-सीमा विस्तार, सुनवाई स्थल, साक्ष्य सूची और निजी संस्करणित टिप्पणी ड्राफ्ट को बिना कानूनी अनुमान लगाए व्यवस्थित करें।',
+    fixtureNoticeTitle: 'काल्पनिक नमूना डेटा — वास्तविक CRZ नोटिस नहीं',
+    fixtureNoticeBody:
+      'यहाँ दिए गए डॉकेट, प्राधिकरण, तारीखें, सुनवाई, दस्तावेज़ और .example लिंक काल्पनिक परीक्षण उदाहरण हैं। इन्हें आधिकारिक न मानें या इनके आधार पर कार्रवाई न करें। इस कार्यक्षेत्र का उपयोग करने से पहले जारीकर्ता प्राधिकरण से वास्तविक नोटिस की पुष्टि करें।',
     backToLearn: 'लर्निंग टूल्स पर लौटें',
     languageLabel: 'भाषा',
     noticeSelectorLabel: 'CRZ सार्वजनिक नोटिस डॉकेट चुनें',
@@ -81,6 +89,8 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'किसी एक नोटिस से पर्यावरणीय स्वीकृति, CRZ अनुमति या कानूनी स्थिति का अनुमान न लगाएं। ड्राफ्ट अधिसूचना, परियोजना दस्तावेज़, अंतिम निर्णय और जन टिप्पणी को अलग-अलग जांचें।',
     privacyBanner:
       'योगदानकर्ता की पहचान डिफ़ॉल्ट रूप से सुरक्षित रहती है। जब तक आप रेडैक्ट किया गया पब्लिक पैकेट एक्सपोर्ट न करें, ड्राफ्ट निजी रहते हैं।',
+    storageNotice:
+      'निजी ड्राफ्ट उपलब्ध होने पर ब्राउज़र स्टोरेज में रखे जाते हैं; स्टोरेज बंद होने पर वे इसी ब्राउज़र सत्र की मेमोरी में रहते हैं।',
     tabs: {
       overview: 'नोटिस व दस्तावेज़ भेद',
       updates: 'शुद्धिपत्र व सुनवाई',
@@ -119,10 +129,13 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'इस ड्राफ्ट संस्करण के बाद आधिकारिक नोटिस या दस्तावेज़ में बदलाव हुआ है। जमा करने से पहले संदर्भ पुनः जांचें।',
   },
   bn: {
-    kicker: 'NSOC26 · ইস্যু #৫৪৭৬ · উৎস-ভিত্তিক উপকূলীয় নোটিশ কর্মক্ষেত্র',
+    kicker: 'NSOC26 · উৎস-ভিত্তিক উপকূলীয় নোটিশ কর্মক্ষেত্র',
     title: 'পাবলিক CRZ নোটিশ মন্তব্য ও গণশুনানি অংশগ্রহণ ট্র্যাকার',
     subtitle:
       'কোস্টাল রেগুলেশন জোন (CRZ) নোটিশ, সংশোধনী, সময়সীমা বৃদ্ধি, শুনানির স্থান, প্রমাণ সূচি এবং ব্যক্তিগত খসড়া কোনো আইনি অনুমান ছাড়াই পরিচালনা করুন।',
+    fixtureNoticeTitle: 'কাল্পনিক নমুনা তথ্য — বাস্তব CRZ বিজ্ঞপ্তি নয়',
+    fixtureNoticeBody:
+      'এখানে থাকা ডকেট, কর্তৃপক্ষ, তারিখ, শুনানি, নথি এবং .example লিঙ্কগুলি কাল্পনিক পরীক্ষামূলক নমুনা। এগুলিকে সরকারি বলে ধরবেন না বা এর ভিত্তিতে পদক্ষেপ নেবেন না। এই কর্মক্ষেত্র ব্যবহারের আগে সংশ্লিষ্ট কর্তৃপক্ষের কাছ থেকে আসল বিজ্ঞপ্তির তথ্য যাচাই করুন।',
     backToLearn: 'লার্নিং টুলসে ফিরুন',
     languageLabel: 'ভাষা',
     noticeSelectorLabel: 'CRZ পাবলিক নোটিশ ডকেট নির্বাচন করুন',
@@ -134,6 +147,8 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'একটি মাত্র নোটিশ থেকে কখনোই পরিবেশগত অনুমোদন বা আইনি অবস্থান অনুমান করবেন না। খসড়া বিজ্ঞপ্তি, প্রকল্প নথি, চূড়ান্ত সিদ্ধান্ত ও জনমতামত পৃথকভাবে দেখুন।',
     privacyBanner:
       'অবদানকারীর পরিচয় ডিফল্টভাবে সুরক্ষিত থাকে। আপনি রেড্যাক্টেড পাবলিক প্যাকেট এক্সপোর্ট না করা পর্যন্ত খসড়া ব্যক্তিগত থাকে।',
+    storageNotice:
+      'ব্যক্তিগত খসড়া ব্রাউজার স্টোরেজ উপলভ্য থাকলে সেখানে রাখা হয়; স্টোরেজ বন্ধ থাকলে সেগুলি এই ব্রাউজার সেশনের মেমরিতে থাকে।',
     tabs: {
       overview: 'নোটিশ ও নথির পার্থক্য',
       updates: 'সংশোধনী ও গণশুনানি',
@@ -172,10 +187,13 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'এই খসড়া সংস্করণের পর অফিশিয়াল নোটিশ বা নথি পরিবর্তিত হয়েছে। জমা দেওয়ার আগে তথ্যসূত্র পুনরায় যাচাই করুন।',
   },
   ta: {
-    kicker: 'NSOC26 · சிக்கல் #5476 · ஆதார அடிப்படையிலான கடற்கரை அறிவிப்புப் பணியிடம்',
+    kicker: 'NSOC26 · ஆதார அடிப்படையிலான கடற்கரை அறிவிப்புப் பணியிடம்',
     title: 'பொது CRZ அறிவிப்பு கருத்து மற்றும் விசாரணை பங்கேற்பு கண்காணிப்பி',
     subtitle:
       'கடற்கரை ஒழுங்குமுறை மண்டல (CRZ) அறிவிப்புகள், திருத்தங்கள், காலக்கெடு நீட்டிப்புகள், விசாரணை இடங்கள், ஆதாரப் பட்டியல் மற்றும் தனிப்பட்ட வரைவுகளை சட்ட அனுமானம் இன்றி நிர்வகிக்கவும்.',
+    fixtureNoticeTitle: 'கற்பனை மாதிரி தரவு — உண்மையான CRZ அறிவிப்பு அல்ல',
+    fixtureNoticeBody:
+      'இங்கு உள்ள docket, அதிகாரங்கள், தேதிகள், விசாரணைகள், ஆவணங்கள் மற்றும் .example இணைப்புகள் கற்பனைச் சோதனை மாதிரிகள். அவற்றை அதிகாரப்பூர்வமாகக் கருதவோ அவற்றின் அடிப்படையில் செயல்படவோ வேண்டாம். இந்தப் பணியிடத்தைப் பயன்படுத்துவதற்கு முன் வெளியிட்ட அதிகாரத்திடம் உண்மையான அறிவிப்பு விவரங்களைச் சரிபார்க்கவும்.',
     backToLearn: 'கற்றல் கருவிகளுக்குத் திரும்பு',
     languageLabel: 'மொழி',
     noticeSelectorLabel: 'CRZ பொது அறிவிப்பு டாக்கெட்டைத் தேர்ந்தெடுக்கவும்',
@@ -187,6 +205,8 @@ export const CRZ_TRANSLATIONS = Object.freeze({
       'ஒரே ஒரு அறிவிப்பிலிருந்து சுற்றுச்சூழல் அனுமதி அல்லது சட்ட நிலையை ஒருபோதும் அனுமானிக்காதீர்கள். வரைவு அறிவிப்புகள், திட்ட ஆவணங்கள், இறுதி முடிவுகள் மற்றும் பொது கருத்துகளை தனித்தனியாகச் சரிபார்க்கவும்.',
     privacyBanner:
       'பங்களிப்பாளர் அடையாளங்கள் இயல்பாகவே பாதுகாக்கப்படுகின்றன. மறைக்கப்பட்ட பொதுத் தொகுப்பை நீங்கள் ஏற்றுமதி செய்யாதவரை வரைவுகள் தனிப்பட்டதாகவே இருக்கும்.',
+    storageNotice:
+      'தனிப்பட்ட வரைவுகள் கிடைத்தால் உலாவி சேமிப்பகத்தில் வைக்கப்படும்; சேமிப்பகம் தடுக்கப்பட்டால் இந்த உலாவி அமர்வின் நினைவகத்தில் இருக்கும்.',
     tabs: {
       overview: 'அறிவிப்பு & ஆவண வேறுபாடு',
       updates: 'திருத்தங்கள் & விசாரணைகள்',

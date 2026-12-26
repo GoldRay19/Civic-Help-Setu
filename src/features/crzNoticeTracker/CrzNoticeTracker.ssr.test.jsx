@@ -26,6 +26,8 @@ describe('CrzNoticeTracker route & SSR render (#5476)', () => {
     expect((html.match(/<h1/g) || []).length).toBe(1);
     expect(html).toContain('role="tablist"');
     expect(html).toContain('role="tabpanel"');
+    expect(html).toContain('Synthetic sample data — not a real CRZ notice');
+    expect(html).toContain('fictional test fixtures');
     expect(html).toContain('Never infer environmental approval');
     expect(html).toContain('Duplicate Project Name Alert');
     expect(html).toContain('MCZMA/SPCB/CRZ-PH/2026/418');
