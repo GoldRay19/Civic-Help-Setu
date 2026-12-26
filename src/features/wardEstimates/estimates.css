@@ -1,0 +1,26 @@
+.ward-estimates { padding: 1rem; margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.ward-estimates :is(select, button) {
+  color: inherit; background: transparent; font: inherit; border: 1px solid currentColor;
+  border-radius: .5rem; padding: .6rem; min-height: 44px; max-width: 100%;
+}
+.ward-estimates button { cursor: pointer; }
+.ward-estimates select { display: block; width: 100%; margin-top: .3rem; }
+.ward-estimates option { background: white; color: #172435; }
+.ward-estimates a { color: inherit; text-decoration: underline; }
+.ward-estimates :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.ward-year-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap: 1rem; margin-block: 1rem; }
+.ward-year-grid > * { min-width: 0; }
+.ward-estimates article { border: 1px solid var(--border-main,currentColor); padding: 1rem; border-radius: .75rem; }
+.ward-estimates :is(h4,h5) { font-size: 1rem; margin-block: .8rem; }
+.ward-estimates dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding-block: .4rem; }
+.ward-estimates dd { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
+.ward-estimates fieldset { min-width: 0; }
+.ward-estimates fieldset label, .ward-review-actions { display: flex; align-items: center; gap: .7rem; min-height: 44px; }
+.ward-review-actions { flex-wrap: wrap; }
+.ward-estimates-print { display: none; }
+@media print {
+  body.print-ward-estimates > :not(.ward-estimates-print) { display: none !important; }
+  body.print-ward-estimates > .ward-estimates-print { display: block; color: black; background: white; overflow-wrap: anywhere; font: 10pt/1.4 sans-serif; }
+  .ward-estimates-print .ward-year-grid { display: block; }
+  .ward-estimates-print article { break-inside: avoid; }
+}
