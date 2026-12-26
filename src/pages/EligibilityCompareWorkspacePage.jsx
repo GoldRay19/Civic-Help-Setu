@@ -1,3 +1,4 @@
+import SchemeRuleDiff from '../components/schemeRuleDiff/SchemeRuleDiff';
 import { useState } from 'react';
 import {
   ANSWERS,
@@ -37,6 +38,8 @@ export default function EligibilityCompareWorkspacePage() {
           Compare the published conditions of up to {MAX_COMPARED} services and note where you stand. Your
           answers stay on this device. This is not an eligibility decision.
         </p>
+
+        <SchemeRuleDiff />
 
         {(!loaded.ok || error) && (
           <div role="alert">
