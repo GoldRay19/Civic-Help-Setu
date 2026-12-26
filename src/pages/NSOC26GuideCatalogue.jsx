@@ -72,7 +72,7 @@ function GenericGuideDetail({ guide }) {
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
   const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
-  const percent = Math.round((completed / Math.max(guide.checklist.length, 1)) * 100);
+  const percent = Math.round((completed / Math.max(guide.checklist?.length || 0, 1)) * 100);
   const sourceValid = isHttpUrl(sourceUrl);
   const qrDataUrl = useMemo(() => {
     if (!sourceValid) return '';
@@ -91,7 +91,7 @@ function GenericGuideDetail({ guide }) {
     'Last checked: ' + (checkedDate || 'Not supplied'),
     '',
     'Completed preparation items:',
-    ...guide.checklist.filter((item) => done[item.id]).map((item) => '- ' + item.label),
+    ...(guide.checklist || []).filter((item) => done[item.id]).map((item) => '- ' + item.label),
     '',
     'Private notes (review before sharing):',
     notes || 'None',
@@ -106,6 +106,15 @@ function GenericGuideDetail({ guide }) {
     } catch {
       setMessage('Clipboard unavailable. Use Download note instead.');
     }
+  }
+
+  if (guide.workspace) {
+    const Workspace = guide.workspace;
+    return <div className="ng-detail">
+      <div className="ng-back"><Link to="/nsoc26-guides">← All service guides</Link></div>
+      <header className="ng-hero"><span className="ng-tag">Civic service guide</span><h1>{getPublicGuideName(guide)}</h1><p>{publicText(guide.summary)}</p></header>
+      <Workspace />
+    </div>;
   }
 
   return <div className="ng-detail">
