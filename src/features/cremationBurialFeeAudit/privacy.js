@@ -1,7 +1,7 @@
 /**
  * @file privacy.js
  * @description Privacy safeguards and default redaction of names, family details,
- * and sensitive personal identifiers for exported cremation/burial fee audit summaries (#5474).
+ * and sensitive personal identifiers for exported cremation/burial fee audit summaries (#5494).
  */
 
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;

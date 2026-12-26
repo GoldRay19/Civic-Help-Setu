@@ -155,4 +155,34 @@ describe('DistrictDisasterReliefStatusHub UI', () => {
     clickButton(container, 'Add correction notice');
     expect(container.textContent).toContain('Submit updated survey slip');
   });
+
+  it('never writes sensitive bank/OTP input into localStorage and distinguishes insurance grievance authority', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const container = await mountHub();
+
+    setValue(container.querySelector('#drh-district'), 'UP-PRAYAGRAJ');
+    setValue(container.querySelector('#drh-pathway'), 'crop_damage');
+    setValue(container.querySelector('#drh-channel'), 'insurance');
+    expect(container.textContent).toContain('Ministry of Agriculture & Farmers Welfare (PMFBY)');
+    expect(container.textContent).toContain('Offline now — external portal links require connectivity');
+
+    setValue(container.querySelector('#drh-order-ref'), 'UP-RAHAT-ORDER-2026-R2');
+    expect(container.textContent).toContain('belongs to a different compensation channel');
+
+    setValue(container.querySelector('#drh-private-notes'), 'UPI PIN 4829 and IFSC SBIN0001234');
+    expect(container.textContent).toContain('Offline save paused');
+    expect(localStorage.getItem(STORAGE_KEY) || '').not.toContain('SBIN0001234');
+  });
+
+  it('shows unlisted district fallback guidance and record inconsistency alerts cleanly', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    const container = await mountHub();
+
+    setValue(container.querySelector('#drh-district'), 'OTHER');
+    expect(container.textContent).toContain('Unlisted district — All-India framework view');
+
+    setValue(container.querySelector('#drh-app-status'), 'deficiency_notice');
+    expect(container.textContent).toContain('Record inconsistencies & missing links detected');
+    expect(container.textContent).toContain('Application status is active without an application reference');
+  });
 });

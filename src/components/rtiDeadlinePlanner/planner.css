@@ -27,3 +27,7 @@
   .rti-deadline-planner .rdp-print { display: block; position: absolute; top: 0; left: 0; width: 100%; }
   .rti-deadline-planner .rdp-print pre { white-space: pre-wrap; font: inherit; }
 }
+
+#appeal-index label:not(.rdp-check) { grid-template-columns: minmax(0, 1fr); }
+#appeal-index :is(input, select, textarea) { min-width: 0; }
+#appeal-index textarea { width: 100%; }

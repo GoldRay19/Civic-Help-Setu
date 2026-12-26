@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import route from '../../learn/routes/environmental-consent-hearing-explorer';
 import { MAX_CUSTOM_TEXT_LENGTH } from './compareEngine';
 
@@ -53,12 +53,14 @@ beforeEach(async () => {
 afterEach(() => {
   if (root) act(() => root.unmount());
   if (container) container.remove();
+  vi.restoreAllMocks();
   root = null;
   container = null;
 });
 
 describe('ConsentHearingExplorer UI', () => {
   it('displays legal neutrality disclaimer, namesake disambiguation warning, provenance, OCR labels, and lifecycle badges', () => {
+    expect(find('.ece-skip-link').getAttribute('href')).toBe('#ece-main-workspace');
     expect(find('.ece-callout--disclaimer').textContent).toContain(
       'never prove legal compliance or non-compliance',
     );
@@ -76,7 +78,7 @@ describe('ConsentHearingExplorer UI', () => {
     expect(recordsText).toContain('SPCB/CZ/PH-2026/104');
   });
 
-  it('filters records by lifecycle status and document type', () => {
+  it('filters records by lifecycle status, document type, authority, location, and publication date', () => {
     setValue(find('#ece-lifecycle-filter'), 'superseded');
     expect(all('.ece-doc-card')).toHaveLength(1);
     expect(find('.ece-doc-card').textContent).toContain('Original Issued Version');
@@ -85,9 +87,21 @@ describe('ConsentHearingExplorer UI', () => {
     setValue(find('#ece-type-filter'), 'compliance_report');
     expect(all('.ece-doc-card')).toHaveLength(1);
     expect(find('.ece-doc-card').textContent).toContain('OCR confidence 68%');
+
+    setValue(find('#ece-type-filter'), '');
+    setValue(find('#ece-date-from'), '2026-07-01');
+    setValue(find('#ece-date-to'), '2026-12-31');
+    expect(all('.ece-doc-card')).toHaveLength(2);
+
+    const resetBtn = all('#ece-panel-records button').find((b) =>
+      b.textContent.includes('Reset record filters'),
+    );
+    expect(resetBtn).toBeTruthy();
+    act(() => resetBtn.click());
+    expect(all('.ece-doc-card')).toHaveLength(6);
   });
 
-  it('compares versions showing reordered pages, amended conditions, plain-language summary, and original links', () => {
+  it('compares versions showing reordered pages, amended conditions, side-by-side toggle, plain-language summary, and downloads', () => {
     clickTab('compare');
     const summary = find('.ece-summary-card');
     expect(summary.textContent).toContain('Plain-language accessible summary');
@@ -95,15 +109,38 @@ describe('ConsentHearingExplorer UI', () => {
     expect(summary.textContent).toContain('2 both moved and edited');
     expect(summary.querySelectorAll('a[target="_blank"]').length).toBeGreaterThanOrEqual(2);
 
-    // Filter to moved & edited
     const movedEditedBtn = all('.ece-chip').find((b) => b.textContent.startsWith('Moved & edited'));
     act(() => movedEditedBtn.click());
     expect(all('.ece-diff-card')).toHaveLength(2);
     expect(find('.ece-diff-list').textContent).toContain('p. 5');
     expect(find('.ece-diff-list').textContent).toContain('p. 3');
+
+    const sideBySideBtn = all('.ece-chip').find((b) => b.textContent === 'Side-by-side');
+    act(() => sideBySideBtn.click());
+    expect(all('.ece-side-by-side')).toHaveLength(2);
+
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:test-summary');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const downloadBtn = all('.ece-summary-card button').find((b) =>
+      b.textContent.includes('Download summary'),
+    );
+    act(() => downloadBtn.click());
+    expect(createUrlSpy).toHaveBeenCalledTimes(1);
+    expect(revokeUrlSpy).toHaveBeenCalledWith('blob:test-summary');
+    expect(find('.ece-summary-card [role="status"]').textContent).toContain('Downloaded');
   });
 
-  it('supports keyboard tab navigation across workspace panels', () => {
+  it('jumps directly from a superseded record card to compare it with its newer version', () => {
+    const compareNewerButtons = all('#ece-panel-records button').filter((b) =>
+      b.textContent.includes('Compare with newer version'),
+    );
+    expect(compareNewerButtons.length).toBeGreaterThanOrEqual(1);
+    act(() => compareNewerButtons[0].click());
+    expect(find('#ece-tab-compare').getAttribute('aria-selected')).toBe('true');
+    expect(find('#ece-panel-compare').hidden).toBe(false);
+  });
+
+  it('supports keyboard tab navigation across workspace panels (ArrowRight, ArrowLeft, Home, End)', () => {
     const firstTab = find('#ece-tab-records');
     firstTab.focus();
     act(() => {
@@ -111,9 +148,23 @@ describe('ConsentHearingExplorer UI', () => {
     });
     expect(find('#ece-tab-compare').getAttribute('aria-selected')).toBe('true');
     expect(find('#ece-panel-compare').hidden).toBe(false);
+
+    act(() => {
+      find('#ece-tab-compare').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+      );
+    });
+    expect(find('#ece-tab-custom').getAttribute('aria-selected')).toBe('true');
+
+    act(() => {
+      find('#ece-tab-custom').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
+      );
+    });
+    expect(find('#ece-tab-records').getAttribute('aria-selected')).toBe('true');
   });
 
-  it('filters issue register, updates status, and adds a local in-memory entry without touching browser storage', () => {
+  it('filters issue register, blocks PII entries, links optional response refs, and avoids browser storage', () => {
     clickTab('issues');
     expect(all('.ece-issue-card').length).toBeGreaterThanOrEqual(5);
 
@@ -121,10 +172,22 @@ describe('ConsentHearingExplorer UI', () => {
     expect(all('.ece-issue-card')).toHaveLength(1);
     expect(find('.ece-issue-card').textContent).toContain('ISS-001');
 
+    // Attempt to submit personal phone/email -> must be blocked
     setValue(find('#ece-issue-search'), '');
     setValue(find('#ece-new-topic'), 'Dust control');
+    setValue(find('#ece-new-summary'), 'Call me at 9876543210 or resident@example.org.');
+    act(() => {
+      find('.ece-form-card').dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+    });
+    expect(find('.ece-form-card [role="alert"]').textContent).toContain('privacy');
+
+    // Valid redacted entry with optional linked response
     setValue(find('#ece-new-summary'), 'Request wheel-wash log publication schedule.');
     setValue(find('#ece-new-section'), 'COND-AIR');
+    setValue(find('#ece-new-resp-doc'), 'doc-p1-consent-amend');
+    setValue(find('#ece-new-resp-section'), 'COND-GRIEVANCE');
     act(() => {
       find('.ece-form-card').dispatchEvent(
         new Event('submit', { bubbles: true, cancelable: true }),
@@ -136,7 +199,7 @@ describe('ConsentHearingExplorer UI', () => {
     expect(sessionStorage.length).toBe(0);
   });
 
-  it('flags missing annexures, broken/insecure links, and blocks unsafe javascript: URLs from rendering as anchors', () => {
+  it('flags missing annexures, broken/insecure links, validates pasted URLs, and blocks unsafe URLs', () => {
     clickTab('audits');
     const auditsText = find('#ece-panel-audits').textContent;
     expect(auditsText).toContain('Annexure III');
@@ -146,7 +209,9 @@ describe('ConsentHearingExplorer UI', () => {
     expect(auditsText).toContain('Unreachable');
     expect(auditsText).toContain('Insecure HTTP');
 
-    // Switch to Kaveri WTP project containing unsupported ftp:// legacy link
+    setValue(find('#ece-url-check-input'), 'javascript:alert(1)');
+    expect(find('#ece-panel-audits [role="status"]').textContent).toContain('Blocked unsafe URL');
+
     setValue(find('#ece-project-select'), 'proj-kaveri-wtp-east');
     expect(find('a[href^="ftp:"]')).toBeNull();
     expect(find('a[href^="javascript:"]')).toBeNull();
@@ -154,6 +219,7 @@ describe('ConsentHearingExplorer UI', () => {
     expect(find('#ece-panel-audits').textContent).toContain(
       'ftp://legacy.env-board.example/old-redirect',
     );
+    expect(find('#ece-panel-audits').textContent).toContain('Annexure B');
   });
 
   it('compares custom redacted extracts with OCR mode, rejects oversized input, clears cleanly, and labels every control', () => {
