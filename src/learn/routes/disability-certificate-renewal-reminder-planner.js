@@ -1,0 +1,1 @@
+export default [{path:"disability-certificate-renewal-reminder-planner",title:"Disability certificate renewal reminder planner",summary:'Source-first preparation workspace.',load:()=>import('../../features/disability-certificate-renewal-reminder-planner/Workspace.jsx')}];
