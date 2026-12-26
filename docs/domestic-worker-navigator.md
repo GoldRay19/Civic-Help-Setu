@@ -1,5 +1,19 @@
 # Domestic worker support navigator · #4333
 
+## Domestic worker welfare and minimum-wage source additions · #3784
+
+The Learn navigator extends the existing domestic-worker route; no second page or route is introduced. `src/features/domesticWorker/catalog.js` distinguishes national e-Shram and legal-aid references, state welfare-board information, wage-office contacts, and wage-notice references. Board registration, general labour protections, and wage notifications are separate topics; one does not establish the others.
+
+The wage-notice records deliberately display no wage figures:
+
+- Delhi Labour Department's minimum-wage page lists an order dated 15 April 2025, effective 1 April 2025, for scheduled employments. The page does not confirm domestic-work coverage, so the navigator marks applicability unconfirmed and links the source for the user to check occupation and area. Source checked 25 December 2026: `https://labour.delhi.gov.in/labour/current-minimum-wage-rate`.
+- Maharashtra Labour Department's Government Resolutions index lists a domestic-worker minimum-wage notice dated 30 December 2011. Its current rate, effective period, and later amendments are not confirmed in this navigator; it is labelled a historical reference. Source checked 25 December 2026: `https://labour.maharashtra.gov.in/en/publication/gr?page=15`.
+- The Maharashtra Labour Department page identifies the state-level Domestic Workers Welfare Board. It does not establish an individual worker's eligibility or current benefit. Source checked 25 December 2026: `https://labour.maharashtra.gov.in/en/node/1195`.
+
+Delhi and Maharashtra are the only state/UT wage-notice jurisdictions indexed in this release. Other jurisdictions show an explicit coverage gap. Do not copy a rate across states, assume a generic schedule applies to domestic work, or use the historical Maharashtra notice as a current amount. Maintainers should add a wage record only after checking the original authority notice, occupation scope, geography, publication date, effective period, and subsequent amendments.
+
+Run the focused coverage tests with `npm exec vitest run src/features/domesticWorker/catalog.test.js src/features/domesticWorker/Navigator.test.jsx src/features/domesticWorker/reviews.test.js`. The tests cover dated source rendering, state gaps, stale status, and a changed-notice conflict under an existing record ID.
+
 ## Repository inspection and scope
 
 At bf2820f5c a search for domesticWorkerWelfareService found only the service and its tests. The welfare hub document and domesticWorkerWelfareData describe state entitlements, while EShramGuide covers a single service. No domestic worker route existed in Learn. Reuse the Learn route registry, LanguageContext, optional AuthContext, Clerk approval actor, rate limiter and Firestore Admin helper. Do not repeat unsupported wage amounts, deadlines, eligibility or charges from legacy data.
