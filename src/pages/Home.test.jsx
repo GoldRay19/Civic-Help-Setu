@@ -133,4 +133,19 @@ describe('Home Page Hero Hierarchy & Accessibility (#564, #565)', () => {
     expect(html).toContain('Search or browse the directory by category');
   });
 
+  it('renders aligned homepage statistics using current catalogue and tool counts', () => {
+    globalThis.window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: true, addListener: vi.fn(), removeListener: vi.fn(),
+      addEventListener: vi.fn(), removeEventListener: vi.fn()
+    }));
+    const html = renderHome();
+    expect(html).toContain('aria-label="Civic Help Setu at a glance"');
+    expect(html).toContain('Service guides');
+    expect(html).toContain('Browse categories');
+    expect(html).toContain('Voice languages');
+    expect(html).toContain('Quick actions');
+    expect(html).toContain('home-statistics-card__number');
+    expect(html).toContain('not measures of government service delivery or outcomes');
+  });
+
 });

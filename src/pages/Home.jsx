@@ -30,6 +30,7 @@ import { SUPPORTED_VOICE_LANGUAGES } from '../services/multilingualVoiceNavigati
 import './Home.css';
 import HomeCategoryCard from '../components/HomeCategoryCard';
 import { HOME_CATEGORY_GUIDANCE } from '../data/homeCategoryGuidance';
+import { MOCK_SERVICES } from '../data/services';
 
 const HOME_ACTIONS = [
   { id: 'find-service', label: 'Service guides', hint: 'Find clear steps and official links.', to: '/services' },
@@ -38,6 +39,13 @@ const HOME_ACTIONS = [
   { id: 'track-application', label: 'Track an application', hint: 'Review your saved application journey.', to: '/track' },
   { id: 'pension-workspace', label: 'Pension family and payment workspace', hint: 'Prepare dependency, nominee and payment records.', to: '/pension-life-certificate' },
   { id: 'civic-assistant', label: 'AI assistant', hint: 'Ask a question in everyday language.', to: '/assistant' },
+];
+
+const HOME_STATISTICS = [
+  { id: 'services', value: MOCK_SERVICES.length, label: 'Service guides', caption: 'Listed in the service catalogue', icon: BookOpen },
+  { id: 'categories', value: HOME_CATEGORY_GUIDANCE.length, label: 'Browse categories', caption: 'Starting points on the home page', icon: Compass },
+  { id: 'languages', value: SUPPORTED_VOICE_LANGUAGES.length, label: 'Voice languages', caption: 'Available for voice navigation', icon: Mic },
+  { id: 'actions', value: HOME_ACTIONS.length, label: 'Quick actions', caption: 'Common tasks linked from the home page', icon: Sparkles },
 ];
 
 const Home = () => {
@@ -301,37 +309,24 @@ const Home = () => {
         </p>
       </section>
 
-      {/* Trust Bar */}
-      <section className="section section-bg" style={{ padding: '4rem 0' }}>
-        <div className="container grid-4">
-          <div className="animate-fade-in" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', background: 'var(--glass-bg)', borderRadius: '0.75rem', border: '1px solid var(--border-light)' }}><Shield size={24} color="var(--accent-main)" /></div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.25rem' }}>Official links</h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Links to government portals where available.</p>
-            </div>
+      {/* Homepage statistics */}
+      <section className="section section-bg home-statistics-section" aria-label="Civic Help Setu at a glance">
+        <div className="container">
+          <div className="home-statistics-grid">
+            {HOME_STATISTICS.map(({ id, value, label, caption, icon: Icon }) => (
+              <article className="home-statistics-card" key={id}>
+                <div className="home-statistics-card__icon" aria-hidden="true">
+                  <Icon size={21} />
+                </div>
+                <div className="home-statistics-card__number" aria-label={`${value} ${label.toLowerCase()}`}>
+                  {value.toLocaleString('en-IN')}
+                </div>
+                <h3 className="home-statistics-card__label">{label}</h3>
+                <p className="home-statistics-card__caption">{caption}</p>
+              </article>
+            ))}
           </div>
-          <div className="animate-fade-in delay-100" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', background: 'var(--glass-bg)', borderRadius: '0.75rem', border: '1px solid var(--border-light)' }}><CheckCircle2 size={24} color="var(--accent-main)" /></div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.25rem' }}>Clear Steps</h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>No confusing legal jargon.</p>
-            </div>
-          </div>
-          <div className="animate-fade-in delay-200" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', background: 'var(--glass-bg)', borderRadius: '0.75rem', border: '1px solid var(--border-light)' }}><BookOpen size={24} color="var(--accent-main)" /></div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.25rem' }}>Checklists</h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Know exactly what to bring.</p>
-            </div>
-          </div>
-          <div className="animate-fade-in delay-300" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <div style={{ padding: '0.75rem', background: 'var(--glass-bg)', borderRadius: '0.75rem', border: '1px solid var(--border-light)' }}><Users size={24} color="var(--accent-main)" /></div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.25rem' }}>Community</h3>
-              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Free and open-source.</p>
-            </div>
-          </div>
+          <p className="home-statistics-note">Counts reflect the current service catalogue and home-page tools; they are not measures of government service delivery or outcomes.</p>
         </div>
       </section>
 
