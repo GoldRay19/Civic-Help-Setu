@@ -18,6 +18,7 @@ describe('ConsentHearingExplorer route & SSR render', () => {
     );
 
     expect((html.match(/<h1/g) || []).length).toBe(1);
+    expect(html).toContain('ece-skip-link');
     expect(html).toContain('role="tablist"');
     expect(html).toContain('role="tabpanel"');
     expect(html).toContain('never prove legal compliance or non-compliance');

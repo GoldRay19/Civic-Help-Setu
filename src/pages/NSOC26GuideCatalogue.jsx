@@ -1,3 +1,4 @@
+import InspectionIndex from '../features/slaughterhouse/InspectionIndex';
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
@@ -50,14 +51,24 @@ function GuideCard({ guide }) {
   </article>;
 }
 
+const WORKBENCH_PAGES = import.meta.glob('../components/civic-workbenches/*.jsx', { eager: true });
+const FEATURE_PAGES = import.meta.glob('../components/nsoc26-guides/*.jsx', { eager: true });
+
 function GuideDetail({ guide }) {
+  const WorkbenchPage = guide.pageComponent ? WORKBENCH_PAGES[`../components/civic-workbenches/${guide.pageComponent}.jsx`]?.default : null;
+  if (WorkbenchPage) return <WorkbenchPage guide={guide} />;
+  const FeaturePage = guide.pageComponent ? FEATURE_PAGES[`../components/nsoc26-guides/${guide.pageComponent}.jsx`]?.default : null;
+  if (FeaturePage) return <FeaturePage guide={guide} />;
+  return <GenericGuideDetail guide={guide} />;
+}
+
+function GenericGuideDetail({ guide }) {
   const [done, setDone] = useState({});
   const [jurisdiction, setJurisdiction] = useState('');
   const [authority, setAuthority] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [publicationDate, setPublicationDate] = useState('');
-  const [checkedDate, setCheckedDate] = useState('');
-  const [checkedAge, setCheckedAge] = useState(Infinity);
+  const [{ checkedDate, reviewedAt }, setReview] = useState({ checkedDate: '', reviewedAt: 0 });
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
   const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
@@ -68,6 +79,7 @@ function GuideDetail({ guide }) {
     try { const code = qrcode(0, 'M'); code.addData(sourceUrl); code.make(); return code.createDataURL(5, 4); }
     catch { return ''; }
   }, [sourceUrl, sourceValid]);
+  const checkedAge = checkedDate ? (reviewedAt - new Date(checkedDate + 'T00:00:00').getTime()) / 86400000 : Infinity;
   const sourceStatus = !sourceUrl ? 'No source entered' : !sourceValid ? 'Enter a valid http(s) URL' : !checkedDate ? 'Not verified' : checkedAge > 30 ? 'Re-check: older than 30 days' : 'Date recorded — independently verify before relying on it';
 
   const preparationNote = useMemo(() => [
@@ -119,6 +131,8 @@ function GuideDetail({ guide }) {
       <strong>Jurisdiction and accuracy:</strong> {publicText(guide.jurisdictionNote)} Requirements, fees, deadlines, forms and competent offices can differ by State/UT and local authority. This guide is a preparation aid, not a live government service or legal determination.
     </section>
 
+    {guide.id === 'municipal-slaughterhouse-inspection-notice-directory' && <InspectionIndex />}
+
     {guide.workflow && <NSOC26GuideWorkflow guide={guide} />}
 
     {guide.checklist?.length > 0 && <section className="ng-panel">
@@ -161,11 +175,7 @@ function GuideDetail({ guide }) {
         <label>Responsible office / authority<input value={authority} onChange={(e) => setAuthority(e.target.value)} placeholder="Confirm from an official source" /></label>
         <label>Official source URL<input type="url" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://..." /></label>
         <label>Source publication / update date<input type="date" value={publicationDate} onChange={(e) => setPublicationDate(e.target.value)} /></label>
-        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => {
-          const value = e.target.value;
-          setCheckedDate(value);
-          setCheckedAge(value ? (Date.now() - new Date(value + 'T00:00:00').getTime()) / 86400000 : Infinity);
-        }} /></label>
+        <label>Last checked date<input type="date" value={checkedDate} onChange={(e) => setReview({ checkedDate: e.target.value, reviewedAt: Date.now() })} /></label>
       </div>
       <p className="ng-status" aria-live="polite">{sourceStatus}</p>
       {sourceValid && <p><a href={sourceUrl} target="_blank" rel="noreferrer">Open entered source in a new tab</a></p>}

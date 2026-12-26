@@ -70,3 +70,16 @@ it('reports inaccessible evidence and leaves the rest of the worksheet usable', 
     unmount();
   }
 });
+it('shows source provenance and warns about conflicting appeal-window guidance', async () => {
+  const { host, unmount } = await mount();
+  try {
+    expect(host.textContent).toContain('Appeal-window source conflict');
+    expect(host.textContent).toContain('changed the Regulation 9(3) appeal period from 30 days to 15 days');
+    expect(host.textContent).toContain('The TRAI FAQ page, last updated 24 December 2026, still displays 30 days');
+    expect(host.textContent).toContain('Department of Telecommunications, Government of India');
+    expect(host.textContent).toContain('Last verified: 2026-12-26');
+    expect(host.querySelector('a[href="https://www.trai.gov.in/sites/default/files/2026-11/Regulation_02112026.pdf#page=1"]')).not.toBeNull();
+  } finally {
+    unmount();
+  }
+});
