@@ -1,0 +1,33 @@
+.site-observations {
+  --surface-card: var(--bg-card, #fff);
+  --input-bg: var(--bg-surface, #fff);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.site-observations :is(p, h2, h3, .dust-field, details) { margin-block: .8rem; }
+.site-observations a:not(.dust-btn) { color: var(--accent-main, #075985); text-decoration: underline; }
+.site-observations :is(input, select, button, .dust-field, fieldset) { min-width: 0; max-width: 100%; }
+.site-observations :is(input:not([type="checkbox"]), select, summary) { width: 100%; min-height: 44px; }
+.site-observations :is(input:not([type="checkbox"]), select) { border: 1px solid currentColor; }
+.site-observations .dust-btn { border-color: currentColor; white-space: normal; }
+.site-observations .dust-btn:disabled { opacity: .65; cursor: default; }
+.site-observations img { display: block; max-height: 22rem; max-width: 100%; }
+.site-observations .dust-list { grid-template-columns: minmax(0, 1fr); }
+.site-observations li { min-width: 0; padding-block: .8rem; border-top: 1px solid var(--border-main, #bbb); }
+.site-observations li :is(small, a), .site-observations .site-draft {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.site-observations .site-draft {
+  white-space: pre-wrap;
+  background: var(--bg-tag, #eff6ff);
+  padding: 1rem;
+  border-left: .25rem solid var(--accent-main, #075985);
+}
+.site-observations :focus-visible, .site-observations h2:focus {
+  outline: 3px solid var(--focus-ring, #0369a1);
+  outline-offset: 3px;
+  scroll-margin-top: 8rem;
+}

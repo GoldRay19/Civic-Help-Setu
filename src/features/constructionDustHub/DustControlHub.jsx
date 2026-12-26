@@ -376,7 +376,8 @@ export default function DustControlHub({ initialReports, referenceDate: refDateP
         </div>
 
         <p style={{ margin: '0.75rem 0 0', fontSize: '0.9rem' }}>
-          <Link to="/learn">Back to all learning tools</Link>
+          <Link to="/learn/construction-site-observations">Log visible controls and prepare a private dust complaint</Link>
+          {' · '}<Link to="/learn">Back to all learning tools</Link>
         </p>
       </header>
 
