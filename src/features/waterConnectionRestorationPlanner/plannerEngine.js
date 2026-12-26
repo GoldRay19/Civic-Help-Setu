@@ -1,6 +1,6 @@
 /**
  * Pure domain planner engine for Public Water Connection Application Rejection
- * and Road Restoration Follow-up Planner (Issue #5482).
+ * and Road Restoration Follow-up Planner (Issues #5482 & #5502).
  *
  * Guarantees:
  * - Never infers technical feasibility (`technicalFeasibilityInferred: false`).
@@ -21,7 +21,12 @@ import {
   PRIVACY_NOTICE,
   TRACK_BY_ID,
 } from './catalog.js';
-import { detectSensitiveData, redactCaseRecord, redactFreeText } from './privacy.js';
+import {
+  detectSensitiveData,
+  redactCaseRecord,
+  redactFreeText,
+  sanitizeSourceUrl,
+} from './privacy.js';
 
 const INCOMPLETE_DOC_STATUSES = new Set(['requested', 'missing', 'rejected']);
 const OPEN_HANDOFF_STATUSES = new Set(['incomplete', 'unacknowledged', 'disputed']);
@@ -37,14 +42,22 @@ export function isSafeOfficialUrl(url) {
   }
 }
 
+export function parseIsoDate(dateStr) {
+  const raw = String(dateStr ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const parsed = new Date(`${raw}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== raw) {
+    return null;
+  }
+  return parsed;
+}
+
 function daysBetween(dateStr, referenceDateStr) {
-  if (!dateStr) return null;
-  const start = new Date(`${dateStr}T00:00:00Z`);
-  const end = referenceDateStr
-    ? new Date(`${referenceDateStr}T00:00:00Z`)
-    : new Date();
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
-  return Math.floor((end.getTime() - start.getTime()) / 86400000);
+  const start = parseIsoDate(dateStr);
+  const end = referenceDateStr ? parseIsoDate(referenceDateStr) : new Date();
+  if (!start || !end || Number.isNaN(end.getTime())) return null;
+  const endUtc = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate());
+  return Math.floor((endUtc - start.getTime()) / 86400000);
 }
 
 /**
@@ -65,6 +78,14 @@ export function evaluateSourceFreshness(lastVerified, { referenceDate, isUserEnt
       status: 'invalid_date',
       label: 'Invalid verification date',
       daysOld: null,
+      isStale: true,
+    };
+  }
+  if (age < 0) {
+    return {
+      status: 'future_date',
+      label: 'Verification date is in the future — re-check',
+      daysOld: age,
       isStale: true,
     };
   }
@@ -101,7 +122,14 @@ export function evaluateSourceFreshness(lastVerified, { referenceDate, isUserEnt
  */
 export function summarizeFees(caseData) {
   const jurisdiction = JURISDICTION_BY_ID[caseData?.jurisdictionId] || JURISDICTION_RULES[0];
-  const activeVersion = jurisdiction.activeFeeSchedule?.version || '';
+  const catalogVersion = String(jurisdiction.activeFeeSchedule?.version || '').trim();
+  const userScheduleVersion = String(caseData?.applicableScheduleVersion || '').trim();
+  const activeVersion = catalogVersion || userScheduleVersion;
+  const scheduleReferenceSource = catalogVersion
+    ? 'catalog'
+    : userScheduleVersion
+      ? 'user_entered_unverified'
+      : 'none';
   const supersededVersions = new Set(
     (jurisdiction.previousFeeSchedules || []).map((s) => s.version)
   );
@@ -113,6 +141,7 @@ export function summarizeFees(caseData) {
   };
 
   const scheduleAlerts = [];
+  const classificationWarnings = [];
   const rawFees = Array.isArray(caseData?.fees) ? caseData.fees : [];
   const seenOfficialVersions = new Set();
 
@@ -128,26 +157,63 @@ export function summarizeFees(caseData) {
       const version = String(fee.scheduleVersion || '').trim();
       if (version) seenOfficialVersions.add(version);
 
+      if (
+        fee.verificationStatus === 'private_quote' ||
+        fee.verificationStatus === 'disputed_unverified'
+      ) {
+        classificationWarnings.push({
+          feeId: fee.id,
+          label: fee.label,
+          track: fee.track || 'connection_eligibility',
+          reason: `Entry is categorized as an Official Fee but has verification status "${fee.verificationStatus}". Reclassify if it is a private quote or unverified demand.`,
+        });
+      }
+
       const isSuperseded = Boolean(version && supersededVersions.has(version));
       const isMarkedMismatch = fee.verificationStatus === 'revised_schedule_mismatch';
-      const isDifferentFromActive =
-        Boolean(version && activeVersion && activeVersion !== 'LOCAL-VERIFY-REQUIRED' && version !== activeVersion);
+      const isDifferentFromActive = Boolean(
+        version &&
+          activeVersion &&
+          activeVersion !== 'LOCAL-VERIFY-REQUIRED' &&
+          version !== activeVersion
+      );
 
       if (isSuperseded || isMarkedMismatch || isDifferentFromActive) {
         scheduleAlerts.push({
           feeId: fee.id,
+          track: fee.track || 'connection_eligibility',
           label: fee.label,
           scheduleVersion: version || 'Not recorded',
-          activeScheduleVersion: activeVersion,
+          activeScheduleVersion: activeVersion || 'Verify locally',
           reason: isSuperseded
-            ? `Uses superseded schedule "${version}" (active reference: "${activeVersion}"). Confirm in writing which effective date applies.`
-            : `Schedule "${version || 'unspecified'}" differs from active reference "${activeVersion}". Verify the official tariff circular.`,
+            ? `Uses superseded schedule "${version}" (reference: "${activeVersion}"). Confirm in writing which effective date applies.`
+            : activeVersion
+              ? `Schedule "${version || 'unspecified'}" differs from recorded reference "${activeVersion}". Verify the official tariff circular.`
+              : `Fee entry marked for schedule revision review ("${version || 'unspecified'}"). Confirm applicable effective date in writing.`,
         });
       }
+    } else if (fee.verificationStatus === 'verified_official') {
+      classificationWarnings.push({
+        feeId: fee.id,
+        label: fee.label,
+        track: fee.track || 'connection_eligibility',
+        reason: `Non-official entry ("${FEE_CATEGORY_BY_ID[cat]?.shortLabel || cat}") is marked "verified_official". Confirm whether an official treasury receipt exists.`,
+      });
     }
   }
 
   const hasMultipleOfficialSchedules = seenOfficialVersions.size > 1;
+  if (hasMultipleOfficialSchedules && scheduleAlerts.length === 0) {
+    scheduleAlerts.push({
+      feeId: buckets.official_fee.items[0]?.id || 'multiple-schedules',
+      track: buckets.official_fee.items[0]?.track || 'connection_eligibility',
+      label: 'Competing official fee schedule versions',
+      scheduleVersion: Array.from(seenOfficialVersions).join(', '),
+      activeScheduleVersion: activeVersion || 'Verify locally',
+      reason: `Multiple official schedule versions recorded (${Array.from(seenOfficialVersions).join(' vs ')}). Confirm in writing which effective date governs your application.`,
+    });
+  }
+
   const hasRevisedScheduleMismatch = scheduleAlerts.length > 0 || hasMultipleOfficialSchedules;
 
   return {
@@ -156,10 +222,12 @@ export function summarizeFees(caseData) {
     unverifiedDemands: buckets.unverified_demand,
     // Intentionally expose NO combined total field.
     totalsAreSeparate: true,
-    activeScheduleVersion: activeVersion,
+    activeScheduleVersion: activeVersion || 'LOCAL-VERIFY-REQUIRED',
+    scheduleReferenceSource,
     seenOfficialScheduleVersions: Array.from(seenOfficialVersions),
     hasRevisedScheduleMismatch,
     scheduleAlerts,
+    classificationWarnings,
   };
 }
 
@@ -169,6 +237,7 @@ export function summarizeFees(caseData) {
 export function analyzeActorsAndHandoffs(caseData) {
   const actors = Array.isArray(caseData?.actors) ? caseData.actors : [];
   const handoffs = Array.isArray(caseData?.handoffs) ? caseData.handoffs : [];
+  const trackStatuses = caseData?.trackStatuses || {};
   const departments = actors.filter((a) => a.type === 'department');
   const contractors = actors.filter((a) => a.type === 'contractor');
   const actorById = Object.fromEntries(actors.map((a) => [a.id, a]));
@@ -177,7 +246,8 @@ export function analyzeActorsAndHandoffs(caseData) {
   for (const ho of handoffs) {
     const missingRef = !String(ho.handoverDocRef || '').trim();
     const isOpen = OPEN_HANDOFF_STATUSES.has(ho.status);
-    if (isOpen || missingRef) {
+    const sameActor = Boolean(ho.fromActorId && ho.fromActorId === ho.toActorId);
+    if (isOpen || missingRef || sameActor) {
       const fromName = actorById[ho.fromActorId]?.name || 'Unassigned sender';
       const toName = actorById[ho.toActorId]?.name || 'Unassigned receiver';
       handoffIssues.push({
@@ -185,11 +255,13 @@ export function analyzeActorsAndHandoffs(caseData) {
         track: ho.track || 'reinstatement',
         status: ho.status,
         missingRef,
+        sameActor,
         fromName,
         toName,
         openItems: ho.openItems || '',
-        summary:
-          ho.status === 'disputed'
+        summary: sameActor
+          ? `Handoff lists ${fromName} as both sender and receiver — assign distinct actors.`
+          : ho.status === 'disputed'
             ? `Responsibility disputed between ${fromName} and ${toName}.`
             : ho.status === 'unacknowledged'
               ? `Handoff from ${fromName} to ${toName} is unacknowledged.`
@@ -197,6 +269,17 @@ export function analyzeActorsAndHandoffs(caseData) {
       });
     }
   }
+
+  const roadActors = actors.filter((a) =>
+    Array.isArray(a.tracks)
+      ? a.tracks.includes('excavation') || a.tracks.includes('reinstatement')
+      : false
+  );
+  const roadTracksActive =
+    (trackStatuses.excavation && trackStatuses.excavation !== 'not_started') ||
+    (trackStatuses.reinstatement && trackStatuses.reinstatement !== 'not_started');
+  const missingHandoffRecord =
+    roadTracksActive && roadActors.length > 1 && handoffs.length === 0;
 
   return {
     actorCount: actors.length,
@@ -210,6 +293,7 @@ export function analyzeActorsAndHandoffs(caseData) {
     handoffCount: handoffs.length,
     handoffIssues,
     hasHandoffGap: handoffIssues.length > 0,
+    missingHandoffRecord,
   };
 }
 
@@ -227,9 +311,22 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
   const customSources = Array.isArray(safeCase.customSources) ? safeCase.customSources : [];
   const trackStatuses = safeCase.trackStatuses || {};
 
-  const incompleteDocuments = documents.filter((d) => INCOMPLETE_DOC_STATUSES.has(d.status));
+  const openDocuments = documents.filter((d) => INCOMPLETE_DOC_STATUSES.has(d.status));
+  const incompleteDocuments = openDocuments.filter(
+    (d) => (d.track || 'connection_eligibility') === 'connection_eligibility'
+  );
+  const otherTrackOpenDocuments = openDocuments.filter(
+    (d) => d.track && d.track !== 'connection_eligibility'
+  );
+
   const missingWrittenReasons = rejections.filter(
     (r) => NO_REASON_MODES.has(r.reasonMode) || !String(r.statedReason || '').trim()
+  );
+  const missingPolicyCitations = rejections.filter(
+    (r) =>
+      r.reasonMode === 'written_reason_given' &&
+      String(r.statedReason || '').trim() &&
+      !String(r.policyCited || '').trim()
   );
   const roadDamageReports = inspections.filter(
     (i) => i.damageSeverity && i.damageSeverity !== 'none'
@@ -252,14 +349,46 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
     });
   }
 
+  if (otherTrackOpenDocuments.length > 0) {
+    const firstOtherTrack = otherTrackOpenDocuments[0].track || 'reinstatement';
+    flags.push({
+      id: 'open_track_documents',
+      severity: 'warning',
+      track: firstOtherTrack,
+      title: `Open permit / restoration record (${otherTrackOpenDocuments.length})`,
+      detail:
+        'Missing or pending documents on excavation, reinstatement, or activation are tracked independently from water connection eligibility.',
+    });
+  }
+
   if (missingWrittenReasons.length > 0) {
     flags.push({
       id: 'no_written_reason',
       severity: 'high',
-      track: 'connection_eligibility',
+      track: missingWrittenReasons[0]?.track || 'connection_eligibility',
       title: `Missing written rejection reason (${missingWrittenReasons.length})`,
       detail:
         'A rejection or refusal is logged without a signed written order or clear policy citation. Request a formal written speaking order before appealing.',
+    });
+  } else if (trackStatuses.connection_eligibility === 'rejected' && rejections.length === 0) {
+    flags.push({
+      id: 'rejected_without_reason_record',
+      severity: 'high',
+      track: 'connection_eligibility',
+      title: 'Application marked rejected without recorded notice',
+      detail:
+        'Record whether the authority issued a written rejection order and policy citation, or request a speaking order in writing.',
+    });
+  }
+
+  if (missingPolicyCitations.length > 0) {
+    flags.push({
+      id: 'missing_policy_citation',
+      severity: 'warning',
+      track: missingPolicyCitations[0]?.track || 'connection_eligibility',
+      title: `Written rejection lacks policy citation (${missingPolicyCitations.length})`,
+      detail:
+        'Ask the issuing office which specific bylaw, circular, or technical condition applies so you can verify it against local rules.',
     });
   }
 
@@ -274,6 +403,17 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
     });
   }
 
+  if (trackStatuses.reinstatement === 'completed' && roadDamageReports.length > 0) {
+    flags.push({
+      id: 'reinstatement_completion_contradiction',
+      severity: 'high',
+      track: 'reinstatement',
+      title: 'Reinstatement marked completed despite logged road damage',
+      detail:
+        'A completion status cannot dismiss post-work road settling or defects. Request a fresh joint inspection with the municipal roads department.',
+    });
+  }
+
   if (actorSummary.hasHandoffGap) {
     flags.push({
       id: 'contractor_handoff_gap',
@@ -282,16 +422,35 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
       title: `Department / contractor handoff gap (${actorSummary.handoffIssues.length})`,
       detail: actorSummary.handoffIssues[0].summary,
     });
+  } else if (actorSummary.missingHandoffRecord) {
+    flags.push({
+      id: 'missing_handoff_record',
+      severity: 'warning',
+      track: 'reinstatement',
+      title: 'No department / contractor handoff logged yet',
+      detail:
+        'Multiple agencies or contractors are assigned to excavation/reinstatement. Log the handover memo and completion date to prevent responsibility gaps.',
+    });
   }
 
   if (feeSummary.hasRevisedScheduleMismatch) {
     flags.push({
       id: 'revised_fee_schedule',
       severity: 'warning',
-      track: 'connection_eligibility',
+      track: feeSummary.scheduleAlerts[0]?.track || 'connection_eligibility',
       title: 'Revised fee schedule mismatch detected',
       detail:
         'Recorded official fees reference differing or superseded schedule versions. Request written confirmation of the effective schedule applicable to your application date.',
+    });
+  }
+
+  if (feeSummary.classificationWarnings.length > 0) {
+    flags.push({
+      id: 'fee_classification_mismatch',
+      severity: 'warning',
+      track: feeSummary.classificationWarnings[0]?.track || 'connection_eligibility',
+      title: `Fee classification review needed (${feeSummary.classificationWarnings.length})`,
+      detail: feeSummary.classificationWarnings[0].reason,
     });
   }
 
@@ -341,14 +500,19 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
     freshness: evaluateSourceFreshness(rule.lastVerified, { referenceDate }),
   }));
 
-  const customSourcesWithFreshness = customSources.map((src) => ({
-    ...src,
-    safeUrl: isSafeOfficialUrl(src.sourceUrl),
-    freshness: evaluateSourceFreshness(src.lastVerified, {
-      referenceDate,
+  const customSourcesWithFreshness = customSources.map((src) => {
+    const sanitizedUrl = sanitizeSourceUrl(src.sourceUrl);
+    return {
+      ...src,
+      sourceUrl: sanitizedUrl,
+      safeUrl: Boolean(sanitizedUrl),
       isUserEntered: true,
-    }),
-  }));
+      freshness: evaluateSourceFreshness(src.lastVerified, {
+        referenceDate,
+        isUserEntered: true,
+      }),
+    };
+  });
 
   const routesWithFreshness = (jurisdiction.routes || []).map((route) => ({
     ...route,
@@ -364,7 +528,9 @@ export function analyzeCase(caseData, { referenceDate } = {}) {
     jurisdiction,
     flags,
     incompleteDocuments,
+    otherTrackOpenDocuments,
     missingWrittenReasons,
+    missingPolicyCitations,
     roadDamageReports,
     feeSummary,
     actorSummary,
@@ -387,6 +553,10 @@ export function generateChronology(caseData, { redact = true } = {}) {
 
   const events = [];
 
+  const eligibilityActor =
+    actors.find((a) => Array.isArray(a.tracks) && a.tracks.includes('connection_eligibility')) ||
+    actors[0];
+
   if (source.appliedDate) {
     events.push({
       id: 'evt-applied',
@@ -395,7 +565,7 @@ export function generateChronology(caseData, { redact = true } = {}) {
       kind: 'application',
       track: 'connection_eligibility',
       title: 'Application submitted (resident record)',
-      actor: actorName(actors[0]?.id) || 'Water utility',
+      actor: eligibilityActor?.name || 'Water utility',
       detail: source.applicationRef ? `Reference: ${source.applicationRef}` : 'No reference recorded',
       warning: null,
     });
@@ -591,12 +761,30 @@ export function generateEvidenceChecklist(caseData, analysisInput) {
     );
   }
 
+  if (analysis.otherTrackOpenDocuments.length > 0) {
+    pushItem(
+      'ev-track-open-docs',
+      analysis.otherTrackOpenDocuments[0].track || 'reinstatement',
+      `Obtain ${analysis.otherTrackOpenDocuments.length} open permit / restoration record(s)`,
+      analysis.otherTrackOpenDocuments.map((d) => `${d.name} (${d.status})`).join('; '),
+      'high'
+    );
+  }
+
   if (analysis.missingWrittenReasons.length > 0) {
     pushItem(
       'ev-written-order',
-      'connection_eligibility',
+      analysis.missingWrittenReasons[0]?.track || 'connection_eligibility',
       'Submit written request for a signed rejection / speaking order',
       'Ask for the specific rule/policy citation and appellate authority, since verbal or blank rejections are flagged.',
+      'high'
+    );
+  } else if (analysis.flags.some((f) => f.id === 'rejected_without_reason_record')) {
+    pushItem(
+      'ev-log-rejection-notice',
+      'connection_eligibility',
+      'Obtain and log the written rejection notice and policy citation',
+      'Application is marked rejected without a recorded rejection notice; request a formal written order.',
       'high'
     );
   }
@@ -618,7 +806,17 @@ export function generateEvidenceChecklist(caseData, analysisInput) {
     );
   }
 
-  if (analysis.actorSummary.hasHandoffGap) {
+  if (analysis.flags.some((f) => f.id === 'reinstatement_completion_contradiction')) {
+    pushItem(
+      'ev-reinstatement-reinspection',
+      'reinstatement',
+      'Request joint site reinspection against the closed reinstatement record',
+      'Attach your dated defect log showing post-work settling or damage after completion was marked.',
+      'high'
+    );
+  }
+
+  if (analysis.actorSummary.hasHandoffGap || analysis.actorSummary.missingHandoffRecord) {
     pushItem(
       'ev-handoff-memo',
       'reinstatement',
@@ -631,9 +829,19 @@ export function generateEvidenceChecklist(caseData, analysisInput) {
   if (analysis.feeSummary.hasRevisedScheduleMismatch) {
     pushItem(
       'ev-revised-schedule',
-      'connection_eligibility',
+      analysis.feeSummary.scheduleAlerts[0]?.track || 'connection_eligibility',
       'Save both old and revised official fee schedule circulars',
       'Ask in writing which effective date governs your application date before paying any supplementary difference.',
+      'high'
+    );
+  }
+
+  if (analysis.feeSummary.classificationWarnings.length > 0) {
+    pushItem(
+      'ev-fee-classification',
+      analysis.feeSummary.classificationWarnings[0]?.track || 'connection_eligibility',
+      'Reconcile fee classification against official treasury receipts',
+      'Keep private quotations and unverified demands strictly separated from verified official receipts.',
       'high'
     );
   }
@@ -722,15 +930,22 @@ export function buildFollowUpDossier(caseData, { redact = true, referenceDate } 
     `- Official Fees / Deposits (${analysis.feeSummary.officialFees.count}): ₹${analysis.feeSummary.officialFees.total.toLocaleString('en-IN')}`,
     `- Contractor Quotations — Non-official (${analysis.feeSummary.contractorQuotations.count}): ₹${analysis.feeSummary.contractorQuotations.total.toLocaleString('en-IN')}`,
     `- Unverified Demands — Disputed/Pending (${analysis.feeSummary.unverifiedDemands.count}): ₹${analysis.feeSummary.unverifiedDemands.total.toLocaleString('en-IN')}`,
+    ...(effectiveCase.applicableScheduleVersion
+      ? [
+          `- User-recorded official circular reference (unverified): ${effectiveCase.applicableScheduleVersion}`,
+        ]
+      : []),
     ...(analysis.feeSummary.hasRevisedScheduleMismatch
-      ? [`- Schedule revision alert: Active tag "${analysis.feeSummary.activeScheduleVersion}" vs seen [${analysis.feeSummary.seenOfficialScheduleVersions.join(', ')}]`]
+      ? [
+          `- Schedule revision alert: Reference "${analysis.feeSummary.activeScheduleVersion}" vs seen [${analysis.feeSummary.seenOfficialScheduleVersions.join(', ')}]`,
+        ]
       : []),
     '',
     'CHRONOLOGY',
     ...(chronology.length
       ? chronology.map(
           (e) =>
-            `- ${e.date || 'Date missing'} | [${TRACK_BY_ID[e.track]?.shortLabel || e.track}] ${e.title}${e.detail ? ` — ${e.detail}` : ''}${e.warning ? ` [FLAG: ${e.warning}]` : ''}`
+            `- ${e.date || 'Date missing'} | [${TRACK_BY_ID[e.track]?.shortLabel || e.track}] ${e.title}${e.actor ? ` (Actor: ${e.actor})` : ''}${e.detail ? ` — ${e.detail}` : ''}${e.warning ? ` [FLAG: ${e.warning}]` : ''}`
         )
       : ['- No dated entries logged yet.']),
     '',
@@ -738,6 +953,22 @@ export function buildFollowUpDossier(caseData, { redact = true, referenceDate } 
     ...checklist.items.map(
       (item) => `- [${item.checked ? 'x' : ' '}] (${TRACK_BY_ID[item.track]?.shortLabel || item.track}) ${item.label}`
     ),
+    '',
+    'LOCAL RULES & SOURCE VERIFICATION DATES',
+    ...analysis.rulesWithFreshness.map(
+      (rule) =>
+        `- [${TRACK_BY_ID[rule.track]?.shortLabel || rule.track}] ${rule.title} (${rule.authority}; ${rule.sourceType === 'primary_document' ? 'Published document' : 'Official portal'}) | Published: ${rule.publishedDate || 'Unavailable'} | Effective: ${rule.effectiveDate || 'Verify locally'} | ${rule.freshness.label} | ${rule.safeUrl ? rule.sourceUrl : 'Link unavailable'}`
+    ),
+    ...(analysis.customSourcesWithFreshness.length
+      ? [
+          '',
+          'USER-ENTERED SOURCE NOTES (NOT INDEPENDENTLY VERIFIED)',
+          ...analysis.customSourcesWithFreshness.map(
+            (src) =>
+              `- ${src.title} (${src.authority || 'User-entered authority'}) | ${src.freshness.label} | ${src.safeUrl ? src.sourceUrl : 'Invalid/non-HTTPS URL removed'}`
+          ),
+        ]
+      : []),
     '',
     'OFFICIAL APPEAL & GRIEVANCE ROUTES',
     ...analysis.routesWithFreshness.map(

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ACTOR_TYPES,
@@ -15,6 +15,7 @@ import {
   PLANNER_DISCLAIMER,
   PRIVACY_NOTICE,
   REJECTION_REASON_MODES,
+  REQUIRED_APPLICATION_DOCS,
   SAMPLE_SCENARIOS,
   TRACK_BY_ID,
   TRACK_STATUS_OPTIONS,
@@ -28,7 +29,9 @@ import {
 import {
   clearSavedCase,
   loadSavedCase,
+  normalizeLoadedCase,
   redactCaseRecord,
+  sanitizeSourceUrl,
   saveCaseLocally,
 } from './privacy.js';
 import './WaterConnectionPlanner.css';
@@ -77,16 +80,21 @@ function formatInr(amount) {
   return `₹${(Number.isFinite(num) ? num : 0).toLocaleString('en-IN')}`;
 }
 
-export default function WaterConnectionPlanner({ initialCase = null } = {}) {
+export default function WaterConnectionPlanner({
+  initialCase = null,
+  referenceDate = undefined,
+} = {}) {
   const [caseData, setCaseData] = useState(() => {
-    if (initialCase) return cloneData(initialCase);
+    const fallback = createBlankCase();
+    if (initialCase) return normalizeLoadedCase(cloneData(initialCase), fallback);
     const saved = loadSavedCase();
-    return saved || cloneData(SAMPLE_SCENARIOS[0].data);
+    return normalizeLoadedCase(saved || cloneData(SAMPLE_SCENARIOS[0].data), fallback);
   });
   const [activeTab, setActiveTab] = useState('overview');
   const [trackFilter, setTrackFilter] = useState('all');
   const [redactView, setRedactView] = useState(true);
   const [statusMessage, setStatusMessage] = useState('');
+  const tabRefs = useRef({});
 
   // Form drafts
   const [milestoneDraft, setMilestoneDraft] = useState({
@@ -172,7 +180,10 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
     [caseData, redactView]
   );
 
-  const analysis = useMemo(() => analyzeCase(caseData), [caseData]);
+  const analysis = useMemo(
+    () => analyzeCase(caseData, { referenceDate }),
+    [caseData, referenceDate]
+  );
   const chronology = useMemo(
     () => generateChronology(caseData, { redact: redactView }),
     [caseData, redactView]
@@ -182,8 +193,40 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
     [caseData, analysis]
   );
   const dossierText = useMemo(
-    () => buildFollowUpDossier(caseData, { redact: redactView }),
-    [caseData, redactView]
+    () => buildFollowUpDossier(caseData, { redact: redactView, referenceDate }),
+    [caseData, redactView, referenceDate]
+  );
+
+  const filteredFlags = useMemo(
+    () =>
+      trackFilter === 'all'
+        ? analysis.flags
+        : analysis.flags.filter((flag) => flag.track === trackFilter),
+    [analysis.flags, trackFilter]
+  );
+
+  const filteredRules = useMemo(
+    () =>
+      trackFilter === 'all'
+        ? analysis.rulesWithFreshness
+        : analysis.rulesWithFreshness.filter((rule) => rule.track === trackFilter),
+    [analysis.rulesWithFreshness, trackFilter]
+  );
+
+  const filteredRoutes = useMemo(
+    () =>
+      trackFilter === 'all'
+        ? analysis.routesWithFreshness
+        : analysis.routesWithFreshness.filter((route) => route.track === trackFilter),
+    [analysis.routesWithFreshness, trackFilter]
+  );
+
+  const filteredHandoffs = useMemo(
+    () =>
+      trackFilter === 'all'
+        ? displayCase.handoffs || []
+        : (displayCase.handoffs || []).filter((h) => (h.track || 'reinstatement') === trackFilter),
+    [displayCase.handoffs, trackFilter]
   );
 
   const filteredChronology = useMemo(
@@ -470,6 +513,10 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
       setStatusMessage('Select both sender and receiver actors for the handoff.');
       return;
     }
+    if (handoffDraft.fromActorId === handoffDraft.toActorId) {
+      setStatusMessage('Select two different departments or contractors for a handoff.');
+      return;
+    }
     setCaseData((prev) => ({
       ...prev,
       handoffs: [
@@ -487,11 +534,21 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
       setStatusMessage('Enter both source title and HTTPS URL.');
       return;
     }
+    const cleanUrl = sanitizeSourceUrl(sourceDraft.sourceUrl);
+    if (!cleanUrl) {
+      setStatusMessage('Enter a valid HTTPS official URL (query strings and fragments are removed).');
+      return;
+    }
     setCaseData((prev) => ({
       ...prev,
       customSources: [
         ...(prev.customSources || []),
-        { ...sourceDraft, id: makeId('src'), title: sourceDraft.title.trim() },
+        {
+          ...sourceDraft,
+          id: makeId('src'),
+          title: sourceDraft.title.trim(),
+          sourceUrl: cleanUrl,
+        },
       ],
     }));
     setSourceDraft({
@@ -502,6 +559,47 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
       lastVerified: todayIso(),
     });
     setStatusMessage('User-entered source saved (marked as unverified local note).');
+  }
+
+  function handleQuickAddRequiredDoc(docLabel) {
+    const exists = (caseData.documents || []).some(
+      (doc) => doc.name.toLowerCase() === docLabel.toLowerCase()
+    );
+    if (exists) {
+      setStatusMessage(`"${docLabel}" is already in this case document list.`);
+      return;
+    }
+    setCaseData((prev) => ({
+      ...prev,
+      documents: [
+        ...(prev.documents || []),
+        {
+          id: makeId('doc'),
+          track: 'connection_eligibility',
+          name: docLabel,
+          requestedBy: analysis.jurisdiction.waterAuthority,
+          requestedDate: todayIso(),
+          dueDate: '',
+          submittedDate: '',
+          status: 'missing',
+          notes: 'Added from common baseline checklist; verify accepted local format.',
+        },
+      ],
+    }));
+    setStatusMessage(`Added missing document prompt: "${docLabel}".`);
+  }
+
+  function handleTabKeyDown(e, index) {
+    let nextIndex = null;
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = TABS.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const nextTab = TABS[nextIndex];
+    setActiveTab(nextTab.id);
+    tabRefs.current[nextTab.id]?.focus();
   }
 
   function handleRemoveItem(collection, id) {
@@ -543,7 +641,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
       </div>
 
       <header className="wcp-hero">
-        <span className="wcp-eyebrow">Civic Follow-up Workspace · Issue #5482</span>
+        <span className="wcp-eyebrow">Civic Follow-up Workspace · Issues #5482 &amp; #5502</span>
         <h1>Public Water Connection Rejection &amp; Road Restoration Planner</h1>
         <p>
           Organize delayed or rejected water connection applications separately from
@@ -579,7 +677,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
         <div className="wcp-alert wcp-alert--danger" role="alert">
           <strong>
             {analysis.sensitivity.hasHardSecret
-              ? 'Sensitive secret pattern detected — local save will block until removed'
+              ? 'Sensitive secret pattern detected — raw secrets are never persisted; remove Aadhaar/PAN/OTP/PIN/card values'
               : 'Household or payment identifiers detected in raw entries'}
           </strong>
           <p>
@@ -654,21 +752,29 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
         </div>
       </section>
 
-      <nav className="wcp-tabs wcp-no-print" aria-label="Planner sections">
-        {TABS.map((tab) => (
+      <div className="wcp-tabs wcp-no-print" role="tablist" aria-label="Planner sections">
+        {TABS.map((tab, idx) => (
           <button
             key={tab.id}
+            ref={(el) => {
+              tabRefs.current[tab.id] = el;
+            }}
+            id={`wcp-tab-${tab.id}`}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`wcp-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
             className={
               activeTab === tab.id ? 'wcp-btn wcp-btn--active' : 'wcp-btn wcp-btn--secondary'
             }
-            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(e) => handleTabKeyDown(e, idx)}
           >
             {tab.label}
           </button>
         ))}
-      </nav>
+      </div>
 
       <section className="wcp-panel" aria-label="Separated issue tracks">
         <div className="wcp-record-head">
@@ -744,8 +850,28 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
             </article>
           ))}
         </div>
+
+        {trackFilter !== 'all' && (
+          <div className="wcp-filter-banner wcp-no-print" role="status">
+            <span>
+              Filtering records by track: <strong>{trackLabel(trackFilter)}</strong>
+            </span>
+            <button
+              type="button"
+              className="wcp-btn wcp-btn--sm wcp-btn--secondary"
+              onClick={() => setTrackFilter('all')}
+            >
+              Show all tracks
+            </button>
+          </div>
+        )}
       </section>
 
+      <div
+        role="tabpanel"
+        id={`wcp-panel-${activeTab}`}
+        aria-labelledby={`wcp-tab-${activeTab}`}
+      >
       {activeTab === 'overview' && (
         <>
           <section className="wcp-panel">
@@ -809,14 +935,14 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
           </section>
 
           <section className="wcp-panel">
-            <h2>Active follow-up flags ({analysis.flags.length})</h2>
+            <h2>Active follow-up flags ({filteredFlags.length})</h2>
             <p className="wcp-panel-sub">
               Flags summarize gaps in records you entered. They do not determine eligibility
               or guarantee outcomes.
             </p>
-            {analysis.flags.length ? (
+            {filteredFlags.length ? (
               <div className="wcp-record-list">
-                {analysis.flags.map((flag) => (
+                {filteredFlags.map((flag) => (
                   <article key={flag.id} className="wcp-record-card wcp-record-card--flag">
                     <div className="wcp-record-head">
                       <strong>{flag.title}</strong>
@@ -839,8 +965,8 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
               </div>
             ) : (
               <div className="wcp-empty">
-                No automated record gaps flagged yet. Add milestones, documents, rejections,
-                fees, or handoffs in the tabs above.
+                No automated record gaps flagged for this filter. Add milestones, documents,
+                rejections, fees, or handoffs in the tabs above.
               </div>
             )}
           </section>
@@ -848,20 +974,25 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
           <section className="wcp-panel">
             <h2>Local rules &amp; source verification dates</h2>
             <p className="wcp-panel-sub">
-              Active fee schedule tag:{' '}
-              <strong>{analysis.jurisdiction.activeFeeSchedule?.version}</strong>
-              {analysis.jurisdiction.activeFeeSchedule?.effectiveDate
-                ? ` (effective ${analysis.jurisdiction.activeFeeSchedule.effectiveDate})`
+              Official fee circular status:{' '}
+              <strong>{analysis.jurisdiction.activeFeeSchedule?.label}</strong>
+              {caseData.applicableScheduleVersion
+                ? ` · User-recorded circular tag (unverified): ${caseData.applicableScheduleVersion}`
                 : ''}
               . {analysis.jurisdiction.activeFeeSchedule?.summary}
             </p>
             <ul className="wcp-source-list">
-              {analysis.rulesWithFreshness.map((rule) => (
+              {filteredRules.map((rule) => (
                 <li key={rule.id} className="wcp-source-item">
                   <div className="wcp-record-head">
                     <strong>{rule.title}</strong>
                     <div className="wcp-toolbar-group">
                       <span className="wcp-track-badge">{trackLabel(rule.track)}</span>
+                      <span className="wcp-pill">
+                        {rule.sourceType === 'primary_document'
+                          ? 'Published document'
+                          : 'Official portal'}
+                      </span>
                       <span
                         className={
                           rule.freshness.isStale
@@ -875,7 +1006,9 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                   </div>
                   <p className="wcp-record-meta">
                     {rule.authority}
-                    {rule.publishedDate ? ` · Published ${rule.publishedDate}` : ''}
+                    {rule.scope ? ` · Scope: ${rule.scope}` : ''}
+                    {` · Published: ${rule.publishedDate || 'Unavailable'}`}
+                    {` · Effective: ${rule.effectiveDate || 'Verify locally'}`}
                   </p>
                   <p className="wcp-record-meta">{rule.summary}</p>
                   {rule.safeUrl ? (
@@ -891,7 +1024,19 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                 <li key={src.id} className="wcp-source-item">
                   <div className="wcp-record-head">
                     <strong>{src.title}</strong>
-                    <span className="wcp-pill wcp-pill--warn">{src.freshness.label}</span>
+                    <div className="wcp-toolbar-group">
+                      <span className="wcp-pill wcp-pill--warn">
+                        User-entered · not independently verified
+                      </span>
+                      <span className="wcp-pill wcp-pill--warn">{src.freshness.label}</span>
+                      <button
+                        type="button"
+                        className="wcp-btn wcp-btn--sm wcp-btn--secondary wcp-no-print"
+                        onClick={() => handleRemoveItem('customSources', src.id)}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                   <p className="wcp-record-meta">
                     {src.authority || 'User-entered authority'}
@@ -901,7 +1046,9 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                     <a href={src.sourceUrl} target="_blank" rel="noreferrer noopener">
                       {src.sourceUrl}
                     </a>
-                  ) : null}
+                  ) : (
+                    <span className="wcp-record-meta">URL removed (HTTPS required)</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -957,7 +1104,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
               authority rather than stalling inside water application support.
             </p>
             <ul className="wcp-source-list">
-              {analysis.routesWithFreshness.map((route) => (
+              {filteredRoutes.map((route) => (
                 <li key={route.id} className="wcp-source-item">
                   <div className="wcp-record-head">
                     <strong>{route.label}</strong>
@@ -976,7 +1123,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                     </div>
                   </div>
                   <p className="wcp-record-meta">
-                    {route.authority} — {route.notes}
+                    {route.authority} · Verified {route.lastVerified} — {route.notes}
                   </p>
                   {route.safeUrl ? (
                     <a href={route.url} target="_blank" rel="noreferrer noopener">
@@ -1095,6 +1242,9 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                       </div>
                     </div>
                     <p className="wcp-record-meta">
+                      {ms.actorId && analysis.actorSummary.actorById[ms.actorId]
+                        ? `Actor: ${analysis.actorSummary.actorById[ms.actorId].name} · `
+                        : ''}
                       {ms.reference ? `Ref: ${ms.reference} · ` : ''}
                       {ms.notes}
                     </p>
@@ -1108,6 +1258,23 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
 
           <section className="wcp-panel">
             <h2>Document requests &amp; deficiencies</h2>
+            <div className="wcp-quick-docs wcp-no-print">
+              <p className="wcp-panel-sub" style={{ marginBottom: 8 }}>
+                Common application document prompts (verify the exact accepted list with your local utility):
+              </p>
+              <div className="wcp-toolbar-group">
+                {REQUIRED_APPLICATION_DOCS.map((docLabel) => (
+                  <button
+                    key={docLabel}
+                    type="button"
+                    className="wcp-btn wcp-btn--sm wcp-btn--secondary"
+                    onClick={() => handleQuickAddRequiredDoc(docLabel)}
+                  >
+                    + {docLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
             <form onSubmit={handleAddDoc} className="wcp-no-print">
               <div className="wcp-form-grid">
                 <label className="wcp-field">
@@ -1281,6 +1448,22 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                     placeholder="e.g. Ward engineer / Resident observation"
                   />
                 </label>
+                <label className="wcp-field">
+                  <span>Department / Contractor</span>
+                  <select
+                    value={inspectionDraft.actorId}
+                    onChange={(e) =>
+                      setInspectionDraft((p) => ({ ...p, actorId: e.target.value }))
+                    }
+                  >
+                    <option value="">Unassigned</option>
+                    {actors.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.type})
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label className="wcp-field wcp-field--full">
                   <span>Factual observation</span>
                   <textarea
@@ -1346,7 +1529,12 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                         </button>
                       </div>
                     </div>
-                    <p className="wcp-record-meta">{insp.observation}</p>
+                    <p className="wcp-record-meta">
+                      {insp.actorId && analysis.actorSummary.actorById[insp.actorId]
+                        ? `Actor: ${analysis.actorSummary.actorById[insp.actorId].name} · `
+                        : ''}
+                      {insp.observation}
+                    </p>
                     {insp.followUpAction && (
                       <p className="wcp-record-meta">Next: {insp.followUpAction}</p>
                     )}
@@ -1385,6 +1573,21 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                     {REJECTION_REASON_MODES.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="wcp-field">
+                  <span>Track</span>
+                  <select
+                    value={rejectionDraft.track}
+                    onChange={(e) =>
+                      setRejectionDraft((p) => ({ ...p, track: e.target.value }))
+                    }
+                  >
+                    {ISSUE_TRACKS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
                       </option>
                     ))}
                   </select>
@@ -1463,6 +1666,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                           {rej.date || 'No date'} · {rej.authority}
                         </strong>
                         <div className="wcp-toolbar-group">
+                          <span className="wcp-track-badge">{trackLabel(rej.track)}</span>
                           <span
                             className={
                               noWritten ? 'wcp-pill wcp-pill--high' : 'wcp-pill wcp-pill--info'
@@ -1500,9 +1704,23 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
           <h2>Separated fee ledger (never combined)</h2>
           <p className="wcp-panel-sub">
             Official fees, private contractor quotations, and unverified payment demands are
-            tracked separately. Active schedule reference:{' '}
-            <strong>{analysis.feeSummary.activeScheduleVersion}</strong>.
+            tracked separately. Schedule reference:{' '}
+            <strong>{analysis.feeSummary.activeScheduleVersion}</strong>
+            {analysis.feeSummary.scheduleReferenceSource === 'user_entered_unverified'
+              ? ' (user-recorded — verify against official circular)'
+              : ''}.
           </p>
+
+          <div className="wcp-form-grid wcp-no-print" style={{ marginBottom: 14 }}>
+            <label className="wcp-field wcp-field--full">
+              <span>Current official circular / schedule version (user-recorded from utility portal, optional)</span>
+              <input
+                value={caseData.applicableScheduleVersion || ''}
+                onChange={(e) => updateField('applicableScheduleVersion', e.target.value)}
+                placeholder="e.g. circular reference printed on current official portal"
+              />
+            </label>
+          </div>
 
           <div className="wcp-fee-grid" aria-label="Separate fee category totals">
             <article className="wcp-fee-card wcp-fee--official">
@@ -1545,6 +1763,13 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                 {analysis.feeSummary.seenOfficialScheduleVersions.join(', ')}). Confirm in
                 writing which schedule effective date governs your application date.
               </p>
+            </div>
+          )}
+
+          {analysis.feeSummary.classificationWarnings.length > 0 && (
+            <div className="wcp-alert wcp-alert--warn" role="alert">
+              <strong>Fee category verification needed</strong>
+              <p>{analysis.feeSummary.classificationWarnings[0].reason}</p>
             </div>
           )}
 
@@ -1823,6 +2048,19 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                   />
                 </label>
                 <label className="wcp-field">
+                  <span>Track</span>
+                  <select
+                    value={handoffDraft.track}
+                    onChange={(e) => setHandoffDraft((p) => ({ ...p, track: e.target.value }))}
+                  >
+                    {ISSUE_TRACKS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="wcp-field">
                   <span>Handoff status</span>
                   <select
                     value={handoffDraft.status}
@@ -1860,8 +2098,8 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
             </form>
 
             <div className="wcp-record-list">
-              {(displayCase.handoffs || []).length ? (
-                (displayCase.handoffs || []).map((ho) => {
+              {filteredHandoffs.length ? (
+                filteredHandoffs.map((ho) => {
                   const fromName =
                     analysis.actorSummary.actorById[ho.fromActorId]?.name || 'Sender';
                   const toName =
@@ -1966,6 +2204,9 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
                       </strong>
                       <span className="wcp-track-badge">{trackLabel(event.track)}</span>
                     </div>
+                    {event.actor && (
+                      <p className="wcp-record-meta">Actor: {event.actor}</p>
+                    )}
                     {event.detail && <p className="wcp-record-meta">{event.detail}</p>}
                     {event.warning && (
                       <p className="wcp-record-meta" style={{ color: '#991b1b', fontWeight: 700 }}>
@@ -2011,6 +2252,7 @@ export default function WaterConnectionPlanner({ initialCase = null } = {}) {
           </section>
         </>
       )}
+      </div>
 
       <p className="wcp-status-msg" role="status" aria-live="polite">
         {statusMessage}

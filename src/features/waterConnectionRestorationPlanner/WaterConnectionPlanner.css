@@ -225,6 +225,28 @@
   margin-bottom: 16px;
 }
 
+.wcp-filter-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--wcp-info-bg);
+  border: 1px solid #93c5fd;
+  color: #172554;
+  font-size: 0.86rem;
+}
+
+.wcp-quick-docs {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wcp-elevated);
+  border: 1px solid var(--wcp-border);
+}
+
 .wcp-panel {
   border: 1px solid var(--wcp-border);
   border-radius: 14px;
