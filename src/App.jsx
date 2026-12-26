@@ -401,6 +401,7 @@ const PlaygroundSafetyReportWorkspace = lazy(() => import('./pages/PlaygroundSaf
 const SchemeRenewalCalendarWorkspace = lazy(() => import('./pages/SchemeRenewalCalendarWorkspace'));
 const LanguageCoveragePage = lazy(() => import('./pages/LanguageCoveragePage'));
 const ServiceAvailabilityStatusPage = lazy(() => import('./pages/ServiceAvailabilityStatusPage'));
+const PortalOutageDirectoryWorkspace = lazy(() => import('./features/portalOutageDirectory/PortalOutageDirectoryWorkspace'));
 const DraftRetentionCleanupWorkspace = lazy(() => import('./pages/DraftRetentionCleanupWorkspace'));
 const ServiceCatalogExportWorkspace = lazy(() => import('./pages/ServiceCatalogExportWorkspace'));
 const StaleDataAlertsWorkspace = lazy(() => import('./pages/StaleDataAlertsWorkspace'));
@@ -1081,6 +1082,8 @@ function AppRoot() {
                             <Route path="/services/legal-guardianship-planner" element={<LegalGuardianshipPlannerPage />} />
                             <Route path="/status" element={<ServiceAvailabilityStatusPage />} />
                             <Route path="/service-status" element={<ServiceAvailabilityStatusPage />} />
+                            <Route path="/portal-outage-directory" element={<PortalOutageDirectoryWorkspace />} />
+                            <Route path="/alternate-service-channels" element={<PortalOutageDirectoryWorkspace />} />
                             <Route path="/heritage-site-navigator" element={<HeritageSiteNavigator />} />
                             <Route path="/fisher-community-landing-site" element={
                               lazy(() => import('./features/nsoc26-4340-fisher-community-landing-site-access/components/FisherSiteNavigator'))
