@@ -27,8 +27,9 @@ function Channels() {
         </article>
         <article>
           <h3>Marketplace</h3>Use order support, then the listed grievance officer. Under rule 4(5),
-          acknowledgement is due within 48 hours and redress within one month of receipt. These
-          periods cover complaint handling only.
+          the e-commerce entity’s grievance officer must acknowledge receipt within 48 hours and
+          redress the complaint within one month of receipt. These are complaint-handling periods,
+          not a promised refund date. Check how the rule applies to the parties in your transaction.
         </article>
         <article>
           <h3>Logistics provider</h3>Request parcel scans, delivery proof or return pickup records.
@@ -40,16 +41,31 @@ function Channels() {
         </article>
       </div>
       <p>
-        For pre-litigation help, contact the National Consumer Helpline on 1915. To explore a formal
-        complaint, check e-Jagriti. Under the 2021 rules, the amount paid for goods or services
-        guides the commission level. Up to ₹50 lakh is district, above ₹50 lakh through ₹2 crore is
-        state, and above ₹2 crore is national. Verify current territorial jurisdiction and filing
-        rules before submitting.
+        For pre-litigation help, use the{' '}
+        <a href={sources.find((s) => s.id === 'national-consumer-helpline').url}>
+          National Consumer Helpline
+        </a>{' '}
+        (its official page currently lists 1915 and other contact channels). For a formal consumer
+        commission process, review current{' '}
+        <a href={sources.find((s) => s.id === 'e-jagriti').url}>e-Jagriti instructions</a>. The
+        2021 jurisdiction rules describe pecuniary levels by amount paid as consideration: District
+        up to ₹50 lakh; State above ₹50 lakh and up to ₹2 crore; National above ₹2 crore. These
+        figures do not establish territorial jurisdiction or whether a complaint can be filed. This
+        worksheet does not select a commission or decide whether a case can be filed.
       </p>
       <ul>
         {sources.map((s) => (
           <li key={s.url}>
-            <a href={s.url}>{s.title}</a> · {s.context}
+            <a href={s.url} target="_blank" rel="noopener noreferrer">
+              {s.title}
+            </a>
+            <br />
+            Issuing authority: {s.issuingAuthority} · {s.jurisdiction} · {s.recordType}
+            <br />
+            Published: {s.publicationDate || 'not stated on source page'} · Effective:{' '}
+            {s.effectiveDate || 'not stated on source page'} · Last verified: {s.lastVerified}
+            <br />
+            {s.context}
           </li>
         ))}
       </ul>
@@ -196,6 +212,7 @@ export default function EvidenceBuilder() {
         <h2>1. Order and requested remedy</h2>
         <div className="returns-grid">
           {input('ordered', 'Order date', 'date')}
+          {input('itemDescription', 'Item or service description (no addresses or personal details)')}
           <label>
             Reported issue
             <select
@@ -281,9 +298,12 @@ export default function EvidenceBuilder() {
         </p>
         <h2>5. Review and redact</h2>
         <p>
-          By default all names, descriptions, messages and payment references are withheld. Edit
-          those fields above to remove addresses, phone numbers and identifiers before including
-          them. Redaction is manual when including notes.
+          By default all names, descriptions, messages and payment references are withheld. When
+          text is included, the export masks email addresses, phone-like number strings and
+          reference-like strings. Address detection is not reliable: remove street addresses and any
+          remaining personal details from fields above before including them. Do not enter passwords,
+          OTPs, full card numbers or bank details. This worksheet stays in this tab and is not
+          uploaded.
         </p>
         <label>
           <input
@@ -294,7 +314,7 @@ export default function EvidenceBuilder() {
               review('');
             }}
           />{' '}
-          Include edited business names, descriptions and messages
+          Include reviewed text after automatic phone, email and reference masking
         </label>
         <label>
           <input
