@@ -1,0 +1,1 @@
+export default [{path:"income-certificate-document-readiness-checker",title:"Income certificate document readiness checker",summary:'Source-first preparation workspace.',load:()=>import('../../features/income-certificate-document-readiness-checker/Workspace.jsx')}];
