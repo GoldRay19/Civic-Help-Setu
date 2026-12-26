@@ -124,7 +124,10 @@ export function listMonitoredPortals(customStorage = null) {
 }
 
 export function listPortalReviewQueue(customStorage = null) {
-  return readJson(PORTAL_REVIEW_QUEUE_KEY, [], customStorage);
+  const items = readJson(PORTAL_REVIEW_QUEUE_KEY, [], customStorage);
+  if (!Array.isArray(items)) return [];
+  return items.filter(item => item && typeof item.changeId === 'string' &&
+    ['PENDING_REVIEW', 'APPROVED', 'REJECTED'].includes(item.status));
 }
 
 export function listPortalAuditLog(customStorage = null) {
@@ -246,7 +249,7 @@ export function recordPortalCheck({
 export function reviewPortalChange({
   changeId,
   reviewerId = 'reviewer_local',
-  reviewerRole = 'reviewer',
+  reviewerRole,
   decision,
   rationale = '',
   customStorage = null,
@@ -265,11 +268,12 @@ export function reviewPortalChange({
   const item = queue.find((q) => q.changeId === changeId);
   if (!item) throw new Error('Portal review item not found.');
 
+  if (item.status !== 'PENDING_REVIEW') throw new Error('Already reviewed.');
   item.status = decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
   item.reviewedBy = reviewerId;
   item.reviewRationale = rationale.trim();
   item.reviewedAt = new Date().toISOString();
-  writeJson(PORTAL_REVIEW_QUEUE_KEY, queue, customStorage);
+  if (!writeJson(PORTAL_REVIEW_QUEUE_KEY, queue, customStorage)) throw new Error('Review storage unavailable.');
 
   appendPortalAudit(
     {
@@ -282,4 +286,34 @@ export function reviewPortalChange({
   );
 
   return item;
+}
+
+// Browser-only observations never overwrite the public source or its verification status.
+export const destinationReasons = Object.freeze({
+  redirect: 'Redirect or different address',
+  expired: 'Expired or retired page',
+  missing: 'Page not found',
+  certificate: 'Browser certificate warning',
+  ownership: 'Different or unclear official owner',
+  unavailable: 'Destination unavailable',
+  unverified: 'Unable to verify',
+});
+
+export function flagDestination(sourceId, reason, customStorage = null) {
+  const source = DEFAULT_MONITORED_PORTALS.find(p => p.sourceId === sourceId);
+  if (!source || typeof reason !== 'string' || !Object.hasOwn(destinationReasons, reason))
+    throw Error('Invalid observation');
+  const queue = listPortalReviewQueue(customStorage);
+  if (queue.some(q => q.sourceId === sourceId && q.reason === reason && q.status === 'PENDING_REVIEW'))
+    return false;
+  const detectedAt = new Date().toISOString();
+  const item = {
+    changeId: [sourceId, reason, detectedAt].join('/'), detectedAt, sourceId,
+    url: source.url, sourceOwner: source.sourceOwner, jurisdiction: source.jurisdiction,
+    reason, changeReason: destinationReasons[reason], status: 'PENDING_REVIEW',
+  };
+  if (!writeJson(PORTAL_REVIEW_QUEUE_KEY, [item, ...queue].slice(0, 200), customStorage))
+    throw Error('Review storage unavailable.');
+  appendPortalAudit({ action: 'DESTINATION_FLAGGED', sourceId, reason, changeId: item.changeId }, customStorage);
+  return true;
 }

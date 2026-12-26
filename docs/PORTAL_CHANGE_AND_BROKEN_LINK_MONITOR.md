@@ -28,3 +28,58 @@
 - **Configuration**: Uses `CLERK_SECRET_KEY` for privileged `/check`, `/review`, and `/audit-log` endpoints.
 - **Monitoring**: Track `BROKEN_LINK`, `REDIRECTED`, `CONTENT_CHANGED`, and `PENDING_REVIEW` queue depth.
 - **Rollback**: Remove `"portal-change-monitor"` from `api/[...path].js` and `/portal-monitor` from `src/App.jsx`.
+
+## 4. Destination evidence and local follow-up (#6142)
+
+Open **Review destination** on `/broken-link-monitor` or `/portal-monitor`.
+The page uses the two approved entries in DEFAULT_MONITORED_PORTALS. Legacy
+stored checks may be simulated. They are separated from current source evidence.
+No background checks, government filings or automatic URL replacements occur.
+
+### Editorial sources
+
+- [Delhi directory](https://delhi.gov.in/node/7473) and
+  [Revenue Department listing](https://revenue.delhi.gov.in/revenue/find-sub-division-district)
+  give different e-District hosts. The [e-District footer](https://edistrict.delhi.gov.in/)
+  identifies the content owner. Keep both addresses visible until the offices
+  clarify their roles. A different domain does not prove ownership transferred.
+- [CPGRAMS](https://pgportal.gov.in/) distinguishes DARPG content ownership
+  from NIC hosting. Its national scope is separate from Delhi.
+- Source dates are the posting or update dates shown by the cited pages.
+  Verification timestamps concern the citations only. They cannot establish
+  continuous availability, certificate validity or a change of ownership.
+
+Maintainers append chronological evidence versions in
+`src/features/destinationReview/evidence.js`. Keep source ID and jurisdiction,
+increment the version, and supply issuer, citation, listed destination,
+effective date, UTC check time, status and a review note explaining the change.
+Update approved hosts in model.js only after independently confirming the
+authority. Recheck within 90 days and on reported changes. Preserve old entries,
+mark uncertain records unverified or unavailable and review conflicts explicitly.
+Git review records authors, dates and reasons for public amendments.
+
+### Checks, privacy and limits
+
+The existing links.check permission gates single browser requests. They omit
+credentials and referrers and stop at redirects. HTTP 410 suggests retirement,
+404 means missing, and access restrictions or browser failures remain unverified.
+Browser fetch cannot reliably isolate TLS failures. Record an observed certificate
+warning manually and stop without bypassing it. Confirm ownership separately.
+
+Drafts contain only an issue code and boolean checks in session storage.
+Local flags use the existing browser queue (200 entries) and audit log
+(500 events). They can be seen by other users of that browser. No personal
+identifiers, target URLs from redirects or free-text reports are needed.
+Queue decisions are local annotations, never public source edits. The resident
+flow does not post to the server API or notify a remote reviewer. Use a
+reviewed repository change for corrections to published data.
+
+### Verification and rollback
+
+Run the destinationReview, PortalChangeMonitorWorkspace, portalChangeMonitorService,
+linkHealthService, LinkHealthPanel and portal-change-monitor API tests.
+Tab through both sources. Verify that the Delhi mismatch appears, the second
+identical pending flag is rejected and a resident cannot approve. Save and restore,
+check offline behaviour and print a single source at phone and desktop widths.
+Check that the printout excludes other reviews. Reverting the feature commit
+requires no data migration. Existing queue fields remain compatible.
