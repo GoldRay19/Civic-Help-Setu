@@ -60,14 +60,29 @@ import {
   loadUtilityMeterState,
   saveUtilityMeterState,
 } from '../services/utilityMeterEvidenceStorage';
+import MeterReplacementNoticePanel from '../components/electricity/MeterReplacementNoticePanel';
 import './UtilityMeterEvidenceWorkspace.css';
 
 const TABS = Object.freeze([
   { id: 'compare', key: 'utilityMeter.tabs.compare', fallback: '1. Readings, Bills & Checklist' },
   { id: 'evidence', key: 'utilityMeter.tabs.evidence', fallback: '2. Safe Photos & Inspections' },
-  { id: 'sources', key: 'utilityMeter.tabs.sources', fallback: '3. Authorities & Official Rules' },
-  { id: 'summaryModeration', key: 'utilityMeter.tabs.summaryModeration', fallback: '4. Summary, Review & Glossary' },
+  { id: 'replacement', key: 'utilityMeter.tabs.replacement', fallback: '3. Replacement Notices & Dispute' },
+  { id: 'sources', key: 'utilityMeter.tabs.sources', fallback: '4. Authorities & Official Rules' },
+  { id: 'summaryModeration', key: 'utilityMeter.tabs.summaryModeration', fallback: '5. Summary, Review & Glossary' },
 ]);
+
+const VALID_TAB_IDS = new Set(TABS.map((tab) => tab.id));
+
+function resolveInitialTab(initialTabProp) {
+  if (initialTabProp && VALID_TAB_IDS.has(initialTabProp)) return initialTabProp;
+  if (typeof window !== 'undefined' && window.location) {
+    const params = new URLSearchParams(window.location.search || '');
+    const tabParam = params.get('tab');
+    if (tabParam && VALID_TAB_IDS.has(tabParam)) return tabParam;
+    if (window.location.hash === '#replacement-notice') return 'replacement';
+  }
+  return 'compare';
+}
 
 const JURISDICTIONS = Object.freeze([
   'All India',
@@ -134,6 +149,7 @@ function UtilityMeterWorkspaceInner({
   encoder,
   referenceDate = DEFAULT_REFERENCE_DATE,
   initialOffline,
+  initialTab,
 } = {}) {
   const langCtx = useContext(LanguageContext);
   const language = langCtx?.language || 'en';
@@ -146,7 +162,7 @@ function UtilityMeterWorkspaceInner({
 
   const [plainLanguage, setPlainLanguage] = useState(Boolean(langCtx?.isPlainLanguage));
   const [lowBandwidth, setLowBandwidth] = useState(false);
-  const [activeTab, setActiveTab] = useState('compare');
+  const [activeTab, setActiveTab] = useState(() => resolveInitialTab(initialTab));
   const [liveMessage, setLiveMessage] = useState('');
 
   const [isOffline, setIsOffline] = useState(
@@ -175,10 +191,19 @@ function UtilityMeterWorkspaceInner({
   const [intake, setIntake] = useState(initialStored.intake);
   const [readings, setReadings] = useState(initialStored.readings);
   const [inspections, setInspections] = useState(initialStored.inspections);
+  const [replacementNotices, setReplacementNotices] = useState(initialStored.replacementNotices || []);
+  const [testRequests, setTestRequests] = useState(initialStored.testRequests || []);
+  const [replacementCheckedIds, setReplacementCheckedIds] = useState(initialStored.replacementCheckedIds || []);
   const [checkedItemIds, setCheckedItemIds] = useState(initialStored.checkedItemIds);
   const [attachmentSummaries, setAttachmentSummaries] = useState(initialStored.attachmentSummaries);
   const [summaryDraft, setSummaryDraft] = useState(initialStored.summaryDraft);
   const [reviewedByUser, setReviewedByUser] = useState(initialStored.reviewedByUser);
+  const draftRestored = Boolean(
+    initialStored.updatedAt &&
+      ((initialStored.replacementNotices?.length || 0) > 0 ||
+        (initialStored.testRequests?.length || 0) > 0 ||
+        (initialStored.replacementCheckedIds?.length || 0) > 0)
+  );
 
   // Network online/offline listeners
   useEffect(() => {
@@ -454,6 +479,9 @@ function UtilityMeterWorkspaceInner({
         intake: check.normalized,
         readings,
         inspections,
+        replacementNotices,
+        testRequests,
+        replacementCheckedIds,
         checkedItemIds,
         attachmentSummaries,
         summaryDraft,
@@ -485,6 +513,9 @@ function UtilityMeterWorkspaceInner({
     setConsentGranted(false);
     setReadings([]);
     setInspections([]);
+    setReplacementNotices([]);
+    setTestRequests([]);
+    setReplacementCheckedIds([]);
     setCheckedItemIds([]);
     setAttachmentSummaries([]);
     setSummaryDraft('');
@@ -762,7 +793,16 @@ function UtilityMeterWorkspaceInner({
       <main id="ume-main-content" tabIndex="-1">
         {/* Journey Progress Overview */}
         <section className="ume-card ume-decorative" aria-label="Journey stages" style={{ marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1rem' }}>Evidence Preparation Journey</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.5rem' }}>
+            <h2 style={{ fontSize: '1rem', margin: 0 }}>Evidence Preparation Journey</h2>
+            <button
+              type="button"
+              className="ume-btn ume-no-print"
+              onClick={() => setActiveTab('replacement')}
+            >
+              Open Meter Replacement Notice &amp; Dispute
+            </button>
+          </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
             {JOURNEY_STATES.map((step) => (
               <span key={step.id} className="ume-badge ume-badge-note">
@@ -1369,7 +1409,28 @@ function UtilityMeterWorkspaceInner({
           </section>
         )}
 
-        {/* TAB 3: Authorities, Official Sources & Grievance Stages */}
+        {/* TAB 3: Electricity Meter Replacement Notice & Consumption Dispute (#6124) */}
+        {activeTab === 'replacement' && (
+          <section id="ume-panel-replacement" role="tabpanel" aria-labelledby="ume-tab-replacement">
+            <MeterReplacementNoticePanel
+              intake={intake}
+              readings={readings}
+              inspections={inspections}
+              replacementNotices={replacementNotices}
+              setReplacementNotices={setReplacementNotices}
+              testRequests={testRequests}
+              setTestRequests={setTestRequests}
+              checkedEvidenceIds={replacementCheckedIds}
+              setCheckedEvidenceIds={setReplacementCheckedIds}
+              plainLanguage={plainLanguage}
+              referenceDate={referenceDate}
+              draftRestored={draftRestored}
+              onAnnounce={setLiveMessage}
+            />
+          </section>
+        )}
+
+        {/* TAB 4: Authorities, Official Sources & Grievance Stages */}
         {activeTab === 'sources' && (
           <section id="ume-panel-sources" role="tabpanel" aria-labelledby="ume-tab-sources">
             <div className="ume-card" style={{ marginBottom: '1rem' }}>
