@@ -511,6 +511,7 @@ const MpBirthCorrectionGuidePage = lazy(() => import('./pages/MpBirthCorrectionG
 const WeighbridgeMeasurementGuidePage = lazy(() => import('./pages/WeighbridgeMeasurementGuidePage'));
 const WeighbridgeCalibrationWorkspace = lazy(() => import('./pages/WeighbridgeCalibrationWorkspace'));
 const MarketAuctionTransparencyPage = lazy(() => import('./pages/MarketAuctionTransparencyPage'));
+const InlandPortCustomsDirectoryPage = lazy(() => import('./pages/InlandPortCustomsDirectoryPage'));
 const AgriculturalProcurementDisputePage = lazy(() => import('./pages/AgriculturalProcurementDisputePage'));
 const BusPassNavigatorWorkspace = lazy(() => import('./pages/BusPassNavigatorWorkspace'));
 const CivicTechIntegrationSandboxWorkspace = lazy(() => import('./pages/CivicTechIntegrationSandboxWorkspace'));
@@ -784,6 +785,9 @@ function AppRoot() {
                             <Route path="/market-measurement-complaint-guide" element={<WeighbridgeMeasurementGuidePage />} />
                             <Route path="/weighbridge-calibration-guide" element={<WeighbridgeCalibrationWorkspace />} />
                             <Route path="/market-auction-transparency" element={<MarketAuctionTransparencyPage />} />
+                            <Route path="/inland-port-customs-directory" element={<InlandPortCustomsDirectoryPage />} />
+                            <Route path="/inland-port-customs" element={<InlandPortCustomsDirectoryPage />} />
+                            <Route path="/customs-facilitation-directory" element={<InlandPortCustomsDirectoryPage />} />
                             <Route path="/mandi-auction-transparency" element={<MarketAuctionTransparencyPage />} />
                             <Route path="/trader-licence-transparency" element={<MarketAuctionTransparencyPage />} />
                             <Route path="/agricultural-procurement-dispute" element={<AgriculturalProcurementDisputePage />} />
