@@ -1,0 +1,1 @@
+export default [{path:"student-bus-pass-concession-directory",title:"Student bus pass concession directory",summary:'Source-first preparation workspace.',load:()=>import('../../features/student-bus-pass-concession-directory/Workspace.jsx')}];
