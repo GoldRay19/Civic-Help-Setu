@@ -13,11 +13,18 @@ import {
   LEGAL_NEUTRALITY_DISCLAIMER,
   MAX_CUSTOM_TEXT_LENGTH,
   auditAnnexuresAndLinks,
+  auditSingleUrl,
+  buildAccessibleComparisonReport,
   compareDocuments,
+  detectSensitivePii,
   extractAnnexureReferences,
+  formatUtcTimestamp,
+  getAvailableFilterOptions,
+  isValidIsoDate,
   linkProjectDocuments,
   parseCustomExtract,
   sanitizeOfficialUrl,
+  sanitizeTextField,
 } from './compareEngine';
 import './consentExplorer.css';
 
@@ -47,17 +54,14 @@ const LINK_STATUS_LABELS = {
   unverified: 'Unverified',
 };
 
-function formatUtcTimestamp(iso) {
-  if (!iso || iso === 'Not provided') return 'Not provided';
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return `${parsed.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
-}
-
 function LifecycleBadge({ status }) {
-  const info = LIFECYCLE_STATUSES[status] || { label: status || 'Unknown', symbol: '?' };
+  const info = LIFECYCLE_STATUSES[status] || {
+    label: status || 'Unknown',
+    symbol: '?',
+    description: '',
+  };
   return (
-    <span className={`ece-badge ece-badge--${status}`}>
+    <span className={`ece-badge ece-badge--${status}`} title={info.description || undefined}>
       <span aria-hidden="true">{info.symbol}</span> {info.label}
     </span>
   );
@@ -96,16 +100,50 @@ function SafeExternalLink({ url, label, className = '' }) {
   );
 }
 
-function ComparisonResults({ comparison, docLookup }) {
+function triggerTextDownload(filename, text) {
+  if (typeof window === 'undefined' || typeof Blob === 'undefined') return;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
+function ComparisonResults({ comparison, docLookup, project, audit, issues }) {
   const [statusFilter, setStatusFilter] = useState('all');
+  const [viewMode, setViewMode] = useState('inline');
+  const [exportMessage, setExportMessage] = useState('');
 
   const visibleComparisons = useMemo(() => {
     if (statusFilter === 'all') return comparison.comparisons;
     if (statusFilter === 'ocr') return comparison.comparisons.filter((c) => c.ocrUncertain);
+    if (statusFilter === 'renumbered') return comparison.comparisons.filter((c) => c.renumbered);
     return comparison.comparisons.filter((c) => c.status === statusFilter);
   }, [comparison.comparisons, statusFilter]);
 
   const { baseDoc, targetDoc, counts } = comparison;
+
+  const handleDownloadSummary = () => {
+    const report = buildAccessibleComparisonReport({
+      project,
+      comparison,
+      audit,
+      issues,
+    });
+    const safeSlug = String(project?.id || 'custom').replace(/[^a-z0-9-_]/gi, '-');
+    triggerTextDownload(`${safeSlug}-comparison-summary.txt`, report);
+    setExportMessage('Downloaded accessible plain-text summary with original source URLs.');
+  };
+
+  const handlePrint = () => {
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+  };
 
   return (
     <div className="ece-comparison-results">
@@ -121,16 +159,32 @@ function ComparisonResults({ comparison, docLookup }) {
       )}
 
       <article className="ece-summary-card" aria-labelledby="ece-plain-summary-heading">
-        <h3 id="ece-plain-summary-heading">Plain-language accessible summary</h3>
+        <div className="ece-doc-header">
+          <h3 id="ece-plain-summary-heading">Plain-language accessible summary</h3>
+          <div className="ece-button-row ece-no-print">
+            <button type="button" className="ece-btn ece-btn--secondary" onClick={handleDownloadSummary}>
+              Download summary (.txt)
+            </button>
+            <button type="button" className="ece-btn ece-btn--secondary" onClick={handlePrint}>
+              Print summary
+            </button>
+          </div>
+        </div>
         <p>{comparison.plainLanguageSummary}</p>
+        {exportMessage && (
+          <p role="status" className="ece-status-line">
+            {exportMessage}
+          </p>
+        )}
         <div className="ece-provenance-grid">
           <div>
             <strong>Base record (A):</strong> {baseDoc.title} ({baseDoc.version}){' '}
-            <LifecycleBadge status={baseDoc.lifecycleStatus} />
+            <LifecycleBadge status={baseDoc.lifecycleStatus} /> <OcrBadge doc={baseDoc} />
             <div className="ece-meta-line">
               Docket: {baseDoc.provenance?.docketNumber || 'Unspecified'} · Record ID:{' '}
-              {baseDoc.provenance?.recordId || baseDoc.id} · Published: {baseDoc.publicationDate} ·
-              Retrieved: {formatUtcTimestamp(baseDoc.retrievalTimestamp)}
+              {baseDoc.provenance?.recordId || baseDoc.id} · Published:{' '}
+              {baseDoc.publicationDate || 'Not provided'} · Retrieved:{' '}
+              {formatUtcTimestamp(baseDoc.retrievalTimestamp)}
             </div>
             {baseDoc.provenance?.officialUrl && (
               <div className="ece-meta-line">
@@ -144,11 +198,11 @@ function ComparisonResults({ comparison, docLookup }) {
           </div>
           <div>
             <strong>Compared record (B):</strong> {targetDoc.title} ({targetDoc.version}){' '}
-            <LifecycleBadge status={targetDoc.lifecycleStatus} />
+            <LifecycleBadge status={targetDoc.lifecycleStatus} /> <OcrBadge doc={targetDoc} />
             <div className="ece-meta-line">
               Docket: {targetDoc.provenance?.docketNumber || 'Unspecified'} · Record ID:{' '}
               {targetDoc.provenance?.recordId || targetDoc.id} · Published:{' '}
-              {targetDoc.publicationDate} · Retrieved:{' '}
+              {targetDoc.publicationDate || 'Not provided'} · Retrieved:{' '}
               {formatUtcTimestamp(targetDoc.retrievalTimestamp)}
             </div>
             {targetDoc.provenance?.officialUrl && (
@@ -164,30 +218,54 @@ function ComparisonResults({ comparison, docLookup }) {
         </div>
       </article>
 
-      <div className="ece-filter-bar" role="group" aria-label="Filter compared sections by change status">
-        {[
-          { key: 'all', label: `All (${counts.total})` },
-          { key: 'modified', label: `Modified (${counts.modified})` },
-          { key: 'moved', label: `Moved (${counts.moved})` },
-          { key: 'moved_modified', label: `Moved & edited (${counts.moved_modified})` },
-          { key: 'added', label: `Added (${counts.added})` },
-          { key: 'removed', label: `Absent (${counts.removed})` },
-          { key: 'unchanged', label: `Unchanged (${counts.unchanged})` },
-          { key: 'ocr', label: `OCR uncertain (${counts.ocrFlagged})` },
-        ].map((item) => (
+      <div className="ece-filter-row ece-no-print">
+        <div className="ece-filter-bar" role="group" aria-label="Filter compared sections by change status">
+          {[
+            { key: 'all', label: `All (${counts.total})` },
+            { key: 'modified', label: `Modified (${counts.modified})` },
+            { key: 'moved', label: `Moved (${counts.moved})` },
+            { key: 'moved_modified', label: `Moved & edited (${counts.moved_modified})` },
+            { key: 'added', label: `Added (${counts.added})` },
+            { key: 'removed', label: `Absent (${counts.removed})` },
+            { key: 'unchanged', label: `Unchanged (${counts.unchanged})` },
+            { key: 'ocr', label: `OCR uncertain (${counts.ocrFlagged})` },
+            ...(counts.renumbered > 0
+              ? [{ key: 'renumbered', label: `Renumbered (${counts.renumbered})` }]
+              : []),
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              className={`ece-chip ${statusFilter === item.key ? 'ece-chip--active' : ''}`}
+              aria-pressed={statusFilter === item.key}
+              onClick={() => setStatusFilter(item.key)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="ece-filter-bar" role="group" aria-label="Comparison display layout">
           <button
-            key={item.key}
             type="button"
-            className={`ece-chip ${statusFilter === item.key ? 'ece-chip--active' : ''}`}
-            aria-pressed={statusFilter === item.key}
-            onClick={() => setStatusFilter(item.key)}
+            className={`ece-chip ${viewMode === 'inline' ? 'ece-chip--active' : ''}`}
+            aria-pressed={viewMode === 'inline'}
+            onClick={() => setViewMode('inline')}
           >
-            {item.label}
+            Inline diff
           </button>
-        ))}
+          <button
+            type="button"
+            className={`ece-chip ${viewMode === 'side' ? 'ece-chip--active' : ''}`}
+            aria-pressed={viewMode === 'side'}
+            onClick={() => setViewMode('side')}
+          >
+            Side-by-side
+          </button>
+        </div>
       </div>
 
-      <p role="status" className="ece-status-line">
+      <p role="status" aria-live="polite" className="ece-status-line">
         Showing {visibleComparisons.length} of {counts.total} section comparisons. Automated text
         differences are not proof of legal non-compliance.
       </p>
@@ -202,13 +280,21 @@ function ComparisonResults({ comparison, docLookup }) {
             const targetSource = item.targetRef ? docLookup.get(item.targetRef.documentId) : null;
 
             return (
-              <li key={`${item.key}-${item.baseRef?.page ?? 'x'}-${item.targetRef?.page ?? 'y'}`} className="ece-diff-card">
+              <li
+                key={`${item.key}-${item.baseRef?.page ?? 'x'}-${item.targetRef?.page ?? 'y'}`}
+                className="ece-diff-card"
+              >
                 <div className="ece-diff-header">
                   <h4>{item.heading}</h4>
                   <div className="ece-badge-row">
                     <span className={`ece-badge ece-badge--diff-${item.status}`}>
                       <span aria-hidden="true">{diffMeta.symbol}</span> {diffMeta.label}
                     </span>
+                    {item.renumbered && (
+                      <span className="ece-badge ece-badge--diff-moved">
+                        <span aria-hidden="true">№</span> Renumbered ID
+                      </span>
+                    )}
                     {item.numericChanged && (
                       <span className="ece-badge ece-badge--numeric">
                         <span aria-hidden="true">#</span> Numeric/unit change
@@ -219,6 +305,11 @@ function ComparisonResults({ comparison, docLookup }) {
                         <span aria-hidden="true">⚠</span> OCR uncertainty
                       </span>
                     )}
+                    {item.ocrOnlySuspected && (
+                      <span className="ece-badge ece-badge--ocr">
+                        <span aria-hidden="true">?</span> Possible OCR artifact
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -226,34 +317,24 @@ function ComparisonResults({ comparison, docLookup }) {
                   <span>
                     <strong>Base ref:</strong>{' '}
                     {item.baseRef
-                      ? `${item.baseRef.documentId} · ${item.baseRef.version} · p. ${item.baseRef.page} · ${item.baseRef.sectionId}`
+                      ? `${item.baseRef.documentId} · ${item.baseRef.version} · p. ${item.baseRef.page} · ${item.baseRef.sectionId} · ${item.baseRef.publicationDate}`
                       : 'Not present'}
                     {baseSource?.provenance?.officialUrl && (
                       <>
                         {' '}
-                        (
-                        <SafeExternalLink
-                          url={baseSource.provenance.officialUrl}
-                          label="source"
-                        />
-                        )
+                        (<SafeExternalLink url={baseSource.provenance.officialUrl} label="source" />)
                       </>
                     )}
                   </span>
                   <span>
                     <strong>Target ref:</strong>{' '}
                     {item.targetRef
-                      ? `${item.targetRef.documentId} · ${item.targetRef.version} · p. ${item.targetRef.page} · ${item.targetRef.sectionId}`
+                      ? `${item.targetRef.documentId} · ${item.targetRef.version} · p. ${item.targetRef.page} · ${item.targetRef.sectionId} · ${item.targetRef.publicationDate}`
                       : 'Not present'}
                     {targetSource?.provenance?.officialUrl && (
                       <>
                         {' '}
-                        (
-                        <SafeExternalLink
-                          url={targetSource.provenance.officialUrl}
-                          label="source"
-                        />
-                        )
+                        (<SafeExternalLink url={targetSource.provenance.officialUrl} label="source" />)
                       </>
                     )}
                   </span>
@@ -272,27 +353,40 @@ function ComparisonResults({ comparison, docLookup }) {
                   </div>
                 )}
 
-                <div className="ece-diff-text" aria-label="Word-level text comparison">
-                  {item.wordDiff.map((part, idx) => {
-                    if (part.type === 'added') {
-                      return (
-                        <ins key={idx} className="ece-ins">
-                          <span className="ece-sr-only">added: </span>
-                          {part.value}{' '}
-                        </ins>
-                      );
-                    }
-                    if (part.type === 'removed') {
-                      return (
-                        <del key={idx} className="ece-del">
-                          <span className="ece-sr-only">removed: </span>
-                          {part.value}{' '}
-                        </del>
-                      );
-                    }
-                    return <span key={idx}>{part.value} </span>;
-                  })}
-                </div>
+                {viewMode === 'side' ? (
+                  <div className="ece-side-by-side" aria-label="Side-by-side section comparison">
+                    <div className="ece-diff-text">
+                      <strong>Base ({baseDoc.version}):</strong>
+                      <p>{item.beforeText || 'Section not present in base document.'}</p>
+                    </div>
+                    <div className="ece-diff-text">
+                      <strong>Target ({targetDoc.version}):</strong>
+                      <p>{item.afterText || 'Section not present in target document.'}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="ece-diff-text" aria-label="Word-level text comparison">
+                    {item.wordDiff.map((part, idx) => {
+                      if (part.type === 'added') {
+                        return (
+                          <ins key={idx} className="ece-ins">
+                            <span className="ece-sr-only">added: </span>
+                            {part.value}{' '}
+                          </ins>
+                        );
+                      }
+                      if (part.type === 'removed') {
+                        return (
+                          <del key={idx} className="ece-del">
+                            <span className="ece-sr-only">removed: </span>
+                            {part.value}{' '}
+                          </del>
+                        );
+                      }
+                      return <span key={idx}>{part.value} </span>;
+                    })}
+                  </div>
+                )}
               </li>
             );
           })}
@@ -302,13 +396,35 @@ function ComparisonResults({ comparison, docLookup }) {
   );
 }
 
+function getDefaultComparisonPair(docs) {
+  if (!docs || docs.length === 0) return { base: SAMPLE_DOCUMENTS[0].id, target: SAMPLE_DOCUMENTS[1].id };
+  const byId = new Map(docs.map((d) => [d.id, d]));
+  const supersededWithTarget = docs.find((d) => d.supersededBy && byId.has(d.supersededBy));
+  if (supersededWithTarget) {
+    return { base: supersededWithTarget.id, target: supersededWithTarget.supersededBy };
+  }
+  const withPredecessor = docs.find((d) => d.supersedes && byId.has(d.supersedes));
+  if (withPredecessor) {
+    return { base: withPredecessor.supersedes, target: withPredecessor.id };
+  }
+  if (docs.length >= 2) {
+    return { base: docs[0].id, target: docs[docs.length - 1].id };
+  }
+  return { base: docs[0].id, target: docs[0].id };
+}
+
 export default function ConsentHearingExplorer() {
   const [selectedProjectId, setSelectedProjectId] = useState(SAMPLE_PROJECTS[0].id);
   const [activeTab, setActiveTab] = useState('records');
 
-  // Record filters
+  // Record filters (project, authority, location, document type, lifecycle status, publication date)
+  const [authorityFilter, setAuthorityFilter] = useState('');
+  const [locationFilter, setLocationFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [lifecycleFilter, setLifecycleFilter] = useState('');
+  const [dateFromFilter, setDateFromFilter] = useState('');
+  const [dateToFilter, setDateToFilter] = useState('');
+  const [dateSortOrder, setDateSortOrder] = useState('asc');
 
   // Version comparison selection
   const [baseDocId, setBaseDocId] = useState('doc-p1-consent-orig');
@@ -325,11 +441,20 @@ export default function ConsentHearingExplorer() {
   const [newIssueDocId, setNewIssueDocId] = useState('doc-p1-notice-final');
   const [newIssuePage, setNewIssuePage] = useState('1');
   const [newIssueSection, setNewIssueSection] = useState('');
+  const [newIssueResponseDocId, setNewIssueResponseDocId] = useState('');
+  const [newIssueResponsePage, setNewIssueResponsePage] = useState('1');
+  const [newIssueResponseSection, setNewIssueResponseSection] = useState('');
+  const [newIssueResponseQuote, setNewIssueResponseQuote] = useState('');
   const [issueFormMessage, setIssueFormMessage] = useState('');
+  const [issueFormError, setIssueFormError] = useState('');
+
+  // Local URL check input on Audits tab
+  const [urlAuditInput, setUrlAuditInput] = useState('');
 
   // Custom redacted extract comparison state (in-memory only)
   const [customTitleA, setCustomTitleA] = useState('Original order extract');
   const [customVersionA, setCustomVersionA] = useState('v1.0-final');
+  const [customDateA, setCustomDateA] = useState('');
   const [customLifecycleA, setCustomLifecycleA] = useState('superseded');
   const [customScannedA, setCustomScannedA] = useState(false);
   const [customConfA, setCustomConfA] = useState('0.72');
@@ -337,6 +462,7 @@ export default function ConsentHearingExplorer() {
 
   const [customTitleB, setCustomTitleB] = useState('Amended or OCR extract');
   const [customVersionB, setCustomVersionB] = useState('v2.0-amended');
+  const [customDateB, setCustomDateB] = useState('');
   const [customLifecycleB, setCustomLifecycleB] = useState('amended');
   const [customScannedB, setCustomScannedB] = useState(false);
   const [customConfB, setCustomConfB] = useState('0.70');
@@ -344,14 +470,31 @@ export default function ConsentHearingExplorer() {
   const [customResult, setCustomResult] = useState(null);
 
   const docLookup = useMemo(() => new Map(SAMPLE_DOCUMENTS.map((d) => [d.id, d])), []);
+  const filterOptions = useMemo(
+    () => getAvailableFilterOptions(SAMPLE_PROJECTS, SAMPLE_DOCUMENTS),
+    [],
+  );
 
   const linkingResult = useMemo(
     () =>
       linkProjectDocuments(SAMPLE_PROJECTS, SAMPLE_DOCUMENTS, {
+        filterAuthority: authorityFilter,
+        filterLocation: locationFilter,
         filterType: typeFilter,
         filterLifecycle: lifecycleFilter,
+        filterDateFrom: dateFromFilter,
+        filterDateTo: dateToFilter,
+        sortOrder: dateSortOrder,
       }),
-    [typeFilter, lifecycleFilter],
+    [
+      authorityFilter,
+      locationFilter,
+      typeFilter,
+      lifecycleFilter,
+      dateFromFilter,
+      dateToFilter,
+      dateSortOrder,
+    ],
   );
 
   const allLinkingResult = useMemo(
@@ -386,16 +529,29 @@ export default function ConsentHearingExplorer() {
     setSelectedProjectId(nextProjectId);
     const docs =
       allLinkingResult.groups.find((g) => g.project.id === nextProjectId)?.documents || [];
-    if (docs.length >= 2) {
-      setBaseDocId(docs[0].id);
-      setTargetDocId(docs[docs.length - 1].id);
-    } else if (docs.length === 1) {
-      setBaseDocId(docs[0].id);
-      setTargetDocId(docs[0].id);
-    }
+    const pair = getDefaultComparisonPair(docs);
+    setBaseDocId(pair.base);
+    setTargetDocId(pair.target);
     if (docs[0]) {
       setNewIssueDocId(docs[0].id);
     }
+    setNewIssueResponseDocId('');
+  };
+
+  const handleResetRecordFilters = () => {
+    setAuthorityFilter('');
+    setLocationFilter('');
+    setTypeFilter('');
+    setLifecycleFilter('');
+    setDateFromFilter('');
+    setDateToFilter('');
+    setDateSortOrder('asc');
+  };
+
+  const handleJumpToCompare = (docAId, docBId) => {
+    setBaseDocId(docAId);
+    setTargetDocId(docBId);
+    setActiveTab('compare');
   };
 
   const activeBaseDoc = docLookup.get(baseDocId) || unfilteredProjectDocs[0] || SAMPLE_DOCUMENTS[0];
@@ -414,10 +570,45 @@ export default function ConsentHearingExplorer() {
     [activeProject, unfilteredProjectDocs],
   );
 
+  const comparisonPresets = useMemo(() => {
+    const presets = [];
+    const byId = new Map(unfilteredProjectDocs.map((d) => [d.id, d]));
+    for (const doc of unfilteredProjectDocs) {
+      if (doc.supersededBy && byId.has(doc.supersededBy)) {
+        const successor = byId.get(doc.supersededBy);
+        presets.push({
+          id: `preset-${doc.id}-${successor.id}`,
+          label: `${doc.version} vs ${successor.version} (${DOCUMENT_TYPES[doc.documentType] || doc.documentType})`,
+          baseId: doc.id,
+          targetId: successor.id,
+        });
+      }
+    }
+    const latestOrder = [...unfilteredProjectDocs]
+      .reverse()
+      .find((d) => d.documentType === 'consent_order');
+    const latestCompliance = [...unfilteredProjectDocs]
+      .reverse()
+      .find((d) => d.documentType === 'compliance_report');
+    if (latestOrder && latestCompliance) {
+      presets.push({
+        id: `preset-${latestOrder.id}-${latestCompliance.id}`,
+        label: `Consent (${latestOrder.version}) vs Compliance (${latestCompliance.version})`,
+        baseId: latestOrder.id,
+        targetId: latestCompliance.id,
+      });
+    }
+    return presets;
+  }, [unfilteredProjectDocs]);
+
+  const projectIssues = useMemo(
+    () => issues.filter((item) => item.projectId === selectedProjectId),
+    [issues, selectedProjectId],
+  );
+
   const filteredIssues = useMemo(() => {
     const q = issueSearch.trim().toLowerCase();
-    return issues
-      .filter((item) => item.projectId === selectedProjectId)
+    return projectIssues
       .filter((item) => (!issueCategoryFilter ? true : item.category === issueCategoryFilter))
       .filter((item) => (!issueStatusFilter ? true : item.status === issueStatusFilter))
       .filter((item) => {
@@ -429,34 +620,87 @@ export default function ConsentHearingExplorer() {
           (item.reviewNote || '').toLowerCase().includes(q)
         );
       });
-  }, [issues, selectedProjectId, issueCategoryFilter, issueStatusFilter, issueSearch]);
+  }, [projectIssues, issueCategoryFilter, issueStatusFilter, issueSearch]);
+
+  const dossierStats = useMemo(() => {
+    const counts = { draft: 0, final: 0, amended: 0, superseded: 0, scanned: 0 };
+    for (const d of unfilteredProjectDocs) {
+      if (counts[d.lifecycleStatus] !== undefined) counts[d.lifecycleStatus] += 1;
+      if (d.sourceFormat === 'scanned_pdf' || d.ocr?.applied) counts.scanned += 1;
+    }
+    return counts;
+  }, [unfilteredProjectDocs]);
+
+  const urlCheckResult = useMemo(() => {
+    if (!urlAuditInput.trim()) return null;
+    return auditSingleUrl(urlAuditInput, { recordedStatus: 'unverified' });
+  }, [urlAuditInput]);
 
   const handleAddIssue = (e) => {
     e.preventDefault();
-    if (!newIssueTopic.trim() || !newIssueSummary.trim()) {
-      setIssueFormMessage('Enter both a topic and a brief redacted summary.');
+    setIssueFormError('');
+    setIssueFormMessage('');
+
+    const cleanTopic = sanitizeTextField(newIssueTopic, { max: 120, multiline: false });
+    const cleanSummary = sanitizeTextField(newIssueSummary, { max: 800, multiline: true });
+    const cleanSection = sanitizeTextField(newIssueSection, { max: 60, multiline: false });
+    const cleanResponseSection = sanitizeTextField(newIssueResponseSection, {
+      max: 60,
+      multiline: false,
+    });
+    const cleanResponseQuote = sanitizeTextField(newIssueResponseQuote, {
+      max: 400,
+      multiline: true,
+    });
+
+    if (!cleanTopic || !cleanSummary) {
+      setIssueFormError('Enter both a topic and a brief redacted summary.');
       return;
     }
+
+    const piiFindings = detectSensitivePii(
+      `${cleanTopic} ${cleanSummary} ${cleanResponseQuote}`,
+    );
+    if (piiFindings.length > 0) {
+      const labels = piiFindings.map((p) => p.label).join(', ');
+      setIssueFormError(
+        `Entry blocked to protect privacy: detected ${labels}. Redact personal contact details or ID numbers before adding.`,
+      );
+      return;
+    }
+
     const sourceDoc = docLookup.get(newIssueDocId);
+    const responseDoc = newIssueResponseDocId ? docLookup.get(newIssueResponseDocId) : null;
     const nextNumber = issues.length + 1;
     const id = `ISS-${String(nextNumber).padStart(3, '0')}`;
+
     setIssues((prev) => [
       {
         id,
         projectId: selectedProjectId,
         category: newIssueCategory,
-        topic: newIssueTopic.trim(),
-        status: 'open',
-        summary: newIssueSummary.trim(),
+        topic: cleanTopic,
+        status: responseDoc ? 'partially_addressed' : 'open',
+        summary: cleanSummary,
         raisedRef: {
           documentId: newIssueDocId,
           version: sourceDoc?.version || 'unknown',
-          page: Number(newIssuePage) || 1,
-          sectionId: newIssueSection.trim() || 'GENERAL',
+          page: Math.max(1, Number(newIssuePage) || 1),
+          sectionId: cleanSection || 'GENERAL',
           quote: 'Added locally in session memory — verify against original document.',
           ocrUncertain: sourceDoc?.sourceFormat === 'scanned_pdf',
         },
-        responseRef: null,
+        responseRef: responseDoc
+          ? {
+              documentId: responseDoc.id,
+              version: responseDoc.version,
+              page: Math.max(1, Number(newIssueResponsePage) || 1),
+              sectionId: cleanResponseSection || 'GENERAL',
+              quote:
+                cleanResponseQuote ||
+                'Linked response record — verify exact clause in original document.',
+            }
+          : null,
         reviewNote: 'Local in-memory entry (not saved or transmitted).',
       },
       ...prev,
@@ -464,6 +708,9 @@ export default function ConsentHearingExplorer() {
     setNewIssueTopic('');
     setNewIssueSummary('');
     setNewIssueSection('');
+    setNewIssueResponseDocId('');
+    setNewIssueResponseSection('');
+    setNewIssueResponseQuote('');
     setIssueFormMessage(`Added ${id} to the local session register.`);
   };
 
@@ -482,6 +729,7 @@ export default function ConsentHearingExplorer() {
       id: 'CUSTOM-A',
       title: customTitleA.trim() || 'Extract A',
       version: customVersionA.trim() || 'v1.0-local',
+      publicationDate: customDateA,
       lifecycleStatus: customLifecycleA,
       isScanned: customScannedA,
       ocrConfidence: Number(customConfA) || 0.72,
@@ -490,6 +738,7 @@ export default function ConsentHearingExplorer() {
       id: 'CUSTOM-B',
       title: customTitleB.trim() || 'Extract B',
       version: customVersionB.trim() || 'v2.0-local',
+      publicationDate: customDateB,
       lifecycleStatus: customLifecycleB,
       isScanned: customScannedB,
       ocrConfidence: Number(customConfB) || 0.7,
@@ -509,6 +758,8 @@ export default function ConsentHearingExplorer() {
   const handleClearCustom = () => {
     setCustomTextA('');
     setCustomTextB('');
+    setCustomDateA('');
+    setCustomDateB('');
     setCustomResult(null);
   };
 
@@ -526,10 +777,24 @@ export default function ConsentHearingExplorer() {
     }
   };
 
+  const hasActiveRecordFilters = Boolean(
+    authorityFilter ||
+      locationFilter ||
+      typeFilter ||
+      lifecycleFilter ||
+      dateFromFilter ||
+      dateToFilter ||
+      dateSortOrder !== 'asc',
+  );
+
   return (
     <section className="section ece-explorer" aria-labelledby="ece-page-title">
+      <a href="#ece-main-workspace" className="ece-skip-link">
+        Skip to explorer workspace
+      </a>
+
       <div className="container">
-        <Link to="/learn" className="ece-back-link">
+        <Link to="/learn" className="ece-back-link ece-no-print">
           ← Learn
         </Link>
 
@@ -575,6 +840,28 @@ export default function ConsentHearingExplorer() {
                 <strong>Location:</strong> {activeProject.location}
               </p>
               <p>{activeProject.summary}</p>
+              <div className="ece-badge-row" aria-label="Dossier snapshot">
+                <span className="ece-badge ece-badge--digital">
+                  {unfilteredProjectDocs.length} linked record(s)
+                </span>
+                <span className="ece-badge ece-badge--draft">Draft: {dossierStats.draft}</span>
+                <span className="ece-badge ece-badge--final">Final: {dossierStats.final}</span>
+                <span className="ece-badge ece-badge--amended">Amended: {dossierStats.amended}</span>
+                <span className="ece-badge ece-badge--superseded">
+                  Superseded: {dossierStats.superseded}
+                </span>
+                {dossierStats.scanned > 0 && (
+                  <span className="ece-badge ece-badge--ocr">
+                    OCR scanned: {dossierStats.scanned}
+                  </span>
+                )}
+                <span className="ece-badge ece-badge--category">
+                  Missing annexures: {auditResult.missingAnnexures.length}
+                </span>
+                <span className="ece-badge ece-badge--link-broken">
+                  Flagged links: {auditResult.linkIssues.length}
+                </span>
+              </div>
             </div>
           )}
         </section>
@@ -594,7 +881,32 @@ export default function ConsentHearingExplorer() {
           </aside>
         )}
 
-        <div className="ece-tablist" role="tablist" aria-label="Explorer workspace sections">
+        {(activeGroup?.mismatchedProjectDocs?.length > 0 ||
+          allLinkingResult.orphanDocuments.length > 0 ||
+          activeGroup?.lineageWarnings?.length > 0) && (
+          <aside className="ece-callout ece-callout--warn" role="region" aria-label="Linking alerts">
+            <h2>Linking & version lineage alerts</h2>
+            <ul>
+              {activeGroup?.mismatchedProjectDocs?.map((doc) => (
+                <li key={doc.id}>
+                  Held out <strong>{doc.title}</strong> ({doc.id}):{' '}
+                  {doc.mismatchReasons.join(', ')}.
+                </li>
+              ))}
+              {allLinkingResult.orphanDocuments.map((doc) => (
+                <li key={doc.id}>
+                  Orphan record <strong>{doc.title}</strong> (<code>{doc.id}</code>) has no
+                  matching project record.
+                </li>
+              ))}
+              {activeGroup?.lineageWarnings?.map((msg) => (
+                <li key={msg}>{msg}</li>
+              ))}
+            </ul>
+          </aside>
+        )}
+
+        <div id="ece-main-workspace" className="ece-tablist ece-no-print" role="tablist" aria-label="Explorer workspace sections">
           {TABS.map((tab, idx) => (
             <button
               key={tab.id}
@@ -623,11 +935,55 @@ export default function ConsentHearingExplorer() {
         >
           <h2>Linked documents & provenance</h2>
           <p>
-            Records are linked strictly by canonical project ID, issuing authority, and location.
-            Lifecycle badges distinguish draft, final, amended, and superseded records.
+            Records are linked strictly by canonical project ID, issuing authority, location, and
+            docket number. Lifecycle badges distinguish draft, final, amended, and superseded
+            records.
           </p>
 
-          <div className="ece-controls-grid">
+          <details className="ece-details">
+            <summary>Lifecycle status guide (Draft vs Final vs Amended vs Superseded)</summary>
+            <ul className="ece-legend-list">
+              {Object.entries(LIFECYCLE_STATUSES).map(([key, info]) => (
+                <li key={key}>
+                  <LifecycleBadge status={key} /> — {info.description}
+                </li>
+              ))}
+            </ul>
+          </details>
+
+          <div className="ece-controls-grid ece-controls-grid--3">
+            <label htmlFor="ece-authority-filter">
+              Filter by authority
+              <select
+                id="ece-authority-filter"
+                value={authorityFilter}
+                onChange={(e) => setAuthorityFilter(e.target.value)}
+              >
+                <option value="">All authorities</option>
+                {filterOptions.authorities.map((auth) => (
+                  <option key={auth} value={auth}>
+                    {auth}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label htmlFor="ece-location-filter">
+              Filter by location
+              <select
+                id="ece-location-filter"
+                value={locationFilter}
+                onChange={(e) => setLocationFilter(e.target.value)}
+              >
+                <option value="">All locations</option>
+                {filterOptions.locations.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <label htmlFor="ece-type-filter">
               Filter by document type
               <select
@@ -659,92 +1015,164 @@ export default function ConsentHearingExplorer() {
                 ))}
               </select>
             </label>
+
+            <label htmlFor="ece-date-from">
+              Published from (YYYY-MM-DD)
+              <input
+                id="ece-date-from"
+                type="date"
+                value={dateFromFilter}
+                onChange={(e) => setDateFromFilter(e.target.value)}
+              />
+            </label>
+
+            <label htmlFor="ece-date-to">
+              Published to (YYYY-MM-DD)
+              <input
+                id="ece-date-to"
+                type="date"
+                value={dateToFilter}
+                onChange={(e) => setDateToFilter(e.target.value)}
+              />
+            </label>
+
+            <label htmlFor="ece-date-sort">
+              Sort by publication date
+              <select
+                id="ece-date-sort"
+                value={dateSortOrder}
+                onChange={(e) => setDateSortOrder(e.target.value)}
+              >
+                <option value="asc">Oldest first</option>
+                <option value="desc">Newest first</option>
+              </select>
+            </label>
           </div>
 
-          <p role="status" className="ece-status-line">
+          {hasActiveRecordFilters && (
+            <div className="ece-button-row">
+              <button
+                type="button"
+                className="ece-btn ece-btn--secondary"
+                onClick={handleResetRecordFilters}
+              >
+                Reset record filters
+              </button>
+            </div>
+          )}
+
+          <p role="status" aria-live="polite" className="ece-status-line">
             {activeGroup?.documents.length || 0} linked record(s) displayed for{' '}
             {activeProject?.docketNumber}.
           </p>
 
           {activeGroup?.documents.length ? (
             <ul className="ece-doc-list">
-              {activeGroup.documents.map((doc) => (
-                <li key={doc.id} className="ece-doc-card">
-                  <div className="ece-doc-header">
-                    <div>
-                      <h3>{doc.title}</h3>
-                      <p className="ece-meta-line">
-                        {DOCUMENT_TYPES[doc.documentType] || doc.documentType} · Version{' '}
-                        <strong>{doc.version}</strong> · ID <code>{doc.id}</code>
-                      </p>
-                    </div>
-                    <div className="ece-badge-row">
-                      <LifecycleBadge status={doc.lifecycleStatus} />
-                      <OcrBadge doc={doc} />
-                    </div>
-                  </div>
+              {activeGroup.documents.map((doc) => {
+                const successorDoc = doc.supersededBy ? docLookup.get(doc.supersededBy) : null;
+                const predecessorDoc = doc.supersedes ? docLookup.get(doc.supersedes) : null;
+                const dateDisplay = isValidIsoDate(doc.publicationDate)
+                  ? doc.publicationDate
+                  : doc.publicationDate || 'Not provided';
 
-                  <dl className="ece-dl">
-                    <div>
-                      <dt>Authority</dt>
-                      <dd>{doc.authority}</dd>
+                return (
+                  <li key={doc.id} className="ece-doc-card">
+                    <div className="ece-doc-header">
+                      <div>
+                        <h3>{doc.title}</h3>
+                        <p className="ece-meta-line">
+                          {DOCUMENT_TYPES[doc.documentType] || doc.documentType} · Version{' '}
+                          <strong>{doc.version}</strong> · ID <code>{doc.id}</code>
+                        </p>
+                      </div>
+                      <div className="ece-badge-row">
+                        <LifecycleBadge status={doc.lifecycleStatus} />
+                        <OcrBadge doc={doc} />
+                      </div>
                     </div>
-                    <div>
-                      <dt>Location</dt>
-                      <dd>{doc.location}</dd>
-                    </div>
-                    <div>
-                      <dt>Provenance</dt>
-                      <dd>
-                        {doc.provenance.portal} (Record <code>{doc.provenance.recordId}</code>,
-                        Docket <code>{doc.provenance.docketNumber}</code>)
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Publication date</dt>
-                      <dd>{doc.publicationDate}</dd>
-                    </div>
-                    <div>
-                      <dt>Retrieval timestamp</dt>
-                      <dd>{formatUtcTimestamp(doc.retrievalTimestamp)}</dd>
-                    </div>
-                    <div>
-                      <dt>Original record</dt>
-                      <dd>
-                        <SafeExternalLink
-                          url={doc.provenance.officialUrl}
-                          label="Open official record"
-                        />
-                      </dd>
-                    </div>
-                  </dl>
 
-                  {(doc.supersedes || doc.supersededBy) && (
-                    <p className="ece-lineage">
-                      {doc.supersedes && (
-                        <span>
-                          Supersedes: <code>{doc.supersedes}</code>
-                        </span>
-                      )}
-                      {doc.supersedes && doc.supersededBy && ' · '}
-                      {doc.supersededBy && (
-                        <span>
-                          Superseded by: <code>{doc.supersededBy}</code>
-                        </span>
-                      )}
-                    </p>
-                  )}
+                    <dl className="ece-dl">
+                      <div>
+                        <dt>Authority</dt>
+                        <dd>{doc.authority}</dd>
+                      </div>
+                      <div>
+                        <dt>Location</dt>
+                        <dd>{doc.location}</dd>
+                      </div>
+                      <div>
+                        <dt>Provenance</dt>
+                        <dd>
+                          {doc.provenance.portal} (Record <code>{doc.provenance.recordId}</code>,
+                          Docket <code>{doc.provenance.docketNumber}</code>)
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Publication date</dt>
+                        <dd>{dateDisplay}</dd>
+                      </div>
+                      <div>
+                        <dt>Retrieval timestamp</dt>
+                        <dd>{formatUtcTimestamp(doc.retrievalTimestamp)}</dd>
+                      </div>
+                      <div>
+                        <dt>Original record</dt>
+                        <dd>
+                          <SafeExternalLink
+                            url={doc.provenance.officialUrl}
+                            label="Open official record"
+                          />
+                        </dd>
+                      </div>
+                    </dl>
 
-                  {doc.ocr?.applied && (
-                    <div className="ece-ocr-note">
-                      <strong>OCR uncertainty notice:</strong> Extracted with {doc.ocr.engine} (
-                      overall confidence {Math.round((doc.ocr.confidence || 0) * 100)}%). Uncertain
-                      pages: {doc.ocr.uncertainPages.join(', ') || 'none listed'}. Always confirm
-                      figures and wording against the scanned original.
-                    </div>
-                  )}
-                </li>
-              ))}
+                    {(doc.supersedes || doc.supersededBy) && (
+                      <div className="ece-lineage-bar">
+                        <p className="ece-lineage">
+                          {doc.supersedes && (
+                            <span>
+                              Supersedes: <code>{doc.supersedes}</code>
+                            </span>
+                          )}
+                          {doc.supersedes && doc.supersededBy && ' · '}
+                          {doc.supersededBy && (
+                            <span>
+                              Superseded by: <code>{doc.supersededBy}</code>
+                            </span>
+                          )}
+                        </p>
+                        {successorDoc && (
+                          <button
+                            type="button"
+                            className="ece-btn ece-btn--secondary ece-no-print"
+                            onClick={() => handleJumpToCompare(doc.id, successorDoc.id)}
+                          >
+                            Compare with newer version
+                          </button>
+                        )}
+                        {!successorDoc && predecessorDoc && (
+                          <button
+                            type="button"
+                            className="ece-btn ece-btn--secondary ece-no-print"
+                            onClick={() => handleJumpToCompare(predecessorDoc.id, doc.id)}
+                          >
+                            Compare with prior version
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {doc.ocr?.applied && (
+                      <div className="ece-ocr-note">
+                        <strong>OCR uncertainty notice:</strong> Extracted with {doc.ocr.engine} (
+                        overall confidence {Math.round((doc.ocr.confidence || 0) * 100)}%). Uncertain
+                        pages: {doc.ocr.uncertainPages.join(', ') || 'none listed'}. Always confirm
+                        figures and wording against the scanned original.
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="ece-empty">No documents match the current filters.</p>
@@ -761,10 +1189,33 @@ export default function ConsentHearingExplorer() {
         >
           <h2>Version & section comparison</h2>
           <p>
-            Sections are aligned by section ID and heading so reordered pages are labelled as moved
-            rather than falsely reported as removed and added. Original page numbers and source
-            references are preserved for both copies.
+            Sections are aligned by section ID, normalized heading, renumbered heading, and text
+            similarity so reordered pages are labelled as moved rather than falsely reported as
+            removed and added. Original page numbers and source references are preserved for both
+            copies.
           </p>
+
+          {comparisonPresets.length > 0 && (
+            <div className="ece-filter-bar ece-no-print" role="group" aria-label="Quick version comparison pairs">
+              {comparisonPresets.map((preset) => {
+                const isSelected = baseDocId === preset.baseId && targetDocId === preset.targetId;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`ece-chip ${isSelected ? 'ece-chip--active' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setBaseDocId(preset.baseId);
+                      setTargetDocId(preset.targetId);
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div className="ece-controls-grid">
             <label htmlFor="ece-base-doc">
@@ -800,7 +1251,13 @@ export default function ConsentHearingExplorer() {
             </label>
           </div>
 
-          <ComparisonResults comparison={activeComparison} docLookup={docLookup} />
+          <ComparisonResults
+            comparison={activeComparison}
+            docLookup={docLookup}
+            project={activeProject}
+            audit={auditResult}
+            issues={projectIssues}
+          />
         </div>
 
         {/* TAB 3: Issue Register */}
@@ -861,7 +1318,7 @@ export default function ConsentHearingExplorer() {
             </label>
           </div>
 
-          <p role="status" className="ece-status-line">
+          <p role="status" aria-live="polite" className="ece-status-line">
             Showing {filteredIssues.length} register entry(ies) for {activeProject?.docketNumber}.
           </p>
 
@@ -874,6 +1331,15 @@ export default function ConsentHearingExplorer() {
                 const responseDoc = issue.responseRef
                   ? docLookup.get(issue.responseRef.documentId)
                   : null;
+                const raisedIsOcr =
+                  Boolean(issue.raisedRef?.ocrUncertain) ||
+                  raisedDoc?.sourceFormat === 'scanned_pdf' ||
+                  Boolean(raisedDoc?.ocr?.applied);
+                const responseIsOcr =
+                  Boolean(issue.responseRef?.ocrUncertain) ||
+                  responseDoc?.sourceFormat === 'scanned_pdf' ||
+                  Boolean(responseDoc?.ocr?.applied);
+
                 return (
                   <li key={issue.id} className="ece-issue-card">
                     <div className="ece-doc-header">
@@ -894,18 +1360,23 @@ export default function ConsentHearingExplorer() {
                         <code>
                           {issue.raisedRef.documentId} ({issue.raisedRef.version}, p.{' '}
                           {issue.raisedRef.page}, {issue.raisedRef.sectionId})
-                        </code>
-                        {issue.raisedRef.ocrUncertain && (
+                        </code>{' '}
+                        {raisedDoc && <LifecycleBadge status={raisedDoc.lifecycleStatus} />}
+                        {raisedIsOcr && (
                           <span className="ece-badge ece-badge--ocr ece-inline-badge">
                             ⚠ OCR source
                           </span>
                         )}
                         <blockquote>{issue.raisedRef.quote}</blockquote>
-                        {raisedDoc?.provenance?.officialUrl && (
-                          <SafeExternalLink
-                            url={raisedDoc.provenance.officialUrl}
-                            label="Open source record"
-                          />
+                        {raisedDoc && (
+                          <div className="ece-meta-line">
+                            Published: {raisedDoc.publicationDate} · Retrieved:{' '}
+                            {formatUtcTimestamp(raisedDoc.retrievalTimestamp)} ·{' '}
+                            <SafeExternalLink
+                              url={raisedDoc.provenance?.officialUrl}
+                              label="Open source record"
+                            />
+                          </div>
                         )}
                       </div>
                       <div>
@@ -915,13 +1386,30 @@ export default function ConsentHearingExplorer() {
                             <code>
                               {issue.responseRef.documentId} ({issue.responseRef.version}, p.{' '}
                               {issue.responseRef.page}, {issue.responseRef.sectionId})
-                            </code>
+                            </code>{' '}
+                            {responseDoc && <LifecycleBadge status={responseDoc.lifecycleStatus} />}
+                            {responseIsOcr && (
+                              <span className="ece-badge ece-badge--ocr ece-inline-badge">
+                                ⚠ OCR source
+                              </span>
+                            )}
                             <blockquote>{issue.responseRef.quote}</blockquote>
-                            {responseDoc?.provenance?.officialUrl && (
-                              <SafeExternalLink
-                                url={responseDoc.provenance.officialUrl}
-                                label="Open linked record"
-                              />
+                            {responseDoc && (
+                              <div className="ece-meta-line">
+                                Published: {responseDoc.publicationDate} · Retrieved:{' '}
+                                {formatUtcTimestamp(responseDoc.retrievalTimestamp)} ·{' '}
+                                <SafeExternalLink
+                                  url={responseDoc.provenance?.officialUrl}
+                                  label="Open linked record"
+                                />
+                                {(responseDoc.lifecycleStatus === 'draft' ||
+                                  responseDoc.lifecycleStatus === 'superseded') && (
+                                  <span>
+                                    {' '}
+                                    · Note: linked response is {responseDoc.lifecycleStatus}.
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </>
                         ) : (
@@ -953,10 +1441,11 @@ export default function ConsentHearingExplorer() {
             </ul>
           )}
 
-          <form className="ece-form-card" onSubmit={handleAddIssue}>
+          <form className="ece-form-card ece-no-print" onSubmit={handleAddIssue}>
             <h3>Add a local question or commitment note</h3>
             <p className="ece-meta-line">
-              Stored in page memory only. Enter redacted text without personal contact details.
+              Stored in page memory only. Enter redacted text without personal contact details or
+              ID numbers.
             </p>
             <div className="ece-controls-grid ece-controls-grid--3">
               <label htmlFor="ece-new-category">
@@ -1020,6 +1509,58 @@ export default function ConsentHearingExplorer() {
                 />
               </label>
             </div>
+
+            <div className="ece-controls-grid ece-controls-grid--3">
+              <label htmlFor="ece-new-resp-doc">
+                Linked response document (optional)
+                <select
+                  id="ece-new-resp-doc"
+                  value={newIssueResponseDocId}
+                  onChange={(e) => setNewIssueResponseDocId(e.target.value)}
+                >
+                  <option value="">None yet</option>
+                  {unfilteredProjectDocs.map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.title} ({doc.version})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="ece-new-resp-page">
+                Response page (optional)
+                <input
+                  id="ece-new-resp-page"
+                  type="number"
+                  min="1"
+                  value={newIssueResponsePage}
+                  onChange={(e) => setNewIssueResponsePage(e.target.value)}
+                />
+              </label>
+              <label htmlFor="ece-new-resp-section">
+                Response section ID (optional)
+                <input
+                  id="ece-new-resp-section"
+                  type="text"
+                  value={newIssueResponseSection}
+                  onChange={(e) => setNewIssueResponseSection(e.target.value)}
+                  placeholder="e.g. COND-GW"
+                />
+              </label>
+            </div>
+
+            {newIssueResponseDocId && (
+              <label htmlFor="ece-new-resp-quote" className="ece-full-label">
+                Linked response excerpt (redacted, optional)
+                <input
+                  id="ece-new-resp-quote"
+                  type="text"
+                  value={newIssueResponseQuote}
+                  onChange={(e) => setNewIssueResponseQuote(e.target.value)}
+                  placeholder="Brief redacted quote from linked response record"
+                />
+              </label>
+            )}
+
             <label htmlFor="ece-new-summary" className="ece-full-label">
               Redacted question or commitment summary
               <textarea
@@ -1032,7 +1573,12 @@ export default function ConsentHearingExplorer() {
             <button type="submit" className="ece-btn">
               Add to session register
             </button>
-            <p role="status" className="ece-status-line">
+            {issueFormError && (
+              <p role="alert" className="ece-callout ece-callout--warn">
+                {issueFormError}
+              </p>
+            )}
+            <p role="status" aria-live="polite" className="ece-status-line">
               {issueFormMessage}
             </p>
           </form>
@@ -1050,7 +1596,7 @@ export default function ConsentHearingExplorer() {
           <p>
             Flags annexures, appendices, schedules, or exhibits cited in metadata or inline text that
             are not present in the linked project bundle, plus broken, unreachable, insecure HTTP,
-            or unsafe official links.
+            stale, or unsafe official links.
           </p>
 
           <article className="ece-audit-card ece-callout--warn">
@@ -1084,6 +1630,7 @@ export default function ConsentHearingExplorer() {
                     </span>{' '}
                     <strong>{item.label}</strong> — {item.documentTitle} ({item.version})
                     {item.httpStatus ? ` · HTTP ${item.httpStatus}` : ''}
+                    {item.staleCheck ? ' · Stale check (>90d)' : ''}
                     <div className="ece-meta-line">
                       {item.note}{' '}
                       {item.lastChecked && `Last checked: ${formatUtcTimestamp(item.lastChecked)}.`}
@@ -1096,6 +1643,32 @@ export default function ConsentHearingExplorer() {
               </ul>
             )}
           </article>
+
+          <div className="ece-form-card ece-no-print">
+            <h3>Check an official document URL locally (syntax & safety)</h3>
+            <p className="ece-meta-line">
+              Validates URL syntax, HTTPS vs HTTP transport, embedded credentials, and unsafe
+              schemes in browser memory without sending network requests.
+            </p>
+            <label htmlFor="ece-url-check-input" className="ece-full-label">
+              Paste official URL to validate
+              <input
+                id="ece-url-check-input"
+                type="text"
+                value={urlAuditInput}
+                onChange={(e) => setUrlAuditInput(e.target.value)}
+                placeholder="https://records.env-board.example/..."
+              />
+            </label>
+            {urlCheckResult && (
+              <div role="status" aria-live="polite" className="ece-meta-line">
+                <span className={`ece-badge ece-badge--link-${urlCheckResult.status}`}>
+                  {LINK_STATUS_LABELS[urlCheckResult.status] || urlCheckResult.status}
+                </span>{' '}
+                {urlCheckResult.note || 'HTTPS URL format valid; confirm live reachability directly.'}
+              </div>
+            )}
+          </div>
 
           <details className="ece-details">
             <summary>
@@ -1114,7 +1687,11 @@ export default function ConsentHearingExplorer() {
                 .map((item, idx) => (
                   <li key={`${item.documentId}-${idx}-v`}>
                     Verified: <SafeExternalLink url={item.safeUrl} label={item.label} /> (
-                    {item.documentTitle}, checked {formatUtcTimestamp(item.lastChecked)})
+                    {item.documentTitle}
+                    {item.lastChecked
+                      ? `, checked ${formatUtcTimestamp(item.lastChecked)}`
+                      : ''}
+                    )
                   </li>
                 ))}
             </ul>
@@ -1148,7 +1725,7 @@ export default function ConsentHearingExplorer() {
                   onChange={(e) => setCustomTitleA(e.target.value)}
                 />
               </label>
-              <div className="ece-controls-grid">
+              <div className="ece-controls-grid ece-controls-grid--3">
                 <label htmlFor="ece-custom-ver-a">
                   Version
                   <input
@@ -1171,6 +1748,15 @@ export default function ConsentHearingExplorer() {
                       </option>
                     ))}
                   </select>
+                </label>
+                <label htmlFor="ece-custom-date-a">
+                  Publication date
+                  <input
+                    id="ece-custom-date-a"
+                    type="date"
+                    value={customDateA}
+                    onChange={(e) => setCustomDateA(e.target.value)}
+                  />
                 </label>
               </div>
               <label className="ece-check-label" htmlFor="ece-custom-scan-a">
@@ -1223,7 +1809,7 @@ export default function ConsentHearingExplorer() {
                   onChange={(e) => setCustomTitleB(e.target.value)}
                 />
               </label>
-              <div className="ece-controls-grid">
+              <div className="ece-controls-grid ece-controls-grid--3">
                 <label htmlFor="ece-custom-ver-b">
                   Version
                   <input
@@ -1246,6 +1832,15 @@ export default function ConsentHearingExplorer() {
                       </option>
                     ))}
                   </select>
+                </label>
+                <label htmlFor="ece-custom-date-b">
+                  Publication date
+                  <input
+                    id="ece-custom-date-b"
+                    type="date"
+                    value={customDateB}
+                    onChange={(e) => setCustomDateB(e.target.value)}
+                  />
                 </label>
               </div>
               <label className="ece-check-label" htmlFor="ece-custom-scan-b">
@@ -1314,6 +1909,9 @@ export default function ConsentHearingExplorer() {
               <ComparisonResults
                 comparison={customResult.comparison}
                 docLookup={customResult.localLookup}
+                project={null}
+                audit={null}
+                issues={[]}
               />
               {customResult.annexureRefs.length > 0 && (
                 <article className="ece-audit-card ece-callout--warn">

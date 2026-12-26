@@ -1,5 +1,5 @@
 // Illustrative fictional public-record catalog for the Environmental Consent Hearing
-// Document Version and Compliance Comparison Explorer (#5485).
+// Document Version and Compliance Comparison Explorer (#5505).
 // All entities, docket numbers, documents, and URLs are fictional examples using .example domains.
 
 export const LIFECYCLE_STATUSES = {
@@ -707,6 +707,90 @@ export const SAMPLE_DOCUMENTS = [
         page: 1,
         text: 'Upgrade existing secondary treatment train to 25 MLD with odour control scrubbing. Parameters in Annexure A.',
       },
+      {
+        id: 'SEC-KWTP-2',
+        heading: 'Buffer Zone & Sludge Handling',
+        page: 2,
+        text: 'Maintain a 150 m green buffer around the aeration basin and publish quarterly digested sludge reuse manifests.',
+      },
+    ],
+  },
+  {
+    id: 'doc-p3-submission-scan',
+    projectId: 'proj-kaveri-wtp-east',
+    projectName: 'Kaveri Riverfront Wastewater Treatment Plant',
+    authority: 'Regional Environment Clearance Committee – South',
+    location: 'Mysuru District, Karnataka',
+    documentType: 'submission',
+    title: 'Downstream Farmers Association Oral & Written Submission (Scanned PDF)',
+    lifecycleStatus: 'final',
+    version: 'v1.0-scan',
+    publicationDate: '2026-05-24',
+    retrievalTimestamp: '2026-05-25T09:18:00Z',
+    provenance: {
+      portal: 'South Zone Hearing Proceedings Archive',
+      docketNumber: 'RECC/KA/2026/041',
+      recordId: 'KA-SUB-2026-019',
+      officialUrl: 'https://clearances.south-board.example/kwtp/submission-019-scan.pdf',
+    },
+    sourceFormat: 'scanned_pdf',
+    ocr: {
+      applied: true,
+      engine: 'Tesseract 5.3 (eng+kan)',
+      confidence: 0.71,
+      uncertainPages: [1, 2],
+      uncertainSpans: [
+        {
+          page: 1,
+          sectionId: 'SEC-KWTP-1',
+          text: '25 MLD',
+          reason: 'Ink smudge near capacity figure; verify against signed proceedings.',
+        },
+        {
+          page: 2,
+          sectionId: 'SEC-KWTP-2',
+          text: 'l50 m',
+          reason: 'Letter "l" may represent digit "1" in scanned buffer distance.',
+        },
+      ],
+    },
+    supersedes: null,
+    supersededBy: null,
+    referencedAnnexures: [
+      {
+        code: 'Annexure B',
+        label: 'Downstream Canal Intake Distance Map',
+        page: 2,
+        sectionId: 'SEC-KWTP-2',
+      },
+    ],
+    officialLinks: [
+      {
+        label: 'Scanned farmer association submission PDF',
+        url: 'https://clearances.south-board.example/kwtp/submission-019-scan.pdf',
+        status: 'broken',
+        httpStatus: 404,
+        lastChecked: '2026-12-20T06:13:00Z',
+        note: 'Attachment path returned HTTP 404 during index refresh; request signed copy from RECC South office.',
+      },
+    ],
+    sections: [
+      {
+        id: 'SEC-KWTP-2',
+        heading: 'Buffer Zone & Sludge Handling',
+        page: 1,
+        text: 'Maintain a l50 m green buffer around the aeration basin and publish quarterly digested sludge reuse manifests. Downstream canal map enclosed as Annexure B.',
+        ocrConfidence: 0.69,
+        ocrUncertain: true,
+      },
+      {
+        id: 'SEC-KWTP-1',
+        heading: 'Treatment Capacity Upgrade',
+        page: 2,
+        text: 'Upgrade existing secondary treatment train to 25 MLD with odour control scrubbing and standby biogas flare. Parameters in Annexure A.',
+        ocrConfidence: 0.73,
+        ocrUncertain: true,
+      },
     ],
   },
 ];
@@ -842,5 +926,49 @@ export const SAMPLE_ISSUES = [
     },
     responseRef: null,
     reviewNote: 'Separate docket from Phase I; do not merge with Phase I noise/air conditions.',
+  },
+  {
+    id: 'ISS-007',
+    projectId: 'proj-kaveri-wtp-east',
+    category: 'public_question',
+    topic: 'Odour & canal intake buffer',
+    status: 'open',
+    summary:
+      'Downstream farmers requested verification of the 150 m buffer (OCR read as "l50 m") and canal intake map (Annexure B missing).',
+    raisedRef: {
+      documentId: 'doc-p3-submission-scan',
+      version: 'v1.0-scan',
+      page: 1,
+      sectionId: 'SEC-KWTP-2',
+      quote: 'Maintain a l50 m green buffer around the aeration basin ... Annexure B.',
+      ocrUncertain: true,
+    },
+    responseRef: {
+      documentId: 'doc-p3-notice-final',
+      version: 'v1.0-final',
+      page: 2,
+      sectionId: 'SEC-KWTP-2',
+      quote: 'Maintain a 150 m green buffer around the aeration basin and publish quarterly digested sludge reuse manifests.',
+    },
+    reviewNote:
+      'Verify original scanned submission (HTTP 404 on link) and request Annexure B from Regional Environment Clearance Committee – South.',
+  },
+  {
+    id: 'ISS-008',
+    projectId: 'proj-kaveri-wtp-east',
+    category: 'proponent_commitment',
+    topic: 'Standby odour & biogas flare',
+    status: 'needs_verification',
+    summary: 'Submission notes a standby biogas flare alongside odour control scrubbing; confirm inclusion in final clearance order.',
+    raisedRef: {
+      documentId: 'doc-p3-submission-scan',
+      version: 'v1.0-scan',
+      page: 2,
+      sectionId: 'SEC-KWTP-1',
+      quote: 'with odour control scrubbing and standby biogas flare',
+      ocrUncertain: true,
+    },
+    responseRef: null,
+    reviewNote: 'Awaiting final consent order publication in South Zone Clearance Registry.',
   },
 ];
