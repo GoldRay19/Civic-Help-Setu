@@ -558,6 +558,7 @@ const BusDepotLostPropertyGuide = lazy(() => import('./pages/BusDepotLostPropert
 const BusStopAccessibilityAuditWorkspace = lazy(() => import('./pages/BusStopAccessibilityAuditWorkspace'));
 const BusStopAmenityDefectWorkspace = lazy(() => import('./pages/BusStopAmenityDefectWorkspace'));
 const BusContractPerformancePortal = lazy(() => import('./pages/BusContractPerformancePortal'));
+const BusDepotFitnessPortal = lazy(() => import('./pages/BusDepotFitnessPortal'));
 const BuildingAccessibilityAuditWorkspace = lazy(() => import('./pages/BuildingAccessibilityAuditWorkspace'));
 const WasteCollectionReliabilityWorkspace = lazy(() => import('./pages/WasteCollectionReliabilityWorkspace'));
 const MswRouteReconciliationWorkspace = lazy(() => import('./pages/MswRouteReconciliationWorkspace'));
@@ -1157,6 +1158,9 @@ function AppRoot() {
                             <Route path="/bus-contract-performance" element={<BusContractPerformancePortal />} />
                             <Route path="/services/bus-contract-performance" element={<BusContractPerformancePortal />} />
                             <Route path="/bus-missed-trip-evidence" element={<BusContractPerformancePortal />} />
+                            <Route path="/bus-depot-fitness" element={<BusDepotFitnessPortal />} />
+                            <Route path="/services/bus-depot-fitness" element={<BusDepotFitnessPortal />} />
+                            <Route path="/bus-depot-maintenance" element={<BusDepotFitnessPortal />} />
                             <Route path="/building-accessibility-audits" element={<BuildingAccessibilityAuditWorkspace />} />
                             <Route path="/public-building-accessibility-audit" element={<BuildingAccessibilityAuditWorkspace />} />
                             <Route path="/public-ambulance-service-feedback" element={<AmbulanceServiceFeedbackWorkspace />} />
