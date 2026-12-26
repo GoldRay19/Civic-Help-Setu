@@ -554,6 +554,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated irrigation canal water-access grievance drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_inland_waterway_v1': {
+    owner: 'Civic/InlandWaterwayWorkspace',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and scoped per account reference; supports clearing on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated inland waterway service enquiry drafts and low-bandwidth preference (zero Aadhaar, PAN, phone, email, IFSC, bank numbers, or restricted navigation details)'
+  },
   'chs_cemetery_navigator_v1': {
     owner: 'Civic/CemeteryNavigatorWorkspace',
     storageType: 'localStorage',

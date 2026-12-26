@@ -862,6 +862,22 @@ const Services = () => {
               Irrigation Canal Rotation &amp; Water Access Grievance
             </Link>
             <Link
+              to="/inland-waterways"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Inland Waterway Terminals &amp; Cargo Notices
+            </Link>
+            <Link
               to="/public-childcare-explorer"
               style={{
                 padding: '0.55rem 1.25rem',

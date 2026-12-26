@@ -63,6 +63,7 @@ import {
 import { createDraftSource, reviewAndPublishSource } from './legalSourceService';
 import { createSourceGovernanceEngine as createCooperativeHousingGovernanceEngine } from './cooperativeHousingService';
 import { createCanalGovernanceEngine } from './irrigationCanalService';
+import { createWaterwayGovernanceEngine } from './inlandWaterwayService';
 import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
 import { createSourceGovernanceEngine as createProductSafetyGovernanceEngine } from './productSafetyService';
@@ -178,6 +179,15 @@ const CALLS = {
     }),
   'irrigationCanal.audit': () =>
     createCanalGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'inlandWaterway.review': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-iwai-portal',
+      decision: 'approved',
+      reason: 'Verified official IWAI portal source',
+    }),
+  'inlandWaterway.audit': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'cemeteryNavigator.review': () =>
     createCemeteryGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'source',

@@ -116,6 +116,7 @@
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
     "irrigationCanal": "Irrigation Canal Rotation & Grievance",
+    "inlandWaterway": "Inland Waterway Terminals & Notices",
     "dataQualityPortal": "Public Data Quality & Lineage",
     "crematoriumEnvironmentalHub": "Crematorium Environmental Information",
     "weighbridgeCalibration": "Weighbridge & Market Measurement",
@@ -549,6 +550,22 @@
       "grievance": "2. Water-Access Grievance Prep",
       "authorities": "3. Authorities & Governance",
       "summary": "4. Summary, Review & Glossary"
+    }
+  },
+  "inlandWaterway": {
+    "eyebrow": "Inland Waterway Public Directory & Notice Tracker",
+    "title": "Inland Waterway Terminal Facility & Cargo Service Notice Directory",
+    "subtitle": "Verified directory index of inland waterway terminals, multi-agency responsibilities, officially listed cargo categories, seasonal schedules, notice timelines, tariff links, and structured enquiry preparation.",
+    "subtitlePlain": "Find inland river terminals, check passenger ferries separately from cargo handling, read closure or dredging notices, and prepare a clean service enquiry.",
+    "languageLabel": "Language",
+    "lowBandwidth": "Low-bandwidth compact mode",
+    "printSummary": "Print summary",
+    "refresh": "Refresh directory",
+    "tabs": {
+      "terminals": "1. Terminals & Search",
+      "notices": "2. Notices & Timeline",
+      "enquiry": "3. Service Enquiry Prep",
+      "reference": "4. Glossary, Tariffs & Review"
     }
   },
   "weighbridgeCalibration": {

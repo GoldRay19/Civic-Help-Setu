@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   Navigation,
   Droplets,
+  Anchor,
   KeyRound,
   Store,
   Trees,
@@ -94,6 +95,11 @@ const PATH_ALIASES = {
     '/irrigation-canal',
     '/canal-rotation-schedule',
     '/tail-end-water-grievance',
+  ],
+  '/inland-waterways': [
+    '/inland-waterways',
+    '/waterway-terminals',
+    '/waterway-notices',
   ],
   '/product-safety-workspace': [
     '/product-safety-workspace',
@@ -1515,6 +1521,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/irrigation-canal',
                 label: t('nav.irrigationCanal', 'Irrigation Canal Rotation & Grievance'),
                 icon: Droplets,
+              })}
+
+              {renderNavLink({
+                to: '/inland-waterways',
+                activeTarget: '/inland-waterways',
+                label: t('nav.inlandWaterway', 'Inland Waterway Terminals & Notices'),
+                icon: Anchor,
               })}
 
               {renderNavLink({
