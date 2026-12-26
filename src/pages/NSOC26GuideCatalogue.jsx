@@ -47,7 +47,7 @@ function GuideCard({ guide }) {
     <h2><Link to={`/nsoc26-guides/${guide.id}`}>{getPublicGuideName(guide)}</Link></h2>
     <p>{publicText(guide.summary || 'A practical guide to prepare your next step with the responsible public authority.')}</p>
     {guide.focus && <p className="ng-muted">{publicText(guide.focus)}</p>}
-    <div className="ng-card-footer"><span>{guide.workflow?.fields?.length || 0} interactive fields</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
+    <div className="ng-card-footer"><span>{guide.workspace ? 'Interactive workspace' : `${guide.workflow?.fields?.length || 0} interactive fields`}</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
   </article>;
 }
 
