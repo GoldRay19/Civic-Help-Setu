@@ -1,3 +1,4 @@
+import VisitRoute from '../features/officeVisit/VisitRoute';
 import DdrsDirectory from '../components/ddrs/DdrsDirectory';
 import SipdaGuide from '../components/sipda/SipdaGuide';
 import { useState } from 'react';
@@ -36,6 +37,7 @@ export default function AccessibleOfficeDirectoryPage() {
           before you travel. Your filters are not saved or sent anywhere.
         </p>
 
+        <VisitRoute />
         <SipdaGuide />
 
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
