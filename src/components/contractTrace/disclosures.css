@@ -1,0 +1,21 @@
+.disclosure-index :is(button, select, input) { max-width: 100%; min-height: 44px; font: inherit; }
+.disclosure-index select { width: 100%; text-overflow: ellipsis; }
+.disclosure-index summary { cursor: pointer; padding-block: .75rem; }
+.disclosure-index progress { width: 100%; accent-color: #166653; }
+.disclosure-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.disclosure-steps section { min-width: 0; padding: 1rem; border: 1px solid currentColor; border-radius: .75rem; }
+.disclosure-steps h5 { font-size: 1rem; margin: 0; }
+.contract-review-print { display: none; }
+@media print {
+  body:has(> .contract-review-print) > :not(.contract-review-print) { display: none !important; }
+  body > .contract-review-print { display: block; color: black; background: white; overflow-wrap: anywhere; font: 11pt/1.4 sans-serif; }
+}
+.disclosure-index button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  padding: .6rem 1rem;
+  cursor: pointer;
+}
+.disclosure-index button:hover { text-decoration: underline; }
