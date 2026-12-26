@@ -25,6 +25,10 @@ import { useAuth } from '../context/AuthContext';
 import { createCanvasEncoder } from '../services/attachmentCanvasEncoder';
 import { DEFAULT_POLICY, formatBytes } from '../services/attachmentSafeUploadService';
 import {
+  AUDIT_GLOSSARY_TERMS,
+  AUDIT_GUIDE_RECORDS,
+  AUDIT_JURISDICTION_TIERS,
+  AUDIT_VERIFICATION_STATUS,
   AUTHORITY_LEVELS,
   BINDING_NATURE,
   COMPLAINT_CATEGORIES,
@@ -41,13 +45,18 @@ import {
   RESPONSIBLE_AUTHORITIES,
   SOURCE_REVIEW_STATES,
   UPLOAD_PRIVACY_DISCLOSURE,
+  buildAuditGuidePrintableSummary,
   buildStructuredComplaintSummary,
+  createAuditGuideRegistry,
   createDefaultFilters,
   createSourceGovernanceEngine,
+  evaluateAuditMemberJourney,
   evaluateComplaintPreparation,
   exportComplaintChecklistBundle,
+  filterAuditGuideByJurisdiction,
   hasForbiddenCooperativePII,
   prepareSummarySharePayload,
+  redactSensitiveAuditText,
   searchAndFilterCooperativeWorkspace,
   validateAndPrepareEvidenceFile,
   validateComplaintPreparationIntake,
@@ -64,6 +73,16 @@ const TABS = Object.freeze([
   { id: 'complaint', key: 'cooperativeHousing.tabs.complaint', fallback: '2. Registrar Complaint Prep' },
   { id: 'authorities', key: 'cooperativeHousing.tabs.authorities', fallback: '3. Authorities & Governance' },
   { id: 'summary', key: 'cooperativeHousing.tabs.summary', fallback: '4. Summary, Review & Glossary' },
+  { id: 'audit', key: 'cooperativeHousing.tabs.auditGuide', fallback: '5. Audit Filing & Member Guide' },
+]);
+
+const AUDIT_STATE_OPTIONS = Object.freeze([
+  { value: 'maharashtra', label: 'Maharashtra' },
+  { value: 'delhi', label: 'Delhi (CGHS)' },
+  { value: 'karnataka', label: 'Karnataka' },
+  { value: 'uttar_pradesh', label: 'Uttar Pradesh' },
+  { value: 'multi_state', label: 'All India (Multi-State / CRCS)' },
+  { value: 'all', label: 'All Jurisdictions' },
 ]);
 
 const JURISDICTIONS = Object.freeze([
@@ -143,7 +162,14 @@ function CooperativeHousingWorkspaceInner({
 
   const [plainLanguage, setPlainLanguage] = useState(Boolean(langCtx?.isPlainLanguage));
   const [lowBandwidth, setLowBandwidth] = useState(false);
-  const [activeTab, setActiveTab] = useState('records');
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined' && window.location?.search) {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam && TABS.some((tab) => tab.id === tabParam)) return tabParam;
+    }
+    return 'records';
+  });
   const [liveMessage, setLiveMessage] = useState('');
 
   // Async lifecycle states: loading | ready | partial | failure
@@ -237,6 +263,40 @@ function CooperativeHousingWorkspaceInner({
   const [moderationNotes, setModerationNotes] = useState({});
   const [moderationFeedback, setModerationFeedback] = useState('');
   const [draftSaveFeedback, setDraftSaveFeedback] = useState('');
+
+  // Audit Filing & Member Information Guide (#6128) state
+  const [auditRegistry] = useState(() =>
+    createAuditGuideRegistry({
+      initialRecords: AUDIT_GUIDE_RECORDS,
+      enforceClientPermission: true,
+    })
+  );
+  const [auditRecords, setAuditRecords] = useState(() => auditRegistry.listRecords());
+  const [auditChangeHistory, setAuditChangeHistory] = useState([]);
+  const [auditStateKey, setAuditStateKey] = useState(
+    () => initialStored.auditGuide?.stateKey || 'maharashtra'
+  );
+  const [auditTierFilter, setAuditTierFilter] = useState(
+    () => initialStored.auditGuide?.tierFilter || 'all'
+  );
+  const [auditQuery, setAuditQuery] = useState('');
+  const [auditCompletedSteps, setAuditCompletedSteps] = useState(
+    () => initialStored.auditGuide?.completedStepIds || []
+  );
+  const [auditCheckedEvidence, setAuditCheckedEvidence] = useState(
+    () => initialStored.auditGuide?.checkedEvidence || []
+  );
+  const [auditUserEntries, setAuditUserEntries] = useState(
+    () => initialStored.auditGuide?.userEntries || []
+  );
+  const [newUserEntryDate, setNewUserEntryDate] = useState(referenceDate);
+  const [newUserEntryNote, setNewUserEntryNote] = useState('');
+  const [userEntryFeedback, setUserEntryFeedback] = useState('');
+  const [auditSummaryReviewed, setAuditSummaryReviewed] = useState(false);
+  const [auditSummaryNotice, setAuditSummaryNotice] = useState('');
+  const [auditDraftFeedback, setAuditDraftFeedback] = useState('');
+  const [auditReviewerNoteDrafts, setAuditReviewerNoteDrafts] = useState({});
+  const [auditReviewerFeedback, setAuditReviewerFeedback] = useState('');
 
   const tabRefs = useRef({});
 
@@ -359,6 +419,39 @@ function CooperativeHousingWorkspaceInner({
     [intake, complaintEvaluation, checkedItemIds, attachments, referenceDate]
   );
 
+  // Derived Audit Filing & Member Information Guide (#6128) data
+  const auditFiltered = useMemo(
+    () =>
+      filterAuditGuideByJurisdiction(
+        auditRecords,
+        { stateKey: auditStateKey, tierFilter: auditTierFilter, query: auditQuery },
+        referenceDate
+      ),
+    [auditRecords, auditStateKey, auditTierFilter, auditQuery, referenceDate]
+  );
+
+  const auditJourney = useMemo(
+    () =>
+      evaluateAuditMemberJourney({
+        stateKey: auditStateKey,
+        completedStepIds: auditCompletedSteps,
+        checkedEvidence: auditCheckedEvidence,
+        userEntries: auditUserEntries,
+        records: auditRecords,
+        asOfDate: referenceDate,
+      }),
+    [auditStateKey, auditCompletedSteps, auditCheckedEvidence, auditUserEntries, auditRecords, referenceDate]
+  );
+
+  const auditPrintableSummary = useMemo(
+    () =>
+      buildAuditGuidePrintableSummary({
+        journey: auditJourney,
+        asOfDate: referenceDate,
+      }),
+    [auditJourney, referenceDate]
+  );
+
   const activeSummaryText = summaryDraft || generatedSummaryDefault;
 
   // Persist account-isolated draft when consent is granted
@@ -373,6 +466,13 @@ function CooperativeHousingWorkspaceInner({
           attachments,
           summaryDraft: activeSummaryText,
           reviewedByUser,
+          auditGuide: {
+            stateKey: auditStateKey,
+            tierFilter: auditTierFilter,
+            completedStepIds: auditCompletedSteps,
+            checkedEvidence: auditCheckedEvidence,
+            userEntries: auditUserEntries,
+          },
         },
         { storage: customStorage, actorId }
       );
@@ -381,8 +481,23 @@ function CooperativeHousingWorkspaceInner({
       } else {
         setDraftSaveFeedback('Saved locally for your current account only.');
       }
+      return res;
     },
-    [consentGranted, intake, checkedItemIds, attachments, activeSummaryText, reviewedByUser, customStorage, actorId]
+    [
+      consentGranted,
+      intake,
+      checkedItemIds,
+      attachments,
+      activeSummaryText,
+      reviewedByUser,
+      auditStateKey,
+      auditTierFilter,
+      auditCompletedSteps,
+      auditCheckedEvidence,
+      auditUserEntries,
+      customStorage,
+      actorId,
+    ]
   );
 
   const handleTabKeyDown = (e, currentIndex) => {
@@ -460,8 +575,117 @@ function CooperativeHousingWorkspaceInner({
     setAttachments([]);
     setSummaryDraft('');
     setReviewedByUser(false);
+    setAuditCompletedSteps([]);
+    setAuditCheckedEvidence([]);
+    setAuditUserEntries([]);
+    setAuditSummaryReviewed(false);
     setDraftSaveFeedback('Cleared all locally stored drafts and evidence metadata for this account.');
+    setAuditDraftFeedback('Cleared saved audit guide draft and user-entered chronology.');
     announce('Local workspace cleared.');
+  };
+
+  const handleToggleAuditStep = (stepId) => {
+    setAuditCompletedSteps((prev) =>
+      prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId]
+    );
+    setAuditSummaryReviewed(false);
+  };
+
+  const handleToggleAuditEvidence = (evidenceId) => {
+    setAuditCheckedEvidence((prev) =>
+      prev.includes(evidenceId) ? prev.filter((id) => id !== evidenceId) : [...prev, evidenceId]
+    );
+    setAuditSummaryReviewed(false);
+  };
+
+  const handleAddAuditUserEntry = (e) => {
+    e.preventDefault();
+    setUserEntryFeedback('');
+    const trimmed = newUserEntryNote.trim();
+    if (trimmed.length < 5) {
+      setUserEntryFeedback('Enter at least 5 characters for your personal chronology note.');
+      return;
+    }
+    const hadPii = hasForbiddenCooperativePII(trimmed);
+    const safeNote = redactSensitiveAuditText(trimmed);
+    const entry = {
+      id: `note-${Date.now()}-${auditUserEntries.length + 1}`,
+      date: newUserEntryDate || referenceDate,
+      note: safeNote,
+      sourceKind: 'user_entered',
+      officialConfirmed: false,
+    };
+    setAuditUserEntries((prev) => [...prev, entry]);
+    setNewUserEntryNote('');
+    setAuditSummaryReviewed(false);
+    setUserEntryFeedback(
+      hadPii
+        ? 'Sensitive values were automatically redacted and your note was saved as USER-ENTERED (not official status).'
+        : 'Added as USER-ENTERED note (not officially confirmed status).'
+    );
+    announce('Added user-entered audit chronology note.');
+  };
+
+  const handleRemoveAuditUserEntry = (entryId) => {
+    setAuditUserEntries((prev) => prev.filter((entry) => entry.id !== entryId));
+    setAuditSummaryReviewed(false);
+  };
+
+  const handleSaveAuditDraft = () => {
+    if (!consentGranted) {
+      setAuditDraftFeedback('Check the local storage consent box before saving your audit guide draft.');
+      return;
+    }
+    const res = persistWorkspace(true);
+    if (res?.ok) {
+      setAuditDraftFeedback('Audit guide progress and user-entered chronology saved locally for recovery.');
+      announce('Audit guide draft saved locally.');
+    } else {
+      setAuditDraftFeedback(`Draft save skipped (${res?.reason || 'unknown'}).`);
+    }
+  };
+
+  const handleRestoreAuditDraft = () => {
+    const restored = loadCooperativeHousingState({ storage: customStorage, actorId });
+    if (!restored?.auditGuide) {
+      setAuditDraftFeedback('No saved audit guide draft found for this account.');
+      return;
+    }
+    setAuditStateKey(restored.auditGuide.stateKey || 'maharashtra');
+    setAuditTierFilter(restored.auditGuide.tierFilter || 'all');
+    setAuditCompletedSteps(restored.auditGuide.completedStepIds || []);
+    setAuditCheckedEvidence(restored.auditGuide.checkedEvidence || []);
+    setAuditUserEntries(restored.auditGuide.userEntries || []);
+    setAuditDraftFeedback('Restored saved audit guide draft from local storage.');
+    announce('Audit guide draft restored.');
+  };
+
+  const handlePrintAuditSummary = () => {
+    if (!auditSummaryReviewed) {
+      setAuditSummaryNotice('Confirm review of the redacted summary before printing.');
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+    }
+    setAuditSummaryNotice('Printable audit guide summary prepared with official citations and user-entered labels.');
+  };
+
+  const handleAddAuditReviewerNote = (recordId, nextStatus = null) => {
+    setAuditReviewerFeedback('');
+    const note = auditReviewerNoteDrafts[recordId] || '';
+    try {
+      const res = auditRegistry.addReviewerNote(currentUser, recordId, note, nextStatus);
+      setAuditRecords(auditRegistry.listRecords());
+      setAuditChangeHistory(auditRegistry.getChangeHistory(currentUser));
+      setAuditReviewerNoteDrafts((prev) => ({ ...prev, [recordId]: '' }));
+      setAuditReviewerFeedback(
+        `Saved reviewer note on ${res.record.id}${nextStatus ? ` (status -> ${nextStatus})` : ''}.`
+      );
+      announce(`Reviewer note recorded for ${res.record.id}.`);
+    } catch (err) {
+      setAuditReviewerFeedback(`Action blocked: ${err.message}`);
+    }
   };
 
   const handleExport = (format) => {
@@ -1750,6 +1974,513 @@ function CooperativeHousingWorkspaceInner({
               <p className="chs-coop-hint" style={{ marginTop: '0.85rem' }}>
                 <strong>Scope Note:</strong> {FEATURE_SPEC.explicitNonGoals.join(' • ')}
               </p>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 5: AUDIT FILING & MEMBER INFORMATION GUIDE (#6128) */}
+        {activeTab === 'audit' && (
+          <section
+            id="chs-coop-panel-audit"
+            role="tabpanel"
+            aria-labelledby="chs-coop-tab-audit"
+            data-testid="chs-coop-audit-panel"
+          >
+            <div className="chs-coop-banner chs-coop-banner-info" role="note" data-testid="chs-coop-audit-disclaimer">
+              <div>
+                <strong>{t('cooperativeHousing.auditGuide.disclaimerTitle', 'Independent Civic-Information Guide (Not a Government Authority):')}</strong>{' '}
+                {t(
+                  'cooperativeHousing.auditGuide.disclaimerBody',
+                  'Explains state-specific cooperative housing audit filing records, member access routes, official Registrar portal directions, and dispute escalation. We never fabricate live case status, deadlines, fees, approvals, or personal officer contacts, and never request passwords, OTPs, full identity numbers, or bank credentials.'
+                )}
+              </div>
+            </div>
+
+            {/* Guided Citizen Journey & Progress */}
+            <div className="chs-coop-card" data-testid="chs-coop-audit-journey">
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
+                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+                  {t('cooperativeHousing.auditGuide.journeyTitle', 'Guided Citizen Audit & Member Access Journey')}
+                </h2>
+                <span className="chs-coop-badge chs-coop-badge-note" data-testid="chs-coop-audit-progress-text">
+                  {auditJourney.completedStepsCount}/{auditJourney.totalSteps} steps ({auditJourney.progressPercent}%)
+                </span>
+              </div>
+
+              <div
+                className="chs-coop-progress-track"
+                role="progressbar"
+                aria-label="Audit guide preparation progress"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={auditJourney.progressPercent}
+                data-testid="chs-coop-audit-progressbar"
+              >
+                <div
+                  className="chs-coop-progress-fill"
+                  style={{ width: `${auditJourney.progressPercent}%` }}
+                />
+              </div>
+
+              <div className="chs-coop-meta-row">
+                <span>
+                  <strong>Required evidence:</strong> {auditJourney.requiredEvidence.completed}/{auditJourney.requiredEvidence.total}
+                </span>
+                <span>
+                  <strong>Optional evidence:</strong> {auditJourney.optionalEvidence.completed}/{auditJourney.optionalEvidence.total}
+                </span>
+                <span>
+                  <strong>Official next step:</strong>{' '}
+                  {auditJourney.nextStep ? `Step ${auditJourney.nextStep.stepNumber} — ${auditJourney.nextStep.title}` : 'Preparation complete — hand off to official portal'}
+                </span>
+              </div>
+
+              <ol className="chs-coop-list" style={{ marginTop: '0.75rem' }}>
+                {auditJourney.steps.map((step) => (
+                  <li key={step.id} className="chs-coop-record-card">
+                    <label className="chs-coop-checkbox-row">
+                      <input
+                        type="checkbox"
+                        checked={step.completed}
+                        data-testid={`chs-coop-audit-step-${step.id}`}
+                        onChange={() => handleToggleAuditStep(step.id)}
+                      />
+                      <span>
+                        <strong>Step {step.stepNumber}: {step.title}</strong>
+                      </span>
+                    </label>
+                    <p style={{ margin: '0.2rem 0 0.45rem' }}>{step.plainSummary}</p>
+                    <p className="chs-coop-hint" style={{ marginBottom: '0.5rem' }}>{step.officialNote}</p>
+
+                    <div className="chs-coop-grid-2">
+                      <div>
+                        <strong style={{ fontSize: '0.84rem' }}>Required evidence</strong>
+                        {step.requiredEvidenceItems.map((ev) => (
+                          <label key={ev.id} className="chs-coop-checkbox-row" style={{ minHeight: '36px' }}>
+                            <input
+                              type="checkbox"
+                              checked={ev.completed}
+                              onChange={() => handleToggleAuditEvidence(ev.id)}
+                            />
+                            <span style={{ fontSize: '0.86rem' }}>
+                              <span className="chs-coop-badge chs-coop-badge-binding" style={{ marginRight: '0.35rem' }}>Required</span>
+                              {ev.label}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                      <div>
+                        <strong style={{ fontSize: '0.84rem' }}>Optional evidence</strong>
+                        {step.optionalEvidenceItems.map((ev) => (
+                          <label key={ev.id} className="chs-coop-checkbox-row" style={{ minHeight: '36px' }}>
+                            <input
+                              type="checkbox"
+                              checked={ev.completed}
+                              onChange={() => handleToggleAuditEvidence(ev.id)}
+                            />
+                            <span style={{ fontSize: '0.86rem' }}>
+                              <span className="chs-coop-badge chs-coop-badge-note" style={{ marginRight: '0.35rem' }}>Optional</span>
+                              {ev.label}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              {/* Draft recovery controls */}
+              <div className="chs-coop-card" style={{ marginTop: '0.85rem', marginBottom: 0 }}>
+                <label className="chs-coop-checkbox-row">
+                  <input
+                    type="checkbox"
+                    checked={consentGranted}
+                    data-testid="chs-coop-audit-draft-consent"
+                    onChange={(e) => setConsentGranted(e.target.checked)}
+                  />
+                  <span>Save sanitized audit guide progress &amp; user-entered notes locally on this device (no raw files or IDs)</span>
+                </label>
+                <div className="chs-coop-toolbar-group" style={{ marginTop: '0.45rem' }}>
+                  <button
+                    type="button"
+                    className="chs-coop-btn chs-coop-btn-primary"
+                    onClick={handleSaveAuditDraft}
+                    data-testid="chs-coop-audit-save-draft"
+                  >
+                    Save Audit Draft
+                  </button>
+                  <button
+                    type="button"
+                    className="chs-coop-btn"
+                    onClick={handleRestoreAuditDraft}
+                    data-testid="chs-coop-audit-restore-draft"
+                  >
+                    Restore Saved Draft
+                  </button>
+                  <button
+                    type="button"
+                    className="chs-coop-btn chs-coop-btn-danger"
+                    onClick={handleClearLocalWorkspace}
+                  >
+                    Clear Local Draft
+                  </button>
+                </div>
+                {auditDraftFeedback && (
+                  <p role="status" className="chs-coop-hint" style={{ marginTop: '0.45rem', fontWeight: 600 }}>
+                    {auditDraftFeedback}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Jurisdiction-Separated Audit Filing & Member Access Records */}
+            <div className="chs-coop-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.75rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+                  Audit Filing &amp; Member Access Rules (Separated by Jurisdiction Tier)
+                </h2>
+                <button
+                  type="button"
+                  className="chs-coop-btn"
+                  onClick={() => {
+                    setAuditStateKey('all');
+                    setAuditTierFilter('all');
+                    setAuditQuery('');
+                    announce('Reset audit guide filters.');
+                  }}
+                >
+                  <RotateCcw size={15} aria-hidden="true" />
+                  Reset Filters
+                </button>
+              </div>
+
+              <div className="chs-coop-grid-3">
+                <div className="chs-coop-field">
+                  <label htmlFor="chs-coop-audit-state">State / Multi-State Jurisdiction</label>
+                  <select
+                    id="chs-coop-audit-state"
+                    className="chs-coop-select"
+                    value={auditStateKey}
+                    onChange={(e) => setAuditStateKey(e.target.value)}
+                  >
+                    {AUDIT_STATE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="chs-coop-field">
+                  <label htmlFor="chs-coop-audit-tier">Rule Tier (Kept Separate)</label>
+                  <select
+                    id="chs-coop-audit-tier"
+                    className="chs-coop-select"
+                    value={auditTierFilter}
+                    onChange={(e) => setAuditTierFilter(e.target.value)}
+                  >
+                    <option value="all">All 5 Tiers (National, State, District, Municipal, Agency)</option>
+                    {AUDIT_JURISDICTION_TIERS.map((tier) => (
+                      <option key={tier.id} value={tier.id}>{tier.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="chs-coop-field">
+                  <label htmlFor="chs-coop-audit-query">Search Rule, Authority, or Term</label>
+                  <input
+                    id="chs-coop-audit-query"
+                    type="search"
+                    className="chs-coop-input"
+                    value={auditQuery}
+                    placeholder="e.g., Form O, CRCS, structural, superseded..."
+                    onChange={(e) => setAuditQuery(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {auditFiltered.reviewCount > 0 && (
+                <div className="chs-coop-banner chs-coop-banner-warning" role="status" data-testid="chs-coop-audit-review-flags">
+                  <span>
+                    <strong>Review Flags Active:</strong> {auditFiltered.supersededCount} superseded, {auditFiltered.conflictingCount} conflicting, {auditFiltered.incompleteCount} incomplete, {auditFiltered.unavailableCount} unavailable, and {auditFiltered.staleCount} stale record(s) require caution or verification on the official portal.
+                  </span>
+                </div>
+              )}
+
+              {auditFiltered.records.length === 0 ? (
+                <div className="chs-coop-record-card" role="status" data-testid="chs-coop-audit-empty">
+                  <p style={{ margin: 0 }}>No audit guide records match your current filters. Reset filters to view all jurisdiction tiers.</p>
+                </div>
+              ) : (
+                <ul className="chs-coop-list" aria-label="Audit filing and member information records">
+                  {auditFiltered.records.map((rec) => (
+                    <li
+                      key={rec.id}
+                      className={`chs-coop-record-card ${rec.status.isSuperseded ? 'chs-coop-card-superseded' : ''}`}
+                    >
+                      <div className="chs-coop-badges">
+                        <span className="chs-coop-badge chs-coop-badge-note">Tier: {rec.tierLabel}</span>
+                        <span className="chs-coop-badge">v{rec.version}</span>
+                        <span className="chs-coop-badge">{rec.verificationStatus}</span>
+                        {rec.status.isSuperseded && (
+                          <span className="chs-coop-badge chs-coop-badge-superseded">Superseded</span>
+                        )}
+                        {rec.status.isConflicting && (
+                          <span className="chs-coop-badge chs-coop-badge-danger">Conflicting</span>
+                        )}
+                        {rec.status.isUnavailable && (
+                          <span className="chs-coop-badge chs-coop-badge-danger">Unavailable</span>
+                        )}
+                        {rec.status.isIncomplete && (
+                          <span className="chs-coop-badge chs-coop-badge-unverified">Incomplete</span>
+                        )}
+                        {rec.status.isStale && (
+                          <span className="chs-coop-badge chs-coop-badge-unverified">Stale</span>
+                        )}
+                      </div>
+
+                      <h3 style={{ margin: '0.2rem 0', fontSize: '1.02rem' }}>{rec.title}</h3>
+                      <div className="chs-coop-meta-row">
+                        <span><strong>Issuing Authority:</strong> {rec.issuingAuthority}</span>
+                        <span><strong>Jurisdiction:</strong> {rec.jurisdiction}</span>
+                        <span><strong>Published:</strong> {rec.publicationDate || 'Missing'}</span>
+                        <span><strong>Effective:</strong> {rec.effectiveDate || 'Missing'}</span>
+                        <span><strong>Last Verified:</strong> {rec.lastVerifiedAt || 'Missing'}</span>
+                      </div>
+
+                      <p style={{ margin: '0.4rem 0' }}>{rec.summary}</p>
+                      <p className="chs-coop-hint" style={{ marginBottom: '0.25rem' }}>
+                        <strong>Member Access Route:</strong> {rec.memberAccessRoute}
+                      </p>
+                      <p className="chs-coop-hint" style={{ marginBottom: '0.25rem' }}>
+                        <strong>Registrar Contact Route:</strong> {rec.registrarContactRoute}
+                      </p>
+                      <p className="chs-coop-hint" style={{ marginBottom: '0.45rem' }}>
+                        <strong>Dispute Escalation:</strong> {rec.disputeEscalationPath}
+                      </p>
+
+                      {rec.status.warnings.length > 0 && (
+                        <div className="chs-coop-banner chs-coop-banner-warning" role="note" style={{ marginBottom: '0.5rem', padding: '0.55rem 0.75rem' }}>
+                          <span>{rec.status.warnings.join(' | ')}</span>
+                        </div>
+                      )}
+
+                      {rec.sourceUrl ? (
+                        <a href={rec.sourceUrl} target="_blank" rel="noopener noreferrer" className="chs-coop-btn">
+                          <ExternalLink size={14} aria-hidden="true" />
+                          Authoritative Source
+                        </a>
+                      ) : (
+                        <span className="chs-coop-badge chs-coop-badge-danger">Official URL Unavailable — Verify Directly</span>
+                      )}
+
+                      {rec.amendmentHistory.length > 0 && !lowBandwidth && (
+                        <details className="chs-coop-amendments">
+                          <summary>Source Version &amp; Amendment History ({rec.amendmentHistory.length})</summary>
+                          <ul className="chs-coop-list" style={{ marginTop: '0.5rem' }}>
+                            {rec.amendmentHistory.map((h, idx) => (
+                              <li key={`${rec.id}-h-${idx}`} className="chs-coop-hint">
+                                <strong>v{h.version} ({h.date || 'date unknown'}) — {h.changeType}:</strong> {h.summary}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+
+                      {rec.reviewerNotes?.length > 0 && (
+                        <div style={{ marginTop: '0.55rem' }}>
+                          <strong style={{ fontSize: '0.82rem' }}>Reviewer Notes ({rec.reviewerNotes.length})</strong>
+                          <ul className="chs-coop-list" style={{ marginTop: '0.25rem' }}>
+                            {rec.reviewerNotes.map((rn) => (
+                              <li key={rn.id} className="chs-coop-hint">
+                                [{rn.reviewerRole}] {rn.note}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {isReviewerOrAdmin && (
+                        <div className="chs-coop-field" style={{ marginTop: '0.65rem', marginBottom: 0 }}>
+                          <label htmlFor={`audit-rev-note-${rec.id}`}>Add Reviewer Note (Redacted, Audited)</label>
+                          <input
+                            id={`audit-rev-note-${rec.id}`}
+                            className="chs-coop-input"
+                            value={auditReviewerNoteDrafts[rec.id] || ''}
+                            placeholder="Record verification check, amendment reference, or stale flag note..."
+                            onChange={(e) => setAuditReviewerNoteDrafts((prev) => ({ ...prev, [rec.id]: e.target.value }))}
+                          />
+                          <div className="chs-coop-toolbar-group" style={{ marginTop: '0.45rem' }}>
+                            <button
+                              type="button"
+                              className="chs-coop-btn"
+                              onClick={() => handleAddAuditReviewerNote(rec.id)}
+                            >
+                              Save Note
+                            </button>
+                            <button
+                              type="button"
+                              className="chs-coop-btn"
+                              onClick={() => handleAddAuditReviewerNote(rec.id, AUDIT_VERIFICATION_STATUS.STALE)}
+                            >
+                              Flag Stale
+                            </button>
+                            <button
+                              type="button"
+                              className="chs-coop-btn"
+                              onClick={() => handleAddAuditReviewerNote(rec.id, AUDIT_VERIFICATION_STATUS.CONFLICTING)}
+                            >
+                              Flag Conflicting
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {isReviewerOrAdmin && auditReviewerFeedback && (
+                <p role="status" className="chs-coop-hint" style={{ marginTop: '0.65rem', fontWeight: 600 }}>
+                  {auditReviewerFeedback}
+                </p>
+              )}
+
+              {isReviewerOrAdmin && auditChangeHistory.length > 0 && (
+                <div style={{ marginTop: '1rem' }} data-testid="chs-coop-audit-change-history">
+                  <h3 style={{ margin: '0 0 0.45rem', fontSize: '1rem' }}>Auditable Change History ({auditChangeHistory.length})</h3>
+                  <ul className="chs-coop-list">
+                    {auditChangeHistory.map((ch) => (
+                      <li key={ch.id} className="chs-coop-record-card" style={{ padding: '0.65rem 0.85rem' }}>
+                        <strong>{ch.action}</strong> ({ch.recordId}) — {ch.summary}
+                        <div className="chs-coop-hint">Hash: {ch.entryHash.slice(0, 14)}…</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* User-Entered Updates & Evidence Chronology (Strictly Separate from Official Status) */}
+            <div className="chs-coop-card chs-coop-user-entered-panel" data-testid="chs-coop-user-entries">
+              <div className="chs-coop-badges">
+                <span className="chs-coop-badge chs-coop-badge-user-entered">User-Entered Only — NOT Official Case Status</span>
+              </div>
+              <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>Personal Evidence Chronology &amp; Follow-Up Notes</h2>
+              <p className="chs-coop-hint" style={{ marginBottom: '0.75rem' }}>
+                Notes added here are strictly your own tracking entries and are NEVER displayed as officially confirmed Registrar status. Aadhaar, PAN, phone numbers, emails, OTPs, passwords, and bank digits are automatically redacted.
+              </p>
+
+              <form onSubmit={handleAddAuditUserEntry}>
+                <div className="chs-coop-grid-2">
+                  <div className="chs-coop-field">
+                    <label htmlFor="chs-coop-user-entry-date">Event Date</label>
+                    <input
+                      id="chs-coop-user-entry-date"
+                      type="date"
+                      className="chs-coop-input"
+                      value={newUserEntryDate}
+                      onChange={(e) => setNewUserEntryDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="chs-coop-field">
+                    <label htmlFor="chs-coop-user-entry-note">Factual Note (No IDs, OTPs, or Passwords)</label>
+                    <input
+                      id="chs-coop-user-entry-note"
+                      className="chs-coop-input"
+                      value={newUserEntryNote}
+                      placeholder="e.g., Submitted written request for FY 2025-26 audit report copy"
+                      onChange={(e) => setNewUserEntryNote(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <button type="submit" className="chs-coop-btn chs-coop-btn-primary" data-testid="chs-coop-add-user-entry">
+                  Add User-Entered Note
+                </button>
+                {userEntryFeedback && (
+                  <p role="status" className="chs-coop-hint" style={{ marginTop: '0.5rem', fontWeight: 600 }}>
+                    {userEntryFeedback}
+                  </p>
+                )}
+              </form>
+
+              {auditUserEntries.length === 0 ? (
+                <p className="chs-coop-hint" style={{ marginTop: '0.75rem' }}>No personal chronology notes added yet.</p>
+              ) : (
+                <ul className="chs-coop-list" style={{ marginTop: '0.75rem' }}>
+                  {auditUserEntries.map((entry) => (
+                    <li key={entry.id} className="chs-coop-record-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                      <div>
+                        <div className="chs-coop-badges">
+                          <span className="chs-coop-badge chs-coop-badge-user-entered">User-entered (not official)</span>
+                          <span className="chs-coop-badge">{entry.date || 'No date'}</span>
+                        </div>
+                        <p style={{ margin: 0 }}>{entry.note}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="chs-coop-btn chs-coop-btn-danger"
+                        onClick={() => handleRemoveAuditUserEntry(entry.id)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Printable Summary */}
+            <div className="chs-coop-card">
+              <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>Printable Audit Guide Summary (Redacted)</h2>
+              <textarea
+                aria-label="Printable audit guide summary preview"
+                className="chs-coop-textarea"
+                style={{ minHeight: '210px', fontFamily: 'monospace' }}
+                readOnly
+                value={auditPrintableSummary}
+                data-testid="chs-coop-audit-printable-preview"
+              />
+              <label className="chs-coop-checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={auditSummaryReviewed}
+                  data-testid="chs-coop-audit-review-confirm"
+                  onChange={(e) => setAuditSummaryReviewed(e.target.checked)}
+                />
+                <span>
+                  I confirm that user-entered notes are clearly separated from official sources and no personal IDs remain before printing.
+                </span>
+              </label>
+              <button
+                type="button"
+                className="chs-coop-btn chs-coop-btn-primary"
+                disabled={!auditSummaryReviewed}
+                onClick={handlePrintAuditSummary}
+                data-testid="chs-coop-audit-print-btn"
+              >
+                <Printer size={16} aria-hidden="true" />
+                Print Audit Guide Summary
+              </button>
+              {auditSummaryNotice && (
+                <p role="status" className="chs-coop-hint" style={{ marginTop: '0.5rem', fontWeight: 600 }}>
+                  {auditSummaryNotice}
+                </p>
+              )}
+            </div>
+
+            {/* Audit Terminology Glossary */}
+            <div className="chs-coop-card">
+              <h2 style={{ marginTop: 0, fontSize: '1.1rem' }}>Plain-Language Audit &amp; Member Access Glossary</h2>
+              <div className="chs-coop-grid-2">
+                {AUDIT_GLOSSARY_TERMS.map((item) => (
+                  <article key={item.term} className="chs-coop-record-card">
+                    <h3 style={{ margin: '0 0 0.35rem', fontSize: '0.98rem' }}>{item.term}</h3>
+                    <p style={{ margin: '0 0 0.3rem' }}>{item.plainMeaning}</p>
+                    <p className="chs-coop-hint">{item.context}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </section>
         )}

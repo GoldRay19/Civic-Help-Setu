@@ -8,6 +8,12 @@
  */
 
 import {
+  AUDIT_AVAILABILITY_STATUS,
+  AUDIT_GLOSSARY_TERMS,
+  AUDIT_GUIDE_RECORDS,
+  AUDIT_JURISDICTION_TIERS,
+  AUDIT_MEMBER_JOURNEY_STEPS,
+  AUDIT_VERIFICATION_STATUS,
   AUTHORITY_LEVELS,
   BINDING_NATURE,
   COMPLAINT_CATEGORIES,
@@ -36,6 +42,12 @@ import { minimizeForExternal } from '../utils/dataMinimization.js';
 import { sanitizePlainText } from '../utils/safeContent.js';
 
 export {
+  AUDIT_AVAILABILITY_STATUS,
+  AUDIT_GLOSSARY_TERMS,
+  AUDIT_GUIDE_RECORDS,
+  AUDIT_JURISDICTION_TIERS,
+  AUDIT_MEMBER_JOURNEY_STEPS,
+  AUDIT_VERIFICATION_STATUS,
   AUTHORITY_LEVELS,
   BINDING_NATURE,
   COMPLAINT_CATEGORIES,
@@ -1600,6 +1612,36 @@ export function migrateCooperativeHousingState(rawState) {
       : [],
     summaryDraft: sanitizePlainText(String(rawState.summaryDraft || ''), { max: 12000 }),
     reviewedByUser: Boolean(rawState.reviewedByUser),
+    auditGuide: rawState.auditGuide && typeof rawState.auditGuide === 'object'
+      ? {
+          stateKey: sanitizePlainText(String(rawState.auditGuide.stateKey || 'maharashtra'), { max: 40 }),
+          tierFilter: sanitizePlainText(String(rawState.auditGuide.tierFilter || 'all'), { max: 24 }),
+          completedStepIds: Array.isArray(rawState.auditGuide.completedStepIds)
+            ? rawState.auditGuide.completedStepIds.filter((id) => typeof id === 'string')
+            : [],
+          checkedEvidence: Array.isArray(rawState.auditGuide.checkedEvidence)
+            ? rawState.auditGuide.checkedEvidence.filter((id) => typeof id === 'string')
+            : [],
+          userEntries: Array.isArray(rawState.auditGuide.userEntries)
+            ? rawState.auditGuide.userEntries
+                .filter((e) => e && typeof e === 'object')
+                .slice(0, 50)
+                .map((e) => ({
+                  id: sanitizePlainText(String(e.id || ''), { max: 60 }),
+                  date: isValidIsoDate(e.date) ? e.date : '',
+                  note: redactSensitiveAuditText(sanitizePlainText(String(e.note || ''), { max: 400 })),
+                  sourceKind: 'user_entered',
+                  officialConfirmed: false,
+                }))
+            : [],
+        }
+      : {
+          stateKey: 'maharashtra',
+          tierFilter: 'all',
+          completedStepIds: [],
+          checkedEvidence: [],
+          userEntries: [],
+        },
     updatedAt: rawState.updatedAt || null,
     migratedFrom:
       rawState.schemaVersion && rawState.schemaVersion !== SCHEMA_VERSION
@@ -1626,5 +1668,637 @@ export function rollbackCooperativeHousingState(v1State) {
     attachments: Array.isArray(v1State.attachments) ? [...v1State.attachments] : [],
     summaryDraft: v1State.summaryDraft || '',
     reviewedByUser: Boolean(v1State.reviewedByUser),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Audit Filing & Member Information Guide Engine (#6128)                     */
+/* -------------------------------------------------------------------------- */
+
+const VALID_AUDIT_TIERS = new Set(AUDIT_JURISDICTION_TIERS.map((t) => t.id));
+const VALID_AUDIT_AVAILABILITY = new Set(Object.values(AUDIT_AVAILABILITY_STATUS));
+const VALID_AUDIT_VERIFICATION = new Set(Object.values(AUDIT_VERIFICATION_STATUS));
+
+/**
+ * Redacts Aadhaar, PAN, Indian phone numbers, emails, IFSC, OTP/password/credentials,
+ * JWT tokens, and 11+ digit bank/account numbers from logs, notes, and printable exports.
+ */
+export function redactSensitiveAuditText(input = '') {
+  if (input === null || input === undefined) return '';
+  let text = String(input);
+  text = text.replace(/\beyJ[A-Za-z0-9_-]{6,}(?:\.[A-Za-z0-9_-]+){0,2}/g, '[REDACTED_TOKEN]');
+  text = text.replace(
+    /\b(otp|password|passcode|mpin|cvv|biometric|aadhaar|pan)\b(\s*[:=#-]?\s*)\S+/gi,
+    '$1$2[REDACTED]'
+  );
+  text = text.replace(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g, '[REDACTED_ID]');
+  text = text.replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi, '[REDACTED_PAN]');
+  text = text.replace(/(?<![\d])(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\d])/g, '[REDACTED_PHONE]');
+  text = text.replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[REDACTED_EMAIL]');
+  text = text.replace(/\b[A-Z]{4}0[A-Z0-9]{6}\b/gi, '[REDACTED_IFSC]');
+  text = text.replace(/\b\d{11,18}\b/g, '[REDACTED_NUMBER]');
+  return text;
+}
+
+/**
+ * Validates an audit filing / member-access guide record across provenance, dates,
+ * jurisdiction tier boundary, official URL, availability, and PII rules.
+ */
+export function validateAuditGuideRecord(record = {}, asOfDate = DEFAULT_REFERENCE_DATE) {
+  const errors = [];
+  const missingFields = [];
+
+  if (!record || typeof record !== 'object' || Array.isArray(record)) {
+    return {
+      ok: false,
+      errors: ['Audit guide record must be an object.'],
+      missingFields: ['record'],
+      fingerprint: '',
+    };
+  }
+
+  if (hasForbiddenCooperativePII(record)) {
+    errors.push('Audit guide record must not contain personal data, full identity numbers, or credentials.');
+  }
+
+  const title = sanitizePlainText(String(record.title || '').trim(), { max: 220 });
+  const issuingAuthority = sanitizePlainText(String(record.issuingAuthority || '').trim(), { max: 200 });
+  const jurisdictionTier = String(record.jurisdictionTier || '').trim();
+  const jurisdiction = sanitizePlainText(String(record.jurisdiction || '').trim(), { max: 100 });
+  const ruleCode = sanitizePlainText(String(record.ruleCode || '').trim(), { max: 64 });
+  const version = sanitizePlainText(String(record.version || '').trim(), { max: 20 });
+  const availabilityStatus = String(record.availabilityStatus || AUDIT_AVAILABILITY_STATUS.AVAILABLE).trim();
+  const verificationStatus = String(record.verificationStatus || AUDIT_VERIFICATION_STATUS.AWAITING_VERIFICATION).trim();
+
+  if (!title) missingFields.push('title');
+  if (!issuingAuthority) missingFields.push('issuingAuthority');
+  if (!jurisdiction) missingFields.push('jurisdiction');
+  if (!record.sourceUrl) missingFields.push('sourceUrl');
+  if (!record.publicationDate) missingFields.push('publicationDate');
+  if (!record.effectiveDate) missingFields.push('effectiveDate');
+  if (!record.lastVerifiedAt) missingFields.push('lastVerifiedAt');
+
+  if (!VALID_AUDIT_TIERS.has(jurisdictionTier)) {
+    errors.push('jurisdictionTier must be one of national, state, district, municipal, or agency.');
+  }
+
+  if (record.sourceUrl) {
+    const urlCheck = validateOfficialUrl(record.sourceUrl);
+    if (!urlCheck.ok) errors.push(urlCheck.reason);
+  }
+
+  if (record.publicationDate && !isValidIsoDate(record.publicationDate)) {
+    errors.push('publicationDate must be a valid YYYY-MM-DD date.');
+  }
+  if (record.effectiveDate && !isValidIsoDate(record.effectiveDate)) {
+    errors.push('effectiveDate must be a valid YYYY-MM-DD date.');
+  }
+  if (record.lastVerifiedAt && !isValidIsoDate(record.lastVerifiedAt)) {
+    errors.push('lastVerifiedAt must be a valid YYYY-MM-DD date.');
+  }
+  if (isValidIsoDate(record.publicationDate) && isValidIsoDate(record.lastVerifiedAt) && record.publicationDate > record.lastVerifiedAt) {
+    errors.push('publicationDate cannot be later than lastVerifiedAt.');
+  }
+  if (isValidIsoDate(record.lastVerifiedAt) && isValidIsoDate(asOfDate) && record.lastVerifiedAt > asOfDate) {
+    errors.push('lastVerifiedAt cannot be in the future.');
+  }
+
+  if (!VALID_AUDIT_AVAILABILITY.has(availabilityStatus)) {
+    errors.push('availabilityStatus must be available or unavailable.');
+  }
+  if (!VALID_AUDIT_VERIFICATION.has(verificationStatus)) {
+    errors.push('verificationStatus is invalid.');
+  }
+
+  const fingerprint = computeRecordFingerprint([
+    jurisdictionTier,
+    jurisdiction,
+    issuingAuthority,
+    ruleCode || title,
+    record.effectiveDate || '',
+    version || '1.0',
+  ]);
+
+  return {
+    ok: errors.length === 0 && missingFields.length === 0,
+    errors,
+    missingFields,
+    fingerprint,
+  };
+}
+
+/**
+ * Evaluates superseded, conflicting, incomplete, unavailable, and stale flags
+ * on an audit guide record without hiding or fabricating status.
+ */
+export function evaluateAuditGuideStatus(record = {}, asOfDate = DEFAULT_REFERENCE_DATE) {
+  const validation = validateAuditGuideRecord(record, asOfDate);
+  const intervalDays = Number(record.reviewIntervalDays) || VOLATILITY_INTERVALS.medium_volatility;
+  const daysSinceVerified = isValidIsoDate(record.lastVerifiedAt)
+    ? daysBetweenIsoDates(record.lastVerifiedAt, asOfDate)
+    : null;
+
+  const isStale = daysSinceVerified === null || daysSinceVerified > intervalDays;
+  const isSuperseded =
+    Boolean(record.supersededBy) || record.verificationStatus === AUDIT_VERIFICATION_STATUS.SUPERSEDED;
+  const isConflicting =
+    Boolean(record.hasConflict) || record.verificationStatus === AUDIT_VERIFICATION_STATUS.CONFLICTING;
+  const isUnavailable = record.availabilityStatus === AUDIT_AVAILABILITY_STATUS.UNAVAILABLE;
+  const isIncomplete =
+    validation.missingFields.length > 0 || record.verificationStatus === AUDIT_VERIFICATION_STATUS.INCOMPLETE;
+
+  const reviewFlags = [];
+  if (isSuperseded) reviewFlags.push('superseded');
+  if (isConflicting) reviewFlags.push('conflicting');
+  if (isIncomplete) reviewFlags.push('incomplete');
+  if (isUnavailable) reviewFlags.push('unavailable');
+  if (isStale) reviewFlags.push('stale');
+
+  const warnings = [];
+  if (isSuperseded) {
+    warnings.push(
+      `Superseded by newer version (${record.supersededBy || 'see amendment history'}). Do not rely on this historical rule alone.`
+    );
+  }
+  if (isConflicting) {
+    warnings.push(record.conflictNote || 'Conflicting source guidance flagged for reviewer verification.');
+  }
+  if (isUnavailable) {
+    warnings.push('Official source link or document is currently unavailable; verify directly on the government portal.');
+  }
+  if (isIncomplete) {
+    warnings.push(`Incomplete record metadata (missing: ${validation.missingFields.join(', ') || 'required provenance'}).`);
+  }
+  if (isStale) {
+    warnings.push(
+      daysSinceVerified === null
+        ? 'Missing valid last-verified date.'
+        : `Last verified ${daysSinceVerified} days ago (exceeds ${intervalDays}-day review window).`
+    );
+  }
+
+  return {
+    daysSinceVerified,
+    reviewIntervalDays: intervalDays,
+    isSuperseded,
+    isConflicting,
+    isIncomplete,
+    isUnavailable,
+    isStale,
+    requiresReview: reviewFlags.length > 0,
+    reviewFlags,
+    warnings,
+    missingFields: validation.missingFields,
+    fingerprint: validation.fingerprint,
+  };
+}
+
+/**
+ * Detects duplicate audit guide records using deterministic jurisdiction + authority + rule/date fingerprints.
+ */
+export function detectDuplicateAuditGuideRecords(records = []) {
+  const seen = new Map();
+  const duplicates = [];
+
+  for (const rec of Array.isArray(records) ? records : []) {
+    const check = validateAuditGuideRecord(rec);
+    if (!check.fingerprint) continue;
+    if (seen.has(check.fingerprint)) {
+      duplicates.push({
+        fingerprint: check.fingerprint,
+        originalId: seen.get(check.fingerprint),
+        duplicateId: rec.id || 'unknown',
+        ruleCode: rec.ruleCode || rec.title || '',
+      });
+    } else {
+      seen.set(check.fingerprint, rec.id || 'unknown');
+    }
+  }
+  return duplicates;
+}
+
+/**
+ * Keeps national, state, district, municipal, and agency-specific audit guide records
+ * strictly separated and clearly labelled.
+ */
+export function filterAuditGuideByJurisdiction(
+  records = AUDIT_GUIDE_RECORDS,
+  filters = {},
+  asOfDate = DEFAULT_REFERENCE_DATE
+) {
+  const tierFilter = String(filters.tierFilter || 'all').trim();
+  const stateKey = String(filters.stateKey || 'all').trim();
+  const query = sanitizePlainText(String(filters.query || '').trim().toLowerCase(), { max: 120 });
+  const tierOrder = new Map(AUDIT_JURISDICTION_TIERS.map((t) => [t.id, t.order]));
+
+  const projected = (Array.isArray(records) ? records : []).map((rec) => {
+    const status = evaluateAuditGuideStatus(rec, asOfDate);
+    const tierMeta = AUDIT_JURISDICTION_TIERS.find((t) => t.id === rec.jurisdictionTier);
+    return {
+      ...rec,
+      tierLabel: tierMeta?.label || rec.jurisdictionTier,
+      amendmentHistory: Array.isArray(rec.amendmentHistory) ? [...rec.amendmentHistory] : [],
+      reviewerNotes: Array.isArray(rec.reviewerNotes) ? [...rec.reviewerNotes] : [],
+      status,
+    };
+  });
+
+  const filtered = projected.filter((rec) => {
+    if (tierFilter !== 'all' && rec.jurisdictionTier !== tierFilter) return false;
+    if (stateKey !== 'all') {
+      const matchesState = rec.stateKey === stateKey || rec.stateKey === 'all' || rec.stateKey === 'multi_state';
+      if (!matchesState) return false;
+    }
+    if (query) {
+      const hay = `${rec.title} ${rec.issuingAuthority} ${rec.jurisdiction} ${rec.summary} ${rec.ruleCode || ''}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort(
+    (a, b) =>
+      (tierOrder.get(a.jurisdictionTier) || 99) - (tierOrder.get(b.jurisdictionTier) || 99) ||
+      String(a.jurisdiction || '').localeCompare(String(b.jurisdiction || '')) ||
+      String(a.id || '').localeCompare(String(b.id || ''))
+  );
+
+  const groupedByTier = {};
+  for (const tier of AUDIT_JURISDICTION_TIERS) {
+    groupedByTier[tier.id] = filtered.filter((r) => r.jurisdictionTier === tier.id);
+  }
+
+  return {
+    records: filtered,
+    groupedByTier,
+    reviewCount: filtered.filter((r) => r.status.requiresReview).length,
+    supersededCount: filtered.filter((r) => r.status.isSuperseded).length,
+    conflictingCount: filtered.filter((r) => r.status.isConflicting).length,
+    unavailableCount: filtered.filter((r) => r.status.isUnavailable).length,
+    staleCount: filtered.filter((r) => r.status.isStale).length,
+    incompleteCount: filtered.filter((r) => r.status.isIncomplete).length,
+  };
+}
+
+/**
+ * Evaluates guided citizen journey progress, required vs. optional evidence counts,
+ * and strict separation between user-entered chronology and officially confirmed records.
+ */
+export function evaluateAuditMemberJourney({
+  stateKey = 'maharashtra',
+  completedStepIds = [],
+  checkedEvidence = [],
+  userEntries = [],
+  records = AUDIT_GUIDE_RECORDS,
+  asOfDate = DEFAULT_REFERENCE_DATE,
+} = {}) {
+  const completedSet = new Set(Array.isArray(completedStepIds) ? completedStepIds : []);
+  const evidenceSet = new Set(Array.isArray(checkedEvidence) ? checkedEvidence : []);
+
+  let totalRequired = 0;
+  let completedRequired = 0;
+  let totalOptional = 0;
+  let completedOptional = 0;
+
+  const steps = AUDIT_MEMBER_JOURNEY_STEPS.map((step) => {
+    const reqItems = step.requiredEvidence.map((label, idx) => {
+      const id = `${step.id}:req:${idx}`;
+      const done = evidenceSet.has(id);
+      totalRequired += 1;
+      if (done) completedRequired += 1;
+      return { id, label, required: true, completed: done };
+    });
+    const optItems = step.optionalEvidence.map((label, idx) => {
+      const id = `${step.id}:opt:${idx}`;
+      const done = evidenceSet.has(id);
+      totalOptional += 1;
+      if (done) completedOptional += 1;
+      return { id, label, required: false, completed: done };
+    });
+    return {
+      ...step,
+      completed: completedSet.has(step.id),
+      requiredEvidenceItems: reqItems,
+      optionalEvidenceItems: optItems,
+    };
+  });
+
+  const completedStepsCount = steps.filter((s) => s.completed).length;
+  const progressPercent = steps.length > 0 ? Math.round((completedStepsCount / steps.length) * 100) : 0;
+  const nextStep = steps.find((s) => !s.completed) || null;
+
+  const matchedSources = filterAuditGuideByJurisdiction(
+    records,
+    { stateKey, tierFilter: 'all' },
+    asOfDate
+  ).records.filter((r) => !r.status.isSuperseded);
+
+  const sanitizedUserEntries = (Array.isArray(userEntries) ? userEntries : []).map((entry) => ({
+    id: sanitizePlainText(String(entry?.id || computeStableId('note', [entry?.date, entry?.note])), { max: 60 }),
+    date: isValidIsoDate(entry?.date) ? entry.date : '',
+    note: redactSensitiveAuditText(sanitizePlainText(String(entry?.note || ''), { max: 400 })),
+    sourceKind: 'user_entered',
+    officialConfirmed: false,
+    statusLabel: 'User-entered note — NOT officially confirmed status',
+  }));
+
+  return {
+    stateKey,
+    steps,
+    completedStepsCount,
+    totalSteps: steps.length,
+    progressPercent,
+    requiredEvidence: { completed: completedRequired, total: totalRequired },
+    optionalEvidence: { completed: completedOptional, total: totalOptional },
+    nextStep,
+    officialSources: matchedSources.map((s) => ({
+      ...s,
+      sourceKind: 'official_source',
+      officialConfirmed: s.verificationStatus === AUDIT_VERIFICATION_STATUS.VERIFIED && !s.status.requiresReview,
+    })),
+    userEntries: sanitizedUserEntries,
+    nonAuthorityNotice:
+      'Independent civic-information guide only. User-entered notes are never treated as official Registrar status, filing confirmation, or legal advice.',
+  };
+}
+
+/**
+ * Generates a redacted, printable citizen summary strictly distinguishing
+ * official source-backed rules from user-entered notes.
+ */
+export function buildAuditGuidePrintableSummary({
+  journey = null,
+  stateKey = 'maharashtra',
+  completedStepIds = [],
+  checkedEvidence = [],
+  userEntries = [],
+  records = AUDIT_GUIDE_RECORDS,
+  asOfDate = DEFAULT_REFERENCE_DATE,
+} = {}) {
+  const evaluated =
+    journey ||
+    evaluateAuditMemberJourney({
+      stateKey,
+      completedStepIds,
+      checkedEvidence,
+      userEntries,
+      records,
+      asOfDate,
+    });
+
+  const lines = [
+    'COOPERATIVE HOUSING SOCIETY — AUDIT FILING & MEMBER INFORMATION GUIDE SUMMARY',
+    `Prepared Date: ${asOfDate} | Selected Jurisdiction Key: ${evaluated.stateKey}`,
+    `Journey Progress: ${evaluated.completedStepsCount}/${evaluated.totalSteps} steps (${evaluated.progressPercent}%)`,
+    `Evidence Checklist: Required ${evaluated.requiredEvidence.completed}/${evaluated.requiredEvidence.total} | Optional ${evaluated.optionalEvidence.completed}/${evaluated.optionalEvidence.total}`,
+    '',
+    'IMPORTANT BOUNDARY NOTICE',
+    evaluated.nonAuthorityNotice,
+    'Live filing statuses, deadlines, exact copy fees, and officer phone numbers are NOT fabricated here; verify at the official portals below.',
+    '',
+    '1. GUIDED CITIZEN JOURNEY CHECKLIST',
+    ...evaluated.steps.map(
+      (s) => `- [${s.completed ? 'x' : ' '}] Step ${s.stepNumber}: ${s.title}`
+    ),
+    '',
+    '2. OFFICIAL NEXT STEP',
+    evaluated.nextStep
+      ? `- Step ${evaluated.nextStep.stepNumber}: ${evaluated.nextStep.title} — ${evaluated.nextStep.plainSummary}`
+      : '- All preparation steps checked. Proceed to the official government portal or inward desk with your redacted packet.',
+    '',
+    '3. SOURCE-BACKED RULES (SEPARATED BY JURISDICTION TIER)',
+    ...evaluated.officialSources.map((s) => {
+      const flags = s.status.reviewFlags.length ? ` [FLAGS: ${s.status.reviewFlags.join(', ').toUpperCase()}]` : ' [VERIFIED]';
+      return `- [${s.tierLabel}] ${s.title} | Authority: ${s.issuingAuthority} | Source: ${s.sourceUrl || 'UNAVAILABLE'} | Published: ${s.publicationDate || 'Missing'} | Effective: ${s.effectiveDate || 'Missing'} | Last Verified: ${s.lastVerifiedAt || 'Missing'} | v${s.version}${flags}`;
+    }),
+    '',
+    '4. USER-ENTERED UPDATES & EVIDENCE CHRONOLOGY (NOT OFFICIAL CASE STATUS)',
+    ...(evaluated.userEntries.length > 0
+      ? evaluated.userEntries.map(
+          (e) => `- [${e.date || 'No date'}] (USER-ENTERED — NOT OFFICIALLY CONFIRMED) ${redactSensitiveAuditText(e.note)}`
+        )
+      : ['- No user-entered notes recorded yet.']),
+    '',
+    '5. NON-SUBMISSION & VERIFICATION REMINDER',
+    OFFICIAL_HANDOFF_NOTICE.body,
+    NO_GUARANTEE_DISCLAIMER,
+  ];
+
+  return redactSensitiveAuditText(lines.join('\n'));
+}
+
+/**
+ * Maintains versioned audit guide records with duplicate detection, reviewer notes,
+ * amendment preservation, RBAC enforcement, and hash-chained change history.
+ */
+export function createAuditGuideRegistry({
+  initialRecords = AUDIT_GUIDE_RECORDS,
+  enforceClientPermission = true,
+  now = () => new Date().toISOString(),
+} = {}) {
+  const entries = new Map((initialRecords || []).map((r) => [r.id, structuredClone(r)]));
+  const fingerprints = new Set(
+    Array.from(entries.values())
+      .map((r) => validateAuditGuideRecord(r).fingerprint)
+      .filter(Boolean)
+  );
+  const changeHistory = [];
+
+  function appendHistory(actor, action, recordId, summary, previousVersion = null, nextVersion = null) {
+    const timestamp = now();
+    const prevHash = changeHistory.length > 0 ? changeHistory[changeHistory.length - 1].entryHash : 'GENESIS';
+    const cleanSummary = redactSensitiveAuditText(minimizeForExternal(String(summary || '')));
+    const entryHash = computeRecordFingerprint([
+      prevHash,
+      timestamp,
+      actor?.id || 'system',
+      action,
+      recordId,
+      previousVersion || '',
+      nextVersion || '',
+      cleanSummary,
+    ]);
+    const item = {
+      id: computeStableId('chg', [timestamp, recordId, action, entryHash]),
+      timestamp,
+      actorId: actor?.id || 'system',
+      actorRole: actor?.role || 'citizen',
+      action,
+      recordId,
+      previousVersion,
+      nextVersion,
+      summary: cleanSummary,
+      prevHash,
+      entryHash,
+    };
+    changeHistory.push(item);
+    return item;
+  }
+
+  function assertReviewer(actor) {
+    if (enforceClientPermission) {
+      requirePermission('cooperativeHousing.review', actor);
+    } else if (!actor || !ALLOWED_MODERATION_ROLES.has(String(actor.role || '').toLowerCase())) {
+      const err = new Error('Reviewer or admin permission is required.');
+      err.code = 'FORBIDDEN';
+      throw err;
+    }
+  }
+
+  return {
+    listRecords() {
+      return Array.from(entries.values()).map((r) => structuredClone(r));
+    },
+
+    addRecord(payload = {}, actor = { id: 'reviewer', role: 'admin' }, asOfDate = DEFAULT_REFERENCE_DATE) {
+      assertReviewer(actor);
+      const check = validateAuditGuideRecord(payload, asOfDate);
+      if (hasForbiddenCooperativePII(payload)) {
+        const err = new Error('Audit guide record rejected: contains prohibited personal data.');
+        err.code = 'PII_REJECTED';
+        throw err;
+      }
+      if (check.errors.length > 0) {
+        const err = new Error(check.errors.join(' '));
+        err.code = 'VALIDATION_ERROR';
+        err.details = check.errors;
+        throw err;
+      }
+      if (check.fingerprint && fingerprints.has(check.fingerprint)) {
+        const err = new Error('Duplicate audit guide record detected for this jurisdiction, authority, rule, and version.');
+        err.code = 'DUPLICATE_RECORD';
+        throw err;
+      }
+      const id = payload.id || computeStableId('aud', [check.fingerprint]);
+      const record = {
+        ...structuredClone(payload),
+        id,
+        verificationStatus:
+          check.missingFields.length > 0
+            ? AUDIT_VERIFICATION_STATUS.INCOMPLETE
+            : payload.verificationStatus || AUDIT_VERIFICATION_STATUS.AWAITING_VERIFICATION,
+        availabilityStatus: payload.availabilityStatus || AUDIT_AVAILABILITY_STATUS.AVAILABLE,
+        amendmentHistory: Array.isArray(payload.amendmentHistory) ? structuredClone(payload.amendmentHistory) : [],
+        reviewerNotes: Array.isArray(payload.reviewerNotes) ? structuredClone(payload.reviewerNotes) : [],
+      };
+      entries.set(id, record);
+      if (check.fingerprint) fingerprints.add(check.fingerprint);
+      const historyEntry = appendHistory(
+        actor,
+        'record_added',
+        id,
+        `Added audit guide record v${record.version || '1.0'} (${record.jurisdictionTier})`,
+        null,
+        record.version || '1.0'
+      );
+      return { record: structuredClone(record), historyEntry };
+    },
+
+    addReviewerNote(actor, recordId, noteText = '', nextStatus = null) {
+      assertReviewer(actor);
+      const record = entries.get(recordId);
+      if (!record) {
+        const err = new Error(`Audit guide record "${recordId}" not found.`);
+        err.code = 'NOT_FOUND';
+        throw err;
+      }
+      const cleanNote = redactSensitiveAuditText(sanitizePlainText(String(noteText || '').trim(), { max: 400 }));
+      if (cleanNote.length < 5) {
+        const err = new Error('Reviewer note must be at least 5 characters.');
+        err.code = 'NOTE_REQUIRED';
+        throw err;
+      }
+      if (nextStatus && !VALID_AUDIT_VERIFICATION.has(nextStatus)) {
+        const err = new Error('Invalid verification status.');
+        err.code = 'INVALID_STATUS';
+        throw err;
+      }
+      const noteObj = {
+        id: computeStableId('rev', [recordId, now(), cleanNote]),
+        timestamp: now(),
+        reviewerRole: actor?.role || 'reviewer',
+        note: cleanNote,
+      };
+      record.reviewerNotes = [...(record.reviewerNotes || []), noteObj];
+      const prevStatus = record.verificationStatus;
+      if (nextStatus) {
+        record.verificationStatus = nextStatus;
+        record.amendmentHistory = [
+          ...(record.amendmentHistory || []),
+          {
+            version: record.version || '1.0',
+            date: now().slice(0, 10),
+            changeType: `status_${nextStatus}`,
+            summary: `Reviewer updated status from ${prevStatus} to ${nextStatus}: ${cleanNote}`,
+            sourceUrl: record.sourceUrl || '',
+          },
+        ];
+      }
+      entries.set(recordId, record);
+      const historyEntry = appendHistory(
+        actor,
+        'reviewer_note_added',
+        recordId,
+        cleanNote,
+        prevStatus,
+        record.verificationStatus
+      );
+      return { record: structuredClone(record), note: noteObj, historyEntry };
+    },
+
+    supersedeRecord(actor, oldRecordId, newRecordPayload, asOfDate = DEFAULT_REFERENCE_DATE) {
+      assertReviewer(actor);
+      const oldRec = entries.get(oldRecordId);
+      if (!oldRec) {
+        const err = new Error(`Record "${oldRecordId}" not found.`);
+        err.code = 'NOT_FOUND';
+        throw err;
+      }
+      const added = this.addRecord(
+        {
+          ...newRecordPayload,
+          supersedesId: oldRecordId,
+          amendmentHistory: [
+            ...(oldRec.amendmentHistory || []),
+            {
+              version: newRecordPayload.version || '2.0',
+              date: newRecordPayload.effectiveDate || asOfDate,
+              changeType: 'amended',
+              summary: `Supersedes ${oldRecordId} (v${oldRec.version || '1.0'}).`,
+              sourceUrl: newRecordPayload.sourceUrl || '',
+            },
+          ],
+        },
+        actor,
+        asOfDate
+      );
+      oldRec.supersededBy = added.record.id;
+      oldRec.verificationStatus = AUDIT_VERIFICATION_STATUS.SUPERSEDED;
+      entries.set(oldRecordId, oldRec);
+      const historyEntry = appendHistory(
+        actor,
+        'record_superseded',
+        oldRecordId,
+        `Superseded by ${added.record.id} (v${added.record.version || '2.0'})`,
+        oldRec.version || '1.0',
+        added.record.version || '2.0'
+      );
+      return {
+        supersededRecord: structuredClone(oldRec),
+        newRecord: added.record,
+        historyEntry,
+      };
+    },
+
+    getChangeHistory(actor) {
+      if (enforceClientPermission) {
+        requirePermission('cooperativeHousing.audit', actor);
+      } else if (!actor || !ALLOWED_MODERATION_ROLES.has(String(actor.role || '').toLowerCase())) {
+        const err = new Error('Change history access requires reviewer or admin permission.');
+        err.code = 'FORBIDDEN';
+        throw err;
+      }
+      return changeHistory.map((e) => structuredClone(e));
+    },
   };
 }
