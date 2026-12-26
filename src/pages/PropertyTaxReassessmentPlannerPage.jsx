@@ -1,3 +1,4 @@
+import YearGuide from '../features/reassessmentGuide/YearGuide';
 import { useContext, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -590,6 +591,8 @@ export default function PropertyTaxReassessmentPlannerPage({
         <strong>{t('banner.noLegalConclusion')}</strong>{' '}
         <span>{t('privacy.notice')}</span>
       </div>
+
+      <YearGuide />
 
       {glossaryOpen && (
         <aside id="ptax-glossary-drawer" className="ptax-glossary-drawer" aria-label={t('glossary.title')}>
