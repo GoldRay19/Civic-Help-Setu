@@ -20,16 +20,23 @@ function renderExplorer() {
   );
 }
 
-describe('FireNocTransparencyExplorer interactive UI (#5475)', () => {
+describe('FireNocTransparencyExplorer interactive UI (#5495)', () => {
   it('displays emergency numbers, non-declaration guardrail, and all sample record scenarios', () => {
     renderExplorer();
 
     expect(screen.getByText(/112 \(National Emergency\)/i)).toBeTruthy();
-    expect(screen.getByText(/never declare a building physically safe or unsafe/i)).toBeTruthy();
+    expect(screen.getAllByText(/never declare a building physically safe or unsafe/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('note', { name: /Demonstration data disclosure/i }).textContent).toContain(
+      'not public building records',
+    );
+    expect(screen.getByRole('note', { name: /Demonstration data disclosure/i }).textContent).toContain(
+      'fixed example date of 2026-04-15',
+    );
+    expect(screen.getByText('Unverified Renewal-Cycle Example')).toBeTruthy();
 
     // Switch to conflicting public records building
     fireEvent.click(screen.getByRole('button', { name: /Kempegowda Regional Bus Terminal/i }));
-    expect(screen.getByText(/Conflicting Public Records Detected/i)).toBeTruthy();
+    expect(screen.getAllByText(/Conflicting Public Records Detected/i).length).toBeGreaterThan(0);
 
     // Switch to mixed-use building
     fireEvent.click(screen.getByRole('button', { name: /Metro Link Mixed-Use Civic Plaza/i }));
@@ -51,6 +58,8 @@ describe('FireNocTransparencyExplorer interactive UI (#5475)', () => {
     expect(screen.getByText('Compliance Notice')).toBeTruthy();
 
     const select = screen.getByLabelText(/Select Jurisdiction/i);
+    expect(screen.getByText(/Needs current official verification/i)).toBeTruthy();
+    expect(screen.getByText(/Unverified — confirm with the authority/i)).toBeTruthy();
     fireEvent.change(select, { target: { value: 'karnataka_ksfes' } });
     expect(screen.getAllByText(/Fire Clearance Certificate \(FCC\)/i).length).toBeGreaterThan(0);
   });
@@ -94,7 +103,9 @@ describe('FireNocTransparencyExplorer interactive UI (#5475)', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Generate Authority Observation Summary/i }));
-    expect(screen.getByText(/CITIZEN PUBLIC-AREA FIRE SAFETY OBSERVATION REPORT/i)).toBeTruthy();
-    expect(screen.queryByText(/test@example\.com/)).toBeNull();
+    const report = screen.getByText(/CITIZEN PUBLIC-AREA FIRE SAFETY OBSERVATION REPORT/i).closest('pre');
+    expect(report).toBeTruthy();
+    expect(report.textContent).toContain('DEMONSTRATION WARNING');
+    expect(report.textContent).not.toContain('test@example.com');
   });
 });

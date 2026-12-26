@@ -377,6 +377,7 @@ export function buildCitizenReportChecklist({ checkedIds = [], observationNotes 
 
   const lines = [
     'CITIZEN PUBLIC-AREA FIRE SAFETY OBSERVATION REPORT (FOR COMPETENT AUTHORITY)',
+    'DEMONSTRATION WARNING: This workspace currently uses synthetic fixture records. This packet is not evidence about a real building and must not be submitted as a factual public-record extract.',
     `EMERGENCY REMINDER: ${EMERGENCY_CALLOUT.instruction}`,
     '',
     `Building: ${record?.buildingName || 'Unspecified public building'}`,

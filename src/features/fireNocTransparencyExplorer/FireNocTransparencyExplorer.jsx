@@ -6,9 +6,11 @@ import {
   CITIZEN_HAZARD_CHECKLIST,
   EMERGENCY_CALLOUT,
   FIRE_JURISDICTIONS,
+  JURISDICTION_SOURCE_DISCLOSURE,
   MISSING_RECORD_LABEL,
   PORTAL_NON_DECLARATION_RULE,
   RECORD_STAGE_DEFINITIONS,
+  SAMPLE_DATA_DISCLOSURE,
   SAMPLE_BUILDING_RECORDS,
 } from './catalog';
 import {
@@ -241,6 +243,11 @@ export default function FireNocTransparencyExplorer() {
         <strong>Important Legal &amp; Safety Disclosure:</strong> {PORTAL_NON_DECLARATION_RULE}
       </section>
 
+      <section className="fne-fixture-banner" role="note" aria-label="Demonstration data disclosure">
+        <strong>Demonstration fixtures only — not public building records.</strong>{' '}
+        {SAMPLE_DATA_DISCLOSURE} Record statuses use a fixed example date of {CATALOG_REFERENCE_DATE}.
+      </section>
+
       <div className="fne-sr-only" aria-live="polite">
         {announcement}
       </div>
@@ -433,7 +440,11 @@ export default function FireNocTransparencyExplorer() {
                   <span className="fne-kv-value">{currentRecord.referenceDisplay}</span>
                 </div>
                 <div className="fne-kv-box">
-                  <span className="fne-kv-label">Statutory Renewal Cycle</span>
+                <span className="fne-kv-label">
+                  {currentRecord.terminology.verified
+                    ? 'Statutory Renewal Cycle'
+                    : 'Unverified Renewal-Cycle Example'}
+                </span>
                   <span className="fne-kv-value">{currentRecord.terminology.renewalCycle}</span>
                 </div>
               </div>
@@ -544,7 +555,10 @@ export default function FireNocTransparencyExplorer() {
           </div>
 
           <div className="fne-card">
-            <h2>Jurisdiction-Specific Rules &amp; Official Terminology</h2>
+            <h2>Jurisdiction Reference Terms and Examples</h2>
+            <div className="fne-unverified-banner" role="note">
+              <strong>Needs current official verification.</strong> {JURISDICTION_SOURCE_DISCLOSURE}
+            </div>
             <div className="fne-field" style={{ maxWidth: 440, marginBottom: '1rem' }}>
               <label htmlFor="fne-guide-jurisdiction">Select Jurisdiction</label>
               <select
@@ -579,6 +593,10 @@ export default function FireNocTransparencyExplorer() {
                 <span className="fne-kv-value">{guideJurisdiction.renewalCycles.mixed_use}</span>
               </div>
             </div>
+            <p className="fne-record-meta">
+              <strong>Verification status:</strong>{' '}
+              {guideJurisdiction.verified ? 'Verified' : 'Unverified — confirm with the authority'}
+            </p>
             <p>{guideJurisdiction.jurisdictionRuleNote}</p>
           </div>
         </section>
