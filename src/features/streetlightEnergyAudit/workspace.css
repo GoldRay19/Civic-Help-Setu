@@ -1,0 +1,415 @@
+.slsea-explorer {
+  --slsea-accent: #0f766e;
+  --slsea-accent-strong: #0d5e58;
+  --slsea-warn-bg: rgba(180, 83, 9, 0.1);
+  --slsea-warn-border: #b45309;
+  --slsea-error-bg: rgba(185, 28, 28, 0.1);
+  --slsea-error-border: #b91c1c;
+  --slsea-info-bg: rgba(37, 99, 235, 0.09);
+  --slsea-info-border: #2563eb;
+  --slsea-est-bg: rgba(14, 116, 144, 0.08);
+  --slsea-meas-bg: rgba(21, 128, 61, 0.09);
+}
+
+.slsea-explorer .container {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 3vw, 1.5rem);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.slsea-back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.slsea-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--slsea-accent);
+}
+
+.slsea-header h1 {
+  margin-block: 0.35rem 0.5rem;
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  line-height: 1.25;
+}
+
+.slsea-lead {
+  margin-block: 0 1rem;
+  color: var(--text-secondary, #334155);
+}
+
+.slsea-banner {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-inline-start: 5px solid var(--slsea-accent);
+  border-radius: 0.7rem;
+  padding: 0.85rem 1rem;
+  margin-block: 0.75rem;
+  background: var(--slsea-info-bg);
+}
+
+.slsea-banner--demo {
+  border-inline-start-color: var(--slsea-warn-border);
+  background: var(--slsea-warn-bg);
+}
+
+.slsea-banner--error {
+  border-inline-start-color: var(--slsea-error-border);
+  background: var(--slsea-error-bg);
+}
+
+.slsea-banner--stale {
+  border-inline-start-color: var(--slsea-warn-border);
+  background: var(--slsea-warn-bg);
+}
+
+.slsea-banner--info {
+  border-inline-start-color: var(--slsea-info-border);
+  background: var(--slsea-info-bg);
+}
+
+.slsea-banner p {
+  margin: 0.25rem 0 0;
+}
+
+.slsea-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block: 1.25rem 1rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.5rem;
+}
+
+.slsea-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.55rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.slsea-tab[aria-selected='true'] {
+  background: var(--slsea-accent);
+  border-color: var(--slsea-accent-strong);
+  color: #ffffff;
+}
+
+.slsea-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 0.85rem;
+  margin-block: 0.85rem;
+}
+
+.slsea-explorer label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.slsea-explorer .slsea-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.slsea-explorer :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.slsea-explorer input[type='checkbox'] {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.slsea-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--slsea-accent-strong);
+  border-radius: 0.5rem;
+  background: var(--slsea-accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0.25rem 0.4rem 0.25rem 0;
+}
+
+.slsea-btn--secondary {
+  background: transparent;
+  color: inherit;
+  border-color: var(--border-main, #64748b);
+}
+
+.slsea-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.slsea-explorer :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.slsea-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.slsea-summary-line {
+  font-weight: 600;
+  margin-block: 0.5rem;
+}
+
+.slsea-card-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.slsea-card {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-inline-start: 5px solid var(--slsea-accent);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  background: var(--surface-card, transparent);
+}
+
+.slsea-card--superseded {
+  border-inline-start-color: #64748b;
+  opacity: 0.92;
+}
+
+.slsea-card--stale {
+  border-inline-start-color: var(--slsea-warn-border);
+}
+
+.slsea-card--overlap {
+  border-inline-start-color: var(--slsea-error-border);
+}
+
+.slsea-card h3 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.slsea-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.4rem 0.65rem;
+}
+
+.slsea-badge {
+  display: inline-block;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.slsea-badge--warn {
+  border-color: var(--slsea-warn-border);
+  background: var(--slsea-warn-bg);
+}
+
+.slsea-badge--error {
+  border-color: var(--slsea-error-border);
+  background: var(--slsea-error-bg);
+}
+
+.slsea-badge--info {
+  border-color: var(--slsea-info-border);
+  background: var(--slsea-info-bg);
+}
+
+.slsea-badge--ok {
+  border-color: var(--slsea-accent);
+  background: rgba(15, 118, 110, 0.1);
+}
+
+.slsea-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.5rem 1rem;
+  font-size: 0.92rem;
+  margin-block: 0.65rem;
+}
+
+.slsea-energy-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 0.85rem;
+  margin-block: 0.85rem;
+}
+
+.slsea-energy-box {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+}
+
+.slsea-energy-box--estimated {
+  background: var(--slsea-est-bg);
+  border-inline-start: 4px solid #0e7490;
+}
+
+.slsea-energy-box--measured {
+  background: var(--slsea-meas-bg);
+  border-inline-start: 4px solid #15803d;
+}
+
+.slsea-energy-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0.2rem 0;
+}
+
+.slsea-meta-note {
+  font-size: 0.88rem;
+  margin: 0.25rem 0;
+}
+
+.slsea-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-block: 0.75rem;
+}
+
+.slsea-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+  font-size: 0.9rem;
+}
+
+.slsea-table th,
+.slsea-table td {
+  border: 1px solid var(--border-main, #94a3b8);
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.slsea-table th {
+  font-weight: 700;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.slsea-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 1rem;
+  margin-block: 0.85rem;
+}
+
+.slsea-form {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 44rem;
+}
+
+.slsea-ward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem;
+}
+
+.slsea-grid-cell {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.slsea-print-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.6rem;
+  padding: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.slsea-history-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.slsea-history-item {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-inline-start: 4px solid var(--slsea-accent);
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.slsea-explorer a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media print {
+  .slsea-no-print,
+  .slsea-tablist,
+  .slsea-filters,
+  .slsea-toolbar,
+  .slsea-btn,
+  .slsea-back-link {
+    display: none !important;
+  }
+
+  .slsea-table-wrap {
+    overflow: visible;
+  }
+
+  .slsea-table {
+    min-width: 0;
+  }
+
+  .slsea-card {
+    break-inside: avoid;
+  }
+}
