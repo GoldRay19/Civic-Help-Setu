@@ -282,6 +282,8 @@ export const ROUTE_PATTERNS = [
   '/irrigation-canal',
   '/canal-rotation-schedule',
   '/tail-end-water-grievance',
+  '/drainage-catchment-audit',
+  '/desilting-measurement-audit',
   '/cemetery-navigator',
   '/cemetery-land-records',
   '/cemetery-grievance-guide',

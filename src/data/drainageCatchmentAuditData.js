@@ -1,0 +1,955 @@
+/**
+ * @file drainageCatchmentAuditData.js
+ * @description Schema constants, official municipal source registry, public-format
+ * illustrative drainage catchment & desilting package records, monsoon preparedness
+ * notices, measurement-book checklist, and plain-language glossary for Issue #6231.
+ *
+ * IMPORTANT PROVENANCE NOTE:
+ * Official portal URLs below point to publicly operated government domains (.gov.in / .nic.in).
+ * Package quantities, tender numbers, and sample observations marked `dataOrigin: 'illustrative_sample'`
+ * are NON-AUTHORITATIVE structural templates showing how published records are indexed and audited.
+ * They MUST NOT be represented as verified live government tender awards, measurements, or outcomes.
+ */
+
+export const DRAINAGE_SCHEMA_VERSION = 'chs-drainage-catchment-audit/v1';
+export const DRAINAGE_SOURCE_SCHEMA_VERSION = 'chs-drainage-source-registry/v1';
+export const DRAINAGE_STORAGE_KEY = 'chs_drainage_catchment_audit_v1';
+export const DEFAULT_REFERENCE_DATE = '2026-12-26';
+
+export const WORKSPACE_STATES = Object.freeze({
+  LOADING: 'loading',
+  READY: 'ready',
+  EMPTY: 'empty',
+  ERROR: 'error',
+  STALE: 'stale',
+  UNAVAILABLE: 'unavailable',
+});
+
+export const DATA_ORIGIN_TYPES = Object.freeze({
+  OFFICIAL_PORTAL: 'official_portal',
+  ILLUSTRATIVE_SAMPLE: 'illustrative_sample',
+  COMMUNITY_REPORT: 'community_report',
+});
+
+export const SOURCE_STATUS = Object.freeze({
+  CURRENT: 'current',
+  STALE: 'stale',
+  CONFLICTING: 'conflicting',
+  AMENDED: 'amended',
+  SUPERSEDED: 'superseded',
+  UNAVAILABLE: 'unavailable',
+});
+
+export const PACKAGE_STATUS = Object.freeze({
+  PLANNED: 'planned',
+  IN_PROGRESS: 'in_progress',
+  EXTENDED: 'extended',
+  COMPLETED_UNVERIFIED: 'completed_unverified',
+  CERTIFIED: 'certified',
+  SUPERSEDED: 'superseded',
+});
+
+export const MEASUREMENT_UNITS = Object.freeze({
+  cubic_meter: Object.freeze({
+    id: 'cubic_meter',
+    symbol: 'm³',
+    label: 'Cubic metres (m³)',
+    description: 'Volume of silt or debris removed, typically calculated from cross-section measurements or compacted truck volume.',
+  }),
+  metric_tonne: Object.freeze({
+    id: 'metric_tonne',
+    symbol: 'MT',
+    label: 'Metric tonnes (MT)',
+    description: 'Mass of desilted material measured via calibrated weighbridge slips.',
+  }),
+  linear_meter: Object.freeze({
+    id: 'linear_meter',
+    symbol: 'm',
+    label: 'Linear metres (m)',
+    description: 'Length of drain channel, culvert, or roadside gutter scheduled or cleared.',
+  }),
+  percent_length: Object.freeze({
+    id: 'percent_length',
+    symbol: '%',
+    label: 'Percent of drain length (%)',
+    description: 'Reported completion ratio relative to the scheduled drain length.',
+  }),
+});
+
+export const NON_ACCUSATORY_BANNER =
+  'Neutral public-information notice: Missing documents, stale dates, or citizen blockage observations are flagged solely for editorial review and verification against official records. They do NOT establish contractor default, mismeasurement, negligence, or legal wrongdoing.';
+
+export const PROVENANCE_DISCLAIMER =
+  'Jurisdiction and source note: Only official .gov.in / .nic.in links represent authoritative municipal portals. Records tagged "Illustrative sample template" demonstrate schema structure only and are not live tender awards, certified measurements, or official completion rulings.';
+
+export const MUNICIPAL_JURISDICTIONS = Object.freeze([
+  {
+    id: 'MH-BMC',
+    name: 'Brihanmumbai Municipal Corporation (BMC)',
+    state: 'Maharashtra',
+    city: 'Mumbai',
+    portalUrl: 'https://portal.mcgm.gov.in/',
+    reviewIntervalDays: 30,
+  },
+  {
+    id: 'DL-MCD',
+    name: 'Municipal Corporation of Delhi (MCD)',
+    state: 'Delhi',
+    city: 'New Delhi',
+    portalUrl: 'https://mcdonline.nic.in/',
+    reviewIntervalDays: 30,
+  },
+  {
+    id: 'KA-BBMP',
+    name: 'Bruhat Bengaluru Mahanagara Palike (BBMP)',
+    state: 'Karnataka',
+    city: 'Bengaluru',
+    portalUrl: 'https://site.bbmp.gov.in/',
+    reviewIntervalDays: 30,
+  },
+  {
+    id: 'MH-PMC',
+    name: 'Pune Municipal Corporation (PMC)',
+    state: 'Maharashtra',
+    city: 'Pune',
+    portalUrl: 'https://www.pmc.gov.in/',
+    reviewIntervalDays: 30,
+  },
+]);
+
+/**
+ * Authoritative portal & publication sources tracked by maintainers.
+ * Every source explicitly records jurisdiction, URL, publication date,
+ * effective date, last-verified date, and review cadence.
+ */
+export const OFFICIAL_SOURCES = Object.freeze([
+  {
+    id: 'src-bmc-swd-portal',
+    title: 'BMC Storm Water Drains Department Portal',
+    jurisdictionId: 'MH-BMC',
+    jurisdictionName: 'Brihanmumbai Municipal Corporation (BMC)',
+    wardScope: 'City-wide municipal wards',
+    authorityName: 'Brihanmumbai Municipal Corporation — Storm Water Drains (SWD)',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-04-01',
+    effectiveDate: '2026-04-01',
+    lastVerifiedDate: '2026-12-20',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.CURRENT,
+    availability: 'available',
+    version: 'v1.0',
+    supersedesId: null,
+    notes: 'Primary municipal portal entry point for Storm Water Drains publications and public notices.',
+  },
+  {
+    id: 'src-mcd-sanitation-portal',
+    title: 'MCD Municipal Portal — Engineering & Desilting Notices',
+    jurisdictionId: 'DL-MCD',
+    jurisdictionName: 'Municipal Corporation of Delhi (MCD)',
+    wardScope: 'Zonal and ward-level drains',
+    authorityName: 'Municipal Corporation of Delhi',
+    officialSourceUrl: 'https://mcdonline.nic.in/',
+    publicationDate: '2026-03-15',
+    effectiveDate: '2026-04-01',
+    lastVerifiedDate: '2026-12-18',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.CURRENT,
+    availability: 'available',
+    version: 'v1.0',
+    supersedesId: null,
+    notes: 'Primary municipal portal entry point. Individual ward work orders must be verified against the zonal publication.',
+  },
+  {
+    id: 'src-bbmp-swd-portal',
+    title: 'BBMP Storm Water Drains & Civic Portal',
+    jurisdictionId: 'KA-BBMP',
+    jurisdictionName: 'Bruhat Bengaluru Mahanagara Palike (BBMP)',
+    wardScope: 'Rajakaluve & valley catchments',
+    authorityName: 'Bruhat Bengaluru Mahanagara Palike',
+    officialSourceUrl: 'https://site.bbmp.gov.in/',
+    publicationDate: '2026-02-10',
+    effectiveDate: '2026-02-15',
+    lastVerifiedDate: '2026-10-01',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.STALE,
+    availability: 'available',
+    version: 'v1.0',
+    supersedesId: null,
+    notes: 'Last verification is older than the 30-day review window. Maintainers should re-check active monsoon circulars.',
+  },
+  {
+    id: 'src-pmc-drainage-portal',
+    title: 'PMC Drainage & Monsoon Preparedness Portal',
+    jurisdictionId: 'MH-PMC',
+    jurisdictionName: 'Pune Municipal Corporation (PMC)',
+    wardScope: 'Ward offices & nalla catchments',
+    authorityName: 'Pune Municipal Corporation',
+    officialSourceUrl: 'https://www.pmc.gov.in/',
+    publicationDate: '2026-05-01',
+    effectiveDate: '2026-05-05',
+    lastVerifiedDate: '2026-12-10',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.AMENDED,
+    availability: 'available',
+    version: 'v1.1',
+    supersedesId: 'src-pmc-drainage-portal-v1',
+    notes: 'Updated reference link metadata after seasonal review; verify ward-level PDF notices directly on the portal.',
+  },
+  {
+    id: 'src-pmc-drainage-portal-v1',
+    title: 'PMC Drainage & Monsoon Preparedness Portal (Pre-amendment reference)',
+    jurisdictionId: 'MH-PMC',
+    jurisdictionName: 'Pune Municipal Corporation (PMC)',
+    wardScope: 'Ward offices & nalla catchments',
+    authorityName: 'Pune Municipal Corporation',
+    officialSourceUrl: 'https://www.pmc.gov.in/',
+    publicationDate: '2026-01-10',
+    effectiveDate: '2026-01-10',
+    lastVerifiedDate: '2026-04-28',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.SUPERSEDED,
+    availability: 'available',
+    version: 'v1.0',
+    supersedesId: null,
+    supersededById: 'src-pmc-drainage-portal',
+    notes: 'Retained strictly for historical audit continuity. Superseded by src-pmc-drainage-portal (v1.1).',
+  },
+  {
+    id: 'src-mcd-ward-pdf-mirror',
+    title: 'MCD Zonal Desilting Annexure (Unavailable Mirror)',
+    jurisdictionId: 'DL-MCD',
+    jurisdictionName: 'Municipal Corporation of Delhi (MCD)',
+    wardScope: 'Selected zonal drainage annexures',
+    authorityName: 'Municipal Corporation of Delhi',
+    officialSourceUrl: 'https://mcdonline.nic.in/',
+    publicationDate: '2026-05-12',
+    effectiveDate: '2026-05-15',
+    lastVerifiedDate: '2026-09-20',
+    reviewIntervalDays: 30,
+    sourceStatus: SOURCE_STATUS.UNAVAILABLE,
+    availability: 'unavailable',
+    version: 'v1.0',
+    supersedesId: null,
+    notes: 'Linked annexure could not be retrieved during the latest maintainer check. Use the main MCD portal as fallback.',
+  },
+]);
+
+/**
+ * Catchment and drain index records with embedded schematic map coordinates
+ * (normalized 0–100 SVG canvas positions — no external map tiles or GPS PII)
+ * plus plain-language text location descriptions.
+ */
+export const CATCHMENT_RECORDS = Object.freeze([
+  {
+    id: 'cat-bmc-k-west',
+    code: 'BMC-CAT-KW01',
+    name: 'Andheri–Oshiwara Secondary Catchment (Template)',
+    jurisdictionId: 'MH-BMC',
+    jurisdictionName: 'Brihanmumbai Municipal Corporation (BMC)',
+    ward: 'Ward K-West',
+    zone: 'Western Suburbs',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    officialSourceId: 'src-bmc-swd-portal',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-04-05',
+    effectiveDate: '2026-04-10',
+    lastVerifiedDate: '2026-12-20',
+    textLocationDescription:
+      'Illustrative catchment layout spanning an arterial western-suburbs nalla corridor between main rail underpass crossing and tidal outfall boundary. Verify exact GIS boundaries on the official BMC SWD map.',
+    mapGeometry: {
+      viewBox: '0 0 100 60',
+      polygon: '12,12 46,10 56,30 48,48 16,50 8,32',
+      labelPoint: { x: 31, y: 29 },
+      outfallPoint: { x: 52, y: 40 },
+    },
+    drains: [
+      {
+        id: 'drn-bmc-kw-01',
+        name: 'Primary Trunk Nalla Segment A (Sample)',
+        drainType: 'Primary stormwater drain',
+        textLocation: 'Upstream rail culvert to arterial road junction bridge.',
+        segmentPath: 'M16,18 L34,26 L48,40',
+        lengthMeters: 1850,
+      },
+      {
+        id: 'drn-bmc-kw-02',
+        name: 'Lateral Roadside Drain Segment B (Sample)',
+        drainType: 'Secondary roadside drain',
+        textLocation: 'Market service road east kerb meeting trunk nalla junction.',
+        segmentPath: 'M24,44 L34,26',
+        lengthMeters: 740,
+      },
+    ],
+  },
+  {
+    id: 'cat-mcd-central',
+    code: 'MCD-CAT-CZ04',
+    name: 'Central Zone Stormwater Basin (Template)',
+    jurisdictionId: 'DL-MCD',
+    jurisdictionName: 'Municipal Corporation of Delhi (MCD)',
+    ward: 'Ward 84 (Illustrative)',
+    zone: 'Central Zone',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    officialSourceId: 'src-mcd-sanitation-portal',
+    officialSourceUrl: 'https://mcdonline.nic.in/',
+    publicationDate: '2026-04-02',
+    effectiveDate: '2026-04-05',
+    lastVerifiedDate: '2026-12-18',
+    textLocationDescription:
+      'Illustrative basin collecting runoff along a ring-road culvert corridor toward the eastern outfall gate. Confirm official ward boundaries with MCD Engineering.',
+    mapGeometry: {
+      viewBox: '0 0 100 60',
+      polygon: '58,10 92,14 90,46 62,50 56,30',
+      labelPoint: { x: 75, y: 29 },
+      outfallPoint: { x: 89, y: 38 },
+    },
+    drains: [
+      {
+        id: 'drn-mcd-cz-01',
+        name: 'Ring Road Box Culvert Line (Sample)',
+        drainType: 'Covered box culvert',
+        textLocation: 'Bus depot service lane to eastern outfall sluice gate.',
+        segmentPath: 'M61,18 L76,26 L88,38',
+        lengthMeters: 1420,
+      },
+    ],
+  },
+  {
+    id: 'cat-bbmp-east',
+    code: 'BBMP-CAT-EZ02',
+    name: 'East Valley Feeder Catchment (Template)',
+    jurisdictionId: 'KA-BBMP',
+    jurisdictionName: 'Bruhat Bengaluru Mahanagara Palike (BBMP)',
+    ward: 'Ward 112 (Illustrative)',
+    zone: 'East Zone',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    officialSourceId: 'src-bbmp-swd-portal',
+    officialSourceUrl: 'https://site.bbmp.gov.in/',
+    publicationDate: '2026-03-20',
+    effectiveDate: '2026-03-25',
+    lastVerifiedDate: '2026-10-01',
+    textLocationDescription:
+      'Illustrative secondary valley feeder connecting urban lake weir overflow to downstream rajakaluve channel. Source verification is overdue.',
+    mapGeometry: {
+      viewBox: '0 0 100 60',
+      polygon: '18,8 50,12 52,32 22,36',
+      labelPoint: { x: 35, y: 21 },
+      outfallPoint: { x: 49, y: 28 },
+    },
+    drains: [
+      {
+        id: 'drn-bbmp-ez-01',
+        name: 'Lake Weir Feeder Channel (Sample)',
+        drainType: 'Rajakaluve feeder',
+        textLocation: 'North lake weir outlet to main avenue bridge.',
+        segmentPath: 'M20,16 L36,22 L49,28',
+        lengthMeters: 1120,
+      },
+    ],
+  },
+  {
+    id: 'cat-pmc-south',
+    code: 'PMC-CAT-SW03',
+    name: 'South Ward Nalla Catchment (Template)',
+    jurisdictionId: 'MH-PMC',
+    jurisdictionName: 'Pune Municipal Corporation (PMC)',
+    ward: 'Ward 31 (Illustrative)',
+    zone: 'South-West Zone',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    officialSourceId: 'src-pmc-drainage-portal',
+    officialSourceUrl: 'https://www.pmc.gov.in/',
+    publicationDate: '2026-05-03',
+    effectiveDate: '2026-05-05',
+    lastVerifiedDate: '2026-12-10',
+    textLocationDescription:
+      'Illustrative hillside runoff nalla channel passing beside municipal park boundary toward river confluence culvert.',
+    mapGeometry: {
+      viewBox: '0 0 100 60',
+      polygon: '44,32 82,30 88,52 48,54',
+      labelPoint: { x: 66, y: 42 },
+      outfallPoint: { x: 84, y: 47 },
+    },
+    drains: [
+      {
+        id: 'drn-pmc-sw-01',
+        name: 'Park Boundary Open Nalla (Sample)',
+        drainType: 'Open natural nalla',
+        textLocation: 'Upper pedestrian footbridge to main river outfall culvert.',
+        segmentPath: 'M48,38 L66,42 L84,47',
+        lengthMeters: 960,
+      },
+    ],
+  },
+]);
+
+/**
+ * Maintenance packages linked to tender and work order metadata.
+ * Deliberately demonstrates:
+ *  - Multi-package catchment (`cat-bmc-k-west` has 2 active packages: different drains/units & phases)
+ *  - Revised planned quantities (amended record with original planned retained in revisionHistory)
+ *  - Separate planned vs certified completed quantities
+ *  - Missing documentation flagged strictly for editorial review
+ *  - Work extensions & superseded notices
+ */
+export const MAINTENANCE_PACKAGES = Object.freeze([
+  {
+    id: 'pkg-bmc-kw-2026-01',
+    packageCode: 'SAMPLE-SWD-KW-2026-01',
+    title: 'Pre-Monsoon Trunk Nalla Desilting — Package 1 (Template)',
+    catchmentId: 'cat-bmc-k-west',
+    drainId: 'drn-bmc-kw-01',
+    jurisdictionId: 'MH-BMC',
+    ward: 'Ward K-West',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    status: PACKAGE_STATUS.CERTIFIED,
+    tender: {
+      tenderNumber: 'TEMPLATE-TENDER-BMC-01',
+      title: 'Annual Desilting Template — Primary Trunk Drain',
+      publishedDate: '2026-03-10',
+      officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    },
+    workOrder: {
+      workOrderNumber: 'TEMPLATE-WO-BMC-01',
+      issuedDate: '2026-04-02',
+      officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    },
+    contractorName: 'Not populated (template record — verify on official work order)',
+    scheduledPeriod: {
+      startDate: '2026-04-15',
+      endDate: '2026-05-31',
+      extendedEndDate: '2026-06-10',
+    },
+    measurements: {
+      unit: 'cubic_meter',
+      preWorkUnit: 'cubic_meter',
+      postWorkUnit: 'cubic_meter',
+      plannedQuantity: 4200,
+      originalPlannedQuantity: 3800,
+      certifiedCompletedQuantity: 4050,
+      measurementMethod: 'Pre- and post-work cross-section survey (template example)',
+      revisedAt: '2026-05-18',
+      revisionReason: 'Template example: amended planned volume after mid-season cross-section reassessment.',
+    },
+    revisionHistory: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2026-04-02',
+        plannedQuantity: 3800,
+        unit: 'cubic_meter',
+        note: 'Initial illustrative work-order planned quantity.',
+        sourceUrl: 'https://portal.mcgm.gov.in/',
+      },
+      {
+        version: 'v1.1',
+        effectiveDate: '2026-05-18',
+        plannedQuantity: 4200,
+        unit: 'cubic_meter',
+        note: 'Revised illustrative planned quantity (+400 m³) following updated silt depth survey.',
+        sourceUrl: 'https://portal.mcgm.gov.in/',
+      },
+    ],
+    documentation: {
+      hasPreWorkSurvey: true,
+      hasMeasurementBook: true,
+      hasDisposalSlips: true,
+      hasCompletionCertificate: true,
+      hasOfficialInspectionNote: true,
+    },
+    inspectionEvidence: [
+      {
+        id: 'ev-bmc-01',
+        type: 'Completion Certificate (Template)',
+        publishedDate: '2026-06-18',
+        summary: 'Illustrative placeholder showing where a published completion certificate reference and date appear.',
+        officialSourceUrl: 'https://portal.mcgm.gov.in/',
+        verifiedStatus: 'template_only',
+      },
+    ],
+    officialSourceId: 'src-bmc-swd-portal',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-04-05',
+    effectiveDate: '2026-04-15',
+    lastVerifiedDate: '2026-12-20',
+  },
+  {
+    id: 'pkg-bmc-kw-2026-02',
+    packageCode: 'SAMPLE-SWD-KW-2026-02',
+    title: 'Lateral Roadside Drain Clearing — Package 2 (Template)',
+    catchmentId: 'cat-bmc-k-west',
+    drainId: 'drn-bmc-kw-02',
+    jurisdictionId: 'MH-BMC',
+    ward: 'Ward K-West',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    status: PACKAGE_STATUS.EXTENDED,
+    tender: {
+      tenderNumber: 'TEMPLATE-TENDER-BMC-02',
+      title: 'Lateral Drain Clearing Template — Service Road',
+      publishedDate: '2026-03-14',
+      officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    },
+    workOrder: {
+      workOrderNumber: 'TEMPLATE-WO-BMC-02',
+      issuedDate: '2026-04-08',
+      officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    },
+    contractorName: 'Not populated (template record — verify on official work order)',
+    scheduledPeriod: {
+      startDate: '2026-04-20',
+      endDate: '2026-05-25',
+      extendedEndDate: '2026-06-15',
+    },
+    measurements: {
+      unit: 'cubic_meter',
+      preWorkUnit: 'cubic_meter',
+      postWorkUnit: 'cubic_meter',
+      plannedQuantity: 950,
+      originalPlannedQuantity: 950,
+      certifiedCompletedQuantity: null,
+      measurementMethod: 'Cross-section and carting log (template example)',
+      revisedAt: null,
+      revisionReason: null,
+    },
+    revisionHistory: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2026-04-08',
+        plannedQuantity: 950,
+        unit: 'cubic_meter',
+        note: 'Initial illustrative planned quantity; certified quantity awaits published MB.',
+        sourceUrl: 'https://portal.mcgm.gov.in/',
+      },
+    ],
+    documentation: {
+      hasPreWorkSurvey: true,
+      hasMeasurementBook: false,
+      hasDisposalSlips: false,
+      hasCompletionCertificate: false,
+      hasOfficialInspectionNote: false,
+    },
+    inspectionEvidence: [],
+    officialSourceId: 'src-bmc-swd-portal',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-04-08',
+    effectiveDate: '2026-04-20',
+    lastVerifiedDate: '2026-12-20',
+  },
+  {
+    id: 'pkg-mcd-cz-2026-01',
+    packageCode: 'SAMPLE-MCD-CZ-2026-01',
+    title: 'Box Culvert Desilting & Jetting — Central Zone (Template)',
+    catchmentId: 'cat-mcd-central',
+    drainId: 'drn-mcd-cz-01',
+    jurisdictionId: 'DL-MCD',
+    ward: 'Ward 84 (Illustrative)',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    status: PACKAGE_STATUS.COMPLETED_UNVERIFIED,
+    tender: {
+      tenderNumber: 'TEMPLATE-TENDER-MCD-04',
+      title: 'Covered Box Culvert Desilting Template',
+      publishedDate: '2026-03-18',
+      officialSourceUrl: 'https://mcdonline.nic.in/',
+    },
+    workOrder: {
+      workOrderNumber: 'TEMPLATE-WO-MCD-04',
+      issuedDate: '2026-04-01',
+      officialSourceUrl: 'https://mcdonline.nic.in/',
+    },
+    contractorName: 'Not populated (template record — verify on official work order)',
+    scheduledPeriod: {
+      startDate: '2026-04-12',
+      endDate: '2026-06-05',
+      extendedEndDate: null,
+    },
+    measurements: {
+      unit: 'metric_tonne',
+      preWorkUnit: 'metric_tonne',
+      postWorkUnit: 'metric_tonne',
+      plannedQuantity: 1100,
+      originalPlannedQuantity: 1100,
+      certifiedCompletedQuantity: 820,
+      measurementMethod: 'Weighbridge tonnage slips (template example)',
+      revisedAt: null,
+      revisionReason: null,
+    },
+    revisionHistory: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2026-04-01',
+        plannedQuantity: 1100,
+        unit: 'metric_tonne',
+        note: 'Initial illustrative tonnage estimate.',
+        sourceUrl: 'https://mcdonline.nic.in/',
+      },
+    ],
+    documentation: {
+      hasPreWorkSurvey: true,
+      hasMeasurementBook: true,
+      hasDisposalSlips: true,
+      hasCompletionCertificate: false,
+      hasOfficialInspectionNote: true,
+    },
+    inspectionEvidence: [
+      {
+        id: 'ev-mcd-01',
+        type: 'Inspection Note (Template)',
+        publishedDate: '2026-06-09',
+        summary: 'Illustrative placeholder for interim inspection note; final completion certificate not yet linked.',
+        officialSourceUrl: 'https://mcdonline.nic.in/',
+        verifiedStatus: 'template_only',
+      },
+    ],
+    officialSourceId: 'src-mcd-ward-pdf-mirror',
+    officialSourceUrl: 'https://mcdonline.nic.in/',
+    publicationDate: '2026-04-02',
+    effectiveDate: '2026-04-12',
+    lastVerifiedDate: '2026-09-20',
+  },
+  {
+    id: 'pkg-bbmp-ez-2026-01',
+    packageCode: 'SAMPLE-BBMP-EZ-2026-01',
+    title: 'Feeder Channel Clearing & Silt Trap Maintenance (Template)',
+    catchmentId: 'cat-bbmp-east',
+    drainId: 'drn-bbmp-ez-01',
+    jurisdictionId: 'KA-BBMP',
+    ward: 'Ward 112 (Illustrative)',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    status: PACKAGE_STATUS.IN_PROGRESS,
+    tender: {
+      tenderNumber: 'TEMPLATE-TENDER-BBMP-02',
+      title: 'Feeder Channel Annual Clearing Template',
+      publishedDate: '2026-02-18',
+      officialSourceUrl: 'https://site.bbmp.gov.in/',
+    },
+    workOrder: {
+      workOrderNumber: 'TEMPLATE-WO-BBMP-02',
+      issuedDate: '2026-03-10',
+      officialSourceUrl: 'https://site.bbmp.gov.in/',
+    },
+    contractorName: 'Not populated (template record — verify on official work order)',
+    scheduledPeriod: {
+      startDate: '2026-03-25',
+      endDate: '2026-05-30',
+      extendedEndDate: null,
+    },
+    measurements: {
+      unit: 'linear_meter',
+      preWorkUnit: 'linear_meter',
+      postWorkUnit: 'linear_meter',
+      plannedQuantity: 1120,
+      originalPlannedQuantity: 1120,
+      certifiedCompletedQuantity: null,
+      measurementMethod: 'Channel length clearing log (template example)',
+      revisedAt: null,
+      revisionReason: null,
+    },
+    revisionHistory: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2026-03-10',
+        plannedQuantity: 1120,
+        unit: 'linear_meter',
+        note: 'Initial illustrative length target.',
+        sourceUrl: 'https://site.bbmp.gov.in/',
+      },
+    ],
+    documentation: {
+      hasPreWorkSurvey: false,
+      hasMeasurementBook: false,
+      hasDisposalSlips: false,
+      hasCompletionCertificate: false,
+      hasOfficialInspectionNote: false,
+    },
+    inspectionEvidence: [],
+    officialSourceId: 'src-bbmp-swd-portal',
+    officialSourceUrl: 'https://site.bbmp.gov.in/',
+    publicationDate: '2026-03-20',
+    effectiveDate: '2026-03-25',
+    lastVerifiedDate: '2026-10-01',
+  },
+  {
+    id: 'pkg-pmc-sw-2026-01',
+    packageCode: 'SAMPLE-PMC-SW-2026-01',
+    title: 'Open Nalla Pre-Monsoon Clearing — South-West (Template)',
+    catchmentId: 'cat-pmc-south',
+    drainId: 'drn-pmc-sw-01',
+    jurisdictionId: 'MH-PMC',
+    ward: 'Ward 31 (Illustrative)',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    status: PACKAGE_STATUS.CERTIFIED,
+    tender: {
+      tenderNumber: 'TEMPLATE-TENDER-PMC-03',
+      title: 'Open Nalla Desilting Template',
+      publishedDate: '2026-04-12',
+      officialSourceUrl: 'https://www.pmc.gov.in/',
+    },
+    workOrder: {
+      workOrderNumber: 'TEMPLATE-WO-PMC-03',
+      issuedDate: '2026-04-28',
+      officialSourceUrl: 'https://www.pmc.gov.in/',
+    },
+    contractorName: 'Not populated (template record — verify on official work order)',
+    scheduledPeriod: {
+      startDate: '2026-05-05',
+      endDate: '2026-06-05',
+      extendedEndDate: null,
+    },
+    measurements: {
+      unit: 'linear_meter',
+      preWorkUnit: 'linear_meter',
+      postWorkUnit: 'linear_meter',
+      plannedQuantity: 960,
+      originalPlannedQuantity: 900,
+      certifiedCompletedQuantity: 960,
+      measurementMethod: 'Chainage-based channel length verification (template example)',
+      revisedAt: '2026-05-20',
+      revisionReason: 'Template example: extended downstream clearing reach by 60 linear metres.',
+    },
+    revisionHistory: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2026-04-28',
+        plannedQuantity: 900,
+        unit: 'linear_meter',
+        note: 'Initial illustrative length.',
+        sourceUrl: 'https://www.pmc.gov.in/',
+      },
+      {
+        version: 'v1.1',
+        effectiveDate: '2026-05-20',
+        plannedQuantity: 960,
+        unit: 'linear_meter',
+        note: 'Amended illustrative length (+60 m) to include footbridge approach.',
+        sourceUrl: 'https://www.pmc.gov.in/',
+      },
+    ],
+    documentation: {
+      hasPreWorkSurvey: true,
+      hasMeasurementBook: true,
+      hasDisposalSlips: true,
+      hasCompletionCertificate: true,
+      hasOfficialInspectionNote: true,
+    },
+    inspectionEvidence: [
+      {
+        id: 'ev-pmc-01',
+        type: 'Completion Certificate (Template)',
+        publishedDate: '2026-06-12',
+        summary: 'Illustrative placeholder for post-clearing verification record.',
+        officialSourceUrl: 'https://www.pmc.gov.in/',
+        verifiedStatus: 'template_only',
+      },
+    ],
+    officialSourceId: 'src-pmc-drainage-portal',
+    officialSourceUrl: 'https://www.pmc.gov.in/',
+    publicationDate: '2026-05-03',
+    effectiveDate: '2026-05-05',
+    lastVerifiedDate: '2026-12-10',
+  },
+]);
+
+/**
+ * Monsoon preparedness notices and work extensions.
+ */
+export const MONSOON_NOTICES = Object.freeze([
+  {
+    id: 'not-bmc-ext-01',
+    type: 'work_extension',
+    title: 'Work Period Extension Notice — Package 1 & 2 (Template)',
+    jurisdictionId: 'MH-BMC',
+    catchmentId: 'cat-bmc-k-west',
+    relatedPackageIds: ['pkg-bmc-kw-2026-01', 'pkg-bmc-kw-2026-02'],
+    status: SOURCE_STATUS.AMENDED,
+    originalEndDate: '2026-05-31',
+    extendedEndDate: '2026-06-15',
+    reason: 'Illustrative template demonstrating how an officially issued timeline extension is linked to affected packages.',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-05-24',
+    effectiveDate: '2026-05-25',
+    lastVerifiedDate: '2026-12-20',
+    supersedesId: 'not-bmc-prep-01',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+  },
+  {
+    id: 'not-bmc-prep-01',
+    type: 'monsoon_preparedness',
+    title: 'Pre-Monsoon Preparedness Circular (Superseded Template)',
+    jurisdictionId: 'MH-BMC',
+    catchmentId: 'cat-bmc-k-west',
+    relatedPackageIds: ['pkg-bmc-kw-2026-01'],
+    status: SOURCE_STATUS.SUPERSEDED,
+    originalEndDate: '2026-05-31',
+    extendedEndDate: null,
+    reason: 'Original illustrative pre-monsoon schedule target prior to extension amendment.',
+    officialSourceUrl: 'https://portal.mcgm.gov.in/',
+    publicationDate: '2026-04-01',
+    effectiveDate: '2026-04-01',
+    lastVerifiedDate: '2026-05-24',
+    supersedesId: null,
+    supersededById: 'not-bmc-ext-01',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+  },
+  {
+    id: 'not-pmc-prep-01',
+    type: 'monsoon_preparedness',
+    title: 'Monsoon Readiness Check & Outfall Inspection Notice (Template)',
+    jurisdictionId: 'MH-PMC',
+    catchmentId: 'cat-pmc-south',
+    relatedPackageIds: ['pkg-pmc-sw-2026-01'],
+    status: SOURCE_STATUS.CURRENT,
+    originalEndDate: '2026-06-05',
+    extendedEndDate: null,
+    reason: 'Illustrative readiness notice referencing outfall inspection prior to monsoon onset.',
+    officialSourceUrl: 'https://www.pmc.gov.in/',
+    publicationDate: '2026-05-03',
+    effectiveDate: '2026-05-05',
+    lastVerifiedDate: '2026-12-10',
+    supersedesId: null,
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+  },
+]);
+
+/**
+ * Seeded anonymized blocked-drain observations demonstrating segment + date grouping
+ * with zero reporter personal information.
+ */
+export const INITIAL_BLOCKED_DRAIN_REPORTS = Object.freeze([
+  {
+    id: 'rpt-seed-001',
+    jurisdictionId: 'MH-BMC',
+    ward: 'Ward K-West',
+    catchmentId: 'cat-bmc-k-west',
+    drainId: 'drn-bmc-kw-02',
+    drainSegmentLabel: 'Lateral Roadside Drain Segment B (Sample)',
+    observedDate: '2026-12-19',
+    blockageType: 'silt_buildup',
+    severity: 'moderate',
+    textLocationDescription: 'East service road near market culvert inlet (illustrative entry).',
+    observationSummary: 'Surface debris and settled silt noted at inlet grating; submitted for neutral verification.',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    createdAt: '2026-12-19T08:15:00.000Z',
+  },
+  {
+    id: 'rpt-seed-002',
+    jurisdictionId: 'MH-BMC',
+    ward: 'Ward K-West',
+    catchmentId: 'cat-bmc-k-west',
+    drainId: 'drn-bmc-kw-02',
+    drainSegmentLabel: 'lateral roadside drain segment b (sample)',
+    observedDate: '2026-12-19',
+    blockageType: 'solid_waste',
+    severity: 'moderate',
+    textLocationDescription: 'Opposite bus stop bay adjacent to market culvert (illustrative entry).',
+    observationSummary: 'Plastic bags and dry leaves obstructing stormwater grate after street sweeping.',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    createdAt: '2026-12-19T14:40:00.000Z',
+  },
+  {
+    id: 'rpt-seed-003',
+    jurisdictionId: 'DL-MCD',
+    ward: 'Ward 84 (Illustrative)',
+    catchmentId: 'cat-mcd-central',
+    drainId: 'drn-mcd-cz-01',
+    drainSegmentLabel: 'Ring Road Box Culvert Line (Sample)',
+    observedDate: '2026-12-21',
+    blockageType: 'waterlogging',
+    severity: 'high',
+    textLocationDescription: 'Near bus depot service lane culvert entrance (illustrative entry).',
+    observationSummary: 'Standing water around culvert mouth slowing runoff; awaiting official inspection check.',
+    dataOrigin: DATA_ORIGIN_TYPES.ILLUSTRATIVE_SAMPLE,
+    createdAt: '2026-12-21T06:30:00.000Z',
+  },
+]);
+
+/**
+ * Public checklist for understanding Measurement Books (MB) and Completion Certificates.
+ * Plain-language educational aid — does not assert a single nationwide municipal rule.
+ */
+export const MEASUREMENT_BOOK_CHECKLIST = Object.freeze([
+  {
+    id: 'chk-mb-header',
+    category: 'Measurement Book (MB)',
+    title: 'Match package code, tender number, and work order number',
+    detail: 'Confirm the MB references the same drain segment, ward, and work order listed in the published tender summary.',
+  },
+  {
+    id: 'chk-mb-units',
+    category: 'Measurement Book (MB)',
+    title: 'Verify consistent pre-work and post-work measurement units',
+    detail: 'Check whether quantities are recorded in cubic metres (m³), metric tonnes (MT), or linear metres (m) — never compare mixed units directly without a documented municipal conversion rule.',
+  },
+  {
+    id: 'chk-mb-planned-vs-cert',
+    category: 'Measurement Book (MB)',
+    title: 'Keep planned quantities separate from certified completed quantities',
+    detail: 'Planned estimates and revised scope quantities are budgets/targets, not proof of completed work. Look for dated engineering certification lines.',
+  },
+  {
+    id: 'chk-mb-revisions',
+    category: 'Measurement Book (MB)',
+    title: 'Review amended or revised quantity entries and stated reasons',
+    detail: 'If planned volume or length changed mid-season, verify the revision date, authorizing note, and superseded baseline entry.',
+  },
+  {
+    id: 'chk-cc-disposal',
+    category: 'Completion Certificate',
+    title: 'Look for silt disposal or weighbridge slip references',
+    detail: 'Where the local body requires off-site disposal tracking, check whether weighbridge or dumping-site slips correspond to the certified quantity.',
+  },
+  {
+    id: 'chk-cc-dates',
+    category: 'Completion Certificate',
+    title: 'Check scheduled period, approved extensions, and inspection date',
+    detail: 'Compare the original work deadline with any published monsoon extension notice and the date of post-work inspection.',
+  },
+  {
+    id: 'chk-cc-missing',
+    category: 'Editorial Review',
+    title: 'Treat missing attachments as needing verification, not proof of fault',
+    detail: 'A missing online certificate may indicate delayed uploading or a broken portal link. Note it neutrally for verification with the responsible ward office.',
+  },
+]);
+
+export const INITIAL_AUDIT_LOG_SEED = Object.freeze([
+  {
+    id: 'aud-seed-001',
+    entityType: 'source',
+    entityId: 'src-pmc-drainage-portal',
+    action: 'SOURCE_AMENDED',
+    summary: 'Amended PMC source reference metadata from v1.0 to v1.1 after seasonal verification.',
+    previousValue: 'v1.0 (verified 2026-04-28)',
+    newValue: 'v1.1 (verified 2026-12-10)',
+    reason: 'Seasonal review updated effective date and preserved v1.0 as superseded history.',
+    sourceUrl: 'https://www.pmc.gov.in/',
+    effectiveDate: '2026-05-05',
+    recordedAt: '2026-12-10T10:00:00.000Z',
+    actorLabel: 'Maintainer Review',
+  },
+  {
+    id: 'aud-seed-002',
+    entityType: 'package',
+    entityId: 'pkg-bmc-kw-2026-01',
+    action: 'QUANTITY_REVISED',
+    summary: 'Revised illustrative planned quantity for Package 1 template from 3,800 m³ to 4,200 m³.',
+    previousValue: '3800 cubic_meter',
+    newValue: '4200 cubic_meter',
+    reason: 'Demonstrates amended quantity tracking while keeping original baseline visible.',
+    sourceUrl: 'https://portal.mcgm.gov.in/',
+    effectiveDate: '2026-05-18',
+    recordedAt: '2026-05-18T11:30:00.000Z',
+    actorLabel: 'Editorial Template Maintainer',
+  },
+  {
+    id: 'aud-seed-003',
+    entityType: 'source',
+    entityId: 'src-bbmp-swd-portal',
+    action: 'SOURCE_FLAGGED_STALE',
+    summary: 'BBMP source exceeded the 30-day review cadence without re-verification.',
+    previousValue: 'current',
+    newValue: 'stale (last verified 2026-10-01)',
+    reason: 'Automated freshness boundary check flagged source for maintainer re-verification.',
+    sourceUrl: 'https://site.bbmp.gov.in/',
+    effectiveDate: '2026-10-31',
+    recordedAt: '2026-11-01T00:00:00.000Z',
+    actorLabel: 'Freshness Check',
+  },
+]);
