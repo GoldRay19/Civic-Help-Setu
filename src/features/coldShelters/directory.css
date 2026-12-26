@@ -1,0 +1,73 @@
+.cold-directory.section {
+  background: #edf5fa;
+  color: #142d41;
+  overflow-wrap: anywhere;
+}
+.cold-directory.section :is(p, h1, h2, h3, label, strong, li) {
+  color: #142d41;
+}
+.cold-directory.section a {
+  color: #114781;
+  text-decoration: underline;
+}
+.cold-directory :focus-visible {
+  outline: 3px solid #1770bf;
+  outline-offset: 3px;
+}
+.cold-directory .card {
+  display: block;
+  background: white;
+  color: #142d41;
+  padding: 1.3rem;
+  min-width: 0;
+}
+.cold-directory :is(button, summary) {
+  cursor: pointer;
+  padding: 0.7rem;
+  border-radius: 0.5rem;
+}
+.cold-directory.section button {
+  background: #114781;
+  color: white;
+}
+.cold-directory summary {
+  background: #e5eff8;
+}
+.cold-directory details {
+  margin: 1rem 0;
+}
+.cold-directory select {
+  display: block;
+  color: #142d41;
+  background: white;
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid #476079;
+  border-radius: 0.4rem;
+}
+.cold-directory label {
+  min-width: 0;
+  display: block;
+  margin: 0.7rem 0;
+}
+.cold-fields,
+.cold-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+@media print {
+  body:has(.print-site)
+    *:has(.print-site)
+    > *:not(:has(.print-site), .print-site),
+  .print-site :is(button, details) {
+    display: none !important;
+  }
+  .cold-results:has(.print-site) {
+    display: block;
+  }
+  .print-site a[href^='https']::after {
+    content: ' (' attr(href) ')';
+  }
+}
