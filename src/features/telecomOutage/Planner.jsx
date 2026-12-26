@@ -263,10 +263,12 @@ function Worksheet({ record, update, caseId }) {
               label="Evidence type"
               value={f.kind}
               options={kinds}
-              change={(kind) => change({ kind, speed: '', include: false })}
+              change={(kind) => change({ kind, speed: '', upload: '', latency: '', include: false })}
             />
             {input('date', 'Recorded (IST)', 'datetime-local')}
             {f.kind === kinds[0] && input('speed', 'Download speed (Mbps)', 'text', 10)}
+            {f.kind === kinds[0] && input('upload', 'Upload speed (Mbps, optional)', 'text', 10)}
+            {f.kind === kinds[0] && input('latency', 'Latency (ms, optional)', 'text', 10)}
             {input('note', 'Test conditions or notice summary', 'text', 180)}
           </div>
           <ImageInput row={f} edit={change} />
@@ -279,21 +281,49 @@ function Worksheet({ record, update, caseId }) {
         ))}
       </ul>
       <p>{version}</p>
+      <aside className="outage-source-conflict" aria-labelledby="appeal-window-title">
+        <h3 id="appeal-window-title">Appeal-window source conflict</h3>
+        <p>
+          TRAI’s Fourth Amendment to the 2012 complaint rules changed the Regulation 9(3) appeal
+          period from 30 days to 15 days after the applicable Regulation 8 resolution limit. The
+          TRAI FAQ page, last updated 24 December 2026, still displays 30 days. The amendment’s
+          general commencement date is 2 December 2026, with some other provisions starting later.
+          Confirm that the current rule applies to your provider and service, then check the
+          provider’s current appeal instructions. This planner does not calculate a filing deadline.
+        </p>
+        <a
+          href={sources.find((s) => s.id === 'trai-tccrr-fourth-amendment-2026').url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open the official TRAI Fourth Amendment
+        </a>
+        {' · '}
+        <a
+          href={sources.find((s) => s.id === 'trai-complaint-faq').url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open the TRAI FAQ showing the older period
+        </a>
+      </aside>
       <ol>
         <li>
           Contact the provider complaint centre. Request a docket, registration time and expected
-          resolution. Use the TRAI FAQ to locate contacts for the correct provider and service area.
+          resolution. Use the TRAI grievance page to locate contacts for the correct provider and
+          service area.
         </li>
         <li>
           For an unsatisfactory response or no timely resolution, check the provider’s appellate
-          authority. TRAI describes a normal appeal period of 30 days after the applicable
-          Regulation 8 limit expires. Confirm exceptions promptly. TRAI does not decide individual
-          complaints.
+          authority. Apply the current regulation only after checking its effective date and scope;
+          the public FAQ and 2026 amendment currently conflict on the appeal period. TRAI does not
+          decide individual complaints.
         </li>
         <li>
           After exhausting both provider stages, check whether a Department of Telecommunications
-          grievance through CPGRAMS applies. Keep both stages of correspondence. No outcome is
-          guaranteed.
+          public grievance through CPGRAMS applies. The Department of Telecommunications describes
+          its Public Grievance Wing as a facilitator after provider-level channels are exhausted.
+          Keep both stages of correspondence. No outcome is guaranteed.
         </li>
       </ol>
       <p>
@@ -308,7 +338,16 @@ function Worksheet({ record, update, caseId }) {
               {s.title} (external)
             </a>
             <p>
-              India · checked {s.checked} · {sourceState(s, today, broken)}
+              Issuing authority: {s.issuingAuthority} · {s.jurisdiction} · {s.recordType}
+              <br />
+              Version: {s.version}
+              <br />
+              Publication date: {s.publicationDate || 'not shown'} · Effective date:{' '}
+              {s.effectiveDate || 'not separately stated'} · Last verified: {s.checked}
+              <br />
+              {sourceState(s, today, broken)}
+              <br />
+              {s.context}
             </p>
             <label>
               <input

@@ -65,11 +65,53 @@ it('rejects reversed and future dates and invalid measurements', () => {
   }
 });
 it('distinguishes stale, undated and unavailable sources in the export', () => {
-  const s = sources[2];
-  expect(sourceState(s, '2027-01-23')).toMatch(/Checked/);
-  expect(sourceState(s, '2027-01-24')).toMatch(/Stale/);
+  const s = sources.find((source) => source.id === 'cpgrams');
+  expect(sourceState(s, '2027-01-24')).toMatch(/Checked/);
+  expect(sourceState(s, '2027-01-25')).toMatch(/Stale/);
   expect(sourceState({ ...s, checked: '' }, '2027-01-01')).toMatch(/Unverified/);
   expect(build({ ...record, broken: [s.url] }, now).text).toContain('reported unavailable');
+});
+
+it('preserves issuing authority, jurisdiction, version dates and the 2026 appeal-rule conflict', () => {
+  const result = build(record, now).text;
+  const amendment = sources.find((source) => source.id === 'trai-tccrr-fourth-amendment-2026');
+  const faq = sources.find((source) => source.id === 'trai-complaint-faq');
+  expect(amendment.issuingAuthority).toContain('TRAI');
+  expect(amendment.publicationDate).toBe('2026-11-02');
+  expect(amendment.effectiveDate).toBe('2026-12-02');
+  expect(sourceState(faq, '2026-12-26')).toContain('Conflicting official guidance');
+  expect(result).toContain('15 days after the applicable Regulation 8 limit');
+  expect(result).toContain('The FAQ still says an appeal may be filed within 30 days');
+  expect(result).toContain('Issuing authority: Department of Telecommunications, Government of India');
+  expect(result).toContain('Last verified: 2026-12-26');
+});
+
+it('includes optional upload and latency speed-test results and rejects malformed values', () => {
+  const result = build(
+    {
+      ...record,
+      files: [
+        {
+          ...evidenceRow(),
+          date: '2026-12-25T08:30',
+          speed: '42.5',
+          upload: '11.2',
+          latency: '19',
+        },
+      ],
+    },
+    now,
+  );
+  expect(result.text).toContain('42.5 Mbps down · 11.2 Mbps up · 19 ms latency');
+  expect(
+    build(
+      {
+        ...record,
+        files: [{ ...evidenceRow(), date: '2026-12-25T08:30', speed: '42', upload: '-1' }],
+      },
+      now,
+    ).text,
+  ).toBe('');
 });
 
 it('withholds escalation on incomplete appeal history and omits private response text', () => {

@@ -62,6 +62,20 @@
   max-width: 100%;
   max-height: 18rem;
 }
+.outage-planner .outage-source-conflict {
+  border: 2px solid #8a4b00;
+  border-inline-start-width: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  background: #fff8e8;
+  color: #2f240e;
+}
+.outage-planner .outage-source-conflict h3 {
+  margin-top: 0;
+}
+.outage-planner .outage-source-conflict :last-child {
+  margin-bottom: 0;
+}
 .outage-print {
   display: none;
 }
