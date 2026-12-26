@@ -88,16 +88,35 @@ const ServiceFAQAccordion = ({ service }) => {
 
       {/* Category Pills */}
       {categories.length > 2 && (
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+        <div
+          role="group"
+          aria-label="Filter frequently asked questions by category"
+          className="faq-category-tabs"
+          style={{
+            display: 'flex',
+            gap: '0.5rem',
+            flexWrap: 'nowrap',
+            overflowX: 'auto',
+            overscrollBehaviorX: 'contain',
+            padding: '0.25rem 0.1rem 0.65rem',
+            marginBottom: '1.25rem',
+            scrollbarWidth: 'thin',
+          }}
+        >
           {categories.map(cat => (
             <button
               key={cat}
               type="button"
+              aria-pressed={activeCategory === cat}
               onClick={() => setActiveCategory(cat)}
               style={{
-                fontSize: '0.75rem',
-                fontWeight: activeCategory === cat ? '700' : '500',
-                padding: '0.3rem 0.75rem',
+                flex: '0 0 auto',
+                minHeight: '2.5rem',
+                whiteSpace: 'nowrap',
+                fontSize: '0.78rem',
+                lineHeight: 1.2,
+                fontWeight: activeCategory === cat ? '750' : '600',
+                padding: '0.55rem 0.9rem',
                 borderRadius: '1rem',
                 border: `1px solid ${activeCategory === cat ? 'var(--accent-main, #3b82f6)' : 'var(--border-main)'}`,
                 background: activeCategory === cat ? 'var(--accent-main, #3b82f6)' : 'var(--glass-bg)',
@@ -135,7 +154,18 @@ const ServiceFAQAccordion = ({ service }) => {
                   overflow: 'hidden'
                 }}
               >
-                <div 
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
+                  aria-controls={`faq-answer-${faq.id}`}
+                  aria-label={`${isExpanded ? 'Collapse' : 'Expand'} answer: ${faq.question}`}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      toggleExpand(faq.id);
+                    }
+                  }}
                   onClick={() => toggleExpand(faq.id)}
                   style={{
                     padding: '1rem',
@@ -156,12 +186,15 @@ const ServiceFAQAccordion = ({ service }) => {
                         {faq.category}
                       </span>
                     )}
-                    {isExpanded ? <ChevronUp size={18} color="var(--text-secondary)" /> : <ChevronDown size={18} color="var(--text-secondary)" />}
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--accent-main)', whiteSpace: 'nowrap' }}>
+                      {isExpanded ? 'Hide answer' : 'View answer'}
+                    </span>
+                    {isExpanded ? <ChevronUp size={18} color="var(--accent-main)" aria-hidden="true" /> : <ChevronDown size={18} color="var(--accent-main)" aria-hidden="true" />}
                   </div>
                 </div>
 
                 {isExpanded && (
-                  <div style={{ padding: '0 1rem 1rem 1rem', borderTop: '1px solid var(--border-main)', paddingTop: '0.85rem' }}>
+                  <div id={`faq-answer-${faq.id}`} role="region" aria-label={`Answer: ${faq.question}`} style={{ padding: '0 1rem 1rem 1rem', borderTop: '1px solid var(--border-main)', paddingTop: '0.85rem' }}>
                     <p style={{ margin: '0 0 1rem 0', color: 'var(--text-secondary)', lineHeight: 1.6, fontSize: '0.9rem' }}>
                       {faq.answer}
                     </p>

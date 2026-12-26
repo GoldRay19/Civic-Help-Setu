@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
+import CircularReview from '../components/circularReview/CircularReview.jsx';
 import NoticeConsistency from '../components/noticeConsistency/NoticeConsistency.jsx';
 import NoticeTranslationSideBySide from '../components/NoticeTranslationSideBySide.jsx';
 import {
@@ -157,6 +158,7 @@ export default function NoticeTranslationReviewPage() {
 
         {/* Offline indicator */}
         {isOffline && offlineNotice}
+        <CircularReview offline={isOffline} />
 
         {/* Search and notice selection section */}
         <section style={{ marginBottom: '2rem' }}>
