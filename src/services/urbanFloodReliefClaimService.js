@@ -2402,6 +2402,15 @@ export function createUrbanFloodReliefStore(options = {}) {
     return decorateTimelineEntry(entry, caseObj, { nowIso, locale: caseObj.locale });
   };
 
+  const isValidTimelineKind = (kind) => {
+    const validKinds = [
+      'official_update',
+      'application_received',
+      'missing_document_requested',
+    ];
+    return validKinds.includes(kind);
+  };
+
   const addOfficialTimelineRecord = (caseId, input, opts = {}) => {
     const { nowIso } = resolveNow(opts.now, defaultNow);
     const caseObj = getCaseInternal(caseId);
@@ -2422,11 +2431,12 @@ export function createUrbanFloodReliefStore(options = {}) {
       'jurisdictionId',
     ]);
     const kind = typeof input.kind === 'string' ? input.kind.trim() : '';
-    if (kind !== 'official_update') {
+    if (!isValidTimelineKind(kind)) {
       throw new UrbanFloodReliefError(ERROR_CODES.INCOMPLETE_RECORD, 'error.incomplete', {
-        fields: { kind: 'Official records must use kind "official_update".' },
+        fields: { kind: 'Invalid timeline kind.' },
       });
     }
+    const isOfficialUpdate = kind === 'official_update';
     const occurredOn = requireDate(input.occurredOn, 'occurredOn', {
       nowIso,
       label: 'Record date',
@@ -2456,58 +2466,65 @@ export function createUrbanFloodReliefStore(options = {}) {
     const referenceNumber = referenceNumberRaw || null;
     assertNoSensitiveText({ title, authority, note, referenceNumber: referenceNumber || '' });
 
-    const sourceInput = input.source;
-    if (!isPlainObject(sourceInput)) {
-      throw new UrbanFloodReliefError(ERROR_CODES.INCOMPLETE_RECORD, 'error.incomplete', {
-        fields: { source: 'An official source is required.' },
-      });
-    }
-    const sourceTitle = requireText(sourceInput.title, 'source.title', {
-      required: true,
-      min: 2,
-      max: 200,
-      label: 'Source title',
-    });
-    const sourcePublisher = requireText(sourceInput.publisher, 'source.publisher', {
-      required: true,
-      min: 2,
-      max: 200,
-      label: 'Source publisher',
-    });
-    if (!isHttpsUrl(sourceInput.url)) {
-      throw new UrbanFloodReliefError(ERROR_CODES.INCOMPLETE_RECORD, 'error.incomplete', {
-        fields: { 'source.url': 'Official source URL must be a valid https URL.' },
-      });
-    }
-    assertNoSensitiveText({ 'source.title': sourceTitle, 'source.publisher': sourcePublisher });
+    let sourceInput, sourceTitle, sourcePublisher, publicationDate, effectiveFrom, effectiveTo, verifiedAt;
 
-    const publicationDate = requireDate(sourceInput.publicationDate, 'source.publicationDate', {
-      nowIso,
-      allowFuture: true,
-      label: 'Source publication date',
-    });
-    const effectiveFrom = requireDate(sourceInput.effectiveFrom, 'source.effectiveFrom', {
-      nowIso,
-      allowFuture: true,
-      label: 'Source effective start date',
-    });
-    let effectiveTo = null;
-    if (
-      sourceInput.effectiveTo !== undefined &&
-      sourceInput.effectiveTo !== null &&
-      sourceInput.effectiveTo !== ''
-    ) {
-      effectiveTo = requireDate(sourceInput.effectiveTo, 'source.effectiveTo', {
+    // Source validation: required for official_update, optional for other kinds
+    if (isOfficialUpdate) {
+      sourceInput = input.source;
+      if (!isPlainObject(sourceInput)) {
+        throw new UrbanFloodReliefError(ERROR_CODES.INCOMPLETE_RECORD, 'error.incomplete', {
+          fields: { source: 'An official source is required.' },
+        });
+      }
+      sourceTitle = requireText(sourceInput.title, 'source.title', {
+        required: true,
+        min: 2,
+        max: 200,
+        label: 'Source title',
+      });
+      sourcePublisher = requireText(sourceInput.publisher, 'source.publisher', {
+        required: true,
+        min: 2,
+        max: 200,
+        label: 'Source publisher',
+      });
+      if (!isHttpsUrl(sourceInput.url)) {
+        throw new UrbanFloodReliefError(ERROR_CODES.INCOMPLETE_RECORD, 'error.incomplete', {
+          fields: { 'source.url': 'Official source URL must be a valid https URL.' },
+        });
+      }
+      assertNoSensitiveText({ 'source.title': sourceTitle, 'source.publisher': sourcePublisher });
+
+      publicationDate = requireDate(sourceInput.publicationDate, 'source.publicationDate', {
         nowIso,
         allowFuture: true,
-        label: 'Source effective end date',
+        label: 'Source publication date',
+      });
+      effectiveFrom = requireDate(sourceInput.effectiveFrom, 'source.effectiveFrom', {
+        nowIso,
+        allowFuture: true,
+        label: 'Source effective start date',
+      });
+      effectiveTo = (() => {
+        if (
+          sourceInput.effectiveTo !== undefined &&
+          sourceInput.effectiveTo !== null &&
+          sourceInput.effectiveTo !== ''
+        ) {
+          return requireDate(sourceInput.effectiveTo, 'source.effectiveTo', {
+            nowIso,
+            allowFuture: true,
+            label: 'Source effective end date',
+          });
+        }
+        return null;
+      })();
+      verifiedAt = requireDate(sourceInput.verifiedAt, 'source.verifiedAt', {
+        nowIso,
+        allowFuture: true,
+        label: 'Source verification date',
       });
     }
-    const verifiedAt = requireDate(sourceInput.verifiedAt, 'source.verifiedAt', {
-      nowIso,
-      allowFuture: true,
-      label: 'Source verification date',
-    });
 
     const serviceCategory = input.serviceCategory || 'Inspection Follow-up';
     if (!SERVICE_CATEGORIES.includes(serviceCategory)) {
@@ -2520,23 +2537,25 @@ export function createUrbanFloodReliefStore(options = {}) {
         ? input.jurisdictionId.trim()
         : caseObj.jurisdictionId;
 
-    const normalizedSource = {
-      id: `timeline-source-${counters.timeline + 1}`,
-      title: sourceTitle,
-      url: sourceInput.url.trim(),
-      publisher: sourcePublisher,
-      jurisdictionId,
-      serviceCategory,
-      publicationDate,
-      effectiveFrom,
-      effectiveTo,
-      verifiedAt,
-      availability: 'available',
-      isOfficial: true,
-      origin: ORIGIN.OFFICIAL,
-      authoritativeFields: {},
-    };
-    const freshness = evaluateSourceFreshness(normalizedSource, { now: nowIso });
+    const normalizedSource = isOfficialUpdate
+      ? {
+          id: `timeline-source-${counters.timeline + 1}`,
+          title: sourceTitle,
+          url: sourceInput.url.trim(),
+          publisher: sourcePublisher,
+          jurisdictionId,
+          serviceCategory,
+          publicationDate,
+          effectiveFrom,
+          effectiveTo,
+          verifiedAt,
+          availability: 'available',
+          isOfficial: true,
+          origin: ORIGIN.OFFICIAL,
+          authoritativeFields: {},
+        }
+      : undefined;
+    const freshness = isOfficialUpdate ? evaluateSourceFreshness(normalizedSource, { now: nowIso }) : undefined;
 
     const entry = appendTimelineEntry(
       caseObj,

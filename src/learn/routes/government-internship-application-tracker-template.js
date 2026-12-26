@@ -1,0 +1,1 @@
+export default [{path:"government-internship-application-tracker-template",title:"Government internship application tracker template",summary:'Source-first preparation and tracking workspace.',load:()=>import('../../features/government-internship-application-tracker-template/Workspace.jsx')}];
