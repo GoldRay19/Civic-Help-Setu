@@ -1,0 +1,6 @@
+import React from 'react';import {describe,it,expect} from 'vitest';import {render,screen,fireEvent} from '@testing-library/react';import WaterContaminationRestorationTracker from '../WaterContaminationRestorationTracker.jsx';import guide from '../../../data/civic-workbenches/water-contamination-restoration-tracker.js';
+describe('WaterContaminationRestorationTracker',()=>{
+ it('renders safety boundary and unknown source state',()=>{render(<WaterContaminationRestorationTracker guide={guide}/>);expect(screen.getByRole('heading',{name:guide.title})).toBeTruthy();expect(screen.getByText(/current safety or restoration status is unknown/i)).toBeTruthy();});
+ it('filters official notice prompts',()=>{render(<WaterContaminationRestorationTracker guide={guide}/>);fireEvent.change(screen.getByPlaceholderText('Search utility or service zone'),{target:{value:'restoration'}});expect(screen.getByText(/notices · page/)).toBeTruthy();});
+ it('shows review controls only for non-resident roles',()=>{render(<WaterContaminationRestorationTracker guide={guide}/>);expect(screen.queryByText(/Review workflow/)).toBeNull();fireEvent.change(screen.getByLabelText('View role'),{target:{value:'reviewer'}});expect(screen.getByText(/Review workflow/)).toBeTruthy();});
+});

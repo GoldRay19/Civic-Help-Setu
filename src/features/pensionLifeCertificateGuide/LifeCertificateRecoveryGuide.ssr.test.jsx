@@ -26,11 +26,16 @@ describe('LifeCertificateRecoveryGuide SSR and route registry', () => {
     expect(html).toContain('Central-Administered Pension');
     expect(html).toContain('State / UT-Administered Pension');
     expect(html).toContain('Employer / Statutory Fund-Administered Pension');
+    expect(html).toContain('Process Differences: Central vs. State/UT vs. Employer');
+    expect(html).toContain('Cross-Channel Submission Comparison Matrix');
     expect(html).toContain('Assisted Service');
+    expect(html).toContain('PSB Alliance Doorstep Banking');
     expect(html).toContain('Last verified:');
     expect(html).toContain('https://cpao.nic.in');
     expect(html).toContain('https://sparsh.defencepension.gov.in');
     expect(html).toContain('https://www.epfindia.gov.in');
+    expect(html).toContain('https://epfigms.gov.in/');
+    expect(html).toContain('https://www.doorsteppsba.com/');
     expect(html).toContain('Separate Guidance: Deceased Pensioner Cases');
     expect(html).toContain('Do not submit a life certificate');
     expect(html).toContain('Escalation Route for Non-Updated Status');

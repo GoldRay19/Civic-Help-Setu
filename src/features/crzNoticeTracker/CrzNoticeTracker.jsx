@@ -89,7 +89,6 @@ export default function CrzNoticeTracker() {
 
   // Draft feedback & status announcement
   const [draftFeedback, setDraftFeedback] = useState('');
-  const [storageNotice, setStorageNotice] = useState('');
   const [announcement, setAnnouncement] = useState('');
   const tabRefs = useRef([]);
 
@@ -111,12 +110,7 @@ export default function CrzNoticeTracker() {
   const workspace = workspaceByNotice[currentNotice.id] || createEmptyWorkspace();
 
   useEffect(() => {
-    const res = saveNoticeWorkspaceState(currentNotice.id, workspace);
-    setStorageNotice(
-      res.storageMode === 'localStorage'
-        ? 'Private workspace saved locally in browser storage for this docket.'
-        : 'Private workspace kept in session memory.',
-    );
+    saveNoticeWorkspaceState(currentNotice.id, workspace);
   }, [currentNotice.id, workspace]);
 
   function updateCurrentWorkspace(updater) {
@@ -366,6 +360,11 @@ export default function CrzNoticeTracker() {
           <p className="crz-lead">{copy.subtitle}</p>
         </header>
 
+        <section className="crz-callout crz-callout--fixture" role="note" aria-label={copy.fixtureNoticeTitle}>
+          <h2>{copy.fixtureNoticeTitle}</h2>
+          <p>{copy.fixtureNoticeBody}</p>
+        </section>
+
         <div className="crz-toolbar">
           <label className="crz-field">
             <span>{copy.noticeSelectorLabel}</span>
@@ -424,7 +423,7 @@ export default function CrzNoticeTracker() {
         <section className="crz-callout crz-callout--privacy" aria-label="Contributor privacy">
           <p>{copy.privacyBanner}</p>
           <p className="crz-storage-status" role="status">
-            {storageNotice}
+            {copy.storageNotice}
           </p>
         </section>
 

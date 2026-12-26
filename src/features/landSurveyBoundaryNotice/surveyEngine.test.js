@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CATALOG_REFERENCE_DATE,
   HEARING_VERIFICATION_WARNING,
   NON_DETERMINATION_NOTICE,
   SAMPLE_SURVEY_NOTICES,
@@ -20,7 +21,7 @@ import {
   resolveHearingStatus,
 } from './surveyEngine.js';
 
-describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
+describe('landSurveyBoundaryNotice surveyEngine (#5492)', () => {
   it('detects conflicting map versions without determining legal boundaries', () => {
     const base = normalizeNoticeRecord(SAMPLE_SURVEY_NOTICES[0]);
     const conflicts = detectMapVersionConflicts(base);
@@ -99,7 +100,7 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
     expect(fullNoticeItem.priority).toBe('high');
   });
 
-  it('provides state-specific terminology, workflow steps, and verified HTTPS .gov.in provenance', () => {
+  it('provides state-specific terminology and dated official portal provenance without inventing local rules', () => {
     for (const stateId of Object.keys(STATE_WORKFLOWS)) {
       const wf = getStateWorkflow(stateId);
       expect(wf.terminology.ror).toBeTruthy();
@@ -110,7 +111,12 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
       expect(wf.portals.length).toBeGreaterThanOrEqual(1);
       for (const portal of wf.portals) {
         expect(portal.url.startsWith('https://')).toBe(true);
-        expect(portal.lastChecked).toBeTruthy();
+        expect(portal.issuingAuthority).toBeTruthy();
+        expect(portal.jurisdiction).toBeTruthy();
+        expect(portal.lastVerifiedDate).toBe(CATALOG_REFERENCE_DATE);
+        expect(portal.sourceStatus).toBe('official_portal_link_reviewed');
+        expect(portal.publicationDate).toBeNull();
+        expect(portal.effectiveDate).toBeNull();
       }
     }
 
@@ -145,7 +151,7 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
       chronologyEventsByNotice: { [notice.id]: [{ date: '2026-08-14', category: 'Record Request', summary: 'Applied for Tippan' }] },
     });
 
-    expect(packet.identifiersMaskedByDefault).toBe(true);
+    expect(packet.identifiersMasked).toBe(true);
     expect(packet.nonDeterminationStatement).toBe(NON_DETERMINATION_NOTICE);
     expect(packet.hearingVerificationWarning).toBe(HEARING_VERIFICATION_WARNING);
 
@@ -166,7 +172,7 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
     expect(evalSummary.hearing.isRescheduled).toBe(true);
     expect(evalSummary.jointParcel.isJointParcel).toBe(true);
 
-    // Multi-notice export & PII redaction even when exposeFullRefs is enabled
+    // Multi-notice export always masks full references, even if an older caller passes the removed option.
     const noticeWithPiiInRef = normalizeNoticeRecord({
       ...SAMPLE_SURVEY_NOTICES[1],
       rawParcelRef: 'Survey No. 74/3 9876543210',
@@ -177,7 +183,11 @@ describe('landSurveyBoundaryNotice surveyEngine (#5472)', () => {
       exposeFullRefs: true,
     });
     expect(multiExport.packet.notices).toHaveLength(2);
+    expect(multiExport.packet.identifiersMasked).toBe(true);
+    expect(multiExport.packet.notices[0].parcelReference).toBe(notice.maskedParcelRef);
+    expect(multiExport.packet.notices[0].surveyReference).toBe(notice.maskedSurveyRef);
     expect(multiExport.textSummary).not.toContain('9876543210');
+    expect(multiExport.textSummary).toContain('Full parcel and survey references are always masked');
 
     // Direct hearingDate update takes precedence over older history entry
     const editedDateNotice = normalizeNoticeRecord({
@@ -222,5 +232,19 @@ describe('survey export privacy and schedule corrections', () => {
     expect(current('2026-12-11').verifiedWithOffice).toBe(false);
     expect(current('').isUnconfirmed).toBe(true);
     expect(current('').verifiedWithOffice).toBe(false);
+  });
+
+  it('rejects malformed calendar dates and labels synthetic records in exports', () => {
+    const invalidDate = normalizeNoticeRecord({
+      ...SAMPLE_SURVEY_NOTICES[0],
+      hearingDate: '2026-02-30',
+      mapVersions: [{ versionDate: '2026-13-01' }],
+    });
+    expect(invalidDate.hearingDate).toBe('');
+    expect(invalidDate.mapVersions[0].versionDate).toBe('');
+
+    const { packet, textSummary } = buildNeutralSummaryPacket({ notices: [SAMPLE_SURVEY_NOTICES[0]] });
+    expect(packet.notices[0].recordOrigin).toBe('synthetic_fixture');
+    expect(textSummary).toContain('Synthetic sample, not a real notice');
   });
 });

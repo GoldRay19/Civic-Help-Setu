@@ -17,6 +17,11 @@ import {
   FRESHNESS_MAX_AGE_DAYS,
   FRESHNESS_TIERS,
   PDS_EPOS_SCHEMA_VERSION,
+  PDS_PROCESS_ACTOR_LABELS,
+  PDS_PROCESS_ACTORS,
+  PDS_PROCESS_EVENT_LIMITS,
+  PDS_PROCESS_STAGE_LABELS,
+  PDS_PROCESS_STAGES,
   PORTABILITY_SCOPE_LABELS,
   PRIVACY_AND_BOUNDARY_NOTICES,
   RECORD_CATEGORIES,
@@ -92,6 +97,127 @@ export function scanForSensitiveInput(text) {
     }
   }
   return { hasSensitiveData: findings.length > 0, findings };
+}
+
+/**
+ * Validates a manually entered case-history event. Event chronology is user
+ * reported and never treated as a confirmed authority action or filing receipt.
+ */
+export function validatePdsProcessEvent(input, { existingEvents = [], referenceDate = new Date() } = {}) {
+  const errors = [];
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return { valid: false, errors: ['Timeline entry must be an object.'] };
+  }
+  if (!PDS_PROCESS_STAGES.includes(input.stage)) {
+    errors.push('Choose a supported process stage.');
+  }
+  if (!PDS_PROCESS_ACTORS.includes(input.actor)) {
+    errors.push('Choose a supported actor category. Do not enter a person’s name.');
+  }
+  const eventDate = parseIsoDateStrict(input.date);
+  if (!eventDate) {
+    errors.push('Enter a valid event date.');
+  } else {
+    const now = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+    if (!Number.isFinite(now.getTime())) {
+      errors.push('Unable to validate the event date because the reference date is unavailable.');
+    } else {
+      const todayIndia = new Date(now.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
+      if (input.date > todayIndia) errors.push('Event date cannot be in the future.');
+    }
+  }
+  const note = typeof input.note === 'string' ? input.note.trim() : '';
+  if (note.length > PDS_PROCESS_EVENT_LIMITS.maxNoteCharacters) {
+    errors.push(`Timeline note must be ${PDS_PROCESS_EVENT_LIMITS.maxNoteCharacters} characters or fewer.`);
+  }
+  if (scanForSensitiveInput(note).hasSensitiveData) {
+    errors.push('Remove personal identifiers, contact details, credentials, and account numbers from the timeline note.');
+  }
+
+  const relatedEventId = typeof input.relatedEventId === 'string' ? input.relatedEventId : '';
+  if (input.relatedEventId !== null && input.relatedEventId !== undefined && typeof input.relatedEventId !== 'string') {
+    errors.push('Related timeline entry must use a valid local event reference.');
+  }
+  if (relatedEventId) {
+    const related = Array.isArray(existingEvents)
+      ? existingEvents.find((event) => event?.id === relatedEventId)
+      : null;
+    if (!related) {
+      errors.push('Related timeline entry was not found.');
+    } else {
+      const relatedDate = parseIsoDateStrict(related.date);
+      if (!relatedDate) {
+        errors.push('Related timeline entry has an invalid event date.');
+      } else if (eventDate && relatedDate.getTime() > eventDate.getTime()) {
+        errors.push('A timeline entry can only refer to an earlier or same-day event.');
+      }
+    }
+  }
+
+  if (errors.length) return { valid: false, errors };
+  return {
+    valid: true,
+    errors: [],
+    event: {
+      id: `pds-event-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      date: input.date,
+      stage: input.stage,
+      actor: input.actor,
+      note: sanitizePlainText(note, {
+        max: PDS_PROCESS_EVENT_LIMITS.maxNoteCharacters,
+        multiline: false,
+      }),
+      relatedEventId: relatedEventId || null,
+      provenance: 'user_entered_unverified',
+    },
+  };
+}
+
+/** Adds a valid event once and returns a deterministic date-ordered chronology. */
+export function addPdsProcessEvent(events = [], input, options = {}) {
+  const prior = Array.isArray(events) ? events : [];
+  if (prior.length >= PDS_PROCESS_EVENT_LIMITS.maxEntries) {
+    return {
+      valid: false,
+      duplicate: false,
+      events: prior,
+      errors: [`Timeline is limited to ${PDS_PROCESS_EVENT_LIMITS.maxEntries} entries.`],
+    };
+  }
+  const result = validatePdsProcessEvent(input, { ...options, existingEvents: prior });
+  if (!result.valid) return { ...result, duplicate: false, events: prior };
+  const candidate = result.event;
+  const duplicate = prior.some(
+    (event) =>
+      event?.date === candidate.date &&
+      event?.stage === candidate.stage &&
+      event?.actor === candidate.actor &&
+      (typeof event?.note === 'string' ? event.note : '').trim().toLowerCase() ===
+        candidate.note.toLowerCase() &&
+      (event?.relatedEventId || null) === candidate.relatedEventId,
+  );
+  if (duplicate) {
+    return {
+      valid: false,
+      duplicate: true,
+      events: sortPdsProcessEvents(prior),
+      errors: ['This timeline entry already exists.'],
+    };
+  }
+  return {
+    valid: true,
+    duplicate: false,
+    event: candidate,
+    errors: [],
+    events: sortPdsProcessEvents([...prior, candidate]),
+  };
+}
+
+export function sortPdsProcessEvents(events = []) {
+  return (Array.isArray(events) ? events : []).slice().sort((a, b) =>
+    String(a?.date || '').localeCompare(String(b?.date || '')) ||
+    String(a?.id || '').localeCompare(String(b?.id || '')),
+  );
 }
 
 /**
@@ -250,6 +376,13 @@ export function validatePdsEposRecord(record) {
       !parseIsoDateStrict(record.source.publicationDate)
     ) {
       errors.push('source.publicationDate must be null or a valid YYYY-MM-DD date.');
+    }
+    if (
+      record.source.effectiveDate !== null &&
+      record.source.effectiveDate !== undefined &&
+      !parseIsoDateStrict(record.source.effectiveDate)
+    ) {
+      errors.push('source.effectiveDate must be null or a valid YYYY-MM-DD date.');
     }
     if (!parseIsoDateStrict(record.source.lastVerifiedDate)) {
       errors.push('source.lastVerifiedDate must be a valid YYYY-MM-DD date.');
@@ -514,6 +647,7 @@ export function mapCaseToAuthorities({
 
   const isPortability = portabilityScope === 'inter_state' || issueType === 'portability_onorc_failure';
   const isRti = issueType === 'request_epos_or_stock_records';
+  const isFollowUp = issueType === 'grievance_acknowledgement_or_response';
 
   const steps = [];
 
@@ -548,11 +682,15 @@ export function mapCaseToAuthorities({
   // Step 1: Institutional (FPS counter)
   steps.push({
     step: 1,
-    stage: 'Document counter interaction at Fair Price Shop',
-    authorityLevel: 'institutional',
-    status: 'available',
-    note: 'Record the error wording, receipt status, and whether any authorized fallback was offered. Dealers do not decide statutory entitlements.',
-    record: findById('PDS-IN-FPS-014'),
+    stage: isFollowUp
+      ? 'Organize the acknowledgement, notice, or response already recorded by the user'
+      : 'Document counter interaction at Fair Price Shop',
+    authorityLevel: isFollowUp ? (statePortal ? 'state' : 'central') : 'institutional',
+    status: isFollowUp && !statePortal ? 'unavailable_state_specific' : 'available',
+    note: isFollowUp
+      ? 'This is a preparation step only. Keep the acknowledgement or notice private and verify the next channel against the current State/UT source.'
+      : 'Record the error wording, receipt status, and whether any authorized fallback was offered. Dealers do not decide statutory entitlements.',
+    record: isFollowUp ? statePortal || findById('PDS-IN-GRIEV-006') : findById('PDS-IN-FPS-014'),
   });
 
   // Step 2: Central ONORC / ePoS portal check (when portability or transaction issue)
@@ -581,7 +719,9 @@ export function mapCaseToAuthorities({
   steps.push({
     step: steps.length + 1,
     stage: statePortal
-      ? `File or check status on ${state} Food & Civil Supplies portal`
+      ? isFollowUp
+        ? `Check current ${state} grievance response or follow-up channel`
+        : `File or check status on ${state} Food & Civil Supplies portal`
       : 'Locate your State/UT PDS grievance portal via NFSA directory',
     authorityLevel: statePortal ? 'state' : 'central',
     status: statePortal ? 'available' : 'unavailable_state_specific',
@@ -602,7 +742,17 @@ export function mapCaseToAuthorities({
   });
 
   // Step 5: Municipal / Local Vigilance Committee
-  if (['quantity_shortfall_or_weighment', 'overcharge_above_applicable_price', 'epos_connectivity_outage', 'missing_or_mismatched_receipt'].includes(issueType)) {
+  if (
+    [
+      'quantity_shortfall_or_weighment',
+      'overcharge_above_applicable_price',
+      'epos_connectivity_outage',
+      'missing_or_mismatched_receipt',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+    ].includes(issueType)
+  ) {
     steps.push({
       step: steps.length + 1,
       stage: 'Notify Ward / Village Vigilance Committee (anonymized pattern)',
@@ -684,6 +834,9 @@ export function evaluateRationDiscrepancy(input = {}) {
     fallbackGapObserved: false,
     portabilityCheckRequired: portabilityScope !== 'same_fps',
     missingReceiptObserved: input.receiptIssued === 'no',
+    entitlementNeedsOfficialConfirmation: issueType === 'entitlement_category_or_quantity_dispute',
+    dealerDisplayObservation: issueType === 'stock_or_price_notice_not_displayed',
+    grievanceHistoryOnly: issueType === 'grievance_acknowledgement_or_response',
   };
 
   const toFiniteNonNegative = (raw) => {
@@ -740,7 +893,13 @@ export function evaluateRationDiscrepancy(input = {}) {
   }
 
   if (
-    ['biometric_auth_failure', 'otp_or_iris_failure', 'epos_connectivity_outage', 'proxy_or_nominee_refusal'].includes(issueType) &&
+    [
+      'biometric_auth_failure',
+      'otp_or_iris_failure',
+      'epos_connectivity_outage',
+      'proxy_or_nominee_refusal',
+      'dealer_refusal_or_fallback_not_recorded',
+    ].includes(issueType) &&
     fallbackOffered === 'no_fallback_offered'
   ) {
     flags.fallbackGapObserved = true;
@@ -756,6 +915,25 @@ export function evaluateRationDiscrepancy(input = {}) {
 
   if (flags.missingReceiptObserved) {
     observations.push('Reported observation: user notes no ePoS slip or receipt was issued for this attempt.');
+  }
+
+  if (issueType === 'stock_or_price_notice_not_displayed') {
+    observations.push(
+      'Reported observation: user could not locate or read a stock, entitlement, or price display at the shop. This does not establish a dealer violation.',
+    );
+    caveats.push('Check the current State/UT control order and local notice requirements with the competent food-supply authority.');
+  }
+
+  if (issueType === 'entitlement_category_or_quantity_dispute') {
+    observations.push(
+      'Reported observation: the user wants the household category or quantity checked against the issuing State/UT record. No entitlement is calculated here.',
+    );
+  }
+
+  if (issueType === 'grievance_acknowledgement_or_response') {
+    observations.push(
+      'Preparation note: record an acknowledgement, notice, or response as user-provided information; verify it with the issuing authority before relying on it.',
+    );
   }
 
   if (flags.portabilityCheckRequired) {
@@ -933,6 +1111,7 @@ export function generateCaseSummary({
   checklistItems = [],
   checkedIds = {},
   evidenceItems = [],
+  processEvents = caseForm.processEvents || [],
   generatedAt = new Date().toISOString().slice(0, 10),
 } = {}) {
   const clean = (v) => sanitizePlainText(v || '', { max: 500, multiline: true });
@@ -942,7 +1121,7 @@ export function generateCaseSummary({
   const portLabel = PORTABILITY_SCOPE_LABELS[caseForm.portabilityScope] || 'Not specified';
 
   const lines = [
-    'PDS ePoS TRANSACTION FAILURE & RATION DENIAL — CASE PREPARATION SUMMARY',
+    'PDS ENTITLEMENT EXCEPTION & DEALER GRIEVANCE — CASE PREPARATION SUMMARY',
     `Prepared on: ${generatedAt}`,
     'Classification: REPORTED OBSERVATION (NOT A VERIFIED FINDING)',
     '',
@@ -971,7 +1150,22 @@ export function generateCaseSummary({
     for (const caveat of observation.caveats || []) lines.push(`- Note: ${caveat}`);
   }
 
-  lines.push('', '3. EVIDENCE INVENTORY (METADATA ONLY — FILES STAY IN BROWSER)');
+  lines.push('', '3. USER-ENTERED PROCESS HISTORY (NOT INDEPENDENTLY VERIFIED)');
+  const eventHistory = sortPdsProcessEvents(processEvents);
+  if (eventHistory.length === 0) {
+    lines.push('- No process events recorded.');
+  } else {
+    for (const event of eventHistory) {
+      const stage = PDS_PROCESS_STAGE_LABELS[event?.stage] || 'Unrecognized stage';
+      const actor = PDS_PROCESS_ACTOR_LABELS[event?.actor] || 'Unrecognized actor category';
+      lines.push(
+        `- ${clean(event?.date) || 'Date not recorded'} · ${stage} · ${actor} · User-entered, not independently verified${event?.relatedEventId ? ` · Related entry: ${clean(event.relatedEventId)}` : ''}`,
+      );
+      if (clean(event?.note)) lines.push(`  Note: ${clean(event.note)}`);
+    }
+  }
+
+  lines.push('', '4. EVIDENCE INVENTORY (METADATA ONLY — FILES STAY IN BROWSER)');
   if (evidenceItems.length === 0) {
     lines.push('- No evidence files attached in this session.');
   } else {
@@ -983,13 +1177,13 @@ export function generateCaseSummary({
     }
   }
 
-  lines.push('', '4. PREPARATION CHECKLIST');
+  lines.push('', '5. PREPARATION CHECKLIST');
   for (const item of checklistItems) {
     const mark = checkedIds[item.id] ? '[x]' : '[ ]';
     lines.push(`${mark} [${item.group}] ${item.label}`);
   }
 
-  lines.push('', '5. OFFICIAL AUTHORITIES & SOURCE PROVENANCE (LEAVES CIVIC HELP SETU)');
+  lines.push('', '6. OFFICIAL AUTHORITIES & SOURCE PROVENANCE (LEAVES CIVIC HELP SETU)');
   const steps = authorityMap?.steps || [];
   if (steps.length === 0) {
     lines.push('- No authority mapping generated yet.');
@@ -1001,7 +1195,7 @@ export function generateCaseSummary({
         `Step ${step.step}: ${step.stage} [${AUTHORITY_LEVEL_LABELS[step.authorityLevel] || step.authorityLevel}]`,
         `  Record ID: ${rec.id} | Status: ${rec.verificationStatus} | Freshness: ${rec.freshness?.freshnessState || 'unknown'}`,
         `  Source: ${rec.source?.title} — ${rec.source?.issuingAuthority}`,
-        `  Jurisdiction: ${rec.source?.jurisdiction} | Published: ${rec.source?.publicationDate || 'Not verified (null)'} | Last verified: ${rec.source?.lastVerifiedDate || 'Unknown'}`,
+        `  Jurisdiction: ${rec.source?.jurisdiction} | Published: ${rec.source?.publicationDate || 'Not stated in source record'} | Effective: ${rec.source?.effectiveDate || 'Not stated in source record'} | Last verified: ${rec.source?.lastVerifiedDate || 'Unknown'}`,
         `  Official URL (leaves Civic Help Setu): ${rec.source?.url}`,
         `  Note: ${step.note}`
       );
@@ -1009,7 +1203,7 @@ export function generateCaseSummary({
   }
 
   if (clean(caseForm.userNotes)) {
-    lines.push('', '6. USER NOTES (REPORTED — VERIFY REDACTION BEFORE SHARING)', clean(caseForm.userNotes));
+    lines.push('', '7. USER NOTES (REPORTED — VERIFY REDACTION BEFORE SHARING)', clean(caseForm.userNotes));
   }
 
   return lines.join('\n');
