@@ -1,9 +1,11 @@
 /**
  * @file catalog.js
- * @description Official cremation and burial fee schedules, facility classes,
- * charge categories, dispute categories, and verified municipal grievance /
- * audit oversight channels for Issue #5474.
+ * @description Cremation and burial fee audit workflow, facility classes,
+ * charge categories, dispute categories, and authority-directory placeholders for Issue #5494.
  */
+
+export const CATALOG_DATA_DISCLOSURE =
+  'Demonstration catalog only: the listed facility entries, fee amounts, schedule names and references, dates, and grievance contacts are not verified current authority records. Do not use these examples to decide what a real facility may charge, claim a refund, or contact an office. Confirm the applicable schedule and channel from a current, facility-specific official publication.';
 
 export const CHARGE_CATEGORIES = Object.freeze({
   STATUTORY_FEE: 'statutory_fee',
@@ -199,10 +201,10 @@ export const FACILITIES = Object.freeze([
 ]);
 
 /**
- * Official fee schedules indexed by authority, facility class / facility, and effective period.
- * Includes revised schedules and a partial schedule so incomplete-schedule behaviour is explicit.
+ * Synthetic fee-schedule examples indexed by authority, facility class / facility, and period.
+ * They exercise revision and incomplete-schedule logic but are not verified public tariffs.
  */
-export const FEE_SCHEDULES = Object.freeze([
+const FEE_SCHEDULE_FIXTURES = [
   {
     id: 'mcd-cng-2024-v1',
     authorityId: 'mcd_delhi',
@@ -642,11 +644,18 @@ export const FEE_SCHEDULES = Object.freeze([
       },
     ],
   },
-]);
+];
+
+export const FEE_SCHEDULES = Object.freeze(
+  FEE_SCHEDULE_FIXTURES.map((schedule) => ({
+    ...schedule,
+    dataProvenance: 'synthetic_fixture',
+  })),
+);
 
 /**
- * Verified municipal grievance and audit/oversight channels.
- * Unverified entries deliberately omit clickable external URLs and carry verified: false.
+ * Example grievance/audit channel fields pending current, direct-source verification.
+ * No built-in channel is presented as verified or linked as a confirmed contact.
  */
 export const GRIEVANCE_CHANNELS = Object.freeze([
   {
@@ -655,9 +664,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'municipal_grievance',
     officeName: 'MCD Unified Public Grievance Redressal (MCD 311)',
     portalUrl: 'https://mcdonline.nic.in/portal/grievance',
-    helpline: '155305',
-    verified: true,
-    verifiedDate: '2026-11-15',
+    helpline: 'Not verified — check the current MCD directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'MCD Official Citizen Grievance Directory',
   },
   {
@@ -666,9 +675,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'audit_oversight',
     officeName: 'MCD Chief Vigilance Officer & Municipal Accounts Audit Desk',
     portalUrl: 'https://mcdonline.nic.in/',
-    helpline: '011-23226000',
-    verified: true,
-    verifiedDate: '2026-11-15',
+    helpline: 'Not verified — check the current MCD directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'MCD Vigilance & Receipt Audit Contact Notification',
   },
   {
@@ -677,9 +686,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'municipal_grievance',
     officeName: 'BMC Disaster & Citizen Grievance Redressal Cell (1916)',
     portalUrl: 'https://portal.mcgm.gov.in/',
-    helpline: '1916',
-    verified: true,
-    verifiedDate: '2026-11-20',
+    helpline: 'Not verified — check the current BMC directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'BMC Public Health Citizen Charter',
   },
   {
@@ -688,9 +697,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'audit_oversight',
     officeName: 'BMC Chief Auditor (Municipal Receipt & Cemetery Fee Audit)',
     portalUrl: 'https://portal.mcgm.gov.in/',
-    helpline: '022-22620251',
-    verified: true,
-    verifiedDate: '2026-11-20',
+    helpline: 'Not verified — check the current BMC directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'BMC Municipal Audit Department Directory',
   },
   {
@@ -699,9 +708,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'municipal_grievance',
     officeName: 'BBMP Sahaaya 2.0 Public Grievance & Crematoria Desk',
     portalUrl: 'https://bbmp.gov.in/',
-    helpline: '1533',
-    verified: true,
-    verifiedDate: '2026-11-12',
+    helpline: 'Not verified — check the current BBMP directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'BBMP Official Helpline & Grievance Directory',
   },
   {
@@ -712,7 +721,7 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     portalUrl: '',
     helpline: 'Verify current counter hours at LMC Zone 1 office',
     verified: false,
-    verifiedDate: '2026-10-30',
+    verifiedDate: null,
     sourceTitle: 'Pending direct portal URL verification',
   },
   {
@@ -721,9 +730,9 @@ export const GRIEVANCE_CHANNELS = Object.freeze([
     channelType: 'municipal_grievance',
     officeName: 'UP Jansunwai / LMC Municipal Grievance Cell',
     portalUrl: 'https://jansunwai.up.nic.in/',
-    helpline: '1076',
-    verified: true,
-    verifiedDate: '2026-10-30',
+    helpline: 'Not verified — check the current UP / LMC directory',
+    verified: false,
+    verifiedDate: null,
     sourceTitle: 'UP Integrated Grievance Redressal System (IGRS)',
   },
 ]);

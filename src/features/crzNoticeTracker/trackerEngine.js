@@ -413,6 +413,7 @@ export function buildRedactedCommentPacket(resolvedNotice, draftVersion, evidenc
     disclaimer: LEGAL_NON_INFERENCE_RULE,
     notice: {
       id: resolvedNotice.id,
+      recordStatus: resolvedNotice.recordStatus || 'unverified_record',
       docketNumber: resolvedNotice.docketNumber,
       projectName: resolvedNotice.projectName,
       authority: resolvedNotice.authority,
@@ -430,6 +431,9 @@ export function buildRedactedCommentPacket(resolvedNotice, draftVersion, evidenc
 
   const lines = [
     'CRZ PUBLIC NOTICE COMMENT PACKET (UNOFFICIAL · NO SUBMISSION MADE)',
+    ...(resolvedNotice.recordStatus === 'synthetic_fixture'
+      ? ['SYNTHETIC FIXTURE DATA — NOT AN ACTUAL PUBLIC NOTICE OR HEARING RECORD']
+      : []),
     `Disclaimer: ${LEGAL_NON_INFERENCE_RULE}`,
     `Notice ID: ${resolvedNotice.id} | Docket: ${resolvedNotice.docketNumber}`,
     `Project: ${resolvedNotice.projectName}`,
