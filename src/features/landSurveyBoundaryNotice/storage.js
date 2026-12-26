@@ -1,7 +1,7 @@
 /**
  * @file storage.js
  * @description Offline-first browser persistence for the Land Survey Boundary Notice and
- * Objection Preparation Workspace (#5472) with safe in-memory fallback when localStorage
+ * Objection Preparation Workspace (#5492) with safe in-memory fallback when localStorage
  * is unavailable (SSR, private mode, restricted contexts).
  */
 
