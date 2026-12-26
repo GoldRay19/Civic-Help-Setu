@@ -15,3 +15,11 @@
 .tree-facts section { padding: 1rem; border-left: 4px solid #348569; background: var(--bg-secondary, #edf6f1); }
 .tree-facts h4 { margin: 0 0 .6rem; }
 @media print { .tree-records :is(fieldset, button, details) { display: none; } }
+.tree-records pre, .tree-print pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.tree-records button { max-width: calc(100% - .5rem); white-space: normal; }
+.tree-records :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.tree-print { display: none; }
+@media print {
+  body:has(> .tree-print) > :not(.tree-print) { display: none !important; }
+  body > .tree-print { display: block; color: black; background: white; font: 11pt/1.45 sans-serif; }
+}

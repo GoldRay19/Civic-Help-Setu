@@ -1,0 +1,1 @@
+export default [{path:'voter-registration-correction',title:'Voter registration correction checklist',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/voter-registration-correction/Workspace.jsx')}];
