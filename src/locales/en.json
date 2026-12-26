@@ -119,6 +119,7 @@
     "dataQualityPortal": "Public Data Quality & Lineage",
     "crematoriumEnvironmentalHub": "Crematorium Environmental Information",
     "weighbridgeCalibration": "Weighbridge & Market Measurement",
+    "packagedGoodsGuide": "Packaged Goods Overcharge & Short-Weight",
     "marketAuctionTransparency": "Market Auction & Trader Licence",
     "agriculturalProcurementDispute": "Agricultural Procurement Dispute Builder",
     "busPassNavigator": "Bus Pass & Concession Navigator",
@@ -1048,6 +1049,19 @@
       "fee-schedule": "Compare a fee or charge with the dated official schedule for this market.",
       "licence-register": "Check trader licence claims against the official state/market source.",
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
+    }
+  },
+  "packagedGoodsGuide": {
+    "eyebrow": "Legal Metrology · Packaged Goods",
+    "title": "Packaged Goods Overcharge & Short-Weight Evidence Guide",
+    "subtitle": "Preserve labels and receipts, track dated observations privately on your device, and locate verified weights-and-measures complaint channels separated by jurisdiction.",
+    "badge": "Independent civic guide · Not a government authority",
+    "tabs": {
+      "check": "1. Check Package & Price",
+      "checklist": "2. Labels & Receipts",
+      "chronology": "3. Evidence Chronology",
+      "channels": "4. Verified Channels",
+      "summary": "5. Summary & Review"
     }
   }
 }

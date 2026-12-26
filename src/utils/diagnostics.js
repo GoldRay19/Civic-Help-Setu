@@ -253,6 +253,8 @@ export const ROUTE_PATTERNS = [
   '/weighbridge-measurement-guide',
   '/market-measurement-complaint-guide',
   '/weighbridge-calibration-guide',
+  '/packaged-goods-evidence-guide',
+  '/legal-metrology-packaged-goods',
   '/public-weighbridge-calibration',
   '/weighbridge-complaint-guide',
   '/market-auction-transparency',
