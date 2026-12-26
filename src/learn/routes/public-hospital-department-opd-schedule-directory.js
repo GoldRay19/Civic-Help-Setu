@@ -1,0 +1,1 @@
+export default [{path:"public-hospital-department-opd-schedule-directory",title:"Public hospital department and OPD schedule directory",summary:'Source-first public information and preparation workspace.',load:()=>import('../../features/public-hospital-department-opd-schedule-directory/Workspace.jsx')}];
