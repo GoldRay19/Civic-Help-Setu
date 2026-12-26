@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import Comparison from '../features/busPassRules/Comparison';
 
 const tasks = [
   "Identify the city transport undertaking or state transport authority for the route and residence area.",
@@ -62,13 +63,13 @@ export default function PublicBusPassComparisonPage() {
         'Relevant date: ' + date,
         'Notes: ' + notes,
         'Check current eligibility and renewal rules with the official authority.'
-      ].join('\\n'),
+      ].join('\n'),
     [city, authority, category, stage, date, notes]
   );
 
-  const stale =
-    !checked ||
-    Date.now() - new Date(checked).getTime() > 90 * 86400000;
+  const [openedAt] = useState(() => Date.now());
+  const age = openedAt - Date.parse(checked);
+  const stale = !Number.isFinite(age) || age < 0 || age >= 90 * 86400000;
 
   const copy = async () => {
     try {
@@ -86,7 +87,7 @@ export default function PublicBusPassComparisonPage() {
       </style>
 
       <header className="bp-hero">
-        <small>Public transport guide · Issue #4777</small>
+        <small>Public transport guide</small>
         <h1>Public Bus Pass Eligibility &amp; Renewal Comparison</h1>
         <p>
           Compare public bus pass categories and renewal requirements using the
@@ -100,6 +101,10 @@ export default function PublicBusPassComparisonPage() {
         entitlement or store identity documents.
       </div>
 
+      <Comparison />
+
+      <details className="pass-manual">
+        <summary>Other operators · manual preparation worksheet</summary>
       <div className="bp-grid">
         <section className="bp-card">
           <h2>City and transport authority</h2>
@@ -248,6 +253,7 @@ export default function PublicBusPassComparisonPage() {
         </p>
         <p className="bp-muted">No pass application is submitted by this page.</p>
       </section>
+      </details>
     </main>
   );
 }

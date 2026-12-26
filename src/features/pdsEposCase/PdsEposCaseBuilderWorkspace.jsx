@@ -39,6 +39,11 @@ import {
   FALLBACK_OFFERED_OPTIONS,
   PORTABILITY_SCOPE_LABELS,
   PORTABILITY_SCOPES,
+  PDS_PROCESS_ACTOR_LABELS,
+  PDS_PROCESS_ACTORS,
+  PDS_PROCESS_EVENT_LIMITS,
+  PDS_PROCESS_STAGE_LABELS,
+  PDS_PROCESS_STAGES,
   PRIVACY_AND_BOUNDARY_NOTICES,
   RECORD_CATEGORY_LABELS,
   RECORD_CATEGORIES,
@@ -53,11 +58,13 @@ import {
 } from '../../data/pdsEposSourceCatalog';
 import {
   evaluateRationDiscrepancy,
+  addPdsProcessEvent,
   generateCaseSummary,
   getPdsEposCatalog,
   mapCaseToAuthorities,
   scanForSensitiveInput,
   searchPdsEposRecords,
+  sortPdsProcessEvents,
 } from '../../services/pdsEposCaseEngine';
 import {
   buildJsonChecklistExport,
@@ -78,12 +85,12 @@ import './pdsEposCase.css';
 const TABS = [
   { id: 'builder', label: '1. Case Builder & Routes' },
   { id: 'sources', label: '2. Official Sources & Search' },
-  { id: 'evidence', label: '3. Private Evidence & Checklist' },
+  { id: 'evidence', label: '3. Evidence, Process History & Checklist' },
   { id: 'summary', label: '4. Summary, Export & Review' },
 ];
 
 const INITIAL_FORM = {
-  issueType: 'biometric_auth_failure',
+  issueType: 'not_selected',
   state: 'Delhi',
   destinationState: '',
   districtOrCircle: '',
@@ -91,15 +98,24 @@ const INITIAL_FORM = {
   followUpDate: '',
   cardCategory: 'unsure',
   portabilityScope: 'same_fps',
-  authFailureMode: 'fingerprint_mismatch',
-  fallbackOffered: 'no_fallback_offered',
-  receiptIssued: 'no',
+  authFailureMode: 'not_applicable',
+  fallbackOffered: 'unknown',
+  receiptIssued: 'unknown',
   expectedKg: '',
   receivedKg: '',
   expectedAmount: '',
   chargedAmount: '',
   errorMessage: '',
   userNotes: '',
+  processEvents: [],
+};
+
+const EMPTY_PROCESS_EVENT = {
+  date: '',
+  stage: 'shop_visit_recorded',
+  actor: 'resident_note',
+  note: '',
+  relatedEventId: '',
 };
 
 const STATE_OPTIONS = [...PDS_EPOS_SUPPORTED_STATES, 'Other / Unlisted State or UT'];
@@ -153,6 +169,8 @@ export default function PdsEposCaseBuilderWorkspace({
   const [correctionUrl, setCorrectionUrl] = useState('');
   const [correctionStatus, setCorrectionStatus] = useState(null);
   const [correctionSubmitting, setCorrectionSubmitting] = useState(false);
+  const [processEventDraft, setProcessEventDraft] = useState(EMPTY_PROCESS_EVENT);
+  const [processEventError, setProcessEventError] = useState('');
 
   const announce = useCallback((msg) => {
     setAnnouncement(msg);
@@ -239,9 +257,12 @@ export default function PdsEposCaseBuilderWorkspace({
   );
 
   const sensitiveWarning = useMemo(() => {
-    const combined = `${caseForm.errorMessage}\n${caseForm.userNotes}\n${caseForm.districtOrCircle}\n${summaryDraft}`;
+    const timelineNotes = Array.isArray(caseForm.processEvents)
+      ? caseForm.processEvents.map((event) => event?.note || '').join('\n')
+      : '';
+    const combined = `${caseForm.errorMessage}\n${caseForm.userNotes}\n${caseForm.districtOrCircle}\n${timelineNotes}\n${summaryDraft}`;
     return scanForSensitiveInput(combined);
-  }, [caseForm.errorMessage, caseForm.userNotes, caseForm.districtOrCircle, summaryDraft]);
+  }, [caseForm.errorMessage, caseForm.userNotes, caseForm.districtOrCircle, caseForm.processEvents, summaryDraft]);
 
   const generatedSummary = useMemo(
     () =>
@@ -257,10 +278,18 @@ export default function PdsEposCaseBuilderWorkspace({
   );
 
   const effectiveSummary = summaryEdited ? summaryDraft : generatedSummary;
+  const processEvents = sortPdsProcessEvents(
+    Array.isArray(caseForm.processEvents) ? caseForm.processEvents : [],
+  );
 
   const updateForm = (field, value) => {
     setCaseForm((prev) => ({ ...prev, [field]: value }));
     setReviewConfirmed(false);
+  };
+
+  const updateProcessEventDraft = (patch) => {
+    setProcessEventDraft((prev) => ({ ...prev, ...patch }));
+    setProcessEventError('');
   };
 
   const handleTabKeyDown = (event, idx) => {
@@ -340,7 +369,30 @@ export default function PdsEposCaseBuilderWorkspace({
     setSummaryDraft('');
     setSummaryEdited(false);
     setReviewConfirmed(false);
+    setProcessEventDraft(EMPTY_PROCESS_EVENT);
+    setProcessEventError('');
     announce('Saved local draft cleared.');
+  };
+
+  const handleAddProcessEvent = () => {
+    const result = addPdsProcessEvent(processEvents, processEventDraft);
+    if (!result.valid) {
+      setProcessEventError(result.errors.join(' '));
+      announce(result.errors.join(' '));
+      return;
+    }
+    updateForm('processEvents', result.events);
+    setProcessEventDraft(EMPTY_PROCESS_EVENT);
+    setProcessEventError('');
+    announce('User-entered process-history event added to the private draft.');
+  };
+
+  const handleRemoveProcessEvent = (id) => {
+    const events = processEvents
+      .filter((event) => event.id !== id)
+      .map((event) => (event.relatedEventId === id ? { ...event, relatedEventId: null } : event));
+    updateForm('processEvents', events);
+    announce('Timeline entry removed. Related entries remain and are no longer linked to it.');
   };
 
   const handleCopySummary = async () => {
@@ -424,12 +476,12 @@ export default function PdsEposCaseBuilderWorkspace({
         eyebrow={t('pdsEposCaseBuilder.eyebrow', 'NFSA / PDS Documentation Workspace')}
         eyebrowIcon={<ShieldCheck size={16} aria-hidden="true" />}
         title={t(
-          'pdsEposCaseBuilder.title',
-          'PDS ePoS Transaction Failure & Ration Denial Case Builder'
+          'pdsEntitlementDealer.title',
+          'PDS Entitlement Exception & Dealer Grievance Evidence Workspace'
         )}
         subtitle={t(
-          'pdsEposCaseBuilder.subtitle',
-          'Document failed biometric or OTP transactions, quantity discrepancies, ONORC portability issues, receipts, and official grievance routes without uploading personal files to our servers.'
+          'pdsEntitlementDealer.subtitle',
+          'Organize entitlement exceptions, shop interactions, notices, acknowledgement history, evidence, and official grievance routes without uploading personal files to our servers.'
         )}
         badgeText={t('pdsEposCaseBuilder.badge', 'No account required · Local-only evidence')}
         badgeType="accent"
@@ -791,9 +843,11 @@ export default function PdsEposCaseBuilderWorkspace({
                     <p className="pds-epos-muted">{step.note}</p>
                     {step.record && (
                       <div className="pds-epos-muted">
-                        <strong>{step.record.source.title}</strong> · {step.record.source.issuingAuthority} · Last verified:{' '}
-                        {step.record.source.lastVerifiedDate || 'Unknown'} · Published:{' '}
-                        {step.record.source.publicationDate || 'Not verified'}
+                        <strong>{step.record.source.title}</strong> · {step.record.source.issuingAuthority} ·{' '}
+                        {step.record.source.jurisdiction} · Published:{' '}
+                        {step.record.source.publicationDate || 'Not stated'} · Effective:{' '}
+                        {step.record.source.effectiveDate || 'Not stated'} · Last verified:{' '}
+                        {step.record.source.lastVerifiedDate || 'Unknown'}
                       </div>
                     )}
                     {href && (
@@ -992,7 +1046,8 @@ export default function PdsEposCaseBuilderWorkspace({
                     <p className="pds-epos-muted">
                       <strong>Source:</strong> {rec.source.title} · <strong>Issuing authority:</strong>{' '}
                       {rec.source.issuingAuthority} · <strong>Jurisdiction:</strong> {rec.source.jurisdiction} ·{' '}
-                      <strong>Published:</strong> {rec.source.publicationDate || 'Not verified'} ·{' '}
+                      <strong>Published:</strong> {rec.source.publicationDate || 'Not stated'} ·{' '}
+                      <strong>Effective:</strong> {rec.source.effectiveDate || 'Not stated'} ·{' '}
                       <strong>Last verified:</strong> {rec.source.lastVerifiedDate || 'Unknown'}
                     </p>
 
@@ -1197,6 +1252,118 @@ export default function PdsEposCaseBuilderWorkspace({
                   </div>
                 ))}
               </div>
+            )}
+          </section>
+
+          <section className="pds-epos-card" aria-labelledby="pds-history-heading">
+            <h2 id="pds-history-heading">User-entered process and acknowledgement history</h2>
+            <p className="pds-epos-muted">
+              Add dates for shop enquiries, submissions you made elsewhere, acknowledgements,
+              notices, responses, and preparation steps. Entries are your records and are not
+              verified authority actions. Do not enter names, full reference numbers, phone
+              numbers, identity numbers, OTPs, or passwords.
+            </p>
+            <div className="pds-epos-grid pds-epos-grid--2">
+              <div className="pds-epos-field">
+                <label htmlFor="pds-history-date">Event date</label>
+                <input
+                  id="pds-history-date"
+                  type="date"
+                  className="pds-epos-input"
+                  value={processEventDraft.date}
+                  onChange={(e) => updateProcessEventDraft({ date: e.target.value })}
+                />
+              </div>
+              <div className="pds-epos-field">
+                <label htmlFor="pds-history-stage">Process stage</label>
+                <select
+                  id="pds-history-stage"
+                  className="pds-epos-select"
+                  value={processEventDraft.stage}
+                  onChange={(e) => updateProcessEventDraft({ stage: e.target.value })}
+                >
+                  {PDS_PROCESS_STAGES.map((stage) => (
+                    <option key={stage} value={stage}>
+                      {PDS_PROCESS_STAGE_LABELS[stage]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="pds-epos-field">
+                <label htmlFor="pds-history-actor">Actor or office category</label>
+                <select
+                  id="pds-history-actor"
+                  className="pds-epos-select"
+                  value={processEventDraft.actor}
+                  onChange={(e) => updateProcessEventDraft({ actor: e.target.value })}
+                >
+                  {PDS_PROCESS_ACTORS.map((actor) => (
+                    <option key={actor} value={actor}>
+                      {PDS_PROCESS_ACTOR_LABELS[actor]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="pds-epos-field">
+                <label htmlFor="pds-history-parent">Related earlier event (optional)</label>
+                <select
+                  id="pds-history-parent"
+                  className="pds-epos-select"
+                  value={processEventDraft.relatedEventId}
+                  onChange={(e) => updateProcessEventDraft({ relatedEventId: e.target.value })}
+                >
+                  <option value="">No linked event</option>
+                  {processEvents.map((event, index) => (
+                    <option key={event.id || index} value={event.id}>
+                      {event.date} · {PDS_PROCESS_STAGE_LABELS[event.stage] || 'Earlier event'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="pds-epos-field">
+              <label htmlFor="pds-history-note">
+                Short factual note (optional, up to {PDS_PROCESS_EVENT_LIMITS.maxNoteCharacters} characters)
+              </label>
+              <textarea
+                id="pds-history-note"
+                className="pds-epos-textarea"
+                maxLength={PDS_PROCESS_EVENT_LIMITS.maxNoteCharacters}
+                value={processEventDraft.note}
+                onChange={(e) => updateProcessEventDraft({ note: e.target.value })}
+                placeholder="Describe the event without personal identifiers or full acknowledgement numbers."
+              />
+            </div>
+            {processEventError && (
+              <div className="pds-epos-banner pds-epos-banner--error" role="alert">
+                {processEventError}
+              </div>
+            )}
+            <button type="button" className="pds-epos-btn pds-epos-btn--primary" onClick={handleAddProcessEvent}>
+              Add timeline entry
+            </button>
+            {processEvents.length === 0 ? (
+              <p className="pds-epos-muted" role="status">No process events recorded yet.</p>
+            ) : (
+              <ol aria-label="User-entered process and acknowledgement history">
+                {processEvents.map((event, index) => (
+                  <li key={event.id || `${event.date}-${index}`}>
+                    <strong>{event.date} · {PDS_PROCESS_STAGE_LABELS[event.stage] || 'Unrecognized stage'}</strong>
+                    <div>{PDS_PROCESS_ACTOR_LABELS[event.actor] || 'Unrecognized actor category'}</div>
+                    <div className="pds-epos-muted">User-entered · not independently verified</div>
+                    {event.note && <p>{event.note}</p>}
+                    {event.relatedEventId && <small>Linked to an earlier user-entered event.</small>}
+                    <button
+                      type="button"
+                      className="pds-epos-btn pds-epos-btn--danger"
+                      aria-label={`Remove timeline entry: ${PDS_PROCESS_STAGE_LABELS[event.stage] || 'event'} on ${event.date}`}
+                      onClick={() => handleRemoveProcessEvent(event.id)}
+                    >
+                      Remove entry
+                    </button>
+                  </li>
+                ))}
+              </ol>
             )}
           </section>
 

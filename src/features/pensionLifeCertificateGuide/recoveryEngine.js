@@ -1,9 +1,10 @@
 /**
- * Pure domain logic for Issue #5484:
+ * Pure domain logic for Issue #5504:
  * Public Pension Life Certificate Submission Channel and Failure Recovery Guide.
  *
- * Strictly forbids storing or accepting biometric data, Aadhaar numbers, PANs,
- * OTPs, PINs, passwords, or bank login details.
+ * Strictly forbids storing or accepting biometric data, Aadhaar numbers,
+ * Aadhaar Virtual IDs, PANs, phone numbers, OTPs, PINs, passwords,
+ * or bank login details.
  */
 
 import { safeHttpUrl, sanitizePlainText } from '../../utils/safeContent.js';
@@ -18,15 +19,16 @@ import {
   SUBMISSION_CHANNELS,
 } from './catalog.js';
 
+const AADHAAR_VID_PATTERN = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/;
 const AADHAAR_PATTERN = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/;
 const PAN_PATTERN = /\b[A-Z]{5}\d{4}[A-Z]\b/i;
 const PHONE_PATTERN = /(?:\+91[\s-]?)?[6-9]\d{9}\b/;
 const BANK_LOGIN_PATTERN =
-  /\b(?:bank\s*(?:login|password|passcode|pin|credentials?)|net\s*banking|upi\s*pin|atm\s*pin|mpin|cvv|ifsc\s*password|user\s*id\s*(?:and|=|:)|account\s*password)\b/i;
+  /\b(?:bank\s*(?:login|account|a\/c|password|passcode|pin|credentials?|user\s*id|username)|net\s*banking|netbanking|upi\s*pin|atm\s*pin|tpin|mpin|cvv|cif\s*(?:no|number|id)?|customer\s*id|ifsc\s*(?:code|password)|(?:account|a\/c)\s*(?:no\.?|number|#)?\s*[:=]?\s*\d{9,18}|user\s*(?:id|name)\s*(?:and|=|:)|login\s*(?:id|password|credentials?)|(?:sparsh|epfo|uan|portal)\s*(?:password|passcode|pins?|otps?|login)|account\s*password)\b/i;
 const SECRET_PATTERN =
-  /\b(?:otp|one[\s-]?time[\s-]?password|pin\s*(?:code|number)?|password|passcode|secret\s*code)\b/i;
+  /\b(?:otps?|one[\s-]?time[\s-]?passwords?|pins?(?:\s*(?:code|number))?|passwords?|passcodes?|secret\s*codes?)\b/i;
 const BIOMETRIC_DATA_PATTERN =
-  /\b(?:biometric\s*(?:data|template|scan|hash|image|capture|dump)|fingerprint\s*(?:scan|template|image|hash|data|base64)|iris\s*(?:scan|template|image|hash|data)|face\s*(?:template|embedding|hash|biometric|base64)|pid\s*block|rd\s*service\s*xml|<bios|<skey|data:image\/)\b/i;
+  /\b(?:biometric\s*(?:data|template|scan|hash|image|capture|dump|file)|biometrics\s*(?:attached|included|saved|uploaded|data|capture|file)|fingerprint\s*(?:scan|template|image|hash|data|base64)|thumb(?:print)?\s*(?:scan|image|template|impression|data|base64)|iris\s*(?:scan|template|image|hash|data)|retinal?\s*(?:scan|template|image|data)|face\s*(?:template|embedding|hash|biometric|base64)|pid\s*block|rd\s*service(?:\s*xml)?|<bios|<skey|data:image\/)\b/i;
 
 export const ALLOWED_FAILURE_CATEGORIES = Object.freeze(
   FAILURE_SCENARIOS.map((scenario) => scenario.id),
@@ -46,13 +48,13 @@ export function isValidIsoDate(value) {
 
 /**
  * Inspects arbitrary input text or object for forbidden sensitive credentials,
- * biometric payloads, OTPs, PINs, Aadhaar numbers, or bank login details.
+ * biometric payloads, OTPs, PINs, Aadhaar numbers/VIDs, or bank login details.
  */
 export function detectForbiddenSensitiveData(input) {
   const text = typeof input === 'string' ? input : JSON.stringify(input || '');
   const reasons = [];
 
-  if (AADHAAR_PATTERN.test(text)) {
+  if (AADHAAR_VID_PATTERN.test(text) || AADHAAR_PATTERN.test(text)) {
     reasons.push('aadhaar_number');
   }
   if (PAN_PATTERN.test(text)) {
@@ -122,6 +124,47 @@ export function getScenarioById(scenarioId) {
 
 export function getPathwayById(pathwayId) {
   return PENSION_PATHWAYS.find((pathway) => pathway.id === pathwayId) || null;
+}
+
+/**
+ * Returns authority-specific escalation guidance for non-updated status or recovery scenarios.
+ */
+export function getEscalationGuidanceForPathway(pathwayId, scenarioId = 'delayed_status_sync') {
+  const pathway = getPathwayById(pathwayId) || PENSION_PATHWAYS[0];
+  if (scenarioId === 'deceased_pensioner') {
+    return {
+      isDeceasedCase: true,
+      heading: DECEASED_PENSIONER_GUIDANCE.heading,
+      levels: [
+        'Stop any life-certificate renewal or doorstep visit immediately.',
+        `Notify ${pathway.issuingAuthority} in writing through its official counter or portal.`,
+        'Retain only the written death-notification acknowledgement reference and follow-up date.',
+      ],
+      officialPortal: safeHttpUrl(DECEASED_PENSIONER_GUIDANCE.sourceUrl),
+      requiredNonSensitiveDetails: [
+        'Date of written death notification',
+        'Office / branch name and acknowledgement reference',
+      ],
+      neverShare: 'Never enter Aadhaar biometrics, OTPs, PINs, passwords, or bank login details.',
+    };
+  }
+
+  return {
+    isDeceasedCase: false,
+    heading: `Escalation Route for Non-Updated Status — ${pathway.pensionType}`,
+    levels: [
+      pathway.escalationRoute.level1,
+      pathway.escalationRoute.level2,
+      pathway.escalationRoute.level3,
+    ],
+    officialPortal: safeHttpUrl(pathway.escalationRoute.escalationUrl),
+    requiredNonSensitiveDetails: [
+      'Submission date and official channel used',
+      'Acknowledgement reference / Pramaan ID or stamped counter slip number',
+      'Exact administering authority (and previous authority name if migrated)',
+    ],
+    neverShare: 'Never share Aadhaar biometrics, OTPs, PINs, passwords, or bank login details.',
+  };
 }
 
 /**
@@ -220,7 +263,11 @@ export function checkVerificationStaleness(
   maxAgeDays = 365,
 ) {
   if (!isValidIsoDate(lastVerifiedDate) || !isValidIsoDate(referenceDate)) {
-    return { isStale: true, ageDays: null, message: 'Verification date unavailable; confirm directly with the authority.' };
+    return {
+      isStale: true,
+      ageDays: null,
+      message: 'Verification date unavailable; confirm directly with the authority.',
+    };
   }
   const verifiedMs = new Date(`${lastVerifiedDate}T00:00:00Z`).getTime();
   const refMs = new Date(`${referenceDate}T00:00:00Z`).getTime();
@@ -280,7 +327,7 @@ export function createSubmissionRecord(input = {}) {
     errors.push('Select a valid official submission channel.');
   }
   if (isDeceasedCase && !failureMessage) {
-    // Allowed — we still encourage a brief non-sensitive note for deceased-pensioner notifications.
+    // Allowed — brief non-sensitive note is optional for deceased-pensioner notifications.
   } else if (!acknowledgementRef && !failureMessage) {
     errors.push('Enter either an acknowledgement reference or a plain failure message.');
   }
@@ -307,6 +354,8 @@ export function createSubmissionRecord(input = {}) {
     submittedOffline: isOffline || channel.modeType === 'offline',
   });
 
+  const channelPathwayMismatch = !pathway.supportedChannelIds.includes(channel.id);
+
   const record = {
     id:
       sanitizePlainText(input.id || '', { max: 80, multiline: false }) ||
@@ -319,6 +368,7 @@ export function createSubmissionRecord(input = {}) {
     issuingAuthority: pathway.issuingAuthority,
     channelId: channel.id,
     channelLabel: channel.label,
+    channelPathwayMismatch,
     failureCategory: diagnosis.scenarioId,
     failureMessage,
     isOffline: isOffline || channel.modeType === 'offline',
@@ -335,6 +385,14 @@ export function createSubmissionRecord(input = {}) {
   };
 
   return { ok: true, errors: [], record, diagnosis };
+}
+
+function redactForSummary(text) {
+  const clean = sanitizePlainText(text || '', { max: 320, multiline: false });
+  if (!clean) return '';
+  return detectForbiddenSensitiveData(clean).blocked
+    ? '[REDACTED — SENSITIVE DATA REMOVED]'
+    : clean;
 }
 
 /**
@@ -356,6 +414,7 @@ export function buildPrintableSummary({ pathway, diagnosis, records = [], checke
     `Applicable Period: ${activePathway.applicablePeriod}`,
     `Official Source URL: ${safeHttpUrl(activePathway.sourceUrl)}`,
     `Last Verified Date: ${activePathway.lastVerifiedDate}`,
+    activePathway.sourceScopeNote ? `Source Scope: ${activePathway.sourceScopeNote}` : null,
     '',
   ];
 
@@ -374,12 +433,25 @@ export function buildPrintableSummary({ pathway, diagnosis, records = [], checke
       `Boundary Note: ${diagnosis.doNotPromiseNote}`,
       '',
     );
+
+    if (diagnosis.recommendedChannels?.length > 0) {
+      lines.push('Documented Fallback / Assisted Channels (Confirm Directly):');
+      diagnosis.recommendedChannels.forEach((ch) => {
+        lines.push(
+          `  - ${ch.label}`,
+          `    Authority: ${ch.issuingAuthority} | Period: ${ch.applicablePeriod}`,
+          `    Source: ${safeHttpUrl(ch.sourceUrl)} | Verified: ${ch.lastVerifiedDate}`,
+        );
+      });
+      lines.push('');
+    }
   }
 
   if (diagnosis?.isDeceasedCase) {
     lines.push(
       DECEASED_PENSIONER_GUIDANCE.urgentWarning,
       `Authority: ${DECEASED_PENSIONER_GUIDANCE.issuingAuthority}`,
+      `Applicable Period: ${DECEASED_PENSIONER_GUIDANCE.applicablePeriod}`,
       `Source URL: ${safeHttpUrl(DECEASED_PENSIONER_GUIDANCE.sourceUrl)}`,
       `Last Verified Date: ${DECEASED_PENSIONER_GUIDANCE.lastVerifiedDate}`,
       '',
@@ -401,12 +473,22 @@ export function buildPrintableSummary({ pathway, diagnosis, records = [], checke
   if (records.length > 0) {
     lines.push('Recorded Local Attempts (No Biometric Data Stored):');
     records.forEach((rec, idx) => {
+      const safeDate = redactForSummary(rec.submissionDate);
+      const safeChannel = redactForSummary(rec.channelLabel);
+      const safeRef = redactForSummary(rec.acknowledgementRef) || 'Not received';
+      const safeFailure = redactForSummary(rec.failureMessage);
+      const safePrev = redactForSummary(rec.previousAuthority) || 'Previous';
+      const safeCurr = redactForSummary(rec.currentAuthority) || 'New';
+
       lines.push(
-        `  ${idx + 1}. [${rec.submissionDate}] ${rec.channelLabel}`,
-        `     Ref: ${rec.acknowledgementRef || 'Not received'} | Category: ${rec.failureCategory}`,
-        rec.failureMessage ? `     Failure message: ${rec.failureMessage}` : '     Failure message: (none)',
+        `  ${idx + 1}. [${safeDate}] ${safeChannel}`,
+        `     Ref: ${safeRef} | Category: ${redactForSummary(rec.failureCategory)}`,
+        safeFailure ? `     Failure message: ${safeFailure}` : '     Failure message: (none)',
         rec.authorityChanged
-          ? `     Authority change: ${rec.previousAuthority || 'Previous'} -> ${rec.currentAuthority || 'New'}`
+          ? `     Authority change: ${safePrev} -> ${safeCurr}`
+          : null,
+        rec.channelPathwayMismatch
+          ? '     NOTE: Selected channel is not standard for this pathway — verify authority mapping.'
           : null,
         rec.isDeceasedCase
           ? '     NOTE: Deceased-pensioner notification record — NOT a life-certificate renewal.'

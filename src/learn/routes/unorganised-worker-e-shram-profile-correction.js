@@ -1,0 +1,1 @@
+export default [{path:'unorganised-worker-e-shram-profile-correction',title:'Unorganised worker e-Shram profile correction guide',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/unorganised-worker-e-shram-profile-correction/Workspace.jsx')}];
