@@ -62,6 +62,7 @@ import {
 } from './publicProjectService';
 import { createDraftSource, reviewAndPublishSource } from './legalSourceService';
 import { createSourceGovernanceEngine as createCooperativeHousingGovernanceEngine } from './cooperativeHousingService';
+import { createAllotmentGovernanceEngine } from './publicHousingAllotmentService';
 import { createCanalGovernanceEngine } from './irrigationCanalService';
 import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
@@ -169,6 +170,14 @@ const CALLS = {
     }),
   'cooperativeHousing.audit': () =>
     createCooperativeHousingGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'publicHousingAllotment.review': () =>
+    createAllotmentGovernanceEngine({ enforceClientPermission: true }).reviewRecord(getCurrentActor(), {
+      recordId: 'nat-mohua-pmay-u-framework',
+      decision: 'verified',
+      note: 'Verified official MoHUA portal URL',
+    }),
+  'publicHousingAllotment.audit': () =>
+    createAllotmentGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'irrigationCanal.review': () =>
     createCanalGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'source',

@@ -400,6 +400,7 @@ const EXPLORE_LINKS = [
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
+  { to: '/public-housing-allotment', labelKey: 'nav.publicHousingAllotment', fallback: 'Public Housing Draw & Waitlist', icon: Building2 },
   { to: '/mediation-directory', labelKey: 'nav.mediationDirectory', fallback: 'Mediation Directory & Suitability Triage', icon: Scale },
   { to: '/data-quality-lineage', labelKey: 'nav.dataQualityPortal', fallback: 'Public Data Quality & Lineage', icon: Database },
   { to: '/product-safety-workspace', labelKey: 'nav.productSafety', fallback: 'Product Safety & Regulator Routing', icon: ShieldAlert },
@@ -1500,6 +1501,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/cooperative-housing',
                 activeTarget: '/cooperative-housing',
                 label: t('nav.cooperativeHousing', 'Cooperative Housing & Registrar'),
+                icon: Building2,
+              })}
+
+              {renderNavLink({
+                to: '/public-housing-allotment',
+                activeTarget: '/public-housing-allotment',
+                label: t('nav.publicHousingAllotment', 'Public Housing Draw & Waitlist'),
                 icon: Building2,
               })}
 
