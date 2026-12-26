@@ -48,7 +48,7 @@ it('uses confirmed transferee receipt instead of dispatch', () => {
 it.each(['partial', 'refused', 'consultation'])('uses receipt for %s', (kind) => {
   const result = outline({ ...base, kind, decision: true, reply: '2024-02-29' }, '2024-03-01');
   expect(result.timing).toContain('2024-03-30');
-  expect(result.text).toContain(law.checked);
+  expect(result.text).toContain(law.lastVerifiedAt);
   expect(result.text).toContain(offices.dea.url);
   expect(result.missing).toContain('Decision and receipt proof');
 });
@@ -66,4 +66,16 @@ it('withholds mismatched directories and labels unknown offices', () => {
   expect(routing({ ...base, office: 'other', authority: 'Unknown' }).instruction).toContain(
     'unavailable',
   );
+  const household = routing({ ...base, office: 'household', jurisdiction: 'Maharashtra' });
+  expect(household.sourceLastUpdated).toBe('2025-12-05');
+  expect(household.sourceNote).toContain('Reconfirm');
+});
+it('exports official law version, jurisdiction and verification metadata with the document index', () => {
+  const prepared = outline(base, '2024-02-01');
+  expect(prepared.text).toContain(law.version);
+  expect(prepared.text).toContain(law.jurisdiction);
+  expect(prepared.text).toContain(law.lastVerifiedAt);
+  expect(prepared.text).toContain(law.effectiveDate);
+  expect(prepared.text).toContain(offices.dea.sourceAuthority);
+  expect(prepared.text).toContain(offices.dea.url);
 });

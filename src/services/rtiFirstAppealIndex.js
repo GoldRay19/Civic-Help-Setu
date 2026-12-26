@@ -4,24 +4,35 @@ import { addRtiDays, validRtiDate, RTI_DAY_RULES } from './rtiDeadlinePlanner.js
 export const law = {
   title: 'India Code · Right to Information Act, 2005 · §§6, 7, 11 and 19(1)–(2)',
   url: 'https://www.indiacode.nic.in/bitstream/123456789/19794/1/rti_act_2005.pdf#page=15',
-  version: 'India · first appeal rules snapshot 2026-12-25.1',
-  checked: '2026-12-25T10:03:52Z',
+  issuingAuthority: 'Government of India · Legislative Department, India Code',
+  jurisdiction: 'India · Central Act; confirm applicable State/UT rules and authority instructions',
+  enactmentDate: '2005-06-15',
+  effectiveDate: '2005-10-12',
+  version: 'rti-first-appeal/2026-12-26.1',
+  lastVerifiedAt: '2026-12-26T04:21:08Z',
 };
 
 export const offices = {
   dea: {
-    name: 'Department of Economic Affairs · Administration I, II and III',
+    name: 'Department of Economic Affairs · current CPIO/FAA directory',
     jurisdiction: 'Central',
     url: 'https://www.dea.gov.in/cpios-faas',
+    sourceAuthority: 'Department of Economic Affairs · Ministry of Finance, Government of India',
+    sourceLastUpdated: '2026-12-23',
+    lastVerifiedAt: '2026-12-26T04:21:08Z',
     route:
-      'For Administration I, II or III, the DEA directory lists the Director as First Appellate Authority (FAA). Confirm the exact row and current officer before filing.',
+      'Match the subject-matter row for the relevant CPIO to the FAA listed in the current DEA directory. Names and assignments can change; confirm the exact row before filing.',
   },
   household: {
     name: 'Lok Bhavan · Governor’s Household (Office Administration)',
     jurisdiction: 'Maharashtra',
     url: 'https://lokbhavan.maharashtra.gov.in/en/rti-contacts-pios-apios-aas/',
+    sourceAuthority: 'Lok Bhavan Maharashtra · Governor’s Secretariat',
+    sourceLastUpdated: '2025-12-05',
+    lastVerifiedAt: '2026-12-26T04:21:08Z',
+    sourceNote: 'The official page reports its last update as 2025-12-05. Reconfirm the branch and officer before filing.',
     route:
-      'The Governor’s Household directory lists S. Ramamoorthy as First Appellate Authority. Verify the current officer and branch before filing.',
+      'The directory has a separate Governor’s Household (Office Administration) entry. Confirm that the subject falls within that branch before using its listed FAA.',
   },
 };
 export const scenarios = {
@@ -98,7 +109,15 @@ export function routing(d) {
       instruction:
         'Directory mapping unavailable. Check the decision and published RTI directory for the designated senior appellate officer in the same public authority.',
     };
-  return { instruction: office.route, url: office.url };
+  return {
+    instruction: office.route,
+    url: office.url,
+    jurisdiction: office.jurisdiction,
+    sourceAuthority: office.sourceAuthority,
+    sourceLastUpdated: office.sourceLastUpdated,
+    lastVerifiedAt: office.lastVerifiedAt,
+    sourceNote: office.sourceNote || '',
+  };
 }
 
 export function estimate(d, today) {
@@ -162,6 +181,10 @@ export function outline(d, today) {
     d.transferred ? 'Transferred from · ' + (d.sender || 'Unconfirmed') : '',
     route.reason || route.instruction,
     route.url,
+    route.sourceAuthority ? 'Directory source · ' + route.sourceAuthority : '',
+    route.sourceLastUpdated ? 'Directory last updated · ' + route.sourceLastUpdated : '',
+    route.lastVerifiedAt ? 'Directory last verified (UTC) · ' + route.lastVerifiedAt : '',
+    route.sourceNote,
     scenarios[d.kind],
     ...events(d).map((k) => eventLabels[k] + ' · ' + (d[k] || 'Missing')),
     d.kind !== 'third' ? 'Acknowledgement · ' + (d.ack ? '••••' + d.ack : 'Suffix omitted') : '',
@@ -176,9 +199,13 @@ export function outline(d, today) {
     ),
     'Missing evidence · ' + (missing.join(', ') || 'None marked missing'),
     law.title,
+    law.issuingAuthority,
+    law.jurisdiction,
+    'Enacted · ' + law.enactmentDate,
+    'Effective · ' + law.effectiveDate,
     law.url,
     law.version,
-    'Source check (UTC) · ' + law.checked,
+    'Source last verified (UTC) · ' + law.lastVerifiedAt,
   ]
     .filter(Boolean)
     .join('\n');

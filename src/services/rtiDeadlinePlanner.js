@@ -3,10 +3,20 @@ import { INDIAN_STATES_AND_UTS } from '../data/jurisdictions.js';
 export const RTI_PLANNER_SOURCES = {
   act: { title: 'Right to Information Act, 2005 · sections 5–11 and 19',
     url: 'https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile',
-    checked: '2026-07-30' },
-  central: { title: 'Central RTI Online portal', url: 'https://rtionline.gov.in/', checked: '2026-07-30' },
-  rules: { title: 'DoPT RTI guidance and state portal links', url: 'https://rti.dopt.gov.in/', checked: '2026-07-30' },
-  cic: { title: 'Central Information Commission second appeals', url: 'https://www.cic.gov.in/second-appeal', checked: '2026-07-30' },
+    issuingAuthority: 'Government of India · India Code', jurisdiction: 'India · Central Act',
+    enactmentDate: '2005-06-15', effectiveDate: '2005-10-12', lastVerifiedAt: '2026-12-26T04:21:08Z' },
+  central: { title: 'Central RTI Online portal', url: 'https://rtionline.gov.in/',
+    issuingAuthority: 'Department of Personnel and Training · Government of India',
+    jurisdiction: 'Central public authorities listed on this portal', enactmentDate: null,
+    effectiveDate: null, lastVerifiedAt: '2026-12-26T04:21:08Z' },
+  rules: { title: 'DoPT RTI guidance and state portal links', url: 'https://rti.dopt.gov.in/',
+    issuingAuthority: 'Department of Personnel and Training · Government of India',
+    jurisdiction: 'Central guidance; state and UT rules may differ', enactmentDate: null,
+    effectiveDate: null, lastVerifiedAt: '2026-12-26T04:21:08Z' },
+  cic: { title: 'Central Information Commission second appeals', url: 'https://www.cic.gov.in/second-appeal',
+    issuingAuthority: 'Central Information Commission · Government of India',
+    jurisdiction: 'Central Information Commission matters', enactmentDate: null,
+    effectiveDate: null, lastVerifiedAt: '2026-12-26T04:21:08Z' },
 };
 
 export const RTI_PLANNER_SUBJECTS = {
@@ -51,7 +61,8 @@ export function suggestRtiAuthority({ scope, state, subject }) {
 // Calendar-day estimates. Special cases remain explicit when dates or facts are missing.
 export function planRtiTimeline(input = {}) {
   const { received, transfer, transferredReceived, feeSent, feePaid, reply, appeal, appealReceived, decision,
-    viaAssistant = false, thirdParty = false, life = false, extended = false, outcome = 'pending' } = input;
+    viaAssistant = false, thirdParty = false, life = false, extended = false, outcome = 'pending',
+    ruleVerified = false, triggerVerified = false } = input;
   const dates = [received, transfer, transferredReceived, feeSent, feePaid, reply, appeal, appealReceived, decision];
   if (!validRtiDate(received) || dates.some(d => d && !validRtiDate(d)) ||
       !['pending', 'partial', 'refused', 'full'].includes(outcome)) return { ok: false, error: 'Enter valid calendar dates and a response status.' };
@@ -64,6 +75,19 @@ export function planRtiTimeline(input = {}) {
       (appealReceived && (!appeal || appealReceived < appeal)) ||
       (decision && (!appeal || decision < (appealReceived || appeal))))
     return { ok: false, error: 'Check the order of the recorded dates and the response status.' };
+  if (!ruleVerified || !triggerVerified) {
+    return {
+      ok: true,
+      transferEstimate: null,
+      responseDue: null,
+      firstAppealBy: null,
+      firstDecisionEstimate: null,
+      extendedEstimate: null,
+      secondAppealBy: null,
+      awaitingVerification: true,
+      notes: ['No date ranges calculated. Verify the applicable official rule and the triggering receipt or decision date first.'],
+    };
+  }
   const notes = [];
   let responseDue = null;
   if (life) notes.push('Section 7(1) provides 48 hours for life or liberty matters. Confirm the exact receipt time and applicability urgently with the authority.');
@@ -161,7 +185,10 @@ export function formatRtiSummary({ plan, route, draft = '', proof = '', recorded
     'Draft for review: ' + (draft || 'None'), 'First appeal preparation checklist',
     ...RTI_APPEAL_CHECKS.map((item, index) => (checks.includes(index) ? '[x] ' : '[ ] ') + item),
     'Masked payment reference suffix: ' + (proof || 'None'),
-    'Official sources', ...Object.values(RTI_PLANNER_SOURCES).map(s => s.title + ' · ' + s.url + ' · checked ' + s.checked),
+    'Official sources', ...Object.values(RTI_PLANNER_SOURCES).map(s => [
+      s.title, s.issuingAuthority, s.jurisdiction, s.enactmentDate ? 'enacted ' + s.enactmentDate : '',
+      s.effectiveDate ? 'effective ' + s.effectiveDate : '', s.url, 'last verified (UTC) ' + s.lastVerifiedAt,
+    ].filter(Boolean).join(' · ')),
     'Confirm applicable rules, dates and filing channels with the authority.',
   ].join('\n');
 }
