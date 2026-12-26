@@ -567,6 +567,7 @@ const IllegalDumpingHotspotWorkspace = lazy(() => import('./pages/IllegalDumping
 const WaterMeterDisputeWorkspace = lazy(() => import('./pages/WaterMeterDisputeWorkspace'));
 const PortalAccessibilityFeedbackWorkspace = lazy(() => import('./pages/PortalAccessibilityFeedbackWorkspace'));
 const CooperativeHousingWorkspace = lazy(() => import('./pages/CooperativeHousingWorkspace'));
+const PublicHousingAllotmentExplorer = lazy(() => import('./pages/PublicHousingAllotmentExplorer'));
 const IrrigationCanalWorkspace = lazy(() => import('./pages/IrrigationCanalWorkspace'));
 const CemeteryNavigatorWorkspace = lazy(() => import('./pages/CemeteryNavigatorWorkspace'));
 const MediationDirectoryWorkspace = lazy(() => import('./pages/MediationDirectoryWorkspace'));
@@ -1198,6 +1199,9 @@ function AppRoot() {
                             <Route path="/cooperative-housing" element={<CooperativeHousingWorkspace />} />
                             <Route path="/cooperative-housing-records" element={<CooperativeHousingWorkspace />} />
                             <Route path="/registrar-complaint-prep" element={<CooperativeHousingWorkspace />} />
+                            <Route path="/public-housing-allotment" element={<PublicHousingAllotmentExplorer />} />
+                            <Route path="/housing-allotment-explorer" element={<PublicHousingAllotmentExplorer />} />
+                            <Route path="/waitlist-correction-explorer" element={<PublicHousingAllotmentExplorer />} />
                             <Route path="/irrigation-canal" element={<IrrigationCanalWorkspace />} />
                             <Route path="/canal-rotation-schedule" element={<IrrigationCanalWorkspace />} />
                             <Route path="/tail-end-water-grievance" element={<IrrigationCanalWorkspace />} />

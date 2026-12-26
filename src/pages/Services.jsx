@@ -862,6 +862,22 @@ const Services = () => {
               LPG Delivery &amp; Subsidy Troubleshooting
             </Link>
             <Link
+              to="/public-housing-allotment"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Public Housing Draw &amp; Waitlist Explorer
+            </Link>
+            <Link
               to="/irrigation-canal"
               style={{
                 padding: '0.55rem 1.25rem',

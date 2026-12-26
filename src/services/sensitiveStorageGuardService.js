@@ -554,6 +554,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated, account-isolated cooperative housing complaint preparation drafts, checklist states, and sanitized attachment metadata (zero raw files, Aadhaar, PAN, phone, email, IFSC, or credentials)'
   },
+  'chs_public_housing_allotment_v1': {
+    owner: 'Civic/PublicHousingAllotmentExplorer',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent and isolated per account reference; supports immediate clearing and purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated, account-isolated public housing draw and waitlist correction checklist ticks, display preferences, and non-sensitive personal notes (zero passwords, OTPs, full IDs, phone, email, IFSC, bank numbers, or raw documents)'
+  },
   'chs_irrigation_canal_v1': {
     owner: 'Civic/IrrigationCanalWorkspace',
     storageType: 'localStorage',
