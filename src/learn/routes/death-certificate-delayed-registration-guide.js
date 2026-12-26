@@ -1,0 +1,1 @@
+export default [{path:"death-certificate-delayed-registration-guide",title:"Death certificate delayed registration guide",summary:'Source-first registrar preparation workspace.',load:()=>import('../../features/death-certificate-delayed-registration-guide/Workspace.jsx')}];
