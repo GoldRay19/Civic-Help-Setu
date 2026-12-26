@@ -94,6 +94,13 @@ export default function SubmissionReceiptsWorkspace({ initialServices = null }) 
           Generate verifiable submission receipts with an explicit reference number, SHA-256 seal,
           and official next steps separated from personal tracking notes.
         </p>
+        <p style={{ margin: '0.55rem 0 0', fontSize: '0.9rem' }}>
+          Transaction failed, timed out, or paid without a receipt?{' '}
+          <a href="/service-centre-receipt-recovery" style={{ textDecoration: 'underline' }}>
+            Open Service Centre Receipt &amp; Failed Application Recovery
+          </a>
+          .
+        </p>
       </header>
 
       {error && (

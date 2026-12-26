@@ -1,0 +1,1 @@
+export default [{path:"state-scholarship-document-checklist-education-level",title:"State scholarship document checklist by education level",summary:'Source-first preparation workspace.',load:()=>import('../../features/state-scholarship-document-checklist-education-level/Workspace.jsx')}];

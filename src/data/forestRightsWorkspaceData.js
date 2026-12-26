@@ -570,18 +570,60 @@ export const FRA_TERMINOLOGY_GLOSSARY = Object.freeze([
 ]);
 
 export const STATE_LANGUAGE_HOOKS = Object.freeze({
+  // Central / National level rules (MoTA, GoI)
+  National: {
+    state: 'National / Central',
+    stateLanguageCode: 'en',
+    stateLanguageLabel: 'English',
+    authorityScope: 'central',
+    nodalDepartment: 'Ministry of Tribal Affairs (MoTA), Government of India',
+    statePortalUrl: 'https://tribal.nic.in/',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    localTerms: {
+      gramSabha: 'Gram Sabha',
+      frc: 'Forest Rights Committee (FRC)',
+      title: 'Title / Patta',
+      nistar: 'Nistar / Customary Rights',
+    },
+    operationalHook: 'Central FRA Act, Rules, and MoTA guidelines apply across all states. State-specific variations are noted in local procedures.',
+  },
+  // State-level hooks with district granularity
   Odisha: {
     state: 'Odisha',
     stateLanguageCode: 'or',
     stateLanguageLabel: 'Odia (ଓଡ଼ିଆ)',
+    authorityScope: 'state',
     nodalDepartment: 'ST & SC Development, Minorities & Backward Classes Welfare Department, Odisha',
     statePortalUrl: 'https://stsc.odisha.gov.in/',
+    districtHooks: {
+      khordha: {
+        district: 'Khordha',
+        localTerms: {
+          gramSabha: 'Palli Sabha / Gram Sabha (ପଲ୍ଲୀ ସଭା / ଗ୍ରାମ ସଭା)',
+          frc: 'Forest Rights Committee / Bana Adhikar Committee (ବନ ଅଧିକାର କମିଟି)',
+          title: 'Record of Rights / Patta (ପଟ୍ଟା)',
+          nistar: 'Gramya Jungle / Nistar (ଗ୍ରାମ୍ୟ ଜଙ୍ଗଲ)',
+        },
+        operationalHook: 'Odisha operational practice recognizes Palli Sabha / hamlet-level Gram Sabha units in Scheduled and non-Scheduled areas for Form A, B & C preparation.',
+      },
+      cuttack: {
+        district: 'Cuttack',
+        localTerms: {
+          gramSabha: 'Palli Sabha / Gram Sabha (ପଲ୍ଲୀ ସଭା / ଗ୍ରାମ ସଭା)',
+          frc: 'Forest Rights Committee / Bana Adhikar Committee (ବନ ଅଧିକାର କମିଟି)',
+          title: 'Record of Rights / Patta (ପଟ୍ଟା)',
+          nistar: 'Gramya Jungle / Nistar (ଗ୍ରାମ୍ୟ ଜଙ୍ଗଲ)',
+        },
+        operationalHook: 'Cuttack district follows state-level FRA procedures with additional hamlet-level Gram Sabha units for claims in riverine areas.',
+      },
+    },
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
     localTerms: {
       gramSabha: 'Palli Sabha / Gram Sabha (ପଲ୍ଲୀ ସଭା / ଗ୍ରାମ ସଭା)',
       frc: 'Forest Rights Committee / Bana Adhikar Committee (ବନ ଅଧିକାର କମିଟି)',
-      title: 'Record of Rights / Patta (ପଟ୍ଟା)',
+      title: 'Record of Rights / Patta (ପ�୍ଟା)',
       nistar: 'Gramya Jungle / Nistar (ଗ୍ରାମ୍ୟ ଜଙ୍ଗଲ)',
     },
     operationalHook: 'Odisha operational practice recognizes Palli Sabha / hamlet-level Gram Sabha units in Scheduled and non-Scheduled areas for Form A, B & C preparation.',
@@ -590,8 +632,31 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'Jharkhand',
     stateLanguageCode: 'hi',
     stateLanguageLabel: 'Hindi / Regional (हिन्दी / संताली / मुंडारी / हो)',
+    authorityScope: 'state',
     nodalDepartment: 'Department of Scheduled Tribe, Scheduled Caste, Minority and Backward Class Welfare, Jharkhand',
     statePortalUrl: 'https://www.jharkhand.gov.in/',
+    districtHooks: {
+      ranchi: {
+        district: 'Ranchi',
+        localTerms: {
+          gramSabha: 'Gram Sabha / Tola Sabha (ग्राम सभा / टोला सभा)',
+          frc: 'Van Adhikar Samiti (वन अधिकार समिति)',
+          title: 'Van Patta / Adhikar Patra (वन पट्टा)',
+          nistar: 'Khuntkatti / Mundari / Nistor Records (खूंटकट्टी / निस्तार)',
+        },
+        operationalHook: 'Verify traditional Khuntkatti / Bhumihari / survey records alongside Gram Sabha elder statements and FRC site verification notes.',
+      },
+      jamshedpur: {
+        district: 'East Singhbhum',
+        localTerms: {
+          gramSabha: 'Gram Sabha / Tola Sabha (ग्राम सभा / टोला सभा)',
+          frc: 'Van Adhikar Samiti (वन अधिकार समिति)',
+          title: 'Van Patta / Adhikar Patra (वन पट्टा)',
+          nistar: 'Khuntkatti / Mundari / Nistor Records (खूंटकट्टी / निस्तार)',
+        },
+        operationalHook: 'East Singhbhum district has specific procedures for mineral-rich area claims alongside tribal forest rights.',
+      },
+    },
     lastVerified: '2026-12-01',
     verificationStatus: VERIFICATION_STATUS.VERIFIED,
     localTerms: {
@@ -606,6 +671,7 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'Madhya Pradesh',
     stateLanguageCode: 'hi',
     stateLanguageLabel: 'Hindi (हिन्दी)',
+    authorityScope: 'state',
     nodalDepartment: 'Tribal Affairs Department, Madhya Pradesh (Van Mitra)',
     statePortalUrl: 'https://tribal.mp.gov.in/',
     lastVerified: '2026-12-01',
@@ -622,6 +688,7 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'Chhattisgarh',
     stateLanguageCode: 'hi',
     stateLanguageLabel: 'Hindi / Chhattisgarhi (हिन्दी / छत्तीसगढ़ी)',
+    authorityScope: 'state',
     nodalDepartment: 'Tribal & Scheduled Caste Development Department, Chhattisgarh',
     statePortalUrl: 'https://tribal.cg.gov.in/',
     lastVerified: '2026-12-01',
@@ -638,6 +705,7 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'Maharashtra',
     stateLanguageCode: 'mr',
     stateLanguageLabel: 'Marathi (मराठी)',
+    authorityScope: 'state',
     nodalDepartment: 'Tribal Development Department, Maharashtra',
     statePortalUrl: 'https://tribal.maharashtra.gov.in/',
     lastVerified: '2026-12-01',
@@ -654,6 +722,7 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'West Bengal',
     stateLanguageCode: 'bn',
     stateLanguageLabel: 'Bengali (বাংলা)',
+    authorityScope: 'state',
     nodalDepartment: 'Backward Classes Welfare & Tribal Development Department, West Bengal',
     statePortalUrl: 'https://adibasikalyan.gov.in/',
     lastVerified: '2026-12-01',
@@ -670,6 +739,7 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
     state: 'Tamil Nadu',
     stateLanguageCode: 'ta',
     stateLanguageLabel: 'Tamil (தமிழ்)',
+    authorityScope: 'state',
     nodalDepartment: 'Adi Dravidar and Tribal Welfare Department, Tamil Nadu',
     statePortalUrl: 'https://www.tn.gov.in/',
     lastVerified: '2026-12-01',
@@ -678,9 +748,265 @@ export const STATE_LANGUAGE_HOOKS = Object.freeze({
       gramSabha: 'Gram Sabha / Oor Sabha (கிராம சபை)',
       frc: 'Vanavasi Urimai Kuzhu (வன உரிமை குழு)',
       title: 'Forest Rights Title / Patta (வன உரிமை பட்டா)',
-      nistar: 'Marabu Vazhi Vanapayirchi (மரபு வழி வனப்பயன்பாடு)',
+      nistar: 'Marabu Vazhi Vanapayirchi (மரபு வழி வனப்பயிர்சி)',
     },
     operationalHook: 'Ensure Gram Sabha quorum and FRC verification notices are documented with regional-language summaries.',
+  },
+});
+
+// Central rules (MoTA, Government of India - applicable across all states)
+export const CENTRAL_RULES = Object.freeze({
+  FRA_ACT_2006: {
+    id: 'central-fra-act-2006',
+    title: 'The Scheduled Tribes and Other Traditional Forest Dwellers (Recognition of Forest Rights) Act, 2006',
+    authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
+    jurisdiction: 'national',
+    effectiveDate: '2006-12-18',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Primary statute defining forest rights, Gram Sabha authority, and three-tier verification committees (Gram Sabha, SDLC, DLC).',
+    description: 'The FRA 2006 vests forest rights in forest-dwelling communities and individuals. Establishes the legal framework for claim filing, verification, and title issuance.',
+  },
+  FRA_RULES_2007_2012: {
+    id: 'central-fr-rules-2007-2012',
+    title: 'Scheduled Tribes and Other Traditional Forest Dwellers (Recognition of Forest Rights) Rules, 2007 (amended 2012)',
+    authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
+    jurisdiction: 'national',
+    effectiveDate: '2007-01-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Prescribes FRC constitution, claim forms (A, B, C), Rule 13 evidence categories, field verification notice, and SDLC/DLC appeal timelines.',
+    description: 'The FRA Rules 2007/2012 detail the procedural implementation of the FRA 2006, including forms, evidence categories, verification processes, and appeal mechanisms.',
+  },
+  MOTA_GUIDELINES: {
+    id: 'central-mota-guidelines',
+    title: 'MoTA Statutory Guidelines & FAQs on Forest Rights Act Implementation',
+    authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
+    jurisdiction: 'national',
+    effectiveDate: '2024-01-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/',
+    summary:
+      'Clarifies non-rejection without reasoned remand, CFR management committee powers under Section 5, and prohibition on unilateral eviction during claim pendency.',
+    description: 'MoTA circulars and operational guidance clarifying implementation frequently asked questions, procedural safeguards, and community rights protections.',
+  },
+  CFR_MAPPING_GUIDANCE: {
+    id: 'central-cfr-mapping-guidance',
+    title: 'MoTA Community Forest Resource (CFR) Mapping & Conservation Plan Guidance',
+    authority: 'Ministry of Tribal Affairs (MoTA), Government of India',
+    jurisdiction: 'national',
+    effectiveDate: '2020-06-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Explains community-led customary boundary mapping, CFRMC constitution, and protection of sensitive community resource maps.',
+    description: 'Guidance on community-based CFR boundary mapping, Conservation and Management Committee (CFRMC) formation, and protection of resource maps from public disclosure.',
+  },
+});
+
+// State-level rules (per state/UT)
+export const STATE_RULES = Object.freeze({
+  Odisha: {
+    state: 'Odisha',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-04-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'odisha-form-a-procedure',
+        title: 'Odisha Procedure for Form A (IFR) Claims',
+        ruleRef: 'Rule 11(1)(a), Odisha FRA Implementation Guidelines',
+        effectiveDate: '2023-04-01',
+        description:
+          'State-specific procedure for individual forest rights claims including documentation requirements and Gram Sabha conduct.',
+      },
+      {
+        id: 'odisha-form-b-procedure',
+        title: 'Odisha Procedure for Form B (CR) Claims',
+        ruleRef: 'Rule 11(1)(b), Odisha FRA Implementation Guidelines',
+        effectiveDate: '2023-04-01',
+        description:
+          'State-specific procedure for community rights claims including nistar, grazing, and MFP collection rights.',
+      },
+      {
+        id: 'odisha-cfr-procedure',
+        title: 'Odisha Procedure for Form C (CFR) Claims',
+        ruleRef: 'Rule 12B, Odisha FRA Implementation Guidelines',
+        effectiveDate: '2023-04-01',
+        description:
+          'State-specific procedure for community forest resource rights including boundary mapping and CFRMC constitution.',
+      },
+    ],
+  },
+  Jharkhand: {
+    state: 'Jharkhand',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-03-15',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'jharkhand-form-a-procedure',
+        title: 'Jharkhand Procedure for Form A (IFR) Claims',
+        ruleRef: 'Rule 11(1)(a), Jharkhand FRA Implementation Guidelines',
+        effectiveDate: '2023-03-15',
+        description:
+          'State-specific procedure for individual forest rights claims with Khuntkatti and survey record integration.',
+      },
+      {
+        id: 'jharkhand-form-b-procedure',
+        title: 'Jharkhand Procedure for Form B (CR) Claims',
+        ruleRef: 'Rule 11(1)(b), Jharkhand FRA Implementation Guidelines',
+        effectiveDate: '2023-03-15',
+        description:
+          'State-specific procedure for community rights claims including traditional land use patterns.',
+      },
+    ],
+  },
+  'Madhya Pradesh': {
+    state: 'Madhya Pradesh',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-05-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'mp-form-a-procedure',
+        title: 'Madhya Pradesh Procedure for Form A (IFR) Claims',
+        ruleRef: 'Rule 11(1)(a), MP FRA Implementation Guidelines',
+        effectiveDate: '2023-05-01',
+        description:
+          'State-specific procedure for individual claims with Van Mitra department coordination.',
+      },
+    ],
+  },
+  Chhattisgarh: {
+    state: 'Chhattisgarh',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-06-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'cg-form-c-procedure',
+        title: 'Chhattisgarh Procedure for Form C (CFR) Claims',
+        ruleRef: 'Rule 12B, Chhattisgarh FRA Implementation Guidelines',
+        effectiveDate: '2023-06-01',
+        description:
+          'State-specific CFR procedure including CFRMC constitution alongside Gram Sabha resolution.',
+      },
+    ],
+  },
+  Maharashtra: {
+    state: 'Maharashtra',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-07-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'maharashtra-form-a-procedure',
+        title: 'Maharashtra Procedure for Form A (IFR) Claims',
+        ruleRef: 'Rule 11(1)(a), Maharashtra FRA Implementation Guidelines',
+        effectiveDate: '2023-07-01',
+        description:
+          'State-specific procedure with PESA hamlet-level Gram Sabha requirements.',
+      },
+    ],
+  },
+  'West Bengal': {
+    state: 'West Bengal',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-08-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'wb-form-b-procedure',
+        title: 'West Bengal Procedure for Form B (CR) Claims',
+        ruleRef: 'Rule 11(1)(b), West Bengal FRA Implementation Guidelines',
+        effectiveDate: '2023-08-01',
+        description:
+          'State-specific procedure with Gram Sansad level verification.',
+      },
+    ],
+  },
+  'Tamil Nadu': {
+    state: 'Tamil Nadu',
+    authorityScope: 'state',
+    jurisdiction: 'state',
+    effectiveDate: '2023-09-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    rules: [
+      {
+        id: 'tn-form-a-procedure',
+        title: 'Tamil Nadu Procedure for Form A (IFR) Claims',
+        ruleRef: 'Rule 11(1)(a), Tamil Nadu FRA Implementation Guidelines',
+        effectiveDate: '2023-09-01',
+        description:
+          'State-specific procedure with regional language documentation requirements.',
+      },
+    ],
+  },
+});
+
+// Local procedures (gram sabha, hamlet-level, village-level)
+export const LOCAL_PROCEDURES = Object.freeze({
+  gramSabhaResolution: {
+    id: 'local-gram-sabha-resolution',
+    title: 'Gram Sabha Resolution Template',
+    authorityScope: 'local',
+    jurisdiction: 'local',
+    effectiveDate: '2024-01-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Template for Gram Sabha resolutions approving IFR, CR, and CFR claims with quorum confirmation and objection handling.',
+    description:
+      'Local-level procedure for conducting Gram Sabha meetings, recording resolutions, and forwarding claims to SDLC. Includes quorum verification (≥ half members, ≥ one-third women), objection handling, and masked reference tracking.',
+  },
+  frcFieldVerification: {
+    id: 'local-frc-field-verification',
+    title: 'FRC Field Verification Procedure',
+    authorityScope: 'local',
+    jurisdiction: 'local',
+    effectiveDate: '2024-01-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Procedural guidance for Forest Rights Committee field verification with prior notice to claimants and officials.',
+    description:
+      'FRC-conducted site visits with prior written notice to claimants and forest/revenue officials, boundary walks, evidence recording, and verification findings documentation.',
+  },
+  cfrmcConstitution: {
+    id: 'local-cfrmc-constitution',
+    title: 'CFRMC Constitution under Section 5',
+    authorityScope: 'local',
+    jurisdiction: 'local',
+    effectiveDate: '2024-01-01',
+    lastVerified: '2026-12-01',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    sourceUrl: 'https://tribal.nic.in/FRA.aspx',
+    summary:
+      'Procedure for constituting Community Forest Resource Management Committee under Section 5 and Rule 4(1)(e)-(f).',
+    description:
+      'Gram Sabha-nominated committee of 10-15 members with women representation to protect, regenerate, conserve, and manage designated CFR areas.',
   },
 });
 

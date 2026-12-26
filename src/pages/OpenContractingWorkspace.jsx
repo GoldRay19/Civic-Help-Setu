@@ -1,3 +1,4 @@
+import DisclosureIndex from '../components/contractTrace/DisclosureIndex';
 import ContractTrace from '../components/contractTrace/ContractTrace';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
@@ -177,6 +178,7 @@ export default function OpenContractingWorkspace() {
 
   return (
     <div className="open-contracting-workspace container" style={{ padding: '2rem 1rem', maxWidth: '1200px', margin: '0 auto' }}>
+      <DisclosureIndex online={isOnline} />
       <ContractTrace />
 
       {/* Page Header */}

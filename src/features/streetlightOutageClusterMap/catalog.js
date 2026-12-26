@@ -1,0 +1,665 @@
+/**
+ * Catalog for the Municipal Streetlight Outage Cluster and Repair Commitment Monitoring Map (#5463).
+ *
+ * Only verified official top-level government portals already referenced in this repository are
+ * listed as official URLs. Jurisdiction rule profiles, outage clusters, and repair commitments
+ * are explicitly labeled as illustrative monitoring records for workflow discovery and follow-up
+ * preparation — never fabricated live contacts, statutory deadlines, fees, or official findings.
+ */
+
+export const MODULE_VERSION = '2.0.0';
+export const DEFAULT_REFERENCE_DATE = '2026-12-25';
+export const STALE_AFTER_DAYS = 180;
+export const AGING_AFTER_DAYS = 90;
+
+export const ALLOWED_SOURCE_PROTOCOLS = Object.freeze(['https:']);
+
+export const WORKFLOW_STAGES = Object.freeze([
+  {
+    id: 'reported',
+    order: 1,
+    label: 'Outage Logged (Unverified)',
+    summary: 'Observation recorded with approximate sector/corridor only. Not yet verified by the municipal authority.',
+    owner: 'Resident / Ward intake desk',
+  },
+  {
+    id: 'acknowledged',
+    order: 2,
+    label: 'Acknowledged by Authority',
+    summary: 'Official grievance or work-request reference issued by the responsible municipal portal or ward office.',
+    owner: 'Ward Electrical Section',
+  },
+  {
+    id: 'cluster_assessed',
+    order: 3,
+    label: 'Cluster Triaged & Priority Set',
+    summary: 'Multiple nearby reports grouped by feeder or corridor; critical safety locations flagged for review.',
+    owner: 'Municipal Streetlight Cell',
+  },
+  {
+    id: 'commitment_issued',
+    order: 4,
+    label: 'Repair Commitment Disclosed',
+    summary: 'Authority or maintenance agency publishes a target repair window or scheduled feeder intervention notice.',
+    owner: 'Maintenance Unit / Authorized Contractor',
+  },
+  {
+    id: 'restoration_claimed',
+    order: 5,
+    label: 'Restoration Marked Complete',
+    summary: 'Work order marked closed by the maintenance agency pending independent night-time confirmation.',
+    owner: 'Maintenance Unit / Field Engineer',
+  },
+  {
+    id: 'verified_restored',
+    order: 6,
+    label: 'Verified Operational',
+    summary: 'Corridor confirmed working across an observation cycle; record archived in status history.',
+    owner: 'Competent Authority',
+  },
+  {
+    id: 'escalated',
+    order: 7,
+    label: 'Escalated / Commitment Overdue',
+    summary: 'Disclosed repair commitment window elapsed or repeat outage recurred; prepared for higher-tier follow-up.',
+    owner: 'Executive Engineer / Appellate Grievance Authority',
+  },
+]);
+
+export const VALID_STAGE_TRANSITIONS = Object.freeze({
+  reported: ['acknowledged', 'escalated'],
+  acknowledged: ['cluster_assessed', 'commitment_issued', 'escalated'],
+  cluster_assessed: ['commitment_issued', 'escalated'],
+  commitment_issued: ['restoration_claimed', 'escalated'],
+  restoration_claimed: ['verified_restored', 'escalated'],
+  verified_restored: ['reported'],
+  escalated: ['cluster_assessed', 'commitment_issued', 'restoration_claimed'],
+});
+
+export const CRITICAL_ZONES = Object.freeze([
+  { id: 'none', label: 'Standard corridor' },
+  { id: 'junction', label: 'Major junction' },
+  { id: 'crossing', label: 'Pedestrian crossing' },
+  { id: 'school', label: 'School access road' },
+  { id: 'hospital_access', label: 'Hospital access road' },
+  { id: 'underpass', label: 'Underpass / subway' },
+]);
+
+export const RESPONSIBLE_AUTHORITIES = Object.freeze([
+  {
+    id: 'ward-office',
+    level: 'Ward / Zone',
+    name: 'Ward Electrical Section / Nodal Field Desk',
+    responsibility: 'Initial intake acknowledgement, pole/feeder identification, and field verification of dark stretches.',
+    submissionNote: 'Check your municipal corporation ward portal or local service desk for official filing channels.',
+    officialUrl: null,
+  },
+  {
+    id: 'streetlight-cell',
+    level: 'Municipal',
+    name: 'Urban Local Body (ULB) Streetlight Cell / Maintenance Unit',
+    responsibility: 'Cluster consolidation, priority triage, work-order issuance, and repair commitment disclosure.',
+    submissionNote: 'Verify whether your city operates maintenance in-house or through an authorized LED/ESCo contractor.',
+    officialUrl: null,
+  },
+  {
+    id: 'executive-authority',
+    level: 'City / District',
+    name: 'Executive Engineer (Electrical) / Municipal Commissioner',
+    responsibility: 'SLA monitoring, contractor accountability reviews, repeat-outage audits, and first-tier escalation.',
+    submissionNote: 'Use official municipal grievance portals for formal escalations; do not rely on third-party trackers.',
+    officialUrl: null,
+  },
+  {
+    id: 'state-appellate',
+    level: 'State / National Escalation',
+    name: 'CPGRAMS (Centralized Public Grievance Redress and Monitoring System)',
+    responsibility: 'Official public grievance submission and status tracking for eligible central/linked escalation matters.',
+    submissionNote: 'Confirm jurisdiction applicability on the official portal before submitting a grievance.',
+    officialUrl: 'https://pgportal.gov.in/',
+  },
+  {
+    id: 'rti-channel',
+    level: 'Public Records',
+    name: 'RTI Online Portal (Central Ministries / Linked Bodies)',
+    responsibility: 'Official channel for requesting public records such as maintenance contracts or inspection logs where applicable.',
+    submissionNote: 'State and municipal RTI requests may require separate state portals. Verify applicable rules before filing.',
+    officialUrl: 'https://rtionline.gov.in/',
+  },
+]);
+
+export const DOCUMENT_CATEGORIES = Object.freeze([
+  {
+    id: 'sla-charter',
+    title: 'Citizen Charter / Repair Commitment Disclosure',
+    description: 'Published municipal timelines, service tiers, and outage categories (verify edition and effective date).',
+    layer: 'official',
+  },
+  {
+    id: 'feeder-notice',
+    title: 'Scheduled Feeder Shutdown / Maintenance Notice',
+    description: 'Planned electrical maintenance advisories explaining temporary dark corridors and expected restoration.',
+    layer: 'official',
+  },
+  {
+    id: 'work-order-summary',
+    title: 'Public Work Order / Restoration Disclosure',
+    description: 'Published repair commitment, ticket batch number, or contractor completion disclosure.',
+    layer: 'official',
+  },
+  {
+    id: 'acknowledgement',
+    title: 'Grievance Acknowledgement / Reference ID',
+    description: 'Redacted reference number and submission date from an official municipal portal (no personal credentials).',
+    layer: 'private',
+  },
+  {
+    id: 'field-observation',
+    title: 'Approximate Corridor Observation Log',
+    description: 'Date, time window, approximate ward/sector grid, and factual light state (off, flickering, or dim).',
+    layer: 'observation',
+  },
+  {
+    id: 'escalation-note',
+    title: 'Escalation / Public-Record Request Checklist',
+    description: 'Chronological summary of missed commitment windows and follow-up dates for competent authority review.',
+    layer: 'private',
+  },
+]);
+
+export const FOLLOW_UP_MILESTONES = Object.freeze([
+  {
+    id: 'ms-ack',
+    stage: 'acknowledged',
+    title: 'Confirm official acknowledgement',
+    guidance: 'Record the official ticket/reference ID and filing date in Private Notes. Do not store passwords or OTPs.',
+  },
+  {
+    id: 'ms-cluster',
+    stage: 'cluster_assessed',
+    title: 'Check cluster & critical-zone tagging',
+    guidance: 'Confirm whether adjacent poles on the same feeder or near schools/crossings are linked in the same review.',
+  },
+  {
+    id: 'ms-commitment',
+    stage: 'commitment_issued',
+    title: 'Verify repair commitment disclosure',
+    guidance: 'Compare any published target restoration window against the active rule version for your jurisdiction.',
+  },
+  {
+    id: 'ms-field-check',
+    stage: 'restoration_claimed',
+    title: 'Note post-repair night observation',
+    guidance: 'Log an unverified resident observation if a corridor marked closed remains dark after dusk.',
+  },
+  {
+    id: 'ms-escalate',
+    stage: 'escalated',
+    title: 'Prepare higher-tier follow-up packet',
+    guidance: 'Export the chronological checklist and submit directly through the competent municipal or grievance authority.',
+  },
+]);
+
+export const OFFICIAL_SOURCES = Object.freeze([
+  {
+    id: 'src-mohua-main',
+    title: 'Ministry of Housing and Urban Affairs (MoHUA) — Urban Infrastructure Reference',
+    url: 'https://mohua.gov.in/',
+    jurisdictionId: 'national-baseline',
+    jurisdictionLabel: 'India (National)',
+    publishedDate: null,
+    effectiveDate: null,
+    lastVerifiedDate: '2026-12-24',
+    version: 'ref-2026.1',
+    availability: 'available',
+    conflictWith: null,
+    conflictNote: null,
+    summary: 'National urban policy portal covering urban local body infrastructure guidance and public programmes.',
+    caveat: 'Specific publication/effective dates are not listed on the homepage; verify scheme-specific circulars directly.',
+  },
+  {
+    id: 'src-powermin-main',
+    title: 'Ministry of Power — Public Energy & Street Lighting Reference',
+    url: 'https://powermin.gov.in/',
+    jurisdictionId: 'national-baseline',
+    jurisdictionLabel: 'India (National)',
+    publishedDate: null,
+    effectiveDate: null,
+    lastVerifiedDate: '2026-12-24',
+    version: 'ref-2026.1',
+    availability: 'available',
+    conflictWith: null,
+    conflictNote: null,
+    summary: 'National energy portal for public lighting efficiency guidance and power-sector policies.',
+    caveat: 'Local outage repair SLAs are governed by your municipal corporation or distribution utility, not this portal.',
+  },
+  {
+    id: 'src-pgportal',
+    title: 'CPGRAMS — Central Public Grievance Redress and Monitoring System',
+    url: 'https://pgportal.gov.in/',
+    jurisdictionId: 'national-baseline',
+    jurisdictionLabel: 'India (National)',
+    publishedDate: null,
+    effectiveDate: null,
+    lastVerifiedDate: '2026-12-20',
+    version: 'ref-2026.1',
+    availability: 'available',
+    conflictWith: null,
+    conflictNote: null,
+    summary: 'Official portal for submitting and tracking public grievances for eligible authorities.',
+    caveat: 'Municipal streetlighting complaints typically go to your city ULB first; verify portal scope before filing.',
+  },
+  {
+    id: 'src-rti-online',
+    title: 'RTI Online — Public Record Request Reference Portal',
+    url: 'https://rtionline.gov.in/',
+    jurisdictionId: 'national-baseline',
+    jurisdictionLabel: 'India (National)',
+    publishedDate: null,
+    effectiveDate: null,
+    lastVerifiedDate: '2026-04-10',
+    version: 'ref-2025.2',
+    availability: 'available',
+    conflictWith: null,
+    conflictNote: null,
+    summary: 'Official Right to Information request portal for central public authorities.',
+    caveat: 'This verification entry is aging/stale and should be re-checked directly; state/city RTI portals differ.',
+  },
+  {
+    id: 'src-ulb-sla-v1',
+    title: 'Illustrative ULB Streetlight Citizen Charter (Archived Sample v1.0)',
+    url: 'https://mohua.gov.in/',
+    jurisdictionId: 'ulb-standard',
+    jurisdictionLabel: 'Illustrative ULB Profile',
+    publishedDate: '2024-03-01',
+    effectiveDate: '2024-04-01',
+    lastVerifiedDate: '2025-02-15',
+    version: 'v1.0',
+    availability: 'available',
+    conflictWith: 'src-ulb-sla-v2',
+    conflictNote:
+      'Archived sample v1.0 lists single-pole follow-up separately from feeder clusters, whereas v2.0 groups 3+ poles into a cluster escalation record.',
+    summary: 'Historical sample reference retained solely to demonstrate versioned guidance comparison and conflict flagging.',
+    caveat: 'Illustrative sample — NOT a binding municipal order. Confirm your city’s current charter directly.',
+  },
+  {
+    id: 'src-ulb-sla-v2',
+    title: 'Illustrative ULB Streetlight Maintenance Framework (Current Sample v2.0)',
+    url: 'https://mohua.gov.in/',
+    jurisdictionId: 'ulb-standard',
+    jurisdictionLabel: 'Illustrative ULB Profile',
+    publishedDate: '2026-06-15',
+    effectiveDate: '2026-07-01',
+    lastVerifiedDate: '2026-12-20',
+    version: 'v2.0',
+    availability: 'available',
+    conflictWith: 'src-ulb-sla-v1',
+    conflictNote:
+      'Supersedes sample v1.0 guidance on cluster grouping and adds explicit critical-zone tagging before commitment tracking.',
+    summary: 'Current illustrative profile showing cluster-based triage, critical-zone tagging, and repair commitment tracking.',
+    caveat: 'Illustrative sample — verify actual deadlines, contact points, and rules with your municipal authority.',
+  },
+  {
+    id: 'src-ppp-disclosure-feed',
+    title: 'Illustrative LED / ESCo Contractor Repair Disclosure Feed',
+    url: 'https://powermin.gov.in/',
+    jurisdictionId: 'smart-city-ppp',
+    jurisdictionLabel: 'Illustrative Smart-City / PPP Profile',
+    publishedDate: '2026-01-12',
+    effectiveDate: '2026-02-01',
+    lastVerifiedDate: '2026-05-01',
+    version: 'v2.0',
+    availability: 'unavailable',
+    conflictWith: null,
+    conflictNote: null,
+    summary: 'Demonstrates unavailable-source handling when a municipal or contractor live feed cannot be verified.',
+    caveat: 'Source feed currently marked unavailable for verification. Rely only on official municipal disclosures.',
+  },
+]);
+
+export const JURISDICTION_PROFILES = Object.freeze([
+  {
+    id: 'national-baseline',
+    name: 'India — National Reference Baseline',
+    scope: 'National guidance & escalation portals (no local SLA deadlines assumed)',
+    activeVersion: 'v2.0',
+    versions: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2024-04-01',
+        status: 'superseded',
+        clusterThreshold: 4,
+        repeatWindowDays: 30,
+        commitmentDisclosureMode: 'General portal reference',
+        requiresCriticalZoneTag: false,
+        escalationNote: 'Consult local municipal corporation portal before escalating to higher-tier public grievance portals.',
+        changes: ['Initial baseline guidance with verified national portal references only.'],
+      },
+      {
+        version: 'v2.0',
+        effectiveDate: '2026-07-01',
+        status: 'active',
+        clusterThreshold: 3,
+        repeatWindowDays: 14,
+        commitmentDisclosureMode: 'Official notice + date-stamped verification',
+        requiresCriticalZoneTag: true,
+        escalationNote: 'Verify jurisdiction applicability on official portals; never substitute sample notes for official filings.',
+        changes: [
+          'Lowered illustrative cluster grouping threshold from 4 to 3 adjacent observations.',
+          'Added critical safety zone tagging (schools, crossings, hospital access, underpasses).',
+          'Added explicit separation of official disclosures, unverified observations, and private notes.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ulb-standard',
+    name: 'Illustrative Municipal Corporation (ULB) Profile',
+    scope: 'Configurable template for cities managing streetlights through ward electrical sections',
+    activeVersion: 'v2.0',
+    versions: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2024-04-01',
+        status: 'superseded',
+        clusterThreshold: 4,
+        repeatWindowDays: 30,
+        commitmentDisclosureMode: 'Manual notice summary',
+        requiresCriticalZoneTag: false,
+        escalationNote: 'Older single-pole template. Confirm whether your ULB groups repeat complaints by feeder.',
+        changes: ['Single-pole checklist without automatic corridor clustering.'],
+      },
+      {
+        version: 'v2.0',
+        effectiveDate: '2026-07-01',
+        status: 'active',
+        clusterThreshold: 3,
+        repeatWindowDays: 14,
+        commitmentDisclosureMode: 'Cluster repair commitment with verification status',
+        requiresCriticalZoneTag: true,
+        escalationNote: 'Commitment windows are intentionally not hardcoded — enter only what appears on your official ULB notice.',
+        changes: [
+          'Introduced feeder-level cluster grouping and repeat-outage flagging.',
+          'Flagged conflict notice against archived v1.0 sample guidance.',
+          'Added checklist export for Executive Engineer / ward escalation follow-up.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'smart-city-ppp',
+    name: 'Illustrative LED / Smart-City PPP Profile',
+    scope: 'Configurable template where a third-party ESCo/contractor executes repairs under municipal oversight',
+    activeVersion: 'v2.0',
+    versions: [
+      {
+        version: 'v1.0',
+        effectiveDate: '2024-09-01',
+        status: 'superseded',
+        clusterThreshold: 5,
+        repeatWindowDays: 21,
+        commitmentDisclosureMode: 'Contractor status badge only',
+        requiresCriticalZoneTag: false,
+        escalationNote: 'Contract terms vary by municipality; confirm repair SLAs in the published tender or charter.',
+        changes: ['Initial template distinguishing contractor action from municipal approval.'],
+      },
+      {
+        version: 'v2.0',
+        effectiveDate: '2026-08-01',
+        status: 'active',
+        clusterThreshold: 2,
+        repeatWindowDays: 10,
+        commitmentDisclosureMode: 'Dual-track: contractor claim vs municipal verification',
+        requiresCriticalZoneTag: true,
+        escalationNote: 'Do not treat contractor closure notices as verified operational until confirmed by the competent authority or dusk check.',
+        changes: [
+          'Added unavailable-source fallback banner for offline contractor feeds.',
+          'Lowered repeat-outage review threshold to 2 poles on critical corridors.',
+          'Required explicit provenance badge separating contractor claims from verified status.',
+        ],
+      },
+    ],
+  },
+]);
+
+/**
+ * Illustrative monitoring clusters placed on a schematic 100-unit x 60-unit SVG corridor grid.
+ * Grid codes represent approximate ~100m sectors (no doorstep coordinates).
+ */
+export const SAMPLE_CLUSTERS = Object.freeze([
+  {
+    id: 'CL-W1-F11',
+    title: 'Market Road & Main Junction Stretch',
+    jurisdictionId: 'ulb-standard',
+    ward: 'Ward 1',
+    feeder: 'Feeder F-11',
+    approxGrid: 'Sector W1-A2 (~100m grid)',
+    mapX: 20,
+    mapY: 22,
+    criticalZone: 'junction',
+    stage: 'commitment_issued',
+    sourceLayer: 'official',
+    isIllustrative: true,
+    disclosureLabel: 'Illustrative Sample Notice — verify locally',
+    commitmentNote: 'Sample feeder-line repair commitment recorded (no statutory deadline assumed).',
+    officialSourceId: 'src-ulb-sla-v2',
+    affectedPolesCount: 4,
+    repeatOutageCount: 2,
+    history: [
+      {
+        at: '2026-12-18',
+        layer: 'observation',
+        stage: 'reported',
+        note: 'Unverified resident observations flagged multiple dark poles near the main junction after dusk.',
+      },
+      {
+        at: '2026-12-19',
+        layer: 'official',
+        stage: 'acknowledged',
+        note: 'Illustrative intake acknowledgement recorded under Ward 1 electrical desk.',
+      },
+      {
+        at: '2026-12-20',
+        layer: 'official',
+        stage: 'cluster_assessed',
+        note: 'Grouped 4 nearby pole entries on Feeder F-11; critical junction tag applied.',
+      },
+      {
+        at: '2026-12-21',
+        layer: 'official',
+        stage: 'commitment_issued',
+        note: 'Illustrative repair commitment disclosure posted; awaiting field restoration verification.',
+      },
+    ],
+  },
+  {
+    id: 'CL-W2-F21',
+    title: 'School Gate & Clinic Access Corridor',
+    jurisdictionId: 'ulb-standard',
+    ward: 'Ward 2',
+    feeder: 'Feeder F-21',
+    approxGrid: 'Sector W2-B4 (~100m grid)',
+    mapX: 50,
+    mapY: 18,
+    criticalZone: 'school',
+    stage: 'escalated',
+    sourceLayer: 'official',
+    isIllustrative: true,
+    disclosureLabel: 'Illustrative Sample Notice — conflict flagged',
+    commitmentNote: 'Sample record shows conflicting guidance versions between v1.0 and v2.0 rule packs; verify with Ward 2 office.',
+    officialSourceId: 'src-ulb-sla-v1',
+    affectedPolesCount: 5,
+    repeatOutageCount: 3,
+    history: [
+      {
+        at: '2026-12-10',
+        layer: 'observation',
+        stage: 'reported',
+        note: 'Unverified observations reported flickering and dark lights along the school access stretch.',
+      },
+      {
+        at: '2026-12-12',
+        layer: 'official',
+        stage: 'acknowledged',
+        note: 'Illustrative reference logged for Feeder F-21 review.',
+      },
+      {
+        at: '2026-12-17',
+        layer: 'official',
+        stage: 'escalated',
+        note: 'Marked for escalation review due to repeat-outage pattern and conflicting sample rule editions.',
+      },
+    ],
+  },
+  {
+    id: 'CL-W3-F31',
+    title: 'Rail Underpass Approach',
+    jurisdictionId: 'smart-city-ppp',
+    ward: 'Ward 3',
+    feeder: 'Feeder F-31',
+    approxGrid: 'Sector W3-C1 (~100m grid)',
+    mapX: 78,
+    mapY: 36,
+    criticalZone: 'underpass',
+    stage: 'restoration_claimed',
+    sourceLayer: 'official',
+    isIllustrative: true,
+    disclosureLabel: 'Illustrative Sample Notice — source unavailable',
+    commitmentNote: 'Contractor marked repair closed; live feed currently unavailable so independent municipal confirmation is pending.',
+    officialSourceId: 'src-ppp-disclosure-feed',
+    affectedPolesCount: 3,
+    repeatOutageCount: 1,
+    history: [
+      {
+        at: '2026-12-15',
+        layer: 'observation',
+        stage: 'reported',
+        note: 'Unverified evening sighting logged dim/dark luminaires entering the underpass approach.',
+      },
+      {
+        at: '2026-12-16',
+        layer: 'official',
+        stage: 'commitment_issued',
+        note: 'Illustrative maintenance dispatch notice recorded for Feeder F-31.',
+      },
+      {
+        at: '2026-12-22',
+        layer: 'official',
+        stage: 'restoration_claimed',
+        note: 'Work order marked complete in sample log; pending verified operational confirmation.',
+      },
+    ],
+  },
+  {
+    id: 'CL-NB-C1',
+    title: 'Pedestrian Crossing Reference Case',
+    jurisdictionId: 'national-baseline',
+    ward: 'Zone Central',
+    feeder: 'Feeder F-04',
+    approxGrid: 'Sector ZC-D3 (~100m grid)',
+    mapX: 34,
+    mapY: 44,
+    criticalZone: 'crossing',
+    stage: 'verified_restored',
+    sourceLayer: 'official',
+    isIllustrative: true,
+    disclosureLabel: 'Illustrative Sample Record — completed workflow example',
+    commitmentNote: 'Demonstrates full lifecycle ending at verified operational status.',
+    officialSourceId: 'src-mohua-main',
+    affectedPolesCount: 3,
+    repeatOutageCount: 0,
+    history: [
+      {
+        at: '2026-12-01',
+        layer: 'observation',
+        stage: 'reported',
+        note: 'Unverified crossing outage sighting logged for training example.',
+      },
+      {
+        at: '2026-12-03',
+        layer: 'official',
+        stage: 'acknowledged',
+        note: 'Illustrative authority acknowledgement recorded.',
+      },
+      {
+        at: '2026-12-05',
+        layer: 'official',
+        stage: 'commitment_issued',
+        note: 'Illustrative repair commitment disclosed.',
+      },
+      {
+        at: '2026-12-08',
+        layer: 'official',
+        stage: 'verified_restored',
+        note: 'Sample restoration verified across dusk observation cycle.',
+      },
+    ],
+  },
+]);
+
+export const INITIAL_OBSERVATIONS = Object.freeze([
+  {
+    id: 'OBS-DEMO-1',
+    clusterId: 'CL-W1-F11',
+    jurisdictionId: 'ulb-standard',
+    ward: 'Ward 1',
+    feeder: 'Feeder F-11',
+    approxGrid: 'Sector W1-A2 (~100m grid)',
+    lightState: 'off',
+    observedAt: '2026-12-23',
+    note: 'Sample unverified observation: stretch near the market turn appeared dark after 19:00.',
+    sourceLayer: 'observation',
+    verified: false,
+  },
+  {
+    id: 'OBS-DEMO-2',
+    clusterId: 'CL-W2-F21',
+    jurisdictionId: 'ulb-standard',
+    ward: 'Ward 2',
+    feeder: 'Feeder F-21',
+    approxGrid: 'Sector W2-B4 (~100m grid)',
+    lightState: 'flickering',
+    observedAt: '2026-12-24',
+    note: 'Sample unverified observation: intermittent flicker reported along the outer lane near the school gate.',
+    sourceLayer: 'observation',
+    verified: false,
+  },
+]);
+
+export const CHECKLIST_GROUPS = Object.freeze([
+  {
+    id: 'grp-sources',
+    heading: 'Official source & rule verification',
+    items: [
+      { id: 'chk-src-url', text: 'Confirm the active circular, notice title, jurisdiction, and effective date on the official municipal portal.' },
+      { id: 'chk-src-ver', text: 'Verify which guidance version applies to your ward and flag any conflicting or stale notices.' },
+      { id: 'chk-src-auth', text: 'Identify the competent authority (ward electrical desk, ULB streetlight cell, or PPP oversight officer).' },
+    ],
+  },
+  {
+    id: 'grp-evidence',
+    heading: 'Privacy-safe observation & cluster record',
+    items: [
+      { id: 'chk-ev-grid', text: 'Record approximate ward/corridor/sector only — do not publish exact doorstep GPS coordinates.' },
+      { id: 'chk-ev-state', text: 'Note date, dusk/night time window, light state (off, flickering, or dim), and critical zone proximity.' },
+      { id: 'chk-ev-pii', text: 'Exclude passwords, OTPs, Aadhaar/PAN/passport numbers, phone numbers, and bank credentials.' },
+    ],
+  },
+  {
+    id: 'grp-followup',
+    heading: 'Repair commitment & escalation milestones',
+    items: [
+      { id: 'chk-fu-ack', text: 'Save the official grievance acknowledgement/reference number in private notes only.' },
+      { id: 'chk-fu-window', text: 'Track whether any disclosed repair commitment window has elapsed before escalating.' },
+      { id: 'chk-fu-portal', text: 'Submit formal complaints, appeals, or RTI requests directly through the competent authority portal.' },
+    ],
+  },
+]);
+
+export const CORRECTION_REASONS = Object.freeze([
+  { id: 'stale_source', label: 'Source URL, date, or guidance appears outdated / stale' },
+  { id: 'conflicting_rules', label: 'Conflicting guidance found between authority pages or versions' },
+  { id: 'broken_or_unavailable', label: 'Official source page is broken or unavailable' },
+  { id: 'wrong_cluster_status', label: 'Cluster status or repair commitment note looks inaccurate' },
+  { id: 'missing_authority', label: 'Responsible authority or process stage is missing' },
+]);

@@ -78,7 +78,11 @@ describe('pdsEposEvidenceService', () => {
     expect(getDraftStorageKey(null)).toContain(':guest');
 
     savePrivateDraft('user_a', {
-      caseForm: { state: 'Delhi', errorMessage: 'User A note' },
+      caseForm: {
+        state: 'Delhi',
+        errorMessage: 'User A note',
+        processEvents: [{ id: 'event-a', stage: 'acknowledgement_recorded_by_user', date: '2026-12-20' }],
+      },
       checkedIds: { chk_date_time: true },
       evidenceItems: [{ id: '1', name: 'a.jpg', mimeType: 'image/jpeg', size: 100, previewUrl: 'blob:secret' }],
     }, storage);
@@ -86,6 +90,7 @@ describe('pdsEposEvidenceService', () => {
     expect(loadPrivateDraft('user_b', storage)).toBeNull();
     const loadedA = loadPrivateDraft('user_a', storage);
     expect(loadedA.caseForm.errorMessage).toBe('User A note');
+    expect(loadedA.caseForm.processEvents[0].id).toBe('event-a');
     // previewUrl / binary pointers must never persist
     expect(loadedA.evidenceItems[0].previewUrl).toBeUndefined();
 
@@ -95,7 +100,18 @@ describe('pdsEposEvidenceService', () => {
 
   it('preserves full source provenance in JSON checklist export', () => {
     const raw = buildJsonChecklistExport({
-      caseForm: { state: 'Delhi' },
+      caseForm: {
+        state: 'Delhi',
+        processEvents: [
+          {
+            id: 'event-export-1',
+            date: '2026-12-20',
+            stage: 'acknowledgement_recorded_by_user',
+            actor: 'state_food_department',
+            provenance: 'user_entered_unverified',
+          },
+        ],
+      },
       observation: { classification: 'reported_observation' },
       authorityMap: {
         steps: [
@@ -128,5 +144,6 @@ describe('pdsEposEvidenceService', () => {
     expect(parsed.classification).toBe('reported_observation');
     expect(parsed.officialReferences[0].leavesPlatform).toBe(true);
     expect(parsed.officialReferences[0].source.url).toBe('https://nfs.delhi.gov.in/');
+    expect(parsed.caseForm.processEvents[0].provenance).toBe('user_entered_unverified');
   });
 });
