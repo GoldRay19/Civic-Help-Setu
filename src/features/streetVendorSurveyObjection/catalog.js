@@ -13,7 +13,7 @@ export const WORKSPACE_METADATA = Object.freeze({
   issueNumber: 5480,
   title: 'Public Street Vendor Survey Objection and Certificate Renewal Case Workspace',
   schemaVersion: '1.0.0',
-  dataVersion: '2026.12.1',
+  dataVersion: '2026.12.2',
   lastUpdated: '2026-12-25',
   statutoryReviewedAt: '2026-12-25',
   storageKey: 'chs_street_vendor_survey_objection_v1',
@@ -77,7 +77,7 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
     authority: 'Parliament of India / India Code Digital Repository',
     jurisdiction: 'India (Central Statutory Framework)',
     tier: 'statutory',
-    url: 'https://www.indiacode.nic.in/handle/123456789/2122',
+    url: 'https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf',
     effectiveDate: '2014-05-01',
     lastVerifiedDate: '2026-12-25',
     version: '2014 Act (central baseline)',
@@ -136,7 +136,68 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
     verificationStatus: 'verified_official',
     note: 'Separate from statutory CoV: PM SVANidhi is a working-capital loan scheme for vendors, not a substitute for TVC survey certification or vending zone permissions.',
   },
+  {
+    id: 'src-mcd-street-vendor-portal',
+    title: 'MCD Street Vendor Citizen Portal — information and help desk',
+    authority: 'Municipal Corporation of Delhi (MCD)',
+    jurisdiction: 'MCD areas, Delhi; other Delhi local bodies are not covered by this entry',
+    tier: 'local_reference',
+    url: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+    effectiveDate: 'Not stated on the portal page',
+    lastVerifiedDate: '2026-12-25',
+    version: 'Official citizen portal; page publication date not shown',
+    verificationStatus: 'verified_official',
+    note: 'The portal shows Citizen Response Centre/help-desk number 155305. This is portal support, not a direct TVC contact. Ask MCD to confirm the active ward/zone TVC and filing route.',
+  },
 ]);
+
+export const CITY_TVC_DIRECTORY = Object.freeze([
+  Object.freeze({
+    id: 'delhi-mcd-street-vendor-helpdesk',
+    city: 'Delhi',
+    localAuthority: 'Municipal Corporation of Delhi (MCD)',
+    coverage: 'MCD areas only. Confirm the responsible local body for the vending site; this entry does not cover every Delhi jurisdiction.',
+    committee: 'Ward/zone Town Vending Committee (TVC)',
+    directTvcContactStatus: 'not_published',
+    helpdeskLabel: 'MCD Citizen Response Centre / street-vendor portal help desk',
+    phone: '155305',
+    email: 'support-mcd@mcd.nic.in',
+    portalUrl: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+    sourceId: 'src-mcd-street-vendor-portal',
+    lastVerifiedDate: '2026-12-25',
+  }),
+]);
+
+export const SOURCE_FRESHNESS_DAYS = 90;
+
+function parseSourceDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value
+    ? null
+    : parsed;
+}
+
+export function getSourceFreshness(
+  lastVerifiedDate,
+  referenceDate = new Date().toISOString().slice(0, 10),
+) {
+  const verified = parseSourceDate(lastVerifiedDate);
+  const reference = parseSourceDate(referenceDate);
+  if (!verified || !reference || verified > reference) return 'unverified';
+  const elapsedDays = Math.floor((reference.getTime() - verified.getTime()) / 86400000);
+  return elapsedDays >= SOURCE_FRESHNESS_DAYS ? 'stale' : 'current';
+}
+
+export function searchCityTvcDirectory(cityQuery = '') {
+  const query = String(cityQuery).trim().toLowerCase();
+  if (!query) return [...CITY_TVC_DIRECTORY];
+  return CITY_TVC_DIRECTORY.filter((entry) =>
+    [entry.city, entry.localAuthority, entry.committee].some((value) =>
+      value.toLowerCase().includes(query),
+    ),
+  );
+}
 
 /**
  * Tier 1: General Central Statutory Process Guidance.
@@ -145,6 +206,7 @@ export const VERIFIED_OFFICIAL_SOURCES = Object.freeze([
 export const STATUTORY_GUIDANCE = Object.freeze([
   {
     id: 'stat-survey-sec3',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 3 — Survey of Street Vendors',
     tier: 'statutory',
     summary:
@@ -154,6 +216,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-cov-sec4-5-6',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 4, 5 & 6 — Certificate of Vending & Categories',
     tier: 'statutory',
     summary:
@@ -163,6 +226,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-renewal-sec8-9',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 8 & 9 — Validity, Renewal, Cancellation & Suspension',
     tier: 'statutory',
     summary:
@@ -172,6 +236,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-relocation-sec18',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 18 — Relocation Notice Process',
     tier: 'statutory',
     summary:
@@ -181,6 +246,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-grc-sec20',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Section 20 — Grievance Redressal Committee (GRC) & Appeals',
     tier: 'statutory',
     summary:
@@ -190,6 +256,7 @@ export const STATUTORY_GUIDANCE = Object.freeze([
   },
   {
     id: 'stat-tvc-sec22',
+    sourceId: 'src-street-vendors-act-2014',
     section: 'Sections 21 & 22 — Town Vending Committee & Vending Plan',
     tier: 'statutory',
     summary:
@@ -255,7 +322,7 @@ export const RECORD_REQUEST_STEPS = Object.freeze([
     id: 'req-submit-written',
     title: '3. Submit a dated written request for a copy of your record',
     detail:
-      'Include your name, survey slip/token number (if any), market location, and approximate survey date. Keep a stamped receipt, diary number, or portal acknowledgement.',
+      'Include only the information the office requires, such as a survey slip/token number (if any), market or ward, and approximate survey date. Keep a stamped receipt, diary number, or portal acknowledgement.',
   },
   {
     id: 'req-pio-rti',
@@ -394,7 +461,6 @@ export const EMPTY_CASE = Object.freeze({
   committeeChanged: false,
   committeeChangeOrderRef: '',
   renewalSubmittedDate: '',
-  renewalExpectedDays: '30',
   renewalStatus: 'not_due', // 'not_due' | 'due_soon' | 'submitted_pending' | 'delayed' | 'renewed'
   objectionStatus: 'objection_drafting',
   relocationNoticeDate: '',
@@ -600,7 +666,7 @@ export const SAMPLE_SCENARIOS = Object.freeze([
     id: 'renewal_delay',
     label: 'Renewal Delay',
     shortTag: 'Renewal Delay',
-    description: 'Fictional certificate expired while renewal application remains pending beyond the reference window.',
+    description: 'Fictional certificate expiry and renewal status recorded for follow-up; no processing window is implied.',
     data: {
       ...EMPTY_CASE,
       caseTitle: 'Sample: Delayed Certificate of Vending Renewal',
@@ -619,10 +685,9 @@ export const SAMPLE_SCENARIOS = Object.freeze([
       originalIssuingAuthority: 'Model ULB TVC',
       currentCommitteeName: 'Model ULB TVC',
       renewalSubmittedDate: '2026-10-15',
-      renewalExpectedDays: '30',
       renewalStatus: 'delayed',
       objectionStatus: 'renewal_pending',
-      localNoticeSummary: 'Local renewal circular MULB/COV/2026/09 notes a 30-day illustrative processing window. Verify current processing status and receipt ledger at the ward vending desk.',
+      localNoticeSummary: 'Fictional local renewal notice reference. Confirm the current processing status and any applicable timeline with the issuing office.',
       bankAccountRef: '998877665544',
       bankIfscRef: 'ICIC0002211',
       notes: 'Renewal form and receipt submitted on 2026-10-15; no written status update logged as of 2026-12-25 (71 days elapsed).',
@@ -638,7 +703,7 @@ export const SAMPLE_SCENARIOS = Object.freeze([
           authority: 'Model ULB Vending Desk',
           reference: 'REN-2026-3098',
           status: 'submitted',
-          followUpDate: '2026-11-14',
+          followUpDate: '',
           notes: 'Renewal packet submitted with acknowledgement slip.',
         },
         {

@@ -1,5 +1,7 @@
 # Public Utility Meter Reading and Estimated Bill Correction Evidence Workspace (#4351)
 
+> **Related Extension (#6124):** Electricity Meter Replacement Notice and Consumption Dispute Evidence lives inside Tab 3 of this workspace (`/utility-meter-evidence?tab=replacement`). See [`docs/electricity-meter-replacement-dispute-workspace.md`](./electricity-meter-replacement-dispute-workspace.md) for its data model, provenance rules, redaction helpers, and QA checklist.
+
 ## 1. Existing Codebase Review & Gap Confirmation
 Before implementing this feature, the existing repository was audited:
 - `src/pages/WaterMeterDisputeWorkspace.jsx` & `src/services/waterMeterDisputeService.js` (#1407) handle only 3 municipal water boards (`PMC_PUNE`, `DJB_DELHI`, `BWSSB_BENGALURU`) with single-metric spike ratios, without electricity DISCOMs, statutory CGRF/Ombudsman stages, inspection tracking, source-review queues, or byte-level file validation.

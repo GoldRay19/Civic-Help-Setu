@@ -45,7 +45,7 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(html).toContain('Non-Adjudication Notice');
     expect(html).toContain('does not determine vending entitlement');
     expect(html).toContain('Schema v1.0.0');
-    expect(html).toContain('https://www.indiacode.nic.in/handle/123456789/2122');
+    expect(html).toContain('https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf');
     expect(html).toContain('https://mohua.gov.in/');
     expect(html).toContain('https://rtionline.gov.in/');
     expect(html).toContain('https://services.india.gov.in/');
@@ -75,7 +75,7 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(container.textContent).toContain('Relocation Notice Logged');
 
     clickButtonByText('Renewal Delay');
-    expect(container.textContent).toContain('Renewal Delay / Expiry Follow-Up Needed');
+    expect(container.textContent).toContain('Recorded Renewal Delay / Expiry Follow-Up');
 
     clickButtonByText('Changed Committee Jurisdiction');
     expect(container.textContent).toContain('Committee Jurisdiction Change / Authority Mismatch');
@@ -124,6 +124,8 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(container.textContent).toContain('Statutory Process Guidance (Central Framework)');
     expect(container.textContent).toContain('Local Implementation Notices (Verify Locally)');
     expect(container.textContent).toContain('How to Request Survey Records');
+    expect(container.textContent).toContain('This is a private user-entered note');
+    expect(container.querySelectorAll('a[href="https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf"]').length).toBeGreaterThan(0);
 
     // Toggle checklist item
     clickButtonByText('Evidence Checklist');
@@ -161,5 +163,40 @@ describe('StreetVendorSurveyWorkspace Component (#5480)', () => {
     expect(preview).not.toContain('SBIN0004321');
     expect(preview).not.toContain('9876501234');
     expect(preview).not.toContain('vendor.a@example.org');
+  });
+
+  it('shows sourced city support and an explicit no-record state for unsupported cities', async () => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <StreetVendorSurveyWorkspace />
+        </MemoryRouter>,
+      );
+    });
+
+    clickButtonByText('Statutory vs. Local');
+    const cityInput = container.querySelector('#svso-city-search');
+    expect(cityInput.labels[0].textContent).toContain('City or local body');
+    expect(container.textContent).toContain('155305');
+    expect(container.textContent).toContain('A direct TVC phone or email is not published');
+    expect(container.textContent).toContain('Verified: 2026-12-25');
+    expect(container.querySelector('a[href="https://mcdonline.nic.in/stvendor/web/citizen/info"]'))
+      .not.toBeNull();
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value',
+      ).set;
+      setter.call(cityInput, 'Pune');
+      cityInput.dispatchEvent(new Event('input', { bubbles: true }));
+      cityInput.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(container.textContent).toContain('No verified TVC or street-vendor contact is indexed');
+    expect(container.querySelector('#svso-tvc-directory-entry')).toBeNull();
   });
 });
