@@ -1,0 +1,637 @@
+/* Issue #5452: Public Water Supply Interruption Notice & Ward Restoration Accountability Dashboard */
+/* Scoped prefix: .wird-* */
+
+.wird-page {
+  --wird-bg: var(--bg-page, #f4f7fa);
+  --wird-surface: var(--bg-card, #ffffff);
+  --wird-surface-muted: #f1f5f9;
+  --wird-text: var(--text-primary, #0f172a);
+  --wird-text-muted: var(--text-secondary, #475569);
+  --wird-border: var(--border-main, #cbd5e1);
+  --wird-accent: #0369a1;
+  --wird-accent-hover: #075985;
+  --wird-accent-soft: #e0f2fe;
+  --wird-ok-bg: #ecfdf5;
+  --wird-ok-border: #10b981;
+  --wird-ok-text: #065f46;
+  --wird-warn-bg: #fffbeb;
+  --wird-warn-border: #d97706;
+  --wird-warn-text: #92400e;
+  --wird-danger-bg: #fef2f2;
+  --wird-danger-border: #dc2626;
+  --wird-danger-text: #991b1b;
+  --wird-private-bg: #f5f3ff;
+  --wird-private-border: #7c3aed;
+  --wird-private-text: #5b21b6;
+  --wird-radius: 10px;
+  --wird-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--wird-text);
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.wird-page *,
+.wird-page *::before,
+.wird-page *::after {
+  box-sizing: border-box;
+}
+
+.wird-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wird-hero {
+  background: var(--wird-surface);
+  border: 1px solid var(--wird-border);
+  border-top: 4px solid var(--wird-accent);
+  border-radius: var(--wird-radius);
+  padding: 1.5rem;
+  box-shadow: var(--wird-shadow);
+  margin-bottom: 1.25rem;
+}
+
+.wird-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--wird-accent);
+  margin-bottom: 0.35rem;
+}
+
+.wird-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  line-height: 1.2;
+}
+
+.wird-subtitle {
+  margin: 0 0 1rem;
+  color: var(--wird-text-muted);
+  max-width: 78ch;
+}
+
+.wird-banner {
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  margin-top: 0.65rem;
+  border-left: 4px solid var(--wird-accent);
+  background: var(--wird-accent-soft);
+  color: var(--wird-text);
+  font-size: 0.92rem;
+}
+
+.wird-banner-warn {
+  background: var(--wird-warn-bg);
+  border-left-color: var(--wird-warn-border);
+  color: var(--wird-warn-text);
+}
+
+.wird-banner-danger {
+  background: var(--wird-danger-bg);
+  border-left-color: var(--wird-danger-border);
+  color: var(--wird-danger-text);
+}
+
+.wird-banner-ok {
+  background: var(--wird-ok-bg);
+  border-left-color: var(--wird-ok-border);
+  color: var(--wird-ok-text);
+}
+
+.wird-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.wird-kpi {
+  background: var(--wird-surface-muted);
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+}
+
+.wird-kpi-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--wird-text-muted);
+}
+
+.wird-kpi-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-top: 0.15rem;
+}
+
+.wird-kpi-warn .wird-kpi-value {
+  color: var(--wird-warn-text);
+}
+
+.wird-kpi-danger .wird-kpi-value {
+  color: var(--wird-danger-text);
+}
+
+.wird-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--wird-border);
+  padding-bottom: 0.5rem;
+}
+
+.wird-tab {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  background: var(--wird-surface);
+  color: var(--wird-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.wird-tab:hover {
+  border-color: var(--wird-accent);
+  background: var(--wird-accent-soft);
+}
+
+.wird-tab[aria-selected='true'] {
+  background: var(--wird-accent);
+  border-color: var(--wird-accent);
+  color: #ffffff;
+}
+
+.wird-page button:focus-visible,
+.wird-page input:focus-visible,
+.wird-page select:focus-visible,
+.wird-page textarea:focus-visible,
+.wird-page a:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.wird-card {
+  background: var(--wird-surface);
+  border: 1px solid var(--wird-border);
+  border-radius: var(--wird-radius);
+  padding: 1.15rem;
+  box-shadow: var(--wird-shadow);
+  margin-bottom: 1rem;
+}
+
+.wird-card h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.2rem;
+}
+
+.wird-card h3 {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 1.02rem;
+}
+
+.wird-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.wird-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.wird-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--wird-text);
+}
+
+.wird-field input,
+.wird-field select,
+.wird-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--wird-border);
+  border-radius: 6px;
+  background: var(--wird-surface);
+  color: var(--wird-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.wird-field textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.wird-field input[aria-invalid='true'],
+.wird-field select[aria-invalid='true'],
+.wird-field textarea[aria-invalid='true'] {
+  border-color: var(--wird-danger-border);
+}
+
+.wird-filter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--wird-text-muted);
+}
+
+.wird-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--wird-accent);
+  background: var(--wird-accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.wird-btn:hover {
+  background: var(--wird-accent-hover);
+}
+
+.wird-btn-secondary {
+  background: var(--wird-surface);
+  color: var(--wird-text);
+  border-color: var(--wird-border);
+}
+
+.wird-btn-secondary:hover {
+  background: var(--wird-surface-muted);
+}
+
+.wird-btn-danger {
+  background: var(--wird-danger-bg);
+  color: var(--wird-danger-text);
+  border-color: var(--wird-danger-border);
+}
+
+.wird-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.wird-split {
+  display: grid;
+  grid-template-columns: minmax(270px, 360px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.wird-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wird-record-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--wird-surface);
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  padding: 0.85rem;
+  cursor: pointer;
+  color: var(--wird-text);
+}
+
+.wird-record-btn:hover {
+  border-color: var(--wird-accent);
+}
+
+.wird-record-btn[aria-pressed='true'] {
+  border: 2px solid var(--wird-accent);
+  background: var(--wird-accent-soft);
+}
+
+.wird-record-title {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.wird-record-sub {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--wird-text-muted);
+}
+
+.wird-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.wird-badge {
+  display: inline-block;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.wird-badge-official {
+  background: var(--wird-ok-bg);
+  border-color: var(--wird-ok-border);
+  color: var(--wird-ok-text);
+}
+
+.wird-badge-template {
+  background: var(--wird-accent-soft);
+  border-color: var(--wird-accent);
+  color: #075985;
+}
+
+.wird-badge-stale {
+  background: var(--wird-warn-bg);
+  border-color: var(--wird-warn-border);
+  color: var(--wird-warn-text);
+}
+
+.wird-badge-conflict {
+  background: var(--wird-danger-bg);
+  border-color: var(--wird-danger-border);
+  color: var(--wird-danger-text);
+}
+
+.wird-badge-observation {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #9a3412;
+}
+
+.wird-badge-private {
+  background: var(--wird-private-bg);
+  border-color: var(--wird-private-border);
+  color: var(--wird-private-text);
+}
+
+.wird-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  background: var(--wird-surface-muted);
+  border-radius: 8px;
+  padding: 0.85rem;
+  margin: 0.75rem 0;
+}
+
+.wird-meta-grid dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--wird-text-muted);
+}
+
+.wird-meta-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.wird-source-card {
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-bottom: 0.65rem;
+  background: var(--wird-surface);
+}
+
+.wird-source-card.is-stale {
+  border-left: 4px solid var(--wird-warn-border);
+  background: var(--wird-warn-bg);
+}
+
+.wird-source-card.is-invalid {
+  border-left: 4px solid var(--wird-danger-border);
+  background: var(--wird-danger-bg);
+}
+
+.wird-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.wird-list-item {
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  background: var(--wird-surface);
+}
+
+.wird-timeline {
+  list-style: none;
+  padding: 0 0 0 1rem;
+  margin: 0.65rem 0 0;
+  border-left: 3px solid var(--wird-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.wird-timeline-item {
+  padding-left: 0.75rem;
+}
+
+.wird-lanes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.wird-lane {
+  border-radius: var(--wird-radius);
+  padding: 1rem;
+  border: 1px solid var(--wird-border);
+  background: var(--wird-surface);
+}
+
+.wird-lane-official {
+  border-top: 4px solid var(--wird-ok-border);
+}
+
+.wird-lane-observation {
+  border-top: 4px solid #ea580c;
+}
+
+.wird-lane-private {
+  border-top: 4px solid var(--wird-private-border);
+}
+
+.wird-progress-bar {
+  height: 10px;
+  width: 100%;
+  background: var(--wird-surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--wird-border);
+  margin: 0.45rem 0 0.8rem;
+}
+
+.wird-progress-fill {
+  height: 100%;
+  background: var(--wird-accent);
+  transition: width 0.2s ease;
+}
+
+.wird-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid var(--wird-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  cursor: pointer;
+}
+
+.wird-check-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.wird-check-item.is-done {
+  background: var(--wird-ok-bg);
+  border-color: var(--wird-ok-border);
+}
+
+.wird-check-item small {
+  display: block;
+  color: var(--wird-text-muted);
+  margin-top: 0.15rem;
+}
+
+.wird-empty-state,
+.wird-loading-state,
+.wird-error-state {
+  text-align: center;
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--wird-border);
+  border-radius: var(--wird-radius);
+  background: var(--wird-surface);
+}
+
+.wird-error-state {
+  border-color: var(--wird-danger-border);
+  background: var(--wird-danger-bg);
+  color: var(--wird-danger-text);
+}
+
+.wird-inline-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 36px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.wird-inline-checkbox input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+
+.wird-muted {
+  color: var(--wird-text-muted);
+  font-size: 0.88rem;
+}
+
+.wird-storage-note {
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  color: var(--wird-text-muted);
+}
+
+@media (max-width: 960px) {
+  .wird-split {
+    grid-template-columns: 1fr;
+  }
+
+  .wird-lanes {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .wird-page {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .wird-hero,
+  .wird-card,
+  .wird-lane {
+    padding: 0.95rem;
+  }
+
+  .wird-tablist {
+    flex-direction: column;
+  }
+
+  .wird-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media print {
+  .wird-tablist,
+  .wird-actions,
+  .wird-no-print {
+    display: none !important;
+  }
+
+  .wird-page {
+    max-width: none;
+    padding: 0;
+    color: #000000;
+  }
+
+  .wird-card,
+  .wird-hero,
+  .wird-lane {
+    box-shadow: none;
+    break-inside: avoid;
+    border-color: #666666;
+  }
+}

@@ -760,6 +760,9 @@ function UtilityMeterWorkspaceInner({
       )}
 
       <main id="ume-main-content" tabIndex="-1">
+        <a className="ume-btn" href="/learn/smart-meter-reconciliation">
+          Reconcile smart meter readings and replacement bills
+        </a>
         {/* Journey Progress Overview */}
         <section className="ume-card ume-decorative" aria-label="Journey stages" style={{ marginBottom: '1rem' }}>
           <h2 style={{ fontSize: '1rem' }}>Evidence Preparation Journey</h2>

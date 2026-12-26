@@ -153,8 +153,13 @@
 
 @media (max-width: 720px) {
   .lsbn-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.lsbn-fieldset,
+.lsbn-field {
+  min-width: 0;
 }
 
 .lsbn-field {
@@ -168,6 +173,9 @@
 .lsbn-field input,
 .lsbn-field select,
 .lsbn-field textarea {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   border: 1px solid var(--border-main, #94a3b8);
   border-radius: 0.5rem;
   padding: 0.5rem 0.7rem;
@@ -207,7 +215,7 @@
 
 .lsbn-checkbox-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.5rem;
 }
 
@@ -225,7 +233,7 @@
 
 .lsbn-term-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 0.75rem;
   margin-block: 0.75rem;
 }
@@ -242,7 +250,7 @@
 
 .lsbn-explainer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 0.9rem;
 }
 

@@ -5,6 +5,7 @@ import {
   restoreRtiSession, RTI_PLANNER_SOURCES, RTI_PLANNER_SUBJECTS, RTI_SESSION_KEY,
   serializeRtiSession, suggestRtiAuthority, validProofSuffix,
 } from '../../services/rtiDeadlinePlanner';
+import FirstAppealIndex from './FirstAppealIndex';
 import './planner.css';
 
 const initial = {
@@ -20,14 +21,15 @@ const dateLabels = {
   appealReceived: 'First appeal received date', decision: 'First appeal decision received date',
 };
 
-function downloadText(text) {
+function downloadText(text, filename = 'private-rti-preparation.txt') {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
-  link.href = url; link.download = 'private-rti-preparation.txt'; link.click();
+  link.href = url; link.download = filename; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function RtiDeadlinePlanner() {
+  const [indexOpen, setIndexOpen] = useState(false);
   const [fields, setFields] = useState(initial);
   const [plan, setPlan] = useState(null);
   const [error, setError] = useState('');
@@ -106,6 +108,14 @@ export default function RtiDeadlinePlanner() {
     <h2>RTI deadline and appeal planner</h2>
     <p>Prepare a private working summary. Dates are calendar-day estimates for review.
       Confirm the applicable rules and receipt dates with the authority. This tool does not file requests or give legal advice.</p>
+    <button type="button" aria-expanded={indexOpen} aria-controls="appeal-index"
+      onClick={() => setIndexOpen(!indexOpen)}>
+      {indexOpen ? 'Return to general planner' : 'Open first appeal record index'}
+    </button>
+    <div id="appeal-index" hidden={!indexOpen}>
+      <FirstAppealIndex download={downloadText} />
+    </div>
+    <div hidden={indexOpen}>
     <section>
       <h3>Find the likely record holder</h3>
       <div className="rdp-fields">
@@ -249,5 +259,6 @@ export default function RtiDeadlinePlanner() {
       <h3>Official sources</h3><ul>{Object.values(RTI_PLANNER_SOURCES).map(s =>
         <li key={s.url}><a href={s.url}>{s.title}</a> · {s.url} · checked {s.checked}</li>)}</ul>
     </section>
+    </div>
   </div>;
 }

@@ -8,6 +8,30 @@ import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import VoiceSearchPanel, { VoiceMicButton } from '../common/VoiceSearchPanel';
 import './FilterToolbar.responsive.css';
 
+export const highlightSuggestionMatch = (label, query) => {
+  const text = String(label ?? '');
+  const term = String(query ?? '').trim();
+  const matchIndex = term ? text.toLowerCase().indexOf(term.toLowerCase()) : -1;
+  if (matchIndex < 0) return text;
+
+  return (
+    <>
+      {text.slice(0, matchIndex)}
+      <mark
+        style={{
+          padding: '0.05rem 0.15rem',
+          borderRadius: '0.2rem',
+          background: 'var(--accent-light, rgba(59, 130, 246, 0.2))',
+          color: 'var(--text-primary)',
+          fontWeight: 800,
+        }}
+      >
+        {text.slice(matchIndex, matchIndex + term.length)}
+      </mark>
+      {text.slice(matchIndex + term.length)}
+    </>
+  );
+};
 const FilterToolbar = ({
   searchQuery,
   onSearchChange,
@@ -43,8 +67,10 @@ const FilterToolbar = ({
   hasActiveFilters,
 }) => {
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [voicePanelOpen, setVoicePanelOpen] = useState(false);
+
   const suggestionListId = 'service-search-suggestions';
   const voice = useVoiceSearch();
 
@@ -259,8 +285,12 @@ const FilterToolbar = ({
                 left: 0,
                 right: 0,
                 margin: 0,
-                padding: '0.4rem',
+                padding: '0.5rem',
                 listStyle: 'none',
+                boxSizing: 'border-box',
+                maxHeight: 'min(22rem, 60vh)',
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
                 border: '1px solid var(--border-light)',
                 borderRadius: '0.9rem',
                 background: 'var(--bg-main)',
@@ -281,8 +311,11 @@ const FilterToolbar = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: '1rem',
-                      padding: '0.55rem 0.75rem',
+                      gap: '0.85rem',
+                      minHeight: '2.85rem',
+                      minWidth: 0,
+                      boxSizing: 'border-box',
+                      padding: '0.7rem 0.85rem',
                       border: 'none',
                       borderRadius: '0.6rem',
                       background: activeSuggestion === index ? 'var(--glass-bg)' : 'transparent',
@@ -291,8 +324,10 @@ const FilterToolbar = ({
                       textAlign: 'left',
                     }}
                   >
-                    <span>{suggestion.label}</span>
-                    <span style={{ color: 'var(--text-tertiary)', fontSize: '0.72rem' }}>
+                    <span style={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere', lineHeight: 1.4 }}>
+                      {highlightSuggestionMatch(suggestion.label, searchQuery)}
+                    </span>
+                    <span style={{ color: 'var(--text-tertiary)', fontSize: '0.72rem', flex: '0 0 auto', whiteSpace: 'nowrap' }}>
                       {suggestion.kind}
                     </span>
                   </button>
@@ -427,6 +462,21 @@ const FilterToolbar = ({
         }}
       />
 
+      <div className={`service-filter-drawer${mobileFiltersOpen ? ' is-open' : ''}`}>
+        <button
+          type="button"
+          className="service-filter-drawer__toggle"
+          aria-expanded={mobileFiltersOpen}
+          aria-controls="service-filter-drawer-content"
+          onClick={() => setMobileFiltersOpen((open) => !open)}
+        >
+          <span>Filter services</span>
+          <span className="service-filter-drawer__count">
+            {Math.max(activeFilterCount - (searchQuery ? 1 : 0), 0)} active
+          </span>
+          <span className="service-filter-drawer__action">{mobileFiltersOpen ? 'Hide filters' : 'Show filters'}</span>
+        </button>
+        <div id="service-filter-drawer-content" className="service-filter-drawer__content">
       {/* Middle Filter Group: Department & Geographic Jurisdiction */}
       <div
         className="filter-group-row"
@@ -618,6 +668,12 @@ const FilterToolbar = ({
               Records without a review date are listed last.
             </span>
           )}
+        </div>
+      </div>
+        </div>
+        <div className="service-filter-drawer__footer">
+          <button type="button" className="service-filter-drawer__reset" onClick={() => { onResetFilters?.(); setMobileFiltersOpen(false); }}>Reset filters</button>
+          <button type="button" className="btn btn-primary" onClick={() => setMobileFiltersOpen(false)}>Apply filters</button>
         </div>
       </div>
     </div>

@@ -46,7 +46,7 @@ function GuideCard({ guide }) {
     <h2><Link to={`/nsoc26-guides/${guide.id}`}>{getPublicGuideName(guide)}</Link></h2>
     <p>{publicText(guide.summary || 'A practical guide to prepare your next step with the responsible public authority.')}</p>
     {guide.focus && <p className="ng-muted">{publicText(guide.focus)}</p>}
-    <div className="ng-card-footer"><span>{guide.checklist?.length || 0} preparation checks</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
+    <div className="ng-card-footer"><span>{guide.workflow?.fields?.length || 0} interactive fields</span><Link className="ng-link" to={`/nsoc26-guides/${guide.id}`}>Explore guide <span aria-hidden="true">→</span></Link></div>
   </article>;
 }
 
@@ -59,7 +59,7 @@ function GuideDetail({ guide }) {
   const [checkedDate, setCheckedDate] = useState('');
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
-  const completed = guide.checklist.filter((item) => done[item.id]).length;
+  const completed = (guide.checklist || []).filter((item) => done[item.id]).length;
   const percent = Math.round((completed / Math.max(guide.checklist.length, 1)) * 100);
   const sourceValid = isHttpUrl(sourceUrl);
   const qrDataUrl = useMemo(() => {
@@ -112,7 +112,7 @@ function GuideDetail({ guide }) {
 
     {guide.workflow && <NSOC26GuideWorkflow guide={guide} />}
 
-    <section className="ng-panel">
+    {guide.checklist?.length > 0 && <section className="ng-panel">
       <div className="ng-panel-head"><div><h2>Preparation checklist</h2><p className="ng-muted">Tick items as you complete them. Progress remains in this page session only.</p></div><strong>{completed}/{guide.checklist.length} · {percent}%</strong></div>
       <div className="ng-progress" role="progressbar" aria-label="Checklist completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}><span style={{ width: percent + '%' }} /></div>
       <div className="ng-checklist">
@@ -121,7 +121,7 @@ function GuideDetail({ guide }) {
           <span><strong>{publicText(item.label)}</strong><small>{publicText(item.detail)}</small></span>
         </label>)}
       </div>
-    </section>
+    </section>}
 
     <section className="ng-panel">
       <h2>Suggested service journey</h2>

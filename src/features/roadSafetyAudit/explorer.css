@@ -1,0 +1,359 @@
+.rsa-explorer .container {
+  max-width: 960px;
+  margin: 0 auto;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.rsa-explorer h1 {
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  margin: 0.35rem 0 0.75rem;
+}
+
+.rsa-explorer h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.rsa-explorer h3 {
+  font-size: 1.05rem;
+  margin: 0 0 0.4rem;
+}
+
+.rsa-header {
+  margin-bottom: 1.25rem;
+}
+
+.rsa-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #0f766e;
+  margin: 0.75rem 0 0;
+}
+
+.rsa-disclaimer {
+  border-left: 4px solid #d97706;
+  padding: 0.75rem 1rem;
+  background: rgba(245, 158, 11, 0.1);
+  border-radius: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.rsa-panel,
+.rsa-record-card {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.8rem;
+  padding: 1rem 1.15rem;
+  margin-block: 1rem;
+  background: var(--bg-surface, transparent);
+}
+
+.rsa-record-card {
+  border-left: 5px solid #0f766e;
+}
+
+.rsa-record-card[data-stale='true'] {
+  border-left-color: #b45309;
+}
+
+.rsa-panel-private {
+  border-left: 5px solid #475569;
+}
+
+.rsa-error-panel {
+  border-left: 5px solid #b91c1c;
+}
+
+.rsa-unavailable-panel {
+  border-left: 5px solid #d97706;
+}
+
+.rsa-empty-panel {
+  text-align: left;
+  border-style: dashed;
+}
+
+.rsa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.85rem;
+}
+
+.rsa-span-all {
+  grid-column: 1 / -1;
+}
+
+.rsa-explorer label,
+.rsa-explorer summary {
+  display: block;
+  margin-block: 0.5rem;
+  font-weight: 600;
+}
+
+.rsa-explorer summary {
+  display: list-item;
+  cursor: pointer;
+}
+
+.rsa-explorer :is(input:not([type='checkbox']), select, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  margin-top: 0.25rem;
+  border: 1px solid #64748b;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.rsa-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 500;
+}
+
+.rsa-check-row input[type='checkbox'] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+}
+
+.rsa-explorer button {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #0f766e;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsa-explorer button:disabled {
+  background: #64748b;
+  cursor: not-allowed;
+}
+
+.rsa-btn-secondary {
+  background: #334155 !important;
+}
+
+.rsa-btn-link {
+  min-height: 36px !important;
+  padding: 0.25rem 0.5rem !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-decoration: underline;
+}
+
+.rsa-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.rsa-explorer a {
+  text-decoration: underline;
+  color: inherit;
+}
+
+.rsa-explorer :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.rsa-section-tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  margin-bottom: 0.25rem;
+}
+
+.rsa-tag-official {
+  color: #0f766e;
+}
+
+.rsa-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.rsa-card-meta span {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+}
+
+.rsa-status-badge {
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.rsa-status-stale,
+.rsa-stale-warning,
+.rsa-warning-inline {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.rsa-stale-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid #d97706;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.35rem;
+}
+
+.rsa-state-banner {
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  margin-block: 0.75rem;
+}
+
+.rsa-state-error {
+  border-color: #b91c1c;
+}
+
+.rsa-state-unavailable {
+  border-color: #d97706;
+}
+
+.rsa-source-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.65rem 0;
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.rsa-source-meta dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.rsa-source-meta dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+}
+
+.rsa-split-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 0.85rem;
+  margin-block: 0.85rem;
+}
+
+.rsa-channel-box {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.65rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.rsa-channel-official {
+  border-left: 4px solid #0f766e;
+}
+
+.rsa-channel-community {
+  border-left: 4px solid #d97706;
+}
+
+.rsa-channel-private {
+  border-left: 4px solid #475569;
+  margin-block: 0.85rem;
+}
+
+.rsa-channel-note,
+.rsa-muted {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.rsa-fieldset {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  margin-block: 0.85rem;
+  min-width: 0;
+}
+
+.rsa-timeline {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0 0;
+}
+
+.rsa-timeline li {
+  margin-bottom: 0.45rem;
+}
+
+.rsa-alert {
+  border-left: 4px solid #b91c1c;
+  background: rgba(185, 28, 28, 0.1);
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.35rem;
+  font-weight: 600;
+}
+
+.rsa-status {
+  font-weight: 600;
+}
+
+.rsa-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.5rem;
+  padding: 0.85rem;
+  max-height: 26rem;
+  overflow: auto;
+}
+
+.rsa-correction {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border-main, #cbd5e1);
+  padding-top: 0.5rem;
+}
+
+.rsa-print-only {
+  display: none;
+}
+
+@media print {
+  .rsa-no-print {
+    display: none !important;
+  }
+
+  .rsa-print-only {
+    display: block;
+  }
+
+  .rsa-panel-private[data-reviewed='false'] {
+    display: none !important;
+  }
+
+  .rsa-record-card,
+  .rsa-panel {
+    break-inside: avoid;
+    border-color: #000000;
+  }
+}

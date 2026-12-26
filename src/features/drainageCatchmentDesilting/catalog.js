@@ -1,0 +1,740 @@
+/**
+ * @file catalog.js
+ * @description Jurisdiction-specific configurations, versioned guidance, workflow stages,
+ * responsible authorities, document categories, follow-up dependencies, correction/escalation
+ * paths, checklist templates, and clearly labelled illustrative drainage catchment records (#5450).
+ *
+ * No rules, fees, deadlines, phone numbers, email addresses, or official outcomes are invented.
+ * Illustrative records are explicitly marked synthetic/sample for workflow walkthroughs only.
+ */
+
+export const EXPLORER_REFERENCE_DATE = '2026-12-25';
+export const STALE_THRESHOLD_DAYS = 180;
+
+export const NON_DETERMINATION_NOTICE =
+  'Non-determination notice: This civic information workspace helps residents understand public drainage catchment maintenance stages, organize verified source material, track official responses, and prepare neutral enquiries. It does NOT verify work completion, adjudicate responsibility, certify safety, or make administrative decisions.';
+
+export const PRIVACY_SAFETY_NOTICE =
+  'Privacy & safety notice: Never enter passwords, OTPs, Aadhaar/PAN/voter IDs, bank or UPI details, or unnecessary personal files. Do not enter active worksites or confront crews to record observations. Treat resident notes as unverified observations, not official findings.';
+
+export const ILLUSTRATIVE_DATA_NOTICE =
+  'Illustrative sample records notice: Sample ward/catchment notices below are clearly labelled synthetic examples demonstrating workflow states, conflicts, missing metadata, and stale verification flags. They are NOT live municipal schedules or flood advisories. Always confirm details directly on the official authority portal.';
+
+export const RECORD_LAYERS = {
+  official: {
+    id: 'official',
+    label: 'Official Data',
+    shortLabel: 'Official',
+    description:
+      'Published authority plans, tender/schedule notices, circulars, or formal written responses linked to a verified source record.',
+  },
+  observation: {
+    id: 'observation',
+    label: 'Resident Observation',
+    shortLabel: 'Observation',
+    description:
+      'Time-stamped public-view observations entered by residents. Observations are unverified citizen notes and are never treated as official findings.',
+  },
+  private_note: {
+    id: 'private_note',
+    label: 'Private Note',
+    shortLabel: 'Private Note',
+    description:
+      'Personal local-only scratchpad notes stored in your browser (or memory fallback) to organize follow-ups. Excluded from default exports.',
+  },
+};
+
+export const WORKFLOW_STAGES = [
+  {
+    id: 'catchment_inventory',
+    order: 1,
+    title: 'Catchment Mapping & Inventory',
+    summary:
+      'Official identification of primary, secondary, and tertiary stormwater drains, outfalls, silt catch pits, and ward boundaries.',
+    typicalOutput: 'Catchment map, drain asset register, ward index',
+    dependsOn: [],
+    decisionOwner: 'Municipal Stormwater / Drainage Engineering Department',
+  },
+  {
+    id: 'annual_maintenance_plan',
+    order: 2,
+    title: 'Maintenance Plan & Work Package Publication',
+    summary:
+      'Annual or seasonal desilting plan, zone-wise scope, and published contract/work-package notices where disclosed.',
+    typicalOutput: 'Annual maintenance plan, pre-monsoon schedule, public notice or tender record',
+    dependsOn: ['catchment_inventory'],
+    decisionOwner: 'Chief/Superintending Engineer (Storm Water Drains) & Zonal Office',
+  },
+  {
+    id: 'pre_monsoon_execution',
+    order: 3,
+    title: 'Scheduled Desilting & Silt Handling',
+    summary:
+      'Physical clearing of silt, debris, and blockages along scheduled segments, with silt transport or disposal records where published.',
+    typicalOutput: 'Phase status update, work-progress log, silt-removal record',
+    dependsOn: ['annual_maintenance_plan'],
+    decisionOwner: 'Assigned Field Division / Contracted Agency under Municipal Supervision',
+  },
+  {
+    id: 'verification_disclosure',
+    order: 4,
+    title: 'Inspection, Disclosure & Completion Confirmation',
+    summary:
+      'Departmental inspection and published completion disclosure. Planned or in-progress work must remain separate from verified completion.',
+    typicalOutput: 'Inspection certificate, updated status disclosure, ward completion note',
+    dependsOn: ['pre_monsoon_execution'],
+    decisionOwner: 'Executive / Assistant Engineer (Ward or Zone)',
+  },
+  {
+    id: 'enquiry_and_followup',
+    order: 5,
+    title: 'Enquiry, Correction & Escalation Follow-Up',
+    summary:
+      'Submitting factual enquiries, requesting correction of inaccurate disclosures, and tracking formal responses or published escalation steps.',
+    typicalOutput: 'Acknowledgement reference, written official reply, corrected disclosure or referral',
+    dependsOn: ['verification_disclosure'],
+    decisionOwner: 'Designated Public Grievance Cell / Appellate Officer (where published)',
+  },
+];
+
+export const FOLLOW_UP_DEPENDENCIES = [
+  {
+    id: 'dep-source-before-enquiry',
+    title: 'Confirm source publication details before drafting an enquiry',
+    stageId: 'annual_maintenance_plan',
+    prerequisite: 'Verify notice title, official URL, jurisdiction, and publication date.',
+    blocks: 'Prevents enquiries referencing superseded drafts or wrong ward jurisdictions.',
+  },
+  {
+    id: 'dep-plan-before-gap-note',
+    title: 'Keep planned schedule separate from observed work status',
+    stageId: 'pre_monsoon_execution',
+    prerequisite: 'Check whether the segment is scheduled, rescheduled, deferred, or unmapped.',
+    blocks: 'Prevents treating an unscheduled or rescheduled segment as an omitted work finding.',
+  },
+  {
+    id: 'dep-ack-before-escalation',
+    title: 'Log formal acknowledgement before using escalation paths',
+    stageId: 'enquiry_and_followup',
+    prerequisite: 'Save non-sensitive acknowledgement reference, submission date, and channel.',
+    blocks: 'Most published grievance/escalation channels require a prior reference or written response.',
+  },
+  {
+    id: 'dep-reply-verification',
+    title: 'Cross-check official response against public disclosure',
+    stageId: 'enquiry_and_followup',
+    prerequisite: 'Compare response date and stated scope against the latest published schedule version.',
+    blocks: 'Surfaces stale disclosures or conflicting ward status updates.',
+  },
+];
+
+export const DOCUMENT_CATEGORIES = [
+  {
+    id: 'maintenance_plan',
+    title: 'Catchment Maintenance Plan',
+    officialExamples: 'Annual stormwater maintenance plan, basin plan, seasonal desilting schedule',
+    whatItEstablishes: 'Published scope, drain categories, sequencing, and responsible office.',
+    limitation: 'Does not prove work was executed or completed on the ground.',
+  },
+  {
+    id: 'work_notice',
+    title: 'Public Notice, Corrigendum & Tender Record',
+    officialExamples: 'Work package notice, addendum, revised schedule notice, cancellation notice',
+    whatItEstablishes: 'Updates, scope revisions, or procurement notices issued by the authority.',
+    limitation: 'Older notices may be superseded by a later corrigendum or amended schedule.',
+  },
+  {
+    id: 'completion_disclosure',
+    title: 'Progress & Completion Disclosure',
+    officialExamples: 'Zone desilting dashboard entry, inspection report, published phase update',
+    whatItEstablishes: 'What the authority states has been cleared, inspected, or remains pending.',
+    limitation: 'Only an official disclosure establishes reported completion; check last-verified date.',
+  },
+  {
+    id: 'correspondence_record',
+    title: 'Enquiry, Acknowledgement & Official Response',
+    officialExamples: 'Grievance receipt reference, written departmental reply, RTI/disclosure reply',
+    whatItEstablishes: 'Record of questions submitted and official responses received, with dates.',
+    limitation: 'Avoid storing sensitive identity details, OTPs, or unredacted personal contact info.',
+  },
+  {
+    id: 'resident_observation_log',
+    title: 'Resident Public-View Observation',
+    officialExamples: 'Dated street-level note from a public landmark describing standing silt or debris',
+    whatItEstablishes: 'Documents what a resident observed from a public vantage point on a given date.',
+    limitation: 'Not an official inspection finding, engineering diagnosis, or proof of non-compliance.',
+  },
+];
+
+export const NOTICE_STATUS_OPTIONS = [
+  { id: 'all', label: 'All statuses' },
+  { id: 'planned', label: 'Planned / Scheduled' },
+  { id: 'in_progress', label: 'In Progress' },
+  { id: 'completion_disclosed', label: 'Completion Disclosed (Official)' },
+  { id: 'corrigendum', label: 'Corrigendum / Revised' },
+  { id: 'pending_verification', label: 'Pending Verification' },
+  { id: 'unavailable', label: 'Source Unavailable' },
+];
+
+export const PROVENANCE_FILTER_OPTIONS = [
+  { id: 'all', label: 'All provenance states' },
+  { id: 'verified', label: 'Verified & Current' },
+  { id: 'stale', label: 'Stale (>180 days since check)' },
+  { id: 'missing', label: 'Missing Metadata' },
+  { id: 'conflicting', label: 'Conflicting Sources' },
+  { id: 'unavailable', label: 'Source Unavailable' },
+];
+
+export const CHECKLIST_TEMPLATE = [
+  {
+    id: 'chk-jurisdiction',
+    category: 'Scope',
+    stageId: 'catchment_inventory',
+    label: 'Confirm the correct municipal authority, zone/ward label, and drain category from an official source.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-version',
+    category: 'Source Quality',
+    stageId: 'annual_maintenance_plan',
+    label: 'Verify you are reading the latest guidance/schedule version and check for corrigenda or addenda.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-dates',
+    category: 'Source Quality',
+    stageId: 'annual_maintenance_plan',
+    label: 'Record publication/effective date and last-verified date for every cited official document.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-conflict',
+    category: 'Source Quality',
+    stageId: 'verification_disclosure',
+    label: 'Flag any conflicting ward names, dates, or completion statuses between two published records.',
+    requiredForEnquiry: false,
+  },
+  {
+    id: 'chk-separation',
+    category: 'Fairness & Safety',
+    stageId: 'pre_monsoon_execution',
+    label: 'Keep official statements, resident observations, and private notes strictly separate.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-neutral-tone',
+    category: 'Fairness & Safety',
+    stageId: 'enquiry_and_followup',
+    label: 'Frame questions neutrally as requests for factual confirmation rather than allegations of wrongdoing.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-privacy-redaction',
+    category: 'Privacy',
+    stageId: 'enquiry_and_followup',
+    label: 'Remove Aadhaar/PAN/voter IDs, passwords, OTPs, bank/UPI details, and unnecessary personal identifiers before sharing.',
+    requiredForEnquiry: true,
+  },
+  {
+    id: 'chk-ack-ref',
+    category: 'Follow-Up',
+    stageId: 'enquiry_and_followup',
+    label: 'Record only the non-sensitive acknowledgement reference, date, and submission channel after filing an enquiry.',
+    requiredForEnquiry: false,
+  },
+];
+
+export const JURISDICTIONS = [
+  {
+    id: 'national-cpheeo',
+    name: 'National Technical Baseline (India — MoHUA / CPHEEO)',
+    shortName: 'National (CPHEEO)',
+    authorityName: 'Central Public Health and Environmental Engineering Organisation (CPHEEO), MoHUA',
+    drainTerminology: 'Primary, secondary, and tertiary storm water drains; silt catch pits; outfalls',
+    sourceTitle: 'Manual on Storm Water Drainage Systems (2019) — MoHUA / CPHEEO',
+    sourceUrl: 'https://mohua.gov.in/publication/manual-on-storm-water-drainage-systems--2019.php',
+    secondaryUrl: 'https://cpheeo.gov.in/',
+    jurisdictionLabel: 'National (Reference Framework — State/ULB rules prevail)',
+    publishedDate: '2019-06-01',
+    effectiveDate: '2019-06-01',
+    lastVerifiedDate: '2026-12-25',
+    guidanceVersion: 'v2.0',
+    availableVersions: [
+      {
+        version: 'v2.0',
+        status: 'current',
+        effectiveDate: '2026-04-01',
+        publishedDate: '2026-03-15',
+        lastVerifiedDate: '2026-12-25',
+        summary:
+          'Separates engineering design (Part A), O&M/desilting protocols (Part B), and institutional management (Part C). Clearly marks that municipal bodies set their own operational schedules.',
+        changeNote: 'Updated verification guidance noting separate checking of local ULB schedules and corrigenda.',
+      },
+      {
+        version: 'v1.0',
+        status: 'superseded',
+        effectiveDate: '2019-06-01',
+        publishedDate: '2019-06-01',
+        lastVerifiedDate: '2025-11-10',
+        summary:
+          'Baseline reference to CPHEEO 2019 Manual chapters without local schedule-corrigendum cross-check notes.',
+        changeNote: 'Superseded by v2.0 verification guidance.',
+      },
+    ],
+    responsibleAuthorities: [
+      { role: 'Technical standards body', name: 'CPHEEO, Ministry of Housing and Urban Affairs (MoHUA)' },
+      { role: 'Operational execution', name: 'Concerned State Urban Development Department / Urban Local Body (ULB)' },
+      { role: 'Grievance / escalation', name: 'Check your municipal corporation official grievance portal (not set at national level)' },
+    ],
+    correctionPath: {
+      published: false,
+      note: 'No single national correction/escalation desk exists for ward-level desilting. Verify the specific Urban Local Body portal for published grievance, correction, and appellate paths.',
+      portalUrl: 'https://mohua.gov.in/publication/manual-on-storm-water-drainage-systems--2019.php',
+      portalLabel: 'MoHUA Storm Water Drainage Manual page',
+    },
+    sourceAvailability: 'available',
+  },
+  {
+    id: 'mumbai-bmc',
+    name: 'Mumbai — Brihanmumbai Municipal Corporation (BMC / MCGM)',
+    shortName: 'Mumbai (BMC)',
+    authorityName: 'Chief Engineer (Storm Water Drains), Brihanmumbai Municipal Corporation',
+    drainTerminology: 'Major/minor nallahs, roadside drains, underground box drains, outfalls',
+    sourceTitle: 'BMC Official Portal — Storm Water Drains (SWD) & Tenders',
+    sourceUrl: 'https://portal.mcgm.gov.in',
+    jurisdictionLabel: 'Municipal Corporation — Greater Mumbai, Maharashtra',
+    publishedDate: '2026-04-10',
+    effectiveDate: '2026-04-10',
+    lastVerifiedDate: '2026-12-25',
+    guidanceVersion: 'v2.1',
+    availableVersions: [
+      {
+        version: 'v2.1',
+        status: 'current',
+        effectiveDate: '2026-04-10',
+        publishedDate: '2026-04-10',
+        lastVerifiedDate: '2026-12-25',
+        summary:
+          'Links pre-monsoon, monsoon, and post-monsoon desilting tracking and active tender notices to the official BMC portal. Do not assume unverified third-party totals are official.',
+        changeNote: 'Clarified separation between official SWD dashboard entries and ward-level resident notes.',
+      },
+      {
+        version: 'v1.0',
+        status: 'superseded',
+        effectiveDate: '2024-05-01',
+        publishedDate: '2024-05-01',
+        lastVerifiedDate: '2025-05-12',
+        summary:
+          'Earlier guidance referencing general departmental overview prior to seasonal disclosure separation.',
+        changeNote: 'Superseded by v2.1; verify current-year notices directly on portal.mcgm.gov.in.',
+      },
+    ],
+    responsibleAuthorities: [
+      { role: 'City-level planning & contracts', name: 'Chief Engineer (Storm Water Drains), BMC' },
+      { role: 'Local oversight', name: 'Concerned Administrative Ward Office (verify ward designation on portal)' },
+      { role: 'Public grievance portal', name: 'Official myBMC grievance service via portal.mcgm.gov.in (verify current helpline/procedure on portal)' },
+    ],
+    correctionPath: {
+      published: true,
+      note: 'Use the official BMC civic grievance channel on portal.mcgm.gov.in to flag choked drains or request clarification on published ward desilting disclosures. This workspace does not prescribe deadlines or fees — verify them on the official portal.',
+      portalUrl: 'https://portal.mcgm.gov.in',
+      portalLabel: 'BMC Official Portal',
+    },
+    sourceAvailability: 'available',
+  },
+  {
+    id: 'chennai-gcc',
+    name: 'Chennai — Greater Chennai Corporation (GCC)',
+    shortName: 'Chennai (GCC)',
+    authorityName: 'Storm Water Drain (SWD) Department, Greater Chennai Corporation',
+    drainTerminology: 'Pre-cast RCC storm water drains, canals, missing links, silt catch pits',
+    sourceTitle: 'Greater Chennai Corporation — Storm Water Drain Department Portal',
+    sourceUrl: 'https://chennaicorporation.gov.in',
+    jurisdictionLabel: 'Municipal Corporation — Greater Chennai, Tamil Nadu',
+    publishedDate: '2026-03-20',
+    effectiveDate: '2026-04-01',
+    lastVerifiedDate: '2026-12-25',
+    guidanceVersion: 'v1.2',
+    availableVersions: [
+      {
+        version: 'v1.2',
+        status: 'current',
+        effectiveDate: '2026-04-01',
+        publishedDate: '2026-03-20',
+        lastVerifiedDate: '2026-12-25',
+        summary:
+          'Covers basin-level stormwater networks, canal desilting, and silt catch pit maintenance overseen by the Superintending Engineer (SWD) department.',
+        changeNote: 'Added note to confirm basin project authority vs zonal routine desilting before filing enquiries.',
+      },
+      {
+        version: 'v1.0',
+        status: 'superseded',
+        effectiveDate: '2024-01-15',
+        publishedDate: '2024-01-15',
+        lastVerifiedDate: '2025-02-01',
+        summary:
+          'Initial GCC departmental reference guide without basin vs zone distinction.',
+        changeNote: 'Superseded by v1.2.',
+      },
+    ],
+    responsibleAuthorities: [
+      { role: 'Department head', name: 'Superintending Engineer (Storm Water Drain), Greater Chennai Corporation' },
+      { role: 'Field coordination', name: 'Concerned GCC Zonal Office / Basin Project Division' },
+      { role: 'Portal directory', name: 'Official Departments > Storm Water Drain section on chennaicorporation.gov.in' },
+    ],
+    correctionPath: {
+      published: true,
+      note: 'Check chennaicorporation.gov.in for currently published SWD department grievance, disclosure, and escalation instructions. Verify current contact details directly on the portal before submitting.',
+      portalUrl: 'https://chennaicorporation.gov.in',
+      portalLabel: 'Greater Chennai Corporation Portal',
+    },
+    sourceAvailability: 'available',
+  },
+  {
+    id: 'delhi-mcd-dda',
+    name: 'Delhi — MCD / DDA Stormwater Channels (Verify Owning Agency)',
+    shortName: 'Delhi (MCD/DDA)',
+    authorityName: 'Municipal Corporation of Delhi (MCD) / Delhi Development Authority (DDA) — depending on drain ownership',
+    drainTerminology: 'Box drains, subsidiary drains, sub-city stormwater channels, recharge basins',
+    sourceTitle: 'MCD Official Portal & DDA Official Portal (verify specific drain jurisdiction)',
+    sourceUrl: 'https://mcdonline.nic.in',
+    secondaryUrl: 'https://dda.gov.in',
+    jurisdictionLabel: 'NCT of Delhi (Multi-agency — confirm owning agency per drain)',
+    publishedDate: '2026-04-01',
+    effectiveDate: '2026-04-01',
+    lastVerifiedDate: '2026-12-25',
+    guidanceVersion: 'v1.1',
+    availableVersions: [
+      {
+        version: 'v1.1',
+        status: 'current',
+        effectiveDate: '2026-04-01',
+        publishedDate: '2026-04-01',
+        lastVerifiedDate: '2026-12-25',
+        summary:
+          'Highlights multi-agency handover boundaries in Delhi (e.g., MCD box/subsidiary drains vs DDA sub-city networks). Always verify the owning agency for the specific road/segment before submitting enquiries.',
+        changeNote: 'Added explicit multi-agency check requirement.',
+      },
+    ],
+    responsibleAuthorities: [
+      { role: 'Municipal drains & local networks', name: 'Municipal Corporation of Delhi (MCD) — Zonal Office' },
+      { role: 'Sub-city / planned area drains', name: 'Delhi Development Authority (DDA) — where notified' },
+      { role: 'Multi-agency clarification', name: 'Confirm drain ownership from official gazette/handover notice before escalating' },
+    ],
+    correctionPath: {
+      published: true,
+      note: 'Verify whether the drain falls under MCD or DDA before filing a grievance or correction enquiry on the respective official portal. Do not assume timelines or fee rules.',
+      portalUrl: 'https://mcdonline.nic.in',
+      portalLabel: 'MCD Official Portal',
+    },
+    sourceAvailability: 'available',
+  },
+  {
+    id: 'bengaluru-bbmp',
+    name: 'Bengaluru — Bruhat Bengaluru Mahanagara Palike (BBMP)',
+    shortName: 'Bengaluru (BBMP)',
+    authorityName: 'Storm Water Drain Division, BBMP',
+    drainTerminology: 'Rajakaluves (primary/secondary/tertiary stormwater drains), buffer zones',
+    sourceTitle: 'BBMP Official Portal — Civic Services & Planning Disclosures',
+    sourceUrl: 'https://bbmp.gov.in',
+    jurisdictionLabel: 'Municipal Corporation — Bengaluru, Karnataka',
+    publishedDate: '2025-01-15',
+    effectiveDate: '2025-01-15',
+    lastVerifiedDate: '2025-04-10',
+    guidanceVersion: 'v1.0',
+    availableVersions: [
+      {
+        version: 'v1.0',
+        status: 'current',
+        effectiveDate: '2025-01-15',
+        publishedDate: '2025-01-15',
+        lastVerifiedDate: '2025-04-10',
+        summary:
+          'Reference entry pointing to the official BBMP portal for stormwater drain (Rajakaluve) disclosures. Last verification is older than 180 days — re-verify current notices directly.',
+        changeNote: 'Initial baseline entry; pending current-year verification.',
+      },
+    ],
+    responsibleAuthorities: [
+      { role: 'Stormwater drain division', name: 'BBMP Storm Water Drain / Engineering Division (verify zonal jurisdiction)' },
+      { role: 'Public portal', name: 'bbmp.gov.in' },
+    ],
+    correctionPath: {
+      published: false,
+      note: 'Published correction/escalation workflow URL has not been re-verified for the current cycle. Confirm the active official procedure directly at bbmp.gov.in.',
+      portalUrl: 'https://bbmp.gov.in',
+      portalLabel: 'BBMP Official Portal',
+    },
+    sourceAvailability: 'available',
+  },
+];
+
+/**
+ * Clearly labelled illustrative sample records (NOT live municipal data).
+ * Engineered to demonstrate verified, stale, missing-metadata, conflicting,
+ * corrigendum, and unavailable-source states across jurisdictions.
+ */
+export const SAMPLE_OFFICIAL_RECORDS = [
+  {
+    id: 'rec-bmc-plan-sample',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'mumbai-bmc',
+    wardLabel: 'Illustrative Ward A (Sample)',
+    catchmentName: 'Coastal Box-Drain Catchment (Sample)',
+    drainCategory: 'Secondary Drain',
+    documentCategoryId: 'maintenance_plan',
+    stageId: 'annual_maintenance_plan',
+    status: 'planned',
+    title: 'Sample Pre-Monsoon Desilting Schedule (Illustrative)',
+    summary:
+      'Illustrative record showing a published pre-monsoon schedule with complete source metadata. Verify real ward schedules on portal.mcgm.gov.in.',
+    sourceTitle: 'BMC Official Portal — Storm Water Drains',
+    sourceUrl: 'https://portal.mcgm.gov.in',
+    jurisdiction: 'Greater Mumbai, Maharashtra (Sample)',
+    publishedDate: '2026-04-15',
+    effectiveDate: '2026-04-20',
+    lastVerifiedDate: '2026-12-20',
+    version: 'v1.0',
+    conflictGroupId: null,
+    reportedValue: 'Scheduled phase window published (check live portal for dates)',
+    sourceAvailable: true,
+    responsibleAuthority: 'Chief Engineer (Storm Water Drains), BMC',
+  },
+  {
+    id: 'rec-bmc-completion-a',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'mumbai-bmc',
+    wardLabel: 'Illustrative Ward B (Sample)',
+    catchmentName: 'Eastern Nallah Sub-Catchment (Sample)',
+    drainCategory: 'Major Nallah',
+    documentCategoryId: 'completion_disclosure',
+    stageId: 'verification_disclosure',
+    status: 'completion_disclosed',
+    title: 'Sample Phase-1 Completion Summary Sheet A (Illustrative)',
+    summary:
+      'Illustrative disclosure stating Phase-1 clearing is recorded as complete. Conflicts with Corrigendum Sheet B in the same sample conflict group.',
+    sourceTitle: 'BMC Official Portal — Sample Disclosure A',
+    sourceUrl: 'https://portal.mcgm.gov.in',
+    jurisdiction: 'Greater Mumbai, Maharashtra (Sample)',
+    publishedDate: '2026-06-05',
+    effectiveDate: '2026-06-05',
+    lastVerifiedDate: '2026-12-18',
+    version: 'v1.0',
+    conflictGroupId: 'bmc-ward-b-phase1',
+    reportedValue: 'Status: Completion Disclosed',
+    sourceAvailable: true,
+    responsibleAuthority: 'Zonal Storm Water Drains Office (Sample)',
+  },
+  {
+    id: 'rec-bmc-corrigendum-b',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'mumbai-bmc',
+    wardLabel: 'Illustrative Ward B (Sample)',
+    catchmentName: 'Eastern Nallah Sub-Catchment (Sample)',
+    drainCategory: 'Major Nallah',
+    documentCategoryId: 'work_notice',
+    stageId: 'pre_monsoon_execution',
+    status: 'corrigendum',
+    title: 'Sample Revised Work Corrigendum Sheet B (Illustrative)',
+    summary:
+      'Illustrative corrigendum listing partial rescheduling for the same sample catchment — demonstrates conflicting status detection.',
+    sourceTitle: 'BMC Official Portal — Sample Corrigendum B',
+    sourceUrl: 'https://portal.mcgm.gov.in',
+    jurisdiction: 'Greater Mumbai, Maharashtra (Sample)',
+    publishedDate: '2026-06-12',
+    effectiveDate: '2026-06-12',
+    lastVerifiedDate: '2026-12-19',
+    version: 'v1.1 (Corrigendum)',
+    conflictGroupId: 'bmc-ward-b-phase1',
+    reportedValue: 'Status: Partially Rescheduled (Corrigendum)',
+    sourceAvailable: true,
+    responsibleAuthority: 'Zonal Storm Water Drains Office (Sample)',
+  },
+  {
+    id: 'rec-gcc-basin-sample',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'chennai-gcc',
+    wardLabel: 'Illustrative Zone C (Sample)',
+    catchmentName: 'Canal & Silt Catch-Pit Network (Sample)',
+    drainCategory: 'Pre-cast RCC Drain',
+    documentCategoryId: 'maintenance_plan',
+    stageId: 'pre_monsoon_execution',
+    status: 'in_progress',
+    title: 'Sample Canal Desilting Work Update (Illustrative)',
+    summary:
+      'Illustrative in-progress update showing active work kept separate from verified completion. Confirm actual zone schedules on chennaicorporation.gov.in.',
+    sourceTitle: 'Greater Chennai Corporation — SWD Portal',
+    sourceUrl: 'https://chennaicorporation.gov.in',
+    jurisdiction: 'Greater Chennai, Tamil Nadu (Sample)',
+    publishedDate: '2026-09-01',
+    effectiveDate: '2026-09-01',
+    lastVerifiedDate: '2026-12-20',
+    version: 'v1.0',
+    conflictGroupId: null,
+    reportedValue: 'Status: In Progress (not yet completion disclosed)',
+    sourceAvailable: true,
+    responsibleAuthority: 'Superintending Engineer (SWD), GCC',
+  },
+  {
+    id: 'rec-gcc-missing-meta',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'chennai-gcc',
+    wardLabel: 'Illustrative Zone D (Sample)',
+    catchmentName: 'Missing-Link Drain Segment (Sample)',
+    drainCategory: 'Tertiary Drain',
+    documentCategoryId: 'work_notice',
+    stageId: 'annual_maintenance_plan',
+    status: 'pending_verification',
+    title: 'Sample Forwarded Notice Summary — Missing Metadata (Illustrative)',
+    summary:
+      'Illustrative example where source URL, publication date, and last-verified date are missing. Must not be relied upon without locating the original official notice.',
+    sourceTitle: 'Unverified notice excerpt (missing official metadata)',
+    sourceUrl: '',
+    jurisdiction: 'Greater Chennai, Tamil Nadu (Sample)',
+    publishedDate: '',
+    effectiveDate: '',
+    lastVerifiedDate: '',
+    version: 'unknown',
+    conflictGroupId: null,
+    reportedValue: 'Pending verification',
+    sourceAvailable: true,
+    responsibleAuthority: 'Unconfirmed — check official GCC portal',
+  },
+  {
+    id: 'rec-delhi-multi-agency',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'delhi-mcd-dda',
+    wardLabel: 'Illustrative Ward E (Sample)',
+    catchmentName: 'Outfall & Box-Drain Boundary Corridor (Sample)',
+    drainCategory: 'Box Drain',
+    documentCategoryId: 'maintenance_plan',
+    stageId: 'catchment_inventory',
+    status: 'planned',
+    title: 'Sample Multi-Agency Drain Ownership Note (Illustrative)',
+    summary:
+      'Illustrative record demonstrating the need to confirm whether MCD or DDA owns a boundary drain before submitting an enquiry.',
+    sourceTitle: 'MCD Official Portal — Verify Drain Handover',
+    sourceUrl: 'https://mcdonline.nic.in',
+    jurisdiction: 'NCT of Delhi (Sample — confirm owning agency)',
+    publishedDate: '2026-04-02',
+    effectiveDate: '2026-04-02',
+    lastVerifiedDate: '2026-12-15',
+    version: 'v1.0',
+    conflictGroupId: null,
+    reportedValue: 'Confirm owning agency (MCD vs DDA)',
+    sourceAvailable: true,
+    responsibleAuthority: 'MCD / DDA (confirm handover notice)',
+  },
+  {
+    id: 'rec-delhi-unavailable',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'delhi-mcd-dda',
+    wardLabel: 'Illustrative Ward F (Sample)',
+    catchmentName: 'Sub-City Recharge Basin Channel (Sample)',
+    drainCategory: 'Primary Drain',
+    documentCategoryId: 'completion_disclosure',
+    stageId: 'verification_disclosure',
+    status: 'unavailable',
+    title: 'Sample Archived Disclosure — Source Unavailable (Illustrative)',
+    summary:
+      'Illustrative record showing how the explorer handles an unavailable or temporarily unreachable official source document without inventing outcomes.',
+    sourceTitle: 'DDA Portal Disclosure (Temporarily Unavailable — Sample)',
+    sourceUrl: 'https://dda.gov.in',
+    jurisdiction: 'NCT of Delhi (Sample)',
+    publishedDate: '2026-05-10',
+    effectiveDate: '2026-05-10',
+    lastVerifiedDate: '2026-05-15',
+    version: 'v1.0',
+    conflictGroupId: null,
+    reportedValue: 'Source unavailable at last check',
+    sourceAvailable: false,
+    responsibleAuthority: 'Delhi Development Authority (DDA)',
+  },
+  {
+    id: 'rec-bbmp-stale',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'bengaluru-bbmp',
+    wardLabel: 'Illustrative Ward G (Sample)',
+    catchmentName: 'Rajakaluve Secondary Feeder (Sample)',
+    drainCategory: 'Secondary Rajakaluve',
+    documentCategoryId: 'maintenance_plan',
+    stageId: 'annual_maintenance_plan',
+    status: 'planned',
+    title: 'Sample Prior-Year Rajakaluve Maintenance Entry (Illustrative — Stale)',
+    summary:
+      'Illustrative record whose last-verified date is older than 180 days, triggering a stale-source warning until re-verified on bbmp.gov.in.',
+    sourceTitle: 'BBMP Official Portal — Historical Reference',
+    sourceUrl: 'https://bbmp.gov.in',
+    jurisdiction: 'Bengaluru, Karnataka (Sample)',
+    publishedDate: '2025-01-20',
+    effectiveDate: '2025-02-01',
+    lastVerifiedDate: '2025-04-10',
+    version: 'v1.0',
+    conflictGroupId: null,
+    reportedValue: 'Stale reference — re-verify current cycle',
+    sourceAvailable: true,
+    responsibleAuthority: 'BBMP Storm Water Drain Division',
+  },
+  {
+    id: 'rec-cpheeo-baseline',
+    isIllustrativeSample: true,
+    layer: 'official',
+    jurisdictionId: 'national-cpheeo',
+    wardLabel: 'All Wards (Reference)',
+    catchmentName: 'National O&M Reference Framework',
+    drainCategory: 'All Drain Categories',
+    documentCategoryId: 'maintenance_plan',
+    stageId: 'catchment_inventory',
+    status: 'planned',
+    title: 'CPHEEO Manual on Storm Water Drainage Systems — O&M Reference (Part B)',
+    summary:
+      'National technical reference on routine/periodic drainage maintenance and silt management. Local schedules, tenders, and escalation paths are governed by your Urban Local Body.',
+    sourceTitle: 'Manual on Storm Water Drainage Systems (2019) — MoHUA / CPHEEO',
+    sourceUrl: 'https://mohua.gov.in/publication/manual-on-storm-water-drainage-systems--2019.php',
+    jurisdiction: 'National (Reference Framework)',
+    publishedDate: '2019-06-01',
+    effectiveDate: '2019-06-01',
+    lastVerifiedDate: '2026-12-25',
+    version: 'v2.0',
+    conflictGroupId: null,
+    reportedValue: 'Technical reference only — not a ward schedule',
+    sourceAvailable: true,
+    responsibleAuthority: 'CPHEEO, Ministry of Housing and Urban Affairs (MoHUA)',
+  },
+];
+
+export const INITIAL_SAMPLE_OBSERVATIONS = [
+  {
+    id: 'obs-sample-1',
+    layer: 'observation',
+    isIllustrativeSample: true,
+    jurisdictionId: 'mumbai-bmc',
+    wardLabel: 'Illustrative Ward B (Sample)',
+    catchmentName: 'Eastern Nallah Sub-Catchment (Sample)',
+    observedDate: '2026-06-14',
+    publicLandmark: 'Near public footbridge grating (sample landmark)',
+    summary:
+      'Observed accumulated surface debris near the roadside inlet grate after rain. Noted neutrally from the public footpath for verification; not a finding regarding contract completion.',
+    relatedRecordId: 'rec-bmc-corrigendum-b',
+    verificationLabel: 'Unverified resident observation',
+  },
+];
+
+export const INITIAL_SAMPLE_PRIVATE_NOTES = [
+  {
+    id: 'note-sample-1',
+    layer: 'private_note',
+    isIllustrativeSample: true,
+    jurisdictionId: 'mumbai-bmc',
+    title: 'Follow-up reminder (sample private note)',
+    body: 'Compare Sheet A and Corrigendum B on the official BMC portal before drafting a neutral clarification enquiry.',
+    updatedAt: '2026-12-20',
+  },
+];

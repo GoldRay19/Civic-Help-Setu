@@ -1,8 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  CITY_TVC_DIRECTORY,
   EMPTY_CASE,
   EVIDENCE_CHECKLIST_GROUPS,
+  getSourceFreshness,
   LOCAL_IMPLEMENTATION_CHECKPOINTS,
+  searchCityTvcDirectory,
   SAMPLE_SCENARIOS,
   STATUTORY_GUIDANCE,
   VERIFIED_OFFICIAL_SOURCES,
@@ -99,7 +102,7 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
     );
   });
 
-  it('flags renewal delays for expired certificates and pending submissions past window', () => {
+  it('flags recorded renewal delays without inferring an unsupported processing window', () => {
     const sample = SAMPLE_SCENARIOS.find((s) => s.id === 'renewal_delay');
     const result = analyzeCaseRecords(sample.data, '2026-12-25');
 
@@ -114,12 +117,36 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
         surveyReference: 'SRV-2',
         certificateExpiryDate: '2027-06-01',
         renewalSubmittedDate: '2026-11-01',
-        renewalExpectedDays: '30',
         renewalStatus: 'submitted_pending',
       },
       '2026-12-25',
     );
-    expect(submittedPastWindow.flagIds).toContain('renewal_delay');
+    expect(submittedPastWindow.flagIds).not.toContain('renewal_delay');
+    expect(submittedPastWindow.renewalElapsedDays).toBe(54);
+
+    const explicitlyDelayed = analyzeCaseRecords(
+      {
+        ...EMPTY_CASE,
+        renewalSubmittedDate: '2026-10-01',
+        renewalStatus: 'delayed',
+      },
+      '2026-12-25',
+    );
+    expect(explicitlyDelayed.flagIds).toContain('renewal_delay');
+    expect(
+      explicitlyDelayed.flags.find((flag) => flag.id === 'renewal_delay').detail,
+    ).toContain('not a deadline calculation');
+
+    const malformedExpiry = analyzeCaseRecords(
+      {
+        ...EMPTY_CASE,
+        certificateExpiryDate: '2026-02-31',
+        renewalStatus: 'submitted_pending',
+      },
+      '2026-12-25',
+    );
+    expect(malformedExpiry.flagIds).not.toContain('renewal_delay');
+    expect(malformedExpiry.expiryDeltaDays).toBeNull();
 
     const renewedCase = analyzeCaseRecords(
       {
@@ -210,6 +237,8 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
     expect(txtSummary).toContain('STATUTORY PROCESS GUIDANCE');
     expect(txtSummary).toContain('LOCAL IMPLEMENTATION NOTICES');
     expect(txtSummary).toContain('VERIFIED OFFICIAL SOURCES');
+    expect(txtSummary).toContain('last verified 2026-12-25');
+    expect(txtSummary).not.toContain('Reference Window: 30 days');
   });
 
   it('keeps statutory guidance distinct from local checkpoints and includes verified source metadata', () => {
@@ -225,8 +254,68 @@ describe('Street Vendor Survey Objection & Renewal Case Engine (#5480)', () => {
       expect(src.lastVerifiedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(src.version).toBeTruthy();
     });
+    STATUTORY_GUIDANCE.forEach((item) => {
+      expect(VERIFIED_OFFICIAL_SOURCES.some((source) => source.id === item.sourceId)).toBe(true);
+    });
+    expect(
+      VERIFIED_OFFICIAL_SOURCES.find((source) => source.id === 'src-street-vendors-act-2014')
+        .url,
+    ).toBe('https://www.indiacode.nic.in/bitstream/123456789/19057/1/sv_act_2014.pdf');
     expect(isSafeHttpUrl('javascript:alert(1)')).toBe(false);
     expect(WORKSPACE_METADATA.dataVersion).toMatch(/^\d{4}\.\d{2}\.\d+$/);
+  });
+
+  it('routes city directory searches only to sourced entries and labels the MCD help desk scope', () => {
+    expect(searchCityTvcDirectory('Delhi')).toEqual(CITY_TVC_DIRECTORY);
+    expect(searchCityTvcDirectory('MCD')).toHaveLength(1);
+    expect(searchCityTvcDirectory('Pune')).toEqual([]);
+    expect(CITY_TVC_DIRECTORY[0]).toMatchObject({
+      city: 'Delhi',
+      localAuthority: 'Municipal Corporation of Delhi (MCD)',
+      directTvcContactStatus: 'not_published',
+      phone: '155305',
+      email: 'support-mcd@mcd.nic.in',
+      lastVerifiedDate: '2026-12-25',
+    });
+    expect(CITY_TVC_DIRECTORY[0].coverage).toContain('MCD areas only');
+  });
+
+  it('flags an expired city contact source at the configured freshness boundary', () => {
+    expect(getSourceFreshness('2026-12-25', '2027-03-24')).toBe('current');
+    expect(getSourceFreshness('2026-12-25', '2027-03-25')).toBe('stale');
+    expect(getSourceFreshness('unknown', '2027-03-25')).toBe('unverified');
+    expect(getSourceFreshness('2027-03-26', '2027-03-25')).toBe('unverified');
+  });
+
+  it('keeps the official city source and dated grievance chronology in private exports', () => {
+    const caseData = {
+      ...EMPTY_CASE,
+      timelineEntries: [
+        {
+          id: 'local-entry-1',
+          date: '2026-12-20',
+          type: 'objection_filing',
+          authority: 'Local authority',
+          reference: 'REF-1',
+          status: 'submitted',
+          followUpDate: '',
+          notes: 'Acknowledgement recorded.',
+        },
+      ],
+    };
+    const payload = buildMaskedExportPayload(caseData, 'en', '2026-12-25');
+    const mcdSource = payload.verifiedSources.find(
+      (source) => source.id === 'src-mcd-street-vendor-portal',
+    );
+    const summary = buildMaskedSummaryText(caseData, 'en', '2026-12-25');
+
+    expect(mcdSource).toMatchObject({
+      url: 'https://mcdonline.nic.in/stvendor/web/citizen/info',
+      lastVerifiedDate: '2026-12-25',
+    });
+    expect(summary).toContain('2026-12-20 | objection_filing | submitted');
+    expect(summary).toContain('MCD Street Vendor Citizen Portal');
+    expect(summary).toContain('Verified: 2026-12-25');
   });
 
   it('never declares vending entitlement or relocation invalidity in summary text', () => {

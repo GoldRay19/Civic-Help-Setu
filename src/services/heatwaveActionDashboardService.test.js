@@ -5,6 +5,7 @@ import {
   DATA_TRUST_STATUS,
   JURISDICTIONS,
   OFFICIAL_HEATWAVE_RECORDS,
+  HEATWAVE_SYNTHETIC_TEST_FIXTURES,
 } from '../data/heatwaveActionDashboardData.js';
 import {
   HEATWAVE_ACTION_STORAGE_KEY,
@@ -33,8 +34,10 @@ import {
 } from './heatwaveActionDashboardService.js';
 
 const AS_OF_DATE = new Date('2026-05-20T10:00:00Z');
+const getFixtureSnapshot = (options) => getJurisdictionDashboardSnapshot({ records: HEATWAVE_SYNTHETIC_TEST_FIXTURES, ...options });
+const getFixtureReviewQueue = (options) => getHumanReviewQueue({ records: HEATWAVE_SYNTHETIC_TEST_FIXTURES, ...options });
 
-describe('Heatwave Action Dashboard Service (#3813)', () => {
+describe('Heatwave Action Dashboard Service (#3793)', () => {
   beforeEach(() => {
     resetHeatwaveActionStorageForTesting();
   });
@@ -47,7 +50,7 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
   });
 
   it('models authority, geography, service category, official URLs, and dates explicitly', () => {
-    const snap = getJurisdictionDashboardSnapshot({
+    const snap = getFixtureSnapshot({
       jurisdictionCode: 'GJ-AHMEDABAD',
       asOfDate: AS_OF_DATE,
     });
@@ -69,56 +72,56 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
   });
 
   it('handles jurisdiction changes cleanly, including sparse/unavailable and unknown jurisdictions', () => {
-    const lko = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    const lko = getFixtureSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(lko.ok).toBe(true);
     expect(lko.jurisdiction.district).toBe('Lucknow');
 
-    const amd = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'GJ-AHMEDABAD', asOfDate: AS_OF_DATE });
+    const amd = getFixtureSnapshot({ jurisdictionCode: 'GJ-AHMEDABAD', asOfDate: AS_OF_DATE });
     expect(amd.ok).toBe(true);
     expect(amd.jurisdiction.district).toBe('Ahmedabad');
     expect(amd.officialRecords.every((r) => r.jurisdictionCode === 'GJ-AHMEDABAD')).toBe(true);
 
     // Sparse / unavailable jurisdiction explicitly surfaces unavailable without inference
-    const sambalpur = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'OD-SAMBALPUR', asOfDate: AS_OF_DATE });
+    const sambalpur = getFixtureSnapshot({ jurisdictionCode: 'OD-SAMBALPUR', asOfDate: AS_OF_DATE });
     expect(sambalpur.ok).toBe(true);
     expect(sambalpur.overallAvailability).toBe(DATA_TRUST_STATUS.UNAVAILABLE);
     expect(sambalpur.categoryAvailability[SERVICE_CATEGORIES.COOLING_CENTRE]).toBe(DATA_TRUST_STATUS.UNAVAILABLE);
     expect(sambalpur.categoryAvailability[SERVICE_CATEGORIES.WORKER_ADVISORY]).toBe(DATA_TRUST_STATUS.UNAVAILABLE);
 
     // Unknown jurisdiction returns explicit error state
-    const unknown = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'XX-UNKNOWN', asOfDate: AS_OF_DATE });
+    const unknown = getFixtureSnapshot({ jurisdictionCode: 'XX-UNKNOWN', asOfDate: AS_OF_DATE });
     expect(unknown.ok).toBe(false);
     expect(unknown.errorCode).toBe('UNKNOWN_JURISDICTION');
     expect(unknown.availableJurisdictions.length).toBe(JURISDICTIONS.length);
   });
 
   it('detects stale sources, expired effective periods, incomplete records, and conflicting bulletins', () => {
-    const staleRec = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'cc-up-lko-02-stale');
+    const staleRec = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'cc-up-lko-02-stale');
     expect(evaluateRecordTrustStatus(staleRec, AS_OF_DATE).trustStatus).toBe(DATA_TRUST_STATUS.STALE);
 
-    const expiredRec = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'wp-up-lko-02-expired');
+    const expiredRec = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'wp-up-lko-02-expired');
     expect(evaluateRecordTrustStatus(expiredRec, AS_OF_DATE).trustStatus).toBe(DATA_TRUST_STATUS.EXPIRED);
 
-    const incompleteRec = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'cc-dl-nd-02-incomplete');
+    const incompleteRec = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'cc-dl-nd-02-incomplete');
     const incompleteEval = evaluateRecordTrustStatus(incompleteRec, AS_OF_DATE);
     expect(incompleteEval.trustStatus).toBe(DATA_TRUST_STATUS.INCOMPLETE);
     expect(incompleteEval.reasons.some((r) => r.includes('official source URL'))).toBe(true);
     expect(incompleteEval.reasons.some((r) => r.includes('verificationDate'))).toBe(true);
 
-    const lkoSnap = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    const lkoSnap = getFixtureSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(lkoSnap.staleAlerts.some((a) => a.recordId === 'cc-up-lko-02-stale')).toBe(true);
     expect(lkoSnap.staleAlerts.some((a) => a.recordId === 'wp-up-lko-02-expired')).toBe(true);
     expect(lkoSnap.conflicts.length).toBe(1);
     expect(lkoSnap.conflicts[0].recordIds).toEqual(['ha-up-lko-2026-01', 'ha-up-lko-2026-02-conflict']);
 
-    const delhiSnap = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'DL-NEWDELHI', asOfDate: AS_OF_DATE });
+    const delhiSnap = getFixtureSnapshot({ jurisdictionCode: 'DL-NEWDELHI', asOfDate: AS_OF_DATE });
     const incompleteEnriched = delhiSnap.officialRecords.find((r) => r.id === 'cc-dl-nd-02-incomplete');
     expect(incompleteEnriched.unknownFields).toContain('operatingHours');
     expect(incompleteEnriched.unknownFields).toContain('wheelchairAccessible');
   });
 
   it('never infers eligibility, deadlines, amounts, or legal outcomes without a current authoritative source', () => {
-    const currentWorkerAdv = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'wa-up-lko-01');
+    const currentWorkerAdv = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'wa-up-lko-01');
     expect(evaluateClaimWithoutInference(currentWorkerAdv, 'eligibility', AS_OF_DATE).status).toBe(
       DATA_TRUST_STATUS.CURRENT
     );
@@ -133,14 +136,14 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     expect(legalRes.inferred).toBe(false);
 
     // Expired/stale 2025 worker advisory refuses to state eligibility even though eligibilityNote text exists
-    const staleWorkerAdv = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'wa-mh-ngp-02-stale');
+    const staleWorkerAdv = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'wa-mh-ngp-02-stale');
     const staleClaim = evaluateClaimWithoutInference(staleWorkerAdv, 'eligibility', AS_OF_DATE);
     expect(staleClaim.status).toBe(DATA_TRUST_STATUS.EXPIRED);
     expect(staleClaim.inferred).toBe(false);
     expect(staleClaim.value).toBeNull();
 
     // Conflicting alert refuses to state eligibility until conflict is resolved
-    const conflictAlert = OFFICIAL_HEATWAVE_RECORDS.find((r) => r.id === 'ha-up-lko-2026-01');
+    const conflictAlert = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((r) => r.id === 'ha-up-lko-2026-01');
     const conflictClaim = evaluateClaimWithoutInference(
       conflictAlert,
       'eligibility',
@@ -190,7 +193,7 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     expect(sharedRes.observation.visibility).toBe('private');
     expect(sharedRes.observation.moderationStatus).toBe('pending_review');
 
-    let snap = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    let snap = getFixtureSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(snap.publicCommunityObservations).toHaveLength(0);
     expect(snap.privateObservationsCount).toBe(2);
 
@@ -211,7 +214,7 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     expect(dupRes.observation.moderationStatus).toBe('flagged_duplicate');
 
     // Human review queue lists both pending_review and flagged_duplicate + stale + conflicts
-    const queue = getHumanReviewQueue({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    const queue = getFixtureReviewQueue({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(queue.items.some((i) => i.queueId === sharedRes.observation.id && i.itemType === 'facility_correction')).toBe(true);
     expect(queue.items.some((i) => i.queueId === dupRes.observation.id && i.itemType === 'duplicate_report')).toBe(true);
     expect(queue.items.some((i) => i.itemType === 'source_conflict')).toBe(true);
@@ -235,7 +238,7 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     });
     expect(rejectDupRes.ok).toBe(true);
 
-    snap = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    snap = getFixtureSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(snap.publicCommunityObservations).toHaveLength(1);
     expect(snap.publicCommunityObservations[0].recordOrigin).toBe(RECORD_ORIGIN.COMMUNITY);
     expect(getAllUserObservations()).toHaveLength(3);
@@ -356,7 +359,7 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     });
     expect(resStale.ok).toBe(true);
 
-    const snap = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
+    const snap = getFixtureSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: AS_OF_DATE });
     expect(snap.conflicts).toHaveLength(0);
     expect(snap.staleAlerts.some((a) => a.recordId === 'cc-up-lko-02-stale')).toBe(false);
 
@@ -377,13 +380,44 @@ describe('Heatwave Action Dashboard Service (#3813)', () => {
     expect(searchGlossary('ORS').length).toBeGreaterThanOrEqual(1);
     expect(getRoleChecklist('employer_supervisor').items.length).toBeGreaterThanOrEqual(4);
 
-    const lowBw = getJurisdictionDashboardSnapshot({
+    const lowBw = getFixtureSnapshot({
       jurisdictionCode: 'UP-LUCKNOW',
       lowBandwidthMode: true,
       asOfDate: AS_OF_DATE,
     });
     expect(lowBw.lowBandwidthMode).toBe(true);
     expect(lowBw.compactPayload.records.length).toBeGreaterThan(0);
-    expect(lowBw.compactPayload.helpline).toBe('1077');
+    expect(lowBw.compactPayload.helpline).toBe(null);
+  });
+
+  it('keeps synthetic records out of production snapshots and evaluates expiry against the current date', () => {
+    expect(OFFICIAL_HEATWAVE_RECORDS).toEqual([]);
+    const production = getJurisdictionDashboardSnapshot({ jurisdictionCode: 'UP-LUCKNOW', asOfDate: new Date('2026-12-01T00:00:00Z') });
+    expect(production.overallAvailability).toBe(DATA_TRUST_STATUS.UNAVAILABLE);
+    expect(production.officialRecords).toEqual([]);
+
+    const expiredAlert = HEATWAVE_SYNTHETIC_TEST_FIXTURES.find((record) => record.id === 'ha-up-lko-2026-01');
+    expect(evaluateRecordTrustStatus(expiredAlert, new Date('2026-12-01T00:00:00Z')).trustStatus).toBe(DATA_TRUST_STATUS.EXPIRED);
+  });
+
+  it('accepts a closed or inaccessible facility observation and flags a duplicate for review', () => {
+    const first = submitFacilityCorrectionReport({
+      jurisdictionCode: 'UP-LUCKNOW',
+      targetRecordId: 'sample-cooling-centre',
+      issueType: 'accessibility_barrier',
+      observationNote: 'Step-free public entrance was unavailable during this visit.',
+      explicitShareConsent: true,
+    }, AS_OF_DATE);
+    const duplicate = submitFacilityCorrectionReport({
+      jurisdictionCode: 'UP-LUCKNOW',
+      targetRecordId: 'sample-cooling-centre',
+      issueType: 'accessibility_barrier',
+      observationNote: 'The same entrance remains inaccessible today.',
+      explicitShareConsent: true,
+    }, AS_OF_DATE);
+    expect(first.ok).toBe(true);
+    expect(first.observation.visibility).toBe('private');
+    expect(duplicate.isDuplicate).toBe(true);
+    expect(duplicate.observation.moderationStatus).toBe('flagged_duplicate');
   });
 });

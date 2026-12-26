@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Activity,
@@ -204,6 +205,12 @@ export default function RoadSafetyDashboard() {
           onOpenComparatorModal={() => setShowComparatorModal(true)}
           onOpenRiskRunModal={() => setShowRiskRunModal(true)}
         />
+
+        <p style={{ marginBottom: '1rem', fontSize: '0.9rem' }}>
+          <Link to="/learn/road-safety-audit" style={{ textDecoration: 'underline', fontWeight: 600 }}>
+            Explore district road safety audit recommendations &amp; corrective-work follow-up checklist
+          </Link>
+        </p>
 
         {/* Quick KPI Stat Cards */}
         <div

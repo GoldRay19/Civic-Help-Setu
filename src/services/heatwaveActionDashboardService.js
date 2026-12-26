@@ -1,5 +1,5 @@
 /**
- * Heatwave Relief, Cooling-Shelter and Worker Protection Action Dashboard Service (#3813)
+ * Heatwave Relief, Cooling-Shelter and Worker Protection Action Dashboard Service (#3793)
  *
  * Implements:
  * - Jurisdiction-aware civic workflow for official heat alerts, cooling centres,
@@ -362,8 +362,8 @@ export function buildLowBandwidthSnapshot(snapshot) {
     jurisdictionCode: snapshot.jurisdiction?.code || 'UNKNOWN',
     jurisdictionLabel: snapshot.jurisdiction?.label || 'Unavailable',
     asOfDate: snapshot.asOfDate,
-    helpline: snapshot.jurisdiction?.emergencyHelpline || '1077',
-    ambulance: snapshot.jurisdiction?.ambulanceHelpline || '108',
+    helpline: snapshot.jurisdiction?.emergencyHelpline || null,
+    ambulance: snapshot.jurisdiction?.ambulanceHelpline || null,
     staleAlertCount: snapshot.staleAlerts.length,
     conflictCount: snapshot.conflicts.length,
     records: snapshot.officialRecords.map((r) => ({
@@ -397,7 +397,7 @@ export function getJurisdictionDashboardSnapshot({
   onlyWheelchairAccessible = false,
   onlyOrsAvailable = false,
   lowBandwidthMode = false,
-  asOfDate = new Date('2026-05-20T10:00:00Z'),
+  asOfDate = new Date(),
   records = OFFICIAL_HEATWAVE_RECORDS,
   customStorage,
 } = {}) {
@@ -619,7 +619,7 @@ export function getAllUserObservations(customStorage) {
  */
 export function getHumanReviewQueue({
   jurisdictionCode = 'all',
-  asOfDate = new Date('2026-05-20T10:00:00Z'),
+  asOfDate = new Date(),
   records = OFFICIAL_HEATWAVE_RECORDS,
   customStorage,
 } = {}) {

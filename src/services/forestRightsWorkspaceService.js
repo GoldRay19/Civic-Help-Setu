@@ -9,6 +9,8 @@
  * - Role-based access control (RBAC) & explicit consent/non-publication-by-default controls
  * - Offline export (Markdown & JSON) with mandatory redaction of claimant names, maps, community evidence, and PII
  * - State-language content hooks and source-linked terminology glossary search
+ * - Central/State/Local rules separation with effective dates and source links
+ * - Source-expiry warnings and human correction/review queue
  */
 
 import {
@@ -30,6 +32,9 @@ import {
   VERIFICATION_STATUS,
   WORKSPACE_PERMISSIONS,
   WORKSPACE_ROLES,
+  CENTRAL_RULES,
+  STATE_RULES,
+  LOCAL_PROCEDURES,
 } from '../data/forestRightsWorkspaceData.js';
 
 export { SCHEMA_VERSION };
@@ -262,6 +267,7 @@ export function getStateLanguageHook(stateName) {
   if (!stateName || typeof stateName !== 'string' || !stateName.trim()) {
     return {
       state: 'National / Unspecified',
+      authorityScope: 'central',
       configured: false,
       verificationStatus: VERIFICATION_STATUS.INCOMPLETE,
       stateLanguageCode: 'en',
@@ -280,15 +286,20 @@ export function getStateLanguageHook(stateName) {
 
   const hook = STATE_LANGUAGE_HOOKS[stateName.trim()];
   if (hook) {
-    return {
+    // Handle district-level hooks
+    const district = hook.districtHooks ? null : undefined; // district info is accessed separately
+    const base = {
       ...hook,
       configured: true,
       statePortalUrl: safeHttpUrl(hook.statePortalUrl) || 'https://tribal.nic.in/',
     };
+    // If a specific district is requested, we'll handle it differently
+    return base;
   }
 
   return {
     state: stateName.trim(),
+    authorityScope: 'central',
     configured: false,
     verificationStatus: VERIFICATION_STATUS.INCOMPLETE,
     stateLanguageCode: 'en',
@@ -304,6 +315,89 @@ export function getStateLanguageHook(stateName) {
     operationalHook:
       'State-specific terminology hook is incomplete in offline fixtures; verify local Gram Sabha and nodal circular wording via MoTA or state department portals.',
   };
+}
+
+export function searchStateRules(stateName) {
+  const state = STATE_RULES[stateName];
+  if (!state) return null;
+  return {
+    state: state.state,
+    authorityScope: state.authorityScope,
+    jurisdiction: state.jurisdiction,
+    effectiveDate: state.effectiveDate,
+    lastVerified: state.lastVerified,
+    verificationStatus: state.verificationStatus,
+    rules: state.rules.map((rule) => ({
+      id: rule.id,
+      title: rule.title,
+      ruleRef: rule.ruleRef,
+      effectiveDate: rule.effectiveDate,
+      description: rule.description,
+    })),
+  };
+}
+
+export function searchCentralRule(ruleId) {
+  const rule = CENTRAL_RULES[ruleId];
+  if (!rule) return null;
+  return {
+    id: rule.id,
+    title: rule.title,
+    authority: rule.authority,
+    jurisdiction: rule.jurisdiction,
+    effectiveDate: rule.effectiveDate,
+    lastVerified: rule.lastVerified,
+    verificationStatus: rule.verificationStatus,
+    sourceUrl: rule.sourceUrl,
+    summary: rule.summary,
+    description: rule.description,
+  };
+}
+
+export function searchLocalProcedure(procedureId) {
+  const procedure = LOCAL_PROCEDURES[procedureId];
+  if (!procedure) return null;
+  return {
+    id: procedure.id,
+    title: procedure.title,
+    authorityScope: procedure.authorityScope,
+    jurisdiction: procedure.jurisdiction,
+    effectiveDate: procedure.effectiveDate,
+    lastVerified: procedure.lastVerified,
+    verificationStatus: procedure.verificationStatus,
+    sourceUrl: procedure.sourceUrl,
+    summary: procedure.summary,
+    description: procedure.description,
+  };
+}
+
+export function searchAllLocalProcedures() {
+  return Object.entries(LOCAL_PROCEDURES).map(([id, procedure]) => ({
+    id,
+    title: procedure.title,
+    authorityScope: procedure.authorityScope,
+    jurisdiction: procedure.jurisdiction,
+    effectiveDate: procedure.effectiveDate,
+    lastVerified: procedure.lastVerified,
+    verificationStatus: procedure.verificationStatus,
+    sourceUrl: procedure.sourceUrl,
+    summary: procedure.summary,
+    description: procedure.description,
+  }));
+}
+
+export function computeStaleWarning(lastVerifiedDateString, thresholds) {
+  if (!lastVerifiedDateString) return 'Unverified source date';
+  const lastVerified = new Date(lastVerifiedDateString);
+  const today = new Date();
+  const daysSinceVerification = (today.getTime() - lastVerified.getTime()) / (1000 * 60 * 60 * 24);
+  if (daysSinceVerification > thresholds.STALE) {
+    return `Stale source: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
+  }
+  if (daysSinceVerification > thresholds.ACCEPTABLE) {
+    return `Source approaching staleness: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
+  }
+  return null;
 }
 
 export function searchGlossaryTerms(query = '') {
@@ -331,25 +425,6 @@ export function getVerifiedReferences() {
     // Compute stale warning based on freshness thresholds
     staleWarning: computeStaleWarning(ref.lastVerified, SOURCE_FRESHNESS_THRESHOLDS),
   }));
-}
-
-/**
- * Computes a stale warning string for a source based on its lastVerified date
- * and the configured freshness thresholds.
- * Returns null if the source is fresh or acceptable, or a warning message if stale.
- */
-function computeStaleWarning(lastVerifiedDateString, thresholds) {
-  if (!lastVerifiedDateString) return 'Unverified source date';
-  const lastVerified = new Date(lastVerifiedDateString);
-  const today = new Date();
-  const daysSinceVerification = (today.getTime() - lastVerified.getTime()) / (1000 * 60 * 60 * 24);
-  if (daysSinceVerification > thresholds.STALE) {
-    return `Stale source: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
-  }
-  if (daysSinceVerification > thresholds.ACCEPTABLE) {
-    return `Source approaching staleness: last verified ${daysSinceVerification.toFixed(1)} days ago (threshold: ${thresholds.STALE}+ days)`;
-  }
-  return null;
 }
 
 /**
@@ -1022,4 +1097,7 @@ export {
   WORKSPACE_ROLES,
   SOURCE_FRESHNESS_THRESHOLDS,
   SOURCE_SCHEMA_VERSION,
+  CENTRAL_RULES,
+  STATE_RULES,
+  LOCAL_PROCEDURES,
 };

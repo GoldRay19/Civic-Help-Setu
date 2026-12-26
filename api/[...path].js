@@ -159,12 +159,18 @@ import boardClaims from "./_lib/handlers/construction-worker-claims.js";
 import agentMemoryScope from "./_lib/handlers/agent-memory-scope.js";
 import footpathResolution from "./_lib/handlers/footpath-resolution.js";
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
+import roadSafetyAuditReview from "./_lib/handlers/road-safety-audit-review.js";
+
+import apprenticeshipDisputeReview from "./_lib/handlers/apprenticeship-dispute-review.js";
+import foodInspectionTracker from "./_lib/handlers/food-safety-inspection-tracker.js";
+
 import waterQualityNavigator from "./_lib/handlers/drinking-water-quality-navigator.js";
 import schoolMealOversight from "./_lib/handlers/school-meal-oversight.js";
 import sewerOverflow from "./_lib/handlers/sewer-overflow-reporting.js";
 import streetlightMonitor from "./_lib/handlers/streetlight-repair-monitor.js";
 import roadExcavation from "./_lib/handlers/road-excavation-tracker.js";
 import anganwadiSupply from "./_lib/handlers/anganwadi-supply-monitor.js";
+
 import agentApprovalInbox from "./_lib/handlers/agent-approval-inbox.js";
 import workerSupport from "./_lib/handlers/domestic-worker-support.js";
 import civicAgentEval from "./_lib/handlers/civic-agent-eval.js";
@@ -320,12 +326,18 @@ const baseHandlers = {
   "agent-memory-scope": agentMemoryScope,
   "footpath-resolution": footpathResolution,
   "traffic-echallan-review": challanReview,
+
+  "road-safety-audit-review": roadSafetyAuditReview,
+  "apprenticeship-dispute-review": apprenticeshipDisputeReview,
+  "food-safety-inspection-tracker": foodInspectionTracker,
+
   "drinking-water-quality-navigator": waterQualityNavigator,
   "school-meal-oversight": schoolMealOversight,
   "sewer-overflow-reporting": sewerOverflow,
   "streetlight-repair-monitor": streetlightMonitor,
   "road-excavation-tracker": roadExcavation,
   "anganwadi-supply-monitor": anganwadiSupply,
+
   "agent-approval-inbox": agentApprovalInbox,
   "domestic-worker-support": workerSupport,
   "civic-agent-eval": civicAgentEval,
@@ -884,6 +896,7 @@ export function createApiDispatcher({
       if (routeHandler === shelterReadiness) return await shelterReadiness(req, res);
 
       if (routeHandler === civilSourceReview) return await civilSourceReview(req, res);
+      if (routeHandler === foodInspectionTracker) return await foodInspectionTracker(req, res);
 
       if (routeHandler === deviceSourceReview) return await deviceSourceReview(req, res);
 
