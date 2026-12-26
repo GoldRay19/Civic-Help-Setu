@@ -327,6 +327,65 @@
   margin: 0.45rem 0;
 }
 
+.chs-coop-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.25);
+  margin: 0.75rem 0 0.45rem;
+}
+
+.chs-coop-progress-fill {
+  height: 100%;
+  background: var(--accent-main, #38bdf8);
+  transition: width 0.2s ease;
+}
+
+.chs-coop-badge-superseded {
+  background: rgba(148, 163, 184, 0.2);
+  border-color: rgba(148, 163, 184, 0.55);
+  color: #cbd5e1;
+}
+
+.chs-coop-badge-user-entered {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.5);
+  color: #d8b4fe;
+}
+
+[data-theme='light'] .chs-coop-badge-superseded {
+  color: #334155;
+}
+
+[data-theme='light'] .chs-coop-badge-user-entered {
+  color: #6b21a8;
+}
+
+.chs-coop-card-superseded {
+  border-style: dashed;
+  opacity: 0.92;
+}
+
+.chs-coop-user-entered-panel {
+  border-left: 4px solid #a855f7;
+}
+
+.chs-coop-amendments {
+  margin-top: 0.65rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border-main, rgba(148, 163, 184, 0.35));
+}
+
+.chs-coop-amendments summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.86rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
 @media (max-width: 768px) {
   .chs-coop-workspace {
     padding: 1rem 0.75rem 2.5rem;

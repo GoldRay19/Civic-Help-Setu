@@ -1,0 +1,432 @@
+.vet-root .container {
+  max-width: 80rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.vet-back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.vet-header h1 {
+  margin-block: 0.35rem 0.5rem;
+  line-height: 1.25;
+}
+
+.vet-kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent-main, #0369a1);
+}
+
+.vet-lead {
+  margin-block: 0.35rem 1rem;
+  max-width: 66rem;
+  color: var(--text-secondary, #475569);
+}
+
+.vet-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem 1.15rem;
+}
+
+.vet-callout {
+  border: 1px solid var(--border-main, #94a3b8);
+  border-inline-start-width: 5px;
+  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg-surface, #ffffff);
+  font-size: 0.92rem;
+}
+
+.vet-callout strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.vet-callout--scope {
+  border-inline-start-color: #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.vet-callout--privacy {
+  border-inline-start-color: #1d4ed8;
+  background: rgba(29, 78, 216, 0.07);
+}
+
+.vet-callout--distinction {
+  border-inline-start-color: #b45309;
+  background: rgba(180, 83, 9, 0.08);
+}
+
+.vet-callout--conflict {
+  border-inline-start-color: #b91c1c;
+  background: rgba(185, 28, 28, 0.08);
+}
+
+.vet-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  background: var(--bg-surface, #f8fafc);
+}
+
+.vet-role-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.vet-role-control select,
+.vet-filter-grid input,
+.vet-filter-grid select,
+.vet-form input,
+.vet-form select,
+.vet-form textarea {
+  font: inherit;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.45rem;
+  background: var(--bg-surface, #ffffff);
+  color: inherit;
+}
+
+.vet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  margin-block: 1rem 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.vet-tab {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.55rem;
+  background: var(--bg-surface, #ffffff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.vet-tab[aria-selected='true'] {
+  background: var(--accent-main, #0369a1);
+  border-color: var(--accent-main, #0369a1);
+  color: #ffffff;
+}
+
+.vet-tab:focus-visible,
+.vet-btn:focus-visible,
+.vet-root select:focus-visible,
+.vet-root input:focus-visible,
+.vet-root textarea:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.vet-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem 1.25rem;
+}
+
+.vet-kpi-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-surface, #ffffff);
+}
+
+.vet-kpi-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #475569);
+  margin: 0 0 0.2rem;
+}
+
+.vet-kpi-value {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.vet-kpi-card--warn {
+  border-color: #d97706;
+}
+
+.vet-kpi-card--danger {
+  border-color: #dc2626;
+}
+
+.vet-kpi-card--ok {
+  border-color: #0f766e;
+}
+
+.vet-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  background: var(--bg-surface, #f8fafc);
+  margin-bottom: 1rem;
+}
+
+.vet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.88rem;
+}
+
+.vet-field label {
+  font-weight: 600;
+}
+
+.vet-checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-top: 1.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.vet-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  background: var(--bg-surface, #ffffff);
+  margin-bottom: 1.25rem;
+}
+
+.vet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.vet-table caption {
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-main, #e2e8f0);
+  background: var(--bg-surface, #f8fafc);
+}
+
+.vet-table th,
+.vet-table td {
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-main, #e2e8f0);
+}
+
+.vet-table th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vet-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.vet-badge--healthy,
+.vet-badge--commissioned_available,
+.vet-badge--official {
+  background: rgba(15, 118, 110, 0.12);
+  color: #115e59;
+  border-color: rgba(15, 118, 110, 0.35);
+}
+
+.vet-badge--review_warning,
+.vet-badge--partially_available,
+.vet-badge--installation_pending_cert,
+.vet-badge--installed_not_commissioned,
+.vet-badge--temporarily_unavailable,
+.vet-badge--awarded {
+  background: rgba(180, 83, 9, 0.13);
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.35);
+}
+
+.vet-badge--stale,
+.vet-badge--conflicting,
+.vet-badge--unavailable,
+.vet-badge--missing_provenance {
+  background: rgba(185, 28, 28, 0.12);
+  color: #991b1b;
+  border-color: rgba(185, 28, 28, 0.35);
+}
+
+.vet-badge--derived {
+  background: rgba(29, 78, 216, 0.11);
+  color: #1e40af;
+  border-color: rgba(29, 78, 216, 0.35);
+}
+
+.vet-badge--public_submission,
+.vet-badge--delivered {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+  border-color: rgba(100, 116, 139, 0.35);
+}
+
+.vet-btn {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--border-main, #64748b);
+  border-radius: 0.45rem;
+  background: var(--bg-surface, #ffffff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.vet-btn--primary {
+  background: var(--accent-main, #0369a1);
+  border-color: var(--accent-main, #0369a1);
+  color: #ffffff;
+}
+
+.vet-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vet-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.vet-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--bg-surface, #ffffff);
+  margin-bottom: 1rem;
+}
+
+.vet-card h2,
+.vet-card h3 {
+  margin-top: 0;
+}
+
+.vet-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.9rem;
+  margin-block: 0.75rem;
+}
+
+.vet-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.vet-timeline-item {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-inline-start: 4px solid var(--accent-main, #0369a1);
+  border-radius: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-surface, #f8fafc);
+}
+
+.vet-timeline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #475569);
+  margin-bottom: 0.25rem;
+}
+
+.vet-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+.vet-meta-note {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+  margin: 0.25rem 0 0;
+}
+
+.vet-diff-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+}
+
+.vet-diff-item {
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-main, #e2e8f0);
+  background: var(--bg-surface, #f8fafc);
+}
+
+.vet-status-msg {
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+  font-size: 0.88rem;
+  margin-block: 0.65rem;
+}
+
+.vet-status-msg--error {
+  border-color: #b91c1c;
+  background: rgba(185, 28, 28, 0.08);
+}
+
+.vet-list-clean {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.vet-list-clean li {
+  margin-bottom: 0.35rem;
+}
+
+.vet-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
