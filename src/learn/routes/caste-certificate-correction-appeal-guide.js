@@ -1,0 +1,1 @@
+export default [{path:"caste-certificate-correction-appeal-guide",title:"Caste certificate correction and appeal guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/caste-certificate-correction-appeal-guide/Workspace.jsx')}];
