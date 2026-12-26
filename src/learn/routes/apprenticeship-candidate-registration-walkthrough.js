@@ -1,0 +1,1 @@
+export default [{path:"apprenticeship-candidate-registration-walkthrough",title:"Apprenticeship candidate registration walkthrough",summary:'Source-first preparation workspace.',load:()=>import('../../features/apprenticeship-candidate-registration-walkthrough/Workspace.jsx')}];
