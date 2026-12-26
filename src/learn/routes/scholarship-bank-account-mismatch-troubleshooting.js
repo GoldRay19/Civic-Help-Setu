@@ -1,0 +1,1 @@
+export default [{path:"scholarship-bank-account-mismatch-troubleshooting",title:"Scholarship bank account mismatch troubleshooting",summary:'Source-first preparation and tracking workspace.',load:()=>import('../../features/scholarship-bank-account-mismatch-troubleshooting/Workspace.jsx')}];
