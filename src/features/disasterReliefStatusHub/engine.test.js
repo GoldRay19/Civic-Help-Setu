@@ -3,16 +3,21 @@ import {
   COMPENSATION_CHANNELS,
   SOURCE_RECORDS,
   getApplicableSources,
+  getPrimaryAuthorityOrder,
   getSourceFreshness,
   getSupersededOrderReferences,
   indexSources,
+  isCuratedDistrict,
 } from './catalog';
 import {
   ALLOW_COMPENSATION_CALCULATION,
+  ALLOW_ELIGIBILITY_DETERMINATION,
+  ALLOW_PAYOUT_PROMISE,
   buildRedactedSummary,
   checkRevisedSchemeOrder,
   createBlankDraft,
   detectJointApplicantIssues,
+  detectRecordInconsistencies,
   detectSurveyMismatches,
   evaluateDraft,
   generateChecklist,
@@ -326,6 +331,136 @@ describe('Offline draft storage & JSON backup validation', () => {
 
     expect(parseImportedDraft(JSON.stringify({ ...valid, bankAccount: '1234567890' })).ok).toBe(false);
     expect(parseImportedDraft(JSON.stringify({ ...valid, privateNotes: 'IFSC SBIN0001234' })).ok).toBe(false);
+    expect(parseImportedDraft('{"__proto__": {"polluted": true}}').ok).toBe(false);
     expect(parseImportedDraft('not json').ok).toBe(false);
+  });
+
+  it('blocks saving drafts containing bank/OTP/PII data into localStorage and falls back to memory when storage is unavailable', () => {
+    const dirty = createBlankDraft({
+      title: 'Dirty draft',
+      privateNotes: 'UPI PIN 4829 and IFSC sbin0001234',
+    });
+    const blocked = saveDraftStore([dirty], dirty.id);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.blockedSensitive).toBe(true);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+    vi.stubGlobal('localStorage', undefined);
+    vi.stubGlobal('window', undefined);
+    const clean = createBlankDraft({ title: 'In-memory fallback draft' });
+    const memSave = saveDraftStore([clean], clean.id);
+    expect(memSave.ok).toBe(false);
+    expect(memSave.storageAvailable).toBe(false);
+    const loaded = loadDraftStore();
+    expect(loaded.storageAvailable).toBe(false);
+    expect(loaded.drafts.map((d) => d.title)).toContain('In-memory fallback draft');
+  });
+
+  it('sanitizes HTML payloads loaded from tampered localStorage and imported JSON', () => {
+    const clean = createBlankDraft({
+      title: 'Clean <script>alert(1)</script> draft',
+      applicationRef: 'RELIEF-2026-0412',
+    });
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ schemaVersion: 1, activeId: clean.id, drafts: [clean] }),
+    );
+    const loaded = loadDraftStore();
+    expect(loaded.drafts).toHaveLength(1);
+    expect(loaded.drafts[0].title).not.toContain('<script>');
+    expect(loaded.drafts[0].title).toContain('Clean');
+
+    const imported = parseImportedDraft(
+      JSON.stringify({ ...clean, privateNotes: '<img src=x onerror=alert(1)>Follow-up note' }),
+    );
+    expect(imported.ok).toBe(true);
+    expect(imported.draft.privateNotes).toBe('Follow-up note');
+  });
+});
+
+describe('Channel isolation, record inconsistencies, and enhanced privacy checks (#5506)', () => {
+  it('never crosses from insurance or immediate_relief to state ex_gratia authorities', () => {
+    const insCrop = getPrimaryAuthorityOrder('UP-PRAYAGRAJ', 'crop_damage', 'insurance');
+    expect(insCrop?.channelType).toBe('insurance');
+    expect(insCrop?.id).toBe('in-pmfby-crop-insurance');
+
+    const insFire = getPrimaryAuthorityOrder('UP-PRAYAGRAJ', 'fire', 'insurance');
+    expect(insFire?.channelType).toBe('insurance');
+    expect(insFire?.id).toBe('in-irdai-insurance-grievance');
+
+    const immCrop = getPrimaryAuthorityOrder('UP-PRAYAGRAJ', 'crop_damage', 'immediate_relief');
+    expect(immCrop?.channelType).toBe('immediate_relief');
+    expect(immCrop?.id).toBe('in-ndma-guidelines');
+
+    const otherOrder = getPrimaryAuthorityOrder('UP-PRAYAGRAJ', 'flood', 'other_compensation');
+    expect(otherOrder?.channelType).toBe('other_compensation');
+  });
+
+  it('flags cross-channel scheme order citations between government relief and insurance', () => {
+    const draft = createBlankDraft({
+      districtId: 'UP-PRAYAGRAJ',
+      pathway: 'crop_damage',
+      channelType: 'insurance',
+      citedSchemeOrderRef: 'UP-RAHAT-ORDER-2026-R2',
+    });
+    const rev = checkRevisedSchemeOrder(draft, SOURCE_RECORDS, AS_OF);
+    expect(rev.hasRevisionAlert).toBe(true);
+    expect(rev.alerts[0].id).toBe('cross-channel-order');
+  });
+
+  it('tailors checklist and grievance plan for immediate relief and keeps non-calculation flags false', () => {
+    const draft = createBlankDraft({
+      districtId: 'OTHER',
+      pathway: 'flood',
+      channelType: 'immediate_relief',
+    });
+    expect(isCuratedDistrict('OTHER')).toBe(false);
+    expect(isCuratedDistrict('UP-PRAYAGRAJ')).toBe(true);
+
+    const evaluation = evaluateDraft(draft, SOURCE_RECORDS, AS_OF);
+    expect(evaluation.allowsCompensationCalculation).toBe(false);
+    expect(evaluation.eligibilityDetermined).toBe(false);
+    expect(evaluation.payoutPromised).toBe(false);
+    expect(ALLOW_ELIGIBILITY_DETERMINATION).toBe(false);
+    expect(ALLOW_PAYOUT_PROMISE).toBe(false);
+    expect(evaluation.checklist.some((d) => d.id === 'relief_camp_or_ward_slip' && d.required)).toBe(true);
+    expect(evaluation.grievancePlan.distinctionWarning).toMatch(/immediate emergency relief/i);
+  });
+
+  it('detects operational record contradictions (missing ref, disputed survey without request, status mismatches)', () => {
+    const draft = createBlankDraft({
+      districtId: 'MH-PUNE',
+      pathway: 'crop_damage',
+      channelType: 'insurance',
+      applicationStatus: 'deficiency_notice',
+      applicationRef: '',
+      surveyStage: 'not_requested',
+      surveyDate: '2026-10-01',
+      correctionNotices: [],
+      documents: { insurance_policy_copy: 'missing' },
+    });
+    const checklist = generateChecklist(draft);
+    const inconsistencies = detectRecordInconsistencies(draft, checklist);
+    const ids = inconsistencies.map((i) => i.id);
+    expect(ids).toContain('status-without-app-ref');
+    expect(ids).toContain('survey-date-when-not-requested');
+    expect(ids).toContain('deficiency-status-without-notice');
+    expect(ids).toContain('insurance-policy-missing-on-active');
+
+    const disputed = createBlankDraft({
+      surveyStage: 'disputed',
+      inspectionRequests: [],
+    });
+    expect(detectRecordInconsistencies(disputed).map((i) => i.id)).toContain(
+      'disputed-survey-without-request',
+    );
+  });
+
+  it('blocks hyphenated cards/Aadhaar and lowercase IFSC while allowing postal pin code text', () => {
+    expect(inspectSensitiveText('4532-1234-5678-9012').clean).toBe(false);
+    expect(inspectSensitiveText('2345 6789 0123').clean).toBe(false);
+    expect(inspectSensitiveText('ifsc sbin0001234').clean).toBe(false);
+    expect(inspectSensitiveText('Door no 42B').clean).toBe(false);
+    expect(inspectSensitiveText('Tehsil office postal pin code verification pending.').clean).toBe(true);
   });
 });
