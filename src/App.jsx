@@ -568,6 +568,7 @@ const MediationDirectoryWorkspace = lazy(() => import('./pages/MediationDirector
 const DataQualityLineageWorkspace = lazy(() => import('./pages/DataQualityLineageWorkspace'));
 const ProductSafetyWorkspace = lazy(() => import('./pages/ProductSafetyWorkspace'));
 const UtilityMeterEvidenceWorkspace = lazy(() => import('./pages/UtilityMeterEvidenceWorkspace'));
+const PlannedShutdownMonitorWorkspace = lazy(() => import('./pages/PlannedShutdownMonitorWorkspace'));
 const PropertyTaxObjectionWorkspace = lazy(() => import('./pages/PropertyTaxObjectionWorkspace'));
 const PropertyTaxReassessmentPlannerPage = lazy(() => import('./pages/PropertyTaxReassessmentPlannerPage'));
 const VoterRollAssistantWorkspace = lazy(() => import('./pages/VoterRollAssistantWorkspace'));
@@ -1204,6 +1205,9 @@ function AppRoot() {
                             <Route path="/utility-meter-evidence" element={<UtilityMeterEvidenceWorkspace />} />
                             <Route path="/meter-bill-correction" element={<UtilityMeterEvidenceWorkspace />} />
                             <Route path="/estimated-bill-evidence" element={<UtilityMeterEvidenceWorkspace />} />
+                            <Route path="/planned-shutdown-monitor" element={<PlannedShutdownMonitorWorkspace />} />
+                            <Route path="/utility-shutdown-accuracy" element={<PlannedShutdownMonitorWorkspace />} />
+                            <Route path="/shutdown-restoration-timeline" element={<PlannedShutdownMonitorWorkspace />} />
                             <Route path="/benefit-payment-reversal" element={<BenefitPaymentReversalWorkspace />} />
                             <Route path="/failed-credit-reconciliation" element={<BenefitPaymentReversalWorkspace />} />
                             <Route path="/dbt-payment-reversal" element={<BenefitPaymentReversalWorkspace />} />
