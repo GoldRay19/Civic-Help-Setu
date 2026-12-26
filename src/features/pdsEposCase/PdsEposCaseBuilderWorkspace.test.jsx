@@ -31,7 +31,7 @@ describe('PdsEposCaseBuilderWorkspace — integration & accessibility', () => {
   it('renders single h1, non-submission & privacy notices, external link labels, and keyboard tablist', () => {
     const html = renderWorkspace({ initialTab: 'builder' });
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
-    expect(html).toContain('PDS ePoS Transaction Failure');
+    expect(html).toContain('PDS Entitlement Exception &amp; Dealer Grievance Evidence Workspace');
     expect(html).toContain('does NOT submit grievances');
     expect(html).toContain('Do not enter Aadhaar numbers');
     expect(html).toContain('role="tablist"');
@@ -41,6 +41,9 @@ describe('PdsEposCaseBuilderWorkspace — integration & accessibility', () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('leaves Civic Help Setu');
+    expect(html).toContain('Select an issue category');
+    expect(html).not.toContain('no fallback method');
+    expect(html).not.toContain('no ePoS slip or receipt was issued');
   });
 
   it('renders paired form labels on Case Builder intake fields and neutral observation framing', () => {
@@ -83,6 +86,10 @@ describe('PdsEposCaseBuilderWorkspace — integration & accessibility', () => {
     expect(html).toContain('PDF internal metadata');
     expect(html).toContain('Preparation Checklist');
     expect(html).toContain('Save draft locally');
+    expect(html).toContain('User-entered process and acknowledgement history');
+    expect(html).toContain('Related earlier event (optional)');
+    expect(html).toContain('not verified authority actions');
+    expect(html).toContain('type="date"');
   });
 
   it('gates Copy, TXT, JSON, and Print behind review checkbox and restricts Maintainer Review for guests', () => {

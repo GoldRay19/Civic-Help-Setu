@@ -1,7 +1,7 @@
 /**
  * Versioned constants, enumerations, freshness policies, and privacy notices
- * for the Public Distribution System (PDS) ePoS Transaction Failure and Ration
- * Denial Case Builder (#4307).
+ * for the Public Distribution System entitlement exception and dealer grievance
+ * preparation workspace (#4307, #5444).
  *
  * Shared between browser components and the serverless API handler (Node ESM safe).
  */
@@ -101,6 +101,7 @@ export const FRESHNESS_MAX_AGE_DAYS = Object.freeze({
 });
 
 export const CASE_ISSUE_TYPES = Object.freeze([
+  'not_selected',
   'biometric_auth_failure',
   'otp_or_iris_failure',
   'epos_connectivity_outage',
@@ -110,9 +111,14 @@ export const CASE_ISSUE_TYPES = Object.freeze([
   'overcharge_above_applicable_price',
   'proxy_or_nominee_refusal',
   'request_epos_or_stock_records',
+  'entitlement_category_or_quantity_dispute',
+  'dealer_refusal_or_fallback_not_recorded',
+  'stock_or_price_notice_not_displayed',
+  'grievance_acknowledgement_or_response',
 ]);
 
 export const CASE_ISSUE_LABELS = Object.freeze({
+  not_selected: 'Select an issue category',
   biometric_auth_failure: 'Fingerprint / biometric authentication failed',
   otp_or_iris_failure: 'Aadhaar-linked OTP or iris authentication failed',
   epos_connectivity_outage: 'ePoS device offline / server timeout / outage',
@@ -122,6 +128,69 @@ export const CASE_ISSUE_LABELS = Object.freeze({
   overcharge_above_applicable_price: 'Charged above applicable / zero-rupee price',
   proxy_or_nominee_refusal: 'Authorized nominee / exception register refused',
   request_epos_or_stock_records: 'Need ePoS log or stock register copy (RTI)',
+  entitlement_category_or_quantity_dispute: 'Entitlement category or quantity needs official confirmation',
+  dealer_refusal_or_fallback_not_recorded: 'Dealer refusal or exception fallback not recorded',
+  stock_or_price_notice_not_displayed: 'Stock, entitlement, or price information not displayed',
+  grievance_acknowledgement_or_response: 'Track a grievance acknowledgement, notice, or response',
+});
+
+/**
+ * User-entered chronology categories. These labels organise a preparation
+ * record; they do not assert that a grievance was filed or an authority acted.
+ */
+export const PDS_PROCESS_STAGES = Object.freeze([
+  'shop_visit_recorded',
+  'enquiry_prepared',
+  'submission_recorded_by_user',
+  'acknowledgement_recorded_by_user',
+  'notice_or_document_received',
+  'review_or_inspection_recorded',
+  'response_recorded_by_user',
+  'follow_up_prepared',
+  'escalation_prepared',
+  'appeal_prepared',
+]);
+
+export const PDS_PROCESS_STAGE_LABELS = Object.freeze({
+  shop_visit_recorded: 'Shop visit or counter interaction noted',
+  enquiry_prepared: 'Enquiry prepared',
+  submission_recorded_by_user: 'User recorded an external submission',
+  acknowledgement_recorded_by_user: 'User recorded an acknowledgement',
+  notice_or_document_received: 'Notice or document received',
+  review_or_inspection_recorded: 'Review or inspection noted',
+  response_recorded_by_user: 'User recorded a response',
+  follow_up_prepared: 'Follow-up prepared',
+  escalation_prepared: 'Escalation prepared',
+  appeal_prepared: 'Appeal preparation noted',
+});
+
+export const PDS_PROCESS_ACTORS = Object.freeze([
+  'resident_note',
+  'fair_price_shop',
+  'local_food_office',
+  'district_supply_office',
+  'district_grievance_officer',
+  'state_food_department',
+  'state_food_commission',
+  'central_food_department',
+  'other_public_authority',
+]);
+
+export const PDS_PROCESS_ACTOR_LABELS = Object.freeze({
+  resident_note: 'Resident note',
+  fair_price_shop: 'Fair Price Shop / dealer',
+  local_food_office: 'Local food-supply office',
+  district_supply_office: 'District food-supply office',
+  district_grievance_officer: 'District Grievance Redressal Officer',
+  state_food_department: 'State / UT Food Department',
+  state_food_commission: 'State Food Commission',
+  central_food_department: 'Central Department of Food and Public Distribution',
+  other_public_authority: 'Other public authority',
+});
+
+export const PDS_PROCESS_EVENT_LIMITS = Object.freeze({
+  maxEntries: 100,
+  maxNoteCharacters: 300,
 });
 
 export const AUTH_FAILURE_MODES = Object.freeze([
@@ -276,6 +345,21 @@ export const DEFAULT_CHECKLIST_TEMPLATE = Object.freeze([
     id: 'chk_redaction',
     label: 'Mask Aadhaar, ration card numbers, phone numbers, faces, and addresses before sharing',
     group: 'Privacy',
+  },
+  {
+    id: 'chk_notice_or_display',
+    label: 'Note the relevant entitlement, stock, or price notice; keep any photo private and redact people and identifiers before sharing.',
+    group: 'Dealer interaction',
+  },
+  {
+    id: 'chk_acknowledgement',
+    label: 'Record whether an acknowledgement, notice, or written response was received; keep reference numbers private.',
+    group: 'Follow-up',
+  },
+  {
+    id: 'chk_followup_route',
+    label: 'Check the issuing State/UT food department source and identify any designated district grievance office before escalation.',
+    group: 'Authority route',
   },
 ]);
 
