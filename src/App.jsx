@@ -115,6 +115,7 @@ const PublicToiletAccessibilityAudit = lazy(() => import('./pages/PublicToiletAc
 const CommunityFacilityBookingGuide = lazy(() => import('./pages/CommunityFacilityBookingGuide'));
 const SchoolDisabilityAccommodationWorkspace = lazy(() => import('./pages/SchoolDisabilityAccommodationWorkspace'));
 const FireNocRenewalGuide = lazy(() => import('./pages/FireNocRenewalGuide'));
+const FoodBusinessHygieneInspectionExplorer = lazy(() => import('./features/foodBusinessHygieneInspectionExplorer/FoodBusinessHygieneInspectionExplorer'));
 const DisasterReliefCompensationGuide = lazy(() => import('./pages/DisasterReliefCompensationGuide'));
 const HeatwaveShelterDirectory = lazy(() => import('./pages/HeatwaveShelterDirectory'));
 const ShelterReadiness = lazy(() => import('./features/shelterReadiness/ShelterReadiness'));
@@ -1774,6 +1775,7 @@ function AppRoot() {
                             <Route path="/public-toilet-accessibility-audit" element={<PublicToiletAccessibilityAudit />} />
                             <Route path="/community-facility-booking" element={<CommunityFacilityBookingGuide />} />
                             <Route path="/fire-noc-renewal" element={<FireNocRenewalGuide />} />
+                            <Route path="/food-business-hygiene-inspection" element={<FoodBusinessHygieneInspectionExplorer />} />
                             <Route path="/disaster-relief-compensation" element={<DisasterReliefCompensationGuide />} />
                             <Route path="/heatwave-shelter-directory" element={<HeatwaveShelterDirectory />} />
                             <Route path="/accessible-shelter-readiness" element={<ShelterReadiness />} />
