@@ -36,6 +36,13 @@ describe('ServiceCard component (#568)', () => {
     );
   };
 
+  it('renders safely when optional fields have unexpected types', () => {
+    const html = renderCard({ service: { ...sampleService, difficulty: 4, category: null, processingTime: null } });
+    expect(html).toContain('PAN Card (Permanent Account Number)');
+    expect(html).toContain('General');
+    expect(html).not.toContain('toLowerCase');
+  });
+
   it('renders service title, category, department, difficulty, and type', () => {
     const html = renderCard();
 
