@@ -112,6 +112,24 @@ const loadStaffState = (actor, isStaff) => {
   }
 };
 
+const readJurisdictionsSafely = () => {
+  try {
+    const items = listJurisdictions();
+    return Array.isArray(items) ? items : [];
+  } catch {
+    return [];
+  }
+};
+
+const readMetadataSafely = () => {
+  try {
+    const metadata = getMetadata();
+    return metadata && typeof metadata === 'object' ? metadata : {};
+  } catch {
+    return {};
+  }
+};
+
 const downloadText = (filename, text, mimeType) => {
   if (typeof document === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) {
     return false;
@@ -184,8 +202,8 @@ export default function OfflineEmergencyCardWorkspace() {
     return () => clearTimeout(timer);
   }, [isRefreshing]);
 
-  const jurisdictions = useMemo(() => listJurisdictions(), []);
-  const metadata = useMemo(() => getMetadata(), []);
+  const jurisdictions = useMemo(readJurisdictionsSafely, []);
+  const metadata = useMemo(readMetadataSafely, []);
 
   // Storage-backed reads run on every render. A write calls setRefreshTick to
   // trigger a render; the reads themselves are cheap and keep the cache-free
@@ -612,7 +630,7 @@ export default function OfflineEmergencyCardWorkspace() {
       )}
 
       <p style={{ marginTop: '1.5rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-        {metadata.methodologyNote}
+        {metadata.methodologyNote || 'Public contact details and guidance should be verified with the responsible authority before use.'}
       </p>
     </div>
   );
