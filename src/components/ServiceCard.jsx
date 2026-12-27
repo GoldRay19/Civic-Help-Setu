@@ -8,6 +8,7 @@ import ServiceSearchMatchExplanation from './services/ServiceSearchMatchExplanat
 import './services/ServiceSearchMatchExplanation.css';
 import { parseServiceReviewDate } from '../utils/serviceReviewDate';
 import './ServiceCardResponsive.css';
+import './ServiceCardTheme.css';
 import { SERVICE_ACTION_LABELS } from '../utils/serviceActionLabels';
 
 const getDifficultyBadge = (diff = '') => {
