@@ -22,10 +22,19 @@ import {
   verifyNoiseLogIntegrity,
 } from '../services/noisePollutionStorage.js';
 
+const readNoiseLogsSafely = () => {
+  try {
+    const logs = getStoredNoiseLogs();
+    return Array.isArray(logs) ? logs : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function NoisePollutionWorkspace() {
   const [activeTab, setActiveTab] = useState('decibel_logger');
   const [evaluationData, setEvaluationData] = useState(null);
-  const [savedLogs, setSavedLogs] = useState(() => getStoredNoiseLogs());
+  const [savedLogs, setSavedLogs] = useState(readNoiseLogsSafely);
   const [integrityMap, setIntegrityMap] = useState({});
 
   const refreshVault = useCallback(async () => {
