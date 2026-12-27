@@ -1200,14 +1200,11 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                   borderBottom: '1px solid var(--border-main)',
                 }}
               >
-                {user.imageUrl ? (
+                {user.imageUrl && !avatarFailed ? (
                   <img
                     src={user.imageUrl}
                     alt=""
-                    onError={(event) => {
-                      event.currentTarget.hidden = true;
-                      event.currentTarget.setAttribute('data-image-fallback', 'true');
-                    }}
+                    onError={() => setAvatarFailed(true)}
                     style={{
                       width: '42px',
                       height: '42px',
