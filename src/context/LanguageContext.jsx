@@ -58,7 +58,9 @@ export const LanguageProvider = ({ children }) => {
   const t = useCallback(
     (path, fallback = '') => {
       const dict = DICTIONARIES[language] || en;
-      const keys = path.split('.');
+      const safePath = typeof path === 'string' && path.trim() ? path : '';
+      if (!safePath) return fallback || '';
+      const keys = safePath.split('.');
       let current = dict;
 
       for (const k of keys) {
