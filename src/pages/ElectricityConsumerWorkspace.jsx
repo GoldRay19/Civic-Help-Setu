@@ -24,12 +24,21 @@ import {
   exportElectricityGrievanceTextSlip,
 } from '../services/electricityConsumerStorage.js';
 
+const readElectricityRecordsSafely = () => {
+  try {
+    const records = listElectricityGrievanceRecords();
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function ElectricityConsumerWorkspace() {
   const [activeTab, setActiveTab] = useState('sop');
   const [sopData, setSopData] = useState(null);
   const [disconnectionData, setDisconnectionData] = useState(null);
   const [meterData, setMeterData] = useState(null);
-  const [vaultRecords, setVaultRecords] = useState(() => listElectricityGrievanceRecords());
+  const [vaultRecords, setVaultRecords] = useState(readElectricityRecordsSafely);
   const [integrityStatus, setIntegrityStatus] = useState({});
   const [notification, setNotification] = useState(null);
 
@@ -47,7 +56,7 @@ export default function ElectricityConsumerWorkspace() {
   }, [vaultRecords]);
 
   const refreshVault = () => {
-    const list = listElectricityGrievanceRecords();
+    const list = readElectricityRecordsSafely();
     setVaultRecords(list);
   };
 
