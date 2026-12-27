@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import InterStateRecognitionSection from '../features/universityMigrationChecklist/InterStateRecognitionSection';
 
 const WORKSPACE = {
   "title": "College Migration and Eligibility Planner",
@@ -472,6 +473,7 @@ export default function CollegeMigrationEligibilityWorkspace() {
       <nav className="civic-tabs civic-no-print" aria-label="Workspace sections">
         {[
           ['overview', 'Overview'],
+          ['recognition', 'Inter-state checklist'],
           ['details', 'Details'],
           ['checklist', 'Checklist'],
           ['followup', 'Follow-up']
@@ -555,6 +557,10 @@ export default function CollegeMigrationEligibilityWorkspace() {
           </div>
           <ProgressBar value={progress} label="Completed actions" />
         </section>
+      )}
+
+      {(activeTab === 'overview' || activeTab === 'recognition') && (
+        <InterStateRecognitionSection />
       )}
 
       {activeTab === 'overview' && (

@@ -1,0 +1,363 @@
+/* University Migration Certificate Inter-State Recognition Checklist (#6097)
+ * Uses Civic Help Setu CSS variables with high-contrast, accessible fallbacks.
+ */
+
+.umc-root {
+  --umc-border: var(--border-main, #cbd5e1);
+  --umc-surface: var(--surface-card, #ffffff);
+  --umc-surface-alt: var(--surface-muted, #f1f5f9);
+  --umc-text: var(--text-primary, #0f172a);
+  --umc-muted: var(--text-secondary, #475569);
+  --umc-accent: var(--accent-main, #0c5f8a);
+  --umc-ok-bg: #ecfdf5;
+  --umc-ok-text: #065f46;
+  --umc-ok-border: #6ee7b7;
+  --umc-warn-bg: #fffbeb;
+  --umc-warn-text: #92400e;
+  --umc-warn-border: #fcd34d;
+  --umc-danger-bg: #fef2f2;
+  --umc-danger-text: #991b1b;
+  --umc-danger-border: #fca5a5;
+  --umc-info-bg: #eff6ff;
+  --umc-info-text: #1e40af;
+  --umc-info-border: #93c5fd;
+  display: grid;
+  gap: 1.25rem;
+  color: var(--umc-text);
+  margin: 1.5rem 0;
+}
+
+.umc-root.is-low-bandwidth * {
+  transition: none !important;
+  box-shadow: none !important;
+}
+
+.umc-panel {
+  border: 1px solid var(--umc-border);
+  border-radius: 14px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--umc-surface);
+}
+
+.umc-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.umc-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--umc-accent);
+  margin-bottom: 0.25rem;
+}
+
+.umc-panel h2 {
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  margin: 0 0 0.35rem;
+}
+
+.umc-panel h3 {
+  font-size: 1.02rem;
+  margin: 0 0 0.35rem;
+}
+
+.umc-muted {
+  color: var(--umc-muted);
+  font-size: 0.92rem;
+  margin: 0.2rem 0;
+}
+
+.umc-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: flex-end;
+}
+
+.umc-inline-field {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.umc-input,
+.umc-select,
+.umc-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--umc-border);
+  border-radius: 8px;
+  background: var(--umc-surface);
+  color: var(--umc-text);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.umc-textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.umc-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--umc-accent);
+  background: var(--umc-accent);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.umc-btn.secondary {
+  background: transparent;
+  color: var(--umc-text);
+  border-color: var(--umc-border);
+}
+
+.umc-btn:focus-visible,
+.umc-input:focus-visible,
+.umc-select:focus-visible,
+.umc-textarea:focus-visible,
+.umc-root a:focus-visible,
+.umc-root summary:focus-visible {
+  outline: 3px solid #d97706;
+  outline-offset: 2px;
+}
+
+.umc-banner {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--umc-border);
+  background: var(--umc-surface-alt);
+  font-size: 0.92rem;
+}
+
+.umc-banner.is-warning {
+  background: var(--umc-warn-bg);
+  color: var(--umc-warn-text);
+  border-color: var(--umc-warn-border);
+}
+
+.umc-banner.is-danger {
+  background: var(--umc-danger-bg);
+  color: var(--umc-danger-text);
+  border-color: var(--umc-danger-border);
+}
+
+.umc-banner.is-info {
+  background: var(--umc-info-bg);
+  color: var(--umc-info-text);
+  border-color: var(--umc-info-border);
+}
+
+.umc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.umc-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.umc-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.umc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--umc-border);
+  background: var(--umc-surface-alt);
+  color: var(--umc-text);
+}
+
+.umc-badge.status-verified {
+  background: var(--umc-ok-bg);
+  color: var(--umc-ok-text);
+  border-color: var(--umc-ok-border);
+}
+
+.umc-badge.status-stale,
+.umc-badge.status-unverified,
+.umc-badge.status-incomplete {
+  background: var(--umc-warn-bg);
+  color: var(--umc-warn-text);
+  border-color: var(--umc-warn-border);
+}
+
+.umc-badge.status-conflicting,
+.umc-badge.status-unavailable {
+  background: var(--umc-danger-bg);
+  color: var(--umc-danger-text);
+  border-color: var(--umc-danger-border);
+}
+
+.umc-badge.status-superseded {
+  background: var(--umc-surface-alt);
+  color: var(--umc-muted);
+}
+
+.umc-badge.layer-user {
+  background: var(--umc-info-bg);
+  color: var(--umc-info-text);
+  border-color: var(--umc-info-border);
+}
+
+.umc-tier-group {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.umc-record-card {
+  border: 1px solid var(--umc-border);
+  border-radius: 11px;
+  padding: 1rem;
+  background: var(--umc-surface);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.umc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
+  font-size: 0.86rem;
+  color: var(--umc-muted);
+}
+
+.umc-meta-grid strong {
+  color: var(--umc-text);
+}
+
+.umc-evidence-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+
+.umc-evidence-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem;
+  border: 1px solid var(--umc-border);
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.umc-evidence-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.umc-progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--umc-surface-alt);
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.umc-progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--umc-accent);
+}
+
+.umc-details {
+  border-top: 1px dashed var(--umc-border);
+  padding-top: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.umc-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--umc-accent);
+}
+
+.umc-audit-list,
+.umc-glossary-grid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.umc-glossary-card {
+  border: 1px solid var(--umc-border);
+  border-radius: 9px;
+  padding: 0.75rem;
+  background: var(--umc-surface-alt);
+}
+
+.umc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.umc-empty {
+  padding: 1rem;
+  border: 1px dashed var(--umc-border);
+  border-radius: 9px;
+  text-align: center;
+  color: var(--umc-muted);
+}
+
+.umc-error-text {
+  color: var(--umc-danger-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .umc-grid-2,
+  .umc-grid-3,
+  .umc-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .umc-actions {
+    display: grid;
+  }
+
+  .umc-btn {
+    width: 100%;
+  }
+}
+
+@media print {
+  .umc-no-print {
+    display: none !important;
+  }
+
+  .umc-panel,
+  .umc-record-card {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}
