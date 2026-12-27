@@ -43,3 +43,13 @@
 .source-card-link__identity>svg{flex:0 0 auto}
 .source-card-link__copy{overflow-wrap:anywhere}
 .source-card-link__context{word-break:normal}
+
+/* Stronger source-link affordance while retaining source provenance. */
+.source-card-link{position:relative;isolation:isolate}
+.source-card-link::after{content:"↗";display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.65rem;height:1.65rem;border:1px solid var(--border-main);border-radius:50%;font-size:.85rem;font-weight:800;color:var(--accent-main);background:var(--bg-surface)}
+.source-card-link:hover::after{background:var(--accent-light);border-color:var(--accent-main)}
+.source-card-link:focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:3px}
+.source-card-link__domain{overflow-wrap:anywhere}
+.source-card-link__context{max-width:60ch}
+@media(max-width:520px){.source-card-link{align-items:flex-start}.source-card-link::after{width:1.5rem;height:1.5rem}}
+@media(forced-colors:active){.source-card-link::after{border:1px solid LinkText;color:LinkText}}
