@@ -42,6 +42,7 @@ describe('RouteErrorNotice', () => {
     expect(html).toContain('role="alert"');
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>Something went wrong on this page<\/h1>/);
     expect(html).toContain('Try again');
+    expect(html).toMatch(/<a[^>]*href="\/services"[^>]*>Back to Services<\/a>/);
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>Go to home<\/a>/);
   });
 
