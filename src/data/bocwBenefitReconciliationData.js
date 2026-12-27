@@ -12,15 +12,31 @@
  * - Zero mandatory sensitive-data uploads; no Aadhaar, PAN, phone, email, bank account, or OTPs.
  */
 
-export const SCHEMA_VERSION = '1.1.0';
+export const SCHEMA_VERSION = '1.2.0';
 export const STALE_VERIFICATION_DAYS = 180;
 
 export const VERIFICATION_STATUS = Object.freeze({
   VERIFIED: 'VERIFIED',
   PARTIALLY_VERIFIED: 'PARTIALLY_VERIFIED',
   CONFLICTING: 'CONFLICTING',
+  INCOMPLETE: 'INCOMPLETE',
+  UNAVAILABLE: 'UNAVAILABLE',
   STALE: 'STALE',
   UNVERIFIED: 'UNVERIFIED',
+});
+
+export const JURISDICTION_LEVELS = Object.freeze([
+  'national',
+  'state',
+  'district',
+  'municipal',
+  'agency',
+]);
+
+export const CONTENT_KIND = Object.freeze({
+  VERIFIED_SOURCE: 'VERIFIED_SOURCE',
+  GENERAL_GUIDANCE: 'GENERAL_GUIDANCE',
+  USER_ENTERED: 'USER_ENTERED_NOT_OFFICIALLY_CONFIRMED',
 });
 
 export const CIRCULAR_STATUS = Object.freeze({
@@ -1203,6 +1219,335 @@ export const SUPPORTED_LANGUAGES = Object.freeze([
   { code: 'ta', label: 'தமிழ் (Tamil)' },
 ]);
 
+/**
+ * Plain-language guided citizen journey for registration renewal, cess benefits,
+ * application follow-up, and official grievance escalation.
+ */
+export const GUIDED_JOURNEY_STEPS = Object.freeze([
+  {
+    id: 'step-jurisdiction',
+    stepNumber: 1,
+    title: 'Confirm your State Welfare Board',
+    plainSummary: 'Check which State or UT board holds your registration. Rules from one state cannot be used for another.',
+    evidenceStatus: 'required',
+    officialNextStep: 'Verify your board name on your registration card or the CLC State Labour Departments directory.',
+    targetTab: 'benefits',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'step-renewal',
+    stepNumber: 2,
+    title: 'Check renewal dates and 90-day work proof',
+    plainSummary: 'Compare your registration and last renewal dates with your state renewal cycle and confirm you have 90 days of construction work proof.',
+    evidenceStatus: 'required',
+    officialNextStep: 'Renew before lapse or follow your board’s revival procedure if the grace period has passed.',
+    targetTab: 'reconcile',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'step-benefits',
+    stepNumber: 3,
+    title: 'Review benefit category rules and circular alerts',
+    plainSummary: 'Check the active circular for education, maternity, accident, housing, or pension. Watch for superseded, stale, or conflicting notices.',
+    evidenceStatus: 'required',
+    officialNextStep: 'Confirm the active circular number and benefit schedule directly with the issuing board before applying.',
+    targetTab: 'benefits',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'step-cess',
+    stepNumber: 4,
+    title: 'Understand how welfare cess works and where to ask',
+    plainSummary: 'Welfare cess is paid by employers (not workers) to fund board benefits. You may ask the board, labour department, or local approving authority in writing about cess collection for a work site.',
+    evidenceStatus: 'optional',
+    officialNextStep: 'Use the Cess & Grievance Routes tab to find official enquiry and escalation channels.',
+    targetTab: 'cess',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'step-evidence',
+    stepNumber: 5,
+    title: 'Keep a masked chronology and printable summary',
+    plainSummary: 'Log dates and masked receipt references as personal notes. User-entered notes are never treated as live official case status.',
+    evidenceStatus: 'optional',
+    officialNextStep: 'Print or download your summary and bring originals to the official office or portal when following up.',
+    targetTab: 'evidence',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'step-grievance',
+    stepNumber: 6,
+    title: 'Follow official grievance and appeal routes',
+    plainSummary: 'If an application is delayed or rejected, ask for the written reason and follow the board’s appeal hierarchy or CPGRAMS.',
+    evidenceStatus: 'optional',
+    officialNextStep: 'Escalate through your State board appellate authority, CPGRAMS, or free legal aid (NALSA 15100).',
+    targetTab: 'cess',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+]);
+
+/**
+ * Employer-paid BOCW welfare cess navigation (separated by jurisdiction level).
+ * Verified against India Code (Code on Social Security, 2020, s.100 & s.164) on 2026-12-11.
+ */
+export const CESS_NAVIGATION_GUIDE = Object.freeze({
+  id: 'bocw-cess-navigation',
+  title: 'Employer-Paid Building Workers Welfare Cess Navigator',
+  contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  summary:
+    'The building workers welfare cess is a levy paid by employers — never by construction workers — calculated between 1% and 2% of construction cost as notified by the Central Government. It funds State Building Workers Welfare Boards.',
+  publicationDate: '2020-09-29',
+  effectiveDate: '2020-09-29',
+  lastVerifiedAt: '2026-12-11',
+  verificationStatus: VERIFICATION_STATUS.VERIFIED,
+  sourceUrl: 'https://indiacode.gov.in/',
+  issuingAuthority: 'Parliament of India / India Code (Code on Social Security, 2020, Sections 100, 106, 107 & 164)',
+  disclaimer:
+    'Asking whether cess was collected for a work site is a neutral information enquiry, not an allegation of wrongdoing. Confirm the current state cess notification and transitional rules under section 164 with your State Labour Department.',
+  jurisdictionBreakdown: Object.freeze([
+    {
+      level: 'national',
+      label: 'National framework',
+      authority: 'Ministry of Labour & Employment / India Code',
+      role: 'Sets the statutory framework for the 1%–2% employer-paid welfare cess (Code on Social Security, 2020, s.100) and saves notifications issued under the repealed Building and Other Construction Workers Welfare Cess Act, 1996 (s.164).',
+      sourceUrl: 'https://indiacode.gov.in/',
+      publicationDate: '2020-09-29',
+      lastVerifiedAt: '2026-12-11',
+      verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    },
+    {
+      level: 'state',
+      label: 'State welfare board',
+      authority: 'State Building & Other Construction Workers Welfare Board',
+      role: 'Administers the cess fund, registers and renews eligible workers, and pays notified welfare benefits (education, maternity, accident, housing, pension) under state rules.',
+      sourceUrl: 'https://clc.gov.in/state-labour-departments/',
+      publicationDate: null,
+      lastVerifiedAt: '2026-12-11',
+      verificationStatus: VERIFICATION_STATUS.PARTIALLY_VERIFIED,
+    },
+    {
+      level: 'district',
+      label: 'District labour office',
+      authority: 'District Labour / Registering Officer (confirm locally)',
+      role: 'Handles local worker verification, renewal follow-up, and first-level representations. District office addresses and timings are not mapped here; confirm directly with your State board.',
+      sourceUrl: 'https://apps.labour.gov.in/bocw/',
+      publicationDate: null,
+      lastVerifiedAt: '2026-12-11',
+      verificationStatus: VERIFICATION_STATUS.INCOMPLETE,
+    },
+    {
+      level: 'municipal',
+      label: 'Municipal / local approving authority',
+      authority: 'Municipal Corporation / Municipality / Local Body',
+      role: 'Under the statutory cess mechanism, local authorities that approve building plans may collect advance cess alongside building approvals and remit it to the State board. Confirm the specific municipal department locally.',
+      sourceUrl: 'https://indiacode.gov.in/',
+      publicationDate: '2020-09-29',
+      lastVerifiedAt: '2026-12-11',
+      verificationStatus: VERIFICATION_STATUS.PARTIALLY_VERIFIED,
+    },
+    {
+      level: 'agency',
+      label: 'Facilitating agencies & portals',
+      authority: 'CSC / State DBT Portal / Trade Union / Contractor',
+      role: 'Separate from the statutory board itself: e-Shram provides a national database UAN (not State BOCW membership); CSCs/portals accept online applications; employers, contractors, or registered unions issue 90-day work certificates. Verify official fees before paying any intermediary.',
+      sourceUrl: 'https://www.labour.gov.in/',
+      publicationDate: null,
+      lastVerifiedAt: '2026-12-10',
+      verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    },
+  ]),
+});
+
+/**
+ * Official grievance & escalation channels separated by jurisdiction level.
+ * Zero fabricated contact numbers, deadlines, or emails.
+ */
+export const OFFICIAL_GRIEVANCE_ROUTES = Object.freeze([
+  {
+    id: 'griev-national-cpgrams',
+    level: 'national',
+    title: 'CPGRAMS Public Grievance Portal',
+    authority: 'Department of Administrative Reforms & Public Grievances (DARPG)',
+    whenToUse: 'Escalate unresolved delays or administrative grievances with central or participating state departments.',
+    sourceUrl: 'https://pgportal.gov.in/',
+    publicationDate: null,
+    lastVerifiedAt: '2026-12-11',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'griev-national-nalsa',
+    level: 'national',
+    title: 'National Legal Services Authority (NALSA — Free Legal Aid)',
+    authority: 'NALSA / State & District Legal Services Authorities',
+    whenToUse: 'Request free legal aid if a benefit claim is rejected or if a dispute requires legal representation. Published national helpline: 15100.',
+    sourceUrl: 'https://nalsa.gov.in/',
+    publicationDate: null,
+    lastVerifiedAt: '2026-12-11',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'griev-state-labour-dir',
+    level: 'state',
+    title: 'State Labour Departments Directory',
+    authority: 'Chief Labour Commissioner (Central) — State Links',
+    whenToUse: 'Find your State Labour Department and Welfare Board portal to confirm official appeal forms, fees, and current time limits.',
+    sourceUrl: 'https://clc.gov.in/state-labour-departments/',
+    publicationDate: null,
+    lastVerifiedAt: '2026-12-11',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'griev-district-confirm',
+    level: 'district',
+    title: 'District Registering / Labour Officer Representation',
+    authority: 'District Labour Office (confirm exact office with your State board)',
+    whenToUse: 'Submit written requests for missing-document clarification, renewal condonation, or first-level review. Keep a dated receipt.',
+    sourceUrl: null,
+    publicationDate: null,
+    lastVerifiedAt: null,
+    verificationStatus: VERIFICATION_STATUS.UNAVAILABLE,
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'griev-municipal-cess',
+    level: 'municipal',
+    title: 'Local Approving Authority Cess Enquiry',
+    authority: 'Municipal Building Approval / Local Body Office (confirm locally)',
+    whenToUse: 'Submit a neutral written enquiry asking whether building-plan cess was collected/remitted for a work site label (do not include private resident addresses here).',
+    sourceUrl: null,
+    publicationDate: null,
+    lastVerifiedAt: null,
+    verificationStatus: VERIFICATION_STATUS.UNAVAILABLE,
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'griev-agency-dbt',
+    level: 'agency',
+    title: 'Portal / DBT / Intermediary Fee Confirmation',
+    authority: 'State Board DBT Helpdesk / Authorised Service Centre (confirm on official portal)',
+    whenToUse: 'Check portal outage alternatives or confirm official service charges before paying any facilitation fee. Civic Help Setu never collects fees or files claims.',
+    sourceUrl: 'https://apps.labour.gov.in/bocw/',
+    publicationDate: null,
+    lastVerifiedAt: '2026-12-11',
+    verificationStatus: VERIFICATION_STATUS.PARTIALLY_VERIFIED,
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+]);
+
+/**
+ * Plain-language glossary explaining official BOCW, renewal, and cess terminology.
+ */
+export const BOCW_GLOSSARY = Object.freeze([
+  {
+    id: 'term-bocw',
+    term: 'BOCW Welfare Board',
+    plainMeaning: 'A State government board set up to register construction workers and pay welfare benefits using money collected from employer cess.',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'term-cess',
+    term: 'Welfare Cess',
+    plainMeaning: 'A fee (1% to 2% of construction cost under central law) paid by builders/employers — never by workers — to fund the State welfare board.',
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'term-90-days',
+    term: '90-Day Work Certificate',
+    plainMeaning: 'Written proof showing you did construction work for at least 90 days in the past 12 months, signed by an employer, contractor, union, or authorised officer.',
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'term-grace-period',
+    term: 'Grace Period',
+    plainMeaning: 'Extra time after your card expiry date during which some State boards allow you to pay missed renewal fees without starting a brand-new registration.',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'term-dbt',
+    term: 'DBT (Direct Benefit Transfer)',
+    plainMeaning: 'Sending approved benefit money directly into the registered worker’s bank account instead of paying cash or handing out goods.',
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'term-superseded',
+    term: 'Superseded Circular',
+    plainMeaning: 'An older official notice that has been replaced by a newer notice. Always check the latest active notice before applying.',
+    contentKind: CONTENT_KIND.GENERAL_GUIDANCE,
+  },
+  {
+    id: 'term-eshram',
+    term: 'e-Shram UAN vs. BOCW Card',
+    plainMeaning: 'e-Shram is a national worker ID database. It does NOT automatically register you with your State BOCW Welfare Board or make you eligible for cess-funded benefits.',
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+  {
+    id: 'term-cpgrams',
+    term: 'CPGRAMS',
+    plainMeaning: 'The Government of India online portal for raising formal grievances about delays or unresolved problems with government offices.',
+    contentKind: CONTENT_KIND.VERIFIED_SOURCE,
+  },
+]);
+
+/**
+ * Preserved source version & amendment history for rules that changed, merged,
+ * or have conflicting official documents.
+ */
+export const RULE_AMENDMENT_HISTORY = Object.freeze({
+  'up-maternity-shishu-hitlabh': Object.freeze([
+    {
+      version: '1.0',
+      effectiveDate: '2018-01-01',
+      status: CIRCULAR_STATUS.SUPERSEDED,
+      note: 'Legacy standalone Matritva Hitlabh and Shishu Hitlabh circulars.',
+      sourceUrl: 'https://upbocw.in/',
+    },
+    {
+      version: '2.0',
+      effectiveDate: '2023-04-01',
+      status: CIRCULAR_STATUS.OVERLAPPING,
+      note: 'Consolidated into Matritva, Shishu Evam Balika Madad Yojana; verify PMMVY non-duplication declaration.',
+      sourceUrl: 'https://upbocw.in/',
+    },
+  ]),
+  'up-education-sant-ravidas': Object.freeze([
+    {
+      version: '1.0',
+      effectiveDate: '2023-04-01',
+      status: CIRCULAR_STATUS.OVERLAPPING,
+      note: 'Active UPBOCW consolidated schedule; confirm non-duplication against State Social Welfare scholarships.',
+      sourceUrl: 'https://upbocw.in/',
+    },
+  ]),
+  'pb-housing-conflicting-circulars': Object.freeze([
+    {
+      version: 'undated-a',
+      effectiveDate: '2021-01-01',
+      status: CIRCULAR_STATUS.CONFLICTING,
+      note: 'Rule 265 scheme compilation PDF (no printed publication date).',
+      sourceUrl: 'https://bocw.punjab.gov.in/userfiles/file/Scheme%20Forms/BOCW%20Schemes%20in%20English%20Final2.pdf',
+    },
+    {
+      version: 'undated-b',
+      effectiveDate: '2021-01-01',
+      status: CIRCULAR_STATUS.CONFLICTING,
+      note: 'Amended Twenty Welfare Schemes PDF disagrees on subsidy terms and lacks effective date; human confirmation required.',
+      sourceUrl: 'https://bocw.punjab.gov.in/userfiles/file/Schemes/Twenty%20Welfare%20Sch%20in%20English%20ammended(1).pdf',
+    },
+  ]),
+  'as-housing-refundable-advance': Object.freeze([
+    {
+      version: '1.0',
+      effectiveDate: '2024-07-03',
+      status: CIRCULAR_STATUS.CURRENT,
+      note: 'Updated Assam Labour Department BOCW scheme page specifying interest-free refundable advance.',
+      sourceUrl: 'https://labour.assam.gov.in/index.php/scheme-page/building-and-other-construction-workers',
+    },
+  ]),
+});
+
 export const BOCW_TRANSLATIONS = Object.freeze({
   en: {
     eyebrow: 'BOCW Act, 1996 · State Welfare Board Reconciliation',
@@ -1213,6 +1558,28 @@ export const BOCW_TRANSLATIONS = Object.freeze({
     tabChecklists: 'Checklists (4 Stages)',
     tabEvidence: 'Grievance Evidence & Chronology',
     tabReview: 'Source Review',
+    tabCess: 'Cess & Grievance Routes',
+    journeyTitle: 'Guided Citizen Journey',
+    journeyProgressLabel: 'Preparation progress',
+    requiredBadge: 'Required',
+    optionalBadge: 'Optional',
+    userEnteredBadge: 'User-entered · not officially confirmed',
+    verifiedSourceBadge: 'Verified source',
+    generalGuidanceBadge: 'General guidance',
+    offlineNotice: 'You appear to be offline. Saved local guidance remains readable; external official links and verification checks require an internet connection.',
+    draftRecoveredNotice: 'Restored your saved non-sensitive draft from this browser.',
+    draftCorruptedNotice: 'A saved local draft could not be read cleanly. You can retry loading or clear local data to start fresh.',
+    retryButton: 'Retry',
+    glossaryTitle: 'Plain-language glossary of official terms',
+    cessTitle: 'Employer-paid welfare cess & official grievance routes',
+    municipalityContext: 'Municipal / local cess authority',
+    agencyContext: 'Facilitating agencies & portals',
+    amendmentHistoryLabel: 'Version & amendment history',
+    reviewFilterLabel: 'Review status filter',
+    reviewEmptyFilter: 'No records match this filter. Reset the filter to see all records.',
+    reviewerNotesTitle: 'Local reviewer note & change history',
+    addReviewerNoteLabel: 'Add local reviewer note (not an official decision)',
+    addReviewerNoteButton: 'Record local note',
     jurisdictionTitle: 'Central, State & District Scope',
     jurisdictionIntro: 'Central framework and state-board rules are shown separately. A district name is user-provided context; confirm the responsible local office with the board.',
     districtNeedsConfirmation: 'District route needs confirmation',
@@ -1257,6 +1624,28 @@ export const BOCW_TRANSLATIONS = Object.freeze({
     tabChecklists: 'चेकलिस्ट (4 चरण)',
     tabEvidence: 'शिकायत साक्ष्य व कालक्रम',
     tabReview: 'स्रोत समीक्षा',
+    tabCess: 'उपकर व शिकायत मार्ग',
+    journeyTitle: 'नागरिक मार्गदर्शन चरण',
+    journeyProgressLabel: 'तैयारी प्रगति',
+    requiredBadge: 'आवश्यक',
+    optionalBadge: 'वैकल्पिक',
+    userEnteredBadge: 'उपयोगकर्ता द्वारा दर्ज · आधिकारिक पुष्टि नहीं',
+    verifiedSourceBadge: 'सत्यापित स्रोत',
+    generalGuidanceBadge: 'सामान्य मार्गदर्शन',
+    offlineNotice: 'आप ऑफ़लाइन प्रतीत होते हैं। सहेजा गया स्थानीय मार्गदर्शन पढ़ा जा सकता है; आधिकारिक लिंक के लिए इंटरनेट आवश्यक है।',
+    draftRecoveredNotice: 'इस ब्राउज़र से आपका सहेजा गया गैर-संवेदनशील मसौदा पुनर्स्थापित किया गया।',
+    draftCorruptedNotice: 'सहेजा गया मसौदा पढ़ा नहीं जा सका। पुनः प्रयास करें या नया शुरू करने के लिए डेटा साफ़ करें।',
+    retryButton: 'पुनः प्रयास करें',
+    glossaryTitle: 'आधिकारिक शब्दों की सरल शब्दावली',
+    cessTitle: 'नियोक्ता-देय कल्याण उपकर व आधिकारिक शिकायत मार्ग',
+    municipalityContext: 'नगर पालिका / स्थानीय उपकर प्राधिकरण',
+    agencyContext: 'सहायक एजेंसियाँ और पोर्टल',
+    amendmentHistoryLabel: 'संस्करण और संशोधन इतिहास',
+    reviewFilterLabel: 'समीक्षा स्थिति फ़िल्टर',
+    reviewEmptyFilter: 'इस फ़िल्टर से कोई रिकॉर्ड नहीं मिला। सभी रिकॉर्ड देखने के लिए फ़िल्टर रीसेट करें।',
+    reviewerNotesTitle: 'स्थानीय समीक्षक टिप्पणी व परिवर्तन इतिहास',
+    addReviewerNoteLabel: 'स्थानीय समीक्षक टिप्पणी जोड़ें (आधिकारिक निर्णय नहीं)',
+    addReviewerNoteButton: 'स्थानीय टिप्पणी दर्ज करें',
     jurisdictionTitle: 'केंद्र, राज्य और ज़िला क्षेत्र',
     jurisdictionIntro: 'केंद्रीय संदर्भ और राज्य बोर्ड के नियम अलग दिखाए गए हैं। ज़िले का नाम उपयोगकर्ता द्वारा दिया गया संदर्भ है; स्थानीय कार्यालय की पुष्टि बोर्ड से करें।',
     districtNeedsConfirmation: 'ज़िला मार्ग की पुष्टि आवश्यक है',
@@ -1301,6 +1690,28 @@ export const BOCW_TRANSLATIONS = Object.freeze({
     tabChecklists: 'চেকলিস্ট (৪ ধাপ)',
     tabEvidence: 'অভিযোগ প্রমাণ ও সময়রেখা',
     tabReview: 'উৎস পর্যালোচনা',
+    tabCess: 'সেস ও অভিযোগের পথ',
+    journeyTitle: 'ধাপে ধাপে নাগরিক নির্দেশিকা',
+    journeyProgressLabel: 'প্রস্তুতির অগ্রগতি',
+    requiredBadge: 'আবশ্যক',
+    optionalBadge: 'ঐচ্ছিক',
+    userEnteredBadge: 'ব্যবহারকারী কর্তৃক লিখিত · সরকারি নিশ্চিতকরণ নয়',
+    verifiedSourceBadge: 'যাচাইকৃত উৎস',
+    generalGuidanceBadge: 'সাধারণ নির্দেশনা',
+    offlineNotice: 'আপনি অফলাইনে আছেন বলে মনে হচ্ছে। সংরক্ষিত নির্দেশনা পড়া যাবে; সরকারি লিংকের জন্য ইন্টারনেট প্রয়োজন।',
+    draftRecoveredNotice: 'এই ব্রাউজার থেকে আপনার সংরক্ষিত খসড়া পুনরুদ্ধার করা হয়েছে।',
+    draftCorruptedNotice: 'সংরক্ষিত খসড়া পড়া যায়নি। আবার চেষ্টা করুন অথবা ডেটা মুছে নতুন করে শুরু করুন।',
+    retryButton: 'আবার চেষ্টা করুন',
+    glossaryTitle: 'সরকারি শব্দের সহজ ব্যাখ্যা',
+    cessTitle: 'নিয়োগকর্তা-প্রদত্ত কল্যাণ সেস ও সরকারি অভিযোগের পথ',
+    municipalityContext: 'পৌরসভা / স্থানীয় সেস কর্তৃপক্ষ',
+    agencyContext: 'সহায়ক সংস্থা ও পোর্টাল',
+    amendmentHistoryLabel: 'সংস্করণ ও সংশোধনের ইতিহাস',
+    reviewFilterLabel: 'পর্যালোচনা অবস্থা ফিল্টার',
+    reviewEmptyFilter: 'এই ফিল্টারে কোনো রেকর্ড মেলেনি। সব রেকর্ড দেখতে ফিল্টার রিসেট করুন।',
+    reviewerNotesTitle: 'স্থানীয় পর্যালোচক নোট ও পরিবর্তনের ইতিহাস',
+    addReviewerNoteLabel: 'স্থানীয় পর্যালোচক নোট যোগ করুন (সরকারি সিদ্ধান্ত নয়)',
+    addReviewerNoteButton: 'স্থানীয় নোট সংরক্ষণ করুন',
     jurisdictionTitle: 'কেন্দ্র, রাজ্য ও জেলা ক্ষেত্র',
     jurisdictionIntro: 'কেন্দ্রীয় কাঠামো ও রাজ্য বোর্ডের নিয়ম আলাদা দেখানো হয়েছে। জেলার নাম ব্যবহারকারীর দেওয়া প্রসঙ্গ; স্থানীয় অফিসের পথ বোর্ডের কাছে নিশ্চিত করুন।',
     districtNeedsConfirmation: 'জেলা পথ নিশ্চিত করতে হবে',
@@ -1345,6 +1756,28 @@ export const BOCW_TRANSLATIONS = Object.freeze({
     tabChecklists: 'சரிபார்ப்புப் பட்டியல் (4 நிலை)',
     tabEvidence: 'புகார் ஆதாரம் & காலவரிசை',
     tabReview: 'மூல மதிப்பாய்வு',
+    tabCess: 'செஸ் & புகார் வழிகள்',
+    journeyTitle: 'வழிகாட்டப்பட்ட குடிமக்கள் பயணம்',
+    journeyProgressLabel: 'தயாரிப்பு முன்னேற்றம்',
+    requiredBadge: 'கட்டாயம்',
+    optionalBadge: 'விருப்பம்',
+    userEnteredBadge: 'பயனர் உள்ளீடு · அதிகாரப்பூர்வ உறுதிப்படுத்தல் அல்ல',
+    verifiedSourceBadge: 'சரிபார்க்கப்பட்ட மூலம்',
+    generalGuidanceBadge: 'பொது வழிகாட்டல்',
+    offlineNotice: 'நீங்கள் ஆஃப்லைனில் இருப்பதாகத் தெரிகிறது. சேமித்த வழிகாட்டல் கிடைக்கும்; அதிகாரப்பூர்வ இணைப்புகளுக்கு இணையம் தேவை.',
+    draftRecoveredNotice: 'இந்த உலாவியில் சேமிக்கப்பட்ட உங்கள் வரைவு மீட்டெடுக்கப்பட்டது.',
+    draftCorruptedNotice: 'சேமிக்கப்பட்ட வரைவைப் படிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது தரவை அழிக்கவும்.',
+    retryButton: 'மீண்டும் முயற்சிக்கவும்',
+    glossaryTitle: 'அதிகாரப்பூர்வ சொற்களின் எளிய அகராதி',
+    cessTitle: 'முதலாளி செலுத்தும் நல செஸ் & அதிகாரப்பூர்வ புகார் வழிகள்',
+    municipalityContext: 'நகராட்சி / உள்ளூர் செஸ் ஆணையம்',
+    agencyContext: 'உதவி முகமைகள் & இணையதளங்கள்',
+    amendmentHistoryLabel: 'பதிப்பு மற்றும் திருத்த வரலாறு',
+    reviewFilterLabel: 'மதிப்பாய்வு நிலை வடிகட்டி',
+    reviewEmptyFilter: 'இந்த வடிகட்டிக்குப் பதிவுகள் இல்லை. அனைத்தையும் காண மீட்டமைக்கவும்.',
+    reviewerNotesTitle: 'உள்ளூர் மதிப்பாய்வாளர் குறிப்பு & மாற்ற வரலாறு',
+    addReviewerNoteLabel: 'உள்ளூர் மதிப்பாய்வாளர் குறிப்பைச் சேர் (அதிகாரப்பூர்வ முடிவு அல்ல)',
+    addReviewerNoteButton: 'உள்ளூர் குறிப்பைப் பதிவு செய்',
     jurisdictionTitle: 'மத்திய, மாநில மற்றும் மாவட்ட வரம்பு',
     jurisdictionIntro: 'மத்திய அமைப்பு மற்றும் மாநில வாரிய விதிகள் தனித்தனியாகக் காட்டப்படுகின்றன. மாவட்டப் பெயர் பயனர் வழங்கும் சூழல் மட்டுமே; உள்ளூர் அலுவலகத்தை வாரியத்திடம் உறுதிப்படுத்தவும்.',
     districtNeedsConfirmation: 'மாவட்ட வழிமுறையை உறுதிப்படுத்த வேண்டும்',

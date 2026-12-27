@@ -4,6 +4,7 @@ import {
   clearBocwWorkspaceState,
   getBocwStorageConsent,
   loadBocwWorkspaceState,
+  loadBocwWorkspaceStateWithStatus,
   saveBocwWorkspaceState,
   setBocwStorageConsent,
 } from './bocwBenefitReconciliationStorage';
@@ -114,5 +115,41 @@ describe('bocwBenefitReconciliationStorage (#3781, #3801 extension)', () => {
     );
     expect(res.saved).toBe(false);
     expect(res.reason).toContain('prohibited_sensitive_data');
+  });
+
+  it('reports corrupted local storage safely and normalizes reviewer notes and change history on migration', () => {
+    const storage = createMemoryStorage();
+    storage.setItem(BOCW_RECONCILIATION_STORAGE_KEY, '{not-valid-json');
+    const corrupted = loadBocwWorkspaceStateWithStatus({ storage, actorId: 'worker-1' });
+    expect(corrupted.corrupted).toBe(true);
+    expect(corrupted.recovered).toBe(false);
+    expect(corrupted.state).toBeNull();
+
+    storage.setItem(
+      BOCW_RECONCILIATION_STORAGE_KEY,
+      JSON.stringify({
+        version: '1.1.0',
+        actors: {
+          'worker-1': {
+            consentGranted: true,
+            workspaceState: {
+              schemaVersion: '1.1.0',
+              workerInput: { state: 'Maharashtra' },
+              checklistProgress: {},
+              evidenceLog: [],
+              sourceCorrectionReports: [
+                { id: 'r1', state: 'Maharashtra', ruleId: 'board-profile', issueType: 'stale_source', notes: 'Check date.' },
+              ],
+            },
+          },
+        },
+      })
+    );
+    const migrated = loadBocwWorkspaceStateWithStatus({ storage, actorId: 'worker-1' });
+    expect(migrated.recovered).toBe(true);
+    expect(migrated.migrated).toBe(true);
+    expect(migrated.corrupted).toBe(false);
+    expect(migrated.state.sourceCorrectionReports[0].reviewerNotes).toEqual([]);
+    expect(migrated.state.sourceCorrectionReports[0].changeHistory).toEqual([]);
   });
 });

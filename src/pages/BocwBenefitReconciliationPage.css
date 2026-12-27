@@ -89,6 +89,122 @@
   color: #991b1b;
 }
 
+.bocw-alert--info {
+  background: #f0f9ff;
+  border-color: #7dd3fc;
+  color: #0c4a6e;
+}
+
+.bocw-cross-links {
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.bocw-journey {
+  margin-bottom: 1.25rem;
+}
+
+.bocw-journey-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.bocw-journey-step {
+  border: 1px solid var(--border-color, #cbd5e1);
+  border-radius: 6px;
+  padding: 0.75rem;
+  background: var(--surface-bg, #ffffff);
+}
+
+.bocw-progress-block {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.bocw-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 0.3rem;
+}
+
+.bocw-progress-track {
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 0.45rem 0 0.65rem;
+}
+
+.bocw-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #1d4ed8;
+}
+
+.bocw-details {
+  margin-top: 0.65rem;
+  font-size: 0.88rem;
+}
+
+.bocw-history-list {
+  margin: 0.45rem 0 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.bocw-glossary-list {
+  margin: 0.75rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.bocw-glossary-item dt {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.bocw-glossary-item dd {
+  margin: 0;
+  color: var(--text-muted, #475569);
+}
+
+.bocw-reviewer-section {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-color, #cbd5e1);
+}
+
+.bocw-inline-note-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.bocw-inline-note-form label {
+  width: 100%;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.bocw-inline-note-form input[type='text'] {
+  flex: 1 1 220px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-color, #94a3b8);
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
 .bocw-scope-bar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

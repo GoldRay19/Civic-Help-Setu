@@ -17,12 +17,17 @@
 import {
   BOCW_BENEFIT_RULES,
   BOCW_CHECKLISTS,
+  CESS_NAVIGATION_GUIDE,
   CHECKLIST_KINDS,
   CIRCULAR_RECORDS,
   CIRCULAR_STATUS,
+  CONTENT_KIND,
   EVIDENCE_LOG_TYPES,
+  JURISDICTION_LEVELS,
   NO_GUARANTEE_NOTICE,
   NO_SENSITIVE_UPLOAD_NOTICE,
+  OFFICIAL_GRIEVANCE_ROUTES,
+  RULE_AMENDMENT_HISTORY,
   SCHEMA_VERSION,
   SOURCE_CORRECTION_TYPES,
   STALE_VERIFICATION_DAYS,
@@ -141,6 +146,19 @@ export function validateNoCredentialsOrSensitivePII(payload) {
     safe: violations.length === 0,
     violations: [...new Set(violations)],
   };
+}
+
+/**
+ * Redacts potential sensitive personal identifiers or credentials from diagnostic/log strings.
+ */
+export function redactSensitiveValues(input) {
+  if (input === null || input === undefined) return '';
+  let text = typeof input === 'string' ? input : JSON.stringify(input);
+  for (const { code, regex } of PROHIBITED_PII_PATTERNS) {
+    const flags = regex.flags.includes('g') ? regex.flags : `${regex.flags}g`;
+    text = text.replace(new RegExp(regex.source, flags), `[REDACTED:${code}]`);
+  }
+  return text;
 }
 
 function parseIsoDateUtc(dateStr) {
@@ -266,33 +284,59 @@ export function getStateBoardProfile(state, referenceDate = DEFAULT_REFERENCE_DA
 export function getBocwJurisdictionScope(state, district = '', referenceDate = DEFAULT_REFERENCE_DATE) {
   const board = getStateBoardProfile(state, referenceDate);
   const cleanDistrict = String(district || '').trim();
+  const centralFramework = {
+    level: 'national',
+    authority: 'Ministry of Labour & Employment',
+    sourceUrl: 'https://apps.labour.gov.in/bocw/',
+    scope: 'Central framework reference; state benefits and local steps remain separate.',
+    verificationStatus: VERIFICATION_STATUS.VERIFIED,
+  };
+  const stateBoard = board.isMappedState
+    ? {
+        level: 'state',
+        authority: board.boardName,
+        sourceUrl: board.sourceUrl,
+        effectiveDate: board.effectiveDate,
+        lastVerifiedAt: board.lastVerifiedAt,
+        verificationStatus: board.verificationStatus,
+        scope: 'State board registration, renewal, and benefit information.',
+      }
+    : null;
+  const districtOffice = {
+    level: 'district',
+    district: cleanDistrict || null,
+    status: 'NEEDS_OFFICIAL_CONFIRMATION',
+    authorityHint: board.isMappedState ? board.appellateHierarchy.firstOfficer : null,
+    note: cleanDistrict
+      ? 'District is user-provided context. Confirm the responsible local office with the state board; no district-specific route is verified here.'
+      : 'No district was provided. Confirm the responsible local office with the state board.',
+  };
+  const municipalAuthority = {
+    level: 'municipal',
+    authority: 'Municipal Corporation / Municipality / Local Building-Approval Authority',
+    status: 'NEEDS_OFFICIAL_CONFIRMATION',
+    sourceUrl: 'https://indiacode.gov.in/',
+    note: 'Local approving authorities may collect employer welfare cess in advance under section 100 of the Code on Social Security, 2020. Confirm the specific municipal desk locally.',
+  };
+  const facilitatingAgency = {
+    level: 'agency',
+    authority: 'CSC / State DBT Portal / Trade Union / Contractor',
+    status: 'SEPARATE_FROM_STATUTORY_BOARD',
+    sourceUrl: 'https://www.labour.gov.in/',
+    note: 'e-Shram UAN, CSCs, employers, and unions are separate from the State BOCW Welfare Board. Verify official fees before paying any facilitation charge.',
+  };
+
   return {
     country: 'India',
     state: state || null,
     district: cleanDistrict || null,
-    centralFramework: {
-      authority: 'Ministry of Labour & Employment',
-      sourceUrl: 'https://apps.labour.gov.in/bocw/',
-      scope: 'Central framework reference; state benefits and local steps remain separate.',
-    },
-    stateBoard: board.isMappedState
-      ? {
-          authority: board.boardName,
-          sourceUrl: board.sourceUrl,
-          effectiveDate: board.effectiveDate,
-          lastVerifiedAt: board.lastVerifiedAt,
-          verificationStatus: board.verificationStatus,
-          scope: 'State board registration, renewal, and benefit information.',
-        }
-      : null,
-    districtOffice: {
-      district: cleanDistrict || null,
-      status: 'NEEDS_OFFICIAL_CONFIRMATION',
-      authorityHint: board.isMappedState ? board.appellateHierarchy.firstOfficer : null,
-      note: cleanDistrict
-        ? 'District is user-provided context. Confirm the responsible local office with the state board; no district-specific route is verified here.'
-        : 'No district was provided. Confirm the responsible local office with the state board.',
-    },
+    levels: JURISDICTION_LEVELS,
+    national: centralFramework,
+    centralFramework,
+    stateBoard,
+    districtOffice,
+    municipal: municipalAuthority,
+    agency: facilitatingAgency,
   };
 }
 
@@ -323,9 +367,42 @@ export function evaluateBenefitRuleRecord(rule, referenceDate = DEFAULT_REFERENC
   const isConflicting =
     circularStatus === CIRCULAR_STATUS.CONFLICTING ||
     rule?.verificationStatus === VERIFICATION_STATUS.CONFLICTING;
+  const isUnavailable = rule?.verificationStatus === VERIFICATION_STATUS.UNAVAILABLE || !safeHttpUrl(rule?.sourceUrl);
+  const isIncomplete = !hasValidMetadata || rule?.verificationStatus === VERIFICATION_STATUS.INCOMPLETE;
+
+  const recordReviewFlags = [];
+  if (isSuperseded) recordReviewFlags.push('SUPERSEDED');
+  if (isConflicting) recordReviewFlags.push('CONFLICTING');
+  if (isOverlapping) recordReviewFlags.push('OVERLAPPING');
+  if (isUnavailable) recordReviewFlags.push('UNAVAILABLE');
+  if (isIncomplete) recordReviewFlags.push('INCOMPLETE');
+  if (isStaleVerification) recordReviewFlags.push('STALE');
+  if (isFutureDatedVerification) recordReviewFlags.push('FUTURE_DATED');
+  if (isVerificationUnknown) recordReviewFlags.push('UNKNOWN_VERIFICATION');
+
+  const amendmentHistory = Array.isArray(rule?.amendmentHistory)
+    ? rule.amendmentHistory
+    : RULE_AMENDMENT_HISTORY[rule?.id] || [
+        {
+          version: rule?.version || '1.0',
+          effectiveDate: rule?.effectiveDate || null,
+          status: circularStatus,
+          note: rule?.circularReference || 'Initial recorded version.',
+          sourceUrl: safeHttpUrl(rule?.sourceUrl),
+        },
+      ];
 
   return {
     ...rule,
+    publicationDate: rule?.publicationDate || null,
+    version: rule?.version || amendmentHistory[amendmentHistory.length - 1]?.version || '1.0',
+    amendmentHistory,
+    jurisdictionLevel: rule?.jurisdictionLevel || 'state',
+    contentKind:
+      rule?.contentKind ||
+      (rule?.verificationStatus === VERIFICATION_STATUS.VERIFIED && safeHttpUrl(rule?.sourceUrl)
+        ? CONTENT_KIND.VERIFIED_SOURCE
+        : CONTENT_KIND.GENERAL_GUIDANCE),
     safeSourceUrl: safeHttpUrl(rule?.sourceUrl),
     hasRequiredRuleMetadata: hasValidMetadata,
     verificationAgeDays,
@@ -336,12 +413,133 @@ export function evaluateBenefitRuleRecord(rule, referenceDate = DEFAULT_REFERENC
     isSuperseded,
     isOverlapping,
     isConflicting,
+    isUnavailable,
+    isIncomplete,
+    recordReviewFlags,
     requiresHumanVerification:
       !hasValidMetadata ||
       isStaleVerification ||
       isSuperseded ||
       isConflicting ||
+      isUnavailable ||
       rule?.verificationStatus !== VERIFICATION_STATUS.VERIFIED,
+  };
+}
+
+/**
+ * Validates a public BOCW record against required provenance, jurisdiction, date,
+ * URL safety, and PII-minimization rules.
+ */
+export function validateBocwPublicRecord(record, referenceDate = DEFAULT_REFERENCE_DATE) {
+  const issues = [];
+  if (!record || typeof record !== 'object') {
+    return { valid: false, issues: ['RECORD_NOT_OBJECT'], flags: ['INCOMPLETE'] };
+  }
+  const piiCheck = validateNoCredentialsOrSensitivePII(record);
+  if (!piiCheck.safe) {
+    issues.push(...piiCheck.violations.map((v) => `PII_DETECTED:${v}`));
+  }
+  if (!record.id || typeof record.id !== 'string' || !record.id.trim()) {
+    issues.push('MISSING_ID');
+  }
+  if (!record.title || typeof record.title !== 'string' || !record.title.trim()) {
+    issues.push('MISSING_TITLE');
+  }
+  if (!record.state && record.jurisdictionLevel !== 'national') {
+    issues.push('MISSING_JURISDICTION_STATE');
+  }
+  if (record.jurisdictionLevel && !JURISDICTION_LEVELS.includes(record.jurisdictionLevel)) {
+    issues.push('INVALID_JURISDICTION_LEVEL');
+  }
+  if (!record.issuingAuthority || !String(record.issuingAuthority).trim()) {
+    issues.push('MISSING_ISSUING_AUTHORITY');
+  }
+  if (!safeHttpUrl(record.sourceUrl)) {
+    issues.push('INVALID_OR_MISSING_SOURCE_URL');
+  }
+  if (!parseIsoDateUtc(record.effectiveDate)) {
+    issues.push('INVALID_OR_MISSING_EFFECTIVE_DATE');
+  }
+  if (record.publicationDate && !parseIsoDateUtc(record.publicationDate)) {
+    issues.push('INVALID_PUBLICATION_DATE');
+  }
+  const freshness = getSourceFreshnessStatus(record.lastVerifiedAt, referenceDate);
+  if (freshness.status === 'UNKNOWN') issues.push('MISSING_OR_INVALID_LAST_VERIFIED');
+  if (freshness.status === 'FUTURE_DATED') issues.push('FUTURE_DATED_LAST_VERIFIED');
+  if (!Object.values(VERIFICATION_STATUS).includes(record.verificationStatus)) {
+    issues.push('INVALID_VERIFICATION_STATUS');
+  }
+
+  const flags = [];
+  if (freshness.status === 'STALE') flags.push('STALE');
+  if (record.circularStatus === CIRCULAR_STATUS.SUPERSEDED) flags.push('SUPERSEDED');
+  if (record.circularStatus === CIRCULAR_STATUS.CONFLICTING || record.verificationStatus === VERIFICATION_STATUS.CONFLICTING) {
+    flags.push('CONFLICTING');
+  }
+  if (record.verificationStatus === VERIFICATION_STATUS.UNAVAILABLE) flags.push('UNAVAILABLE');
+  if (issues.length > 0) flags.push('INCOMPLETE');
+
+  return {
+    valid: issues.length === 0,
+    issues,
+    flags: [...new Set(flags)],
+    freshnessStatus: freshness.status,
+  };
+}
+
+/**
+ * Detects exact duplicate IDs and semantic duplicates (same state, category, title, circularReference).
+ */
+export function detectDuplicateBocwRecords(records = []) {
+  const seenIds = new Set();
+  const seenKeys = new Map();
+  const duplicateIds = [];
+  const semanticDuplicates = [];
+
+  for (const record of Array.isArray(records) ? records : []) {
+    if (!record || typeof record !== 'object') continue;
+    const id = String(record.id || '').trim();
+    if (id) {
+      if (seenIds.has(id)) duplicateIds.push(id);
+      else seenIds.add(id);
+    }
+    const key = [
+      String(record.state || '').trim().toLowerCase(),
+      String(record.category || '').trim().toLowerCase(),
+      String(record.title || '').trim().toLowerCase().replace(/\s+/g, ' '),
+      String(record.circularReference || '').trim().toLowerCase().replace(/\s+/g, ' '),
+    ].join('|');
+    if (key !== '|||') {
+      if (seenKeys.has(key)) {
+        semanticDuplicates.push({ firstId: seenKeys.get(key), duplicateId: id || null, key });
+      } else {
+        seenKeys.set(key, id || null);
+      }
+    }
+  }
+
+  return {
+    hasDuplicates: duplicateIds.length > 0 || semanticDuplicates.length > 0,
+    duplicateIds: [...new Set(duplicateIds)],
+    semanticDuplicates,
+  };
+}
+
+export function getCessNavigationInfo(referenceDate = DEFAULT_REFERENCE_DATE) {
+  return {
+    ...CESS_NAVIGATION_GUIDE,
+    safeSourceUrl: safeHttpUrl(CESS_NAVIGATION_GUIDE.sourceUrl),
+    freshness: getSourceFreshnessStatus(CESS_NAVIGATION_GUIDE.lastVerifiedAt, referenceDate),
+    jurisdictionBreakdown: CESS_NAVIGATION_GUIDE.jurisdictionBreakdown.map((item) => ({
+      ...item,
+      safeSourceUrl: safeHttpUrl(item.sourceUrl),
+      freshness: getSourceFreshnessStatus(item.lastVerifiedAt, referenceDate),
+    })),
+    grievanceRoutes: OFFICIAL_GRIEVANCE_ROUTES.map((route) => ({
+      ...route,
+      safeSourceUrl: safeHttpUrl(route.sourceUrl),
+      freshness: getSourceFreshnessStatus(route.lastVerifiedAt, referenceDate),
+    })),
   };
 }
 
@@ -899,8 +1097,21 @@ export class BocwEvidenceLogStore {
       maskedReference: String(entry.maskedReference || '').trim(),
       notes: String(entry.notes || '').trim(),
       evidenceVerifiedByWorker: Boolean(entry.evidenceVerifiedByWorker),
+      provenance: CONTENT_KIND.USER_ENTERED,
       createdAt: entry.createdAt || new Date().toISOString(),
     };
+
+    const normalizeKey = (item) =>
+      [
+        item.eventType,
+        item.eventDate,
+        String(item.title || '').trim().toLowerCase().replace(/\s+/g, ' '),
+        String(item.maskedReference || '').trim().toLowerCase(),
+      ].join('|');
+    const entryKey = normalizeKey(record);
+    if (this.entries.some((existing) => normalizeKey(existing) === entryKey)) {
+      throw new Error('Duplicate evidence log entry detected for the same event, date, title, and reference.');
+    }
 
     this.entries.push(record);
     return record;
@@ -982,6 +1193,22 @@ export class BocwSourceCorrectionQueue {
     );
     if (duplicate) throw new Error('A matching local source review note already exists.');
 
+    const createdAt = input.createdAt || new Date().toISOString();
+    const reviewerNotes = Array.isArray(input.reviewerNotes)
+      ? input.reviewerNotes.filter((n) => n && typeof n === 'object' && typeof n.note === 'string')
+      : [];
+    const changeHistory = Array.isArray(input.changeHistory) && input.changeHistory.length > 0
+      ? input.changeHistory.filter((h) => h && typeof h === 'object' && typeof h.action === 'string')
+      : [
+          {
+            action: 'DRAFT_CREATED',
+            at: createdAt,
+            actorScope: 'local-user',
+            reason: `Created local review draft for ${issueType}`,
+            status: 'LOCAL_DRAFT_NOT_SUBMITTED',
+          },
+        ];
+
     const report = {
       id: input.id || `bocw-review-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       state,
@@ -991,10 +1218,47 @@ export class BocwSourceCorrectionQueue {
       sourceUrl: safeHttpUrl(sourceUrl) || '',
       notes,
       status: 'LOCAL_DRAFT_NOT_SUBMITTED',
-      createdAt: input.createdAt || new Date().toISOString(),
+      reviewerNotes,
+      changeHistory,
+      createdAt,
     };
     this.reports.push(report);
     return report;
+  }
+
+  addReviewerNote(reportId, { note, actorScope = 'local-reviewer', action = 'REVIEWER_NOTE_ADDED' } = {}) {
+    const cleanNote = String(note || '').trim();
+    if (cleanNote.length < 4 || cleanNote.length > 400) {
+      throw new Error('Reviewer note must be between 4 and 400 characters.');
+    }
+    const piiCheck = validateNoCredentialsOrSensitivePII({ note: cleanNote });
+    if (!piiCheck.safe) {
+      throw new Error(`Reviewer note contains prohibited sensitive data (${piiCheck.violations.join(', ')}).`);
+    }
+    const target = this.reports.find((report) => report.id === reportId);
+    if (!target) {
+      throw new Error('Source review draft not found.');
+    }
+    const at = new Date().toISOString();
+    const noteEntry = {
+      id: `note-${Date.now()}-${target.reviewerNotes.length + 1}`,
+      note: cleanNote,
+      actorScope: String(actorScope || 'local-reviewer').slice(0, 60),
+      at,
+      officialDecision: false,
+    };
+    target.reviewerNotes = [...(target.reviewerNotes || []), noteEntry];
+    target.changeHistory = [
+      ...(target.changeHistory || []),
+      {
+        action: String(action || 'REVIEWER_NOTE_ADDED').slice(0, 40),
+        at,
+        actorScope: noteEntry.actorScope,
+        reason: redactSensitiveValues(cleanNote).slice(0, 120),
+        status: target.status,
+      },
+    ];
+    return target;
   }
 
   removeReport(reportId) {
@@ -1065,6 +1329,7 @@ export function buildPrintableChronology({
       date: entry.eventDate,
       kind: entry.eventType,
       title: entry.title,
+      provenance: CONTENT_KIND.USER_ENTERED,
       detail: [
         entry.authorityOrOffice ? `Office: ${entry.authorityOrOffice}` : null,
         entry.maskedReference ? `Ref: ${entry.maskedReference}` : null,
@@ -1072,7 +1337,9 @@ export function buildPrintableChronology({
       ]
         .filter(Boolean)
         .join(' | '),
-      source: entry.evidenceVerifiedByWorker ? 'Worker evidence marked available' : 'Manual log entry',
+      source: entry.evidenceVerifiedByWorker
+        ? 'User-entered (evidence marked available by worker; not officially confirmed)'
+        : 'User-entered manual note (not officially confirmed)',
     });
   }
 
@@ -1082,11 +1349,17 @@ export function buildPrintableChronology({
     const def = BOCW_CHECKLISTS[kind];
     const doneIds = Array.isArray(checklistProgress?.[kind]) ? checklistProgress[kind] : [];
     const completedCount = def.items.filter((item) => doneIds.includes(item.id)).length;
+    const requiredItems = def.items.filter((item) => item.requiredForEvidence);
+    const optionalItems = def.items.filter((item) => !item.requiredForEvidence);
     return {
       kind,
       title: def.title,
       completedCount,
       totalCount: def.items.length,
+      requiredCompletedCount: requiredItems.filter((item) => doneIds.includes(item.id)).length,
+      requiredTotalCount: requiredItems.length,
+      optionalCompletedCount: optionalItems.filter((item) => doneIds.includes(item.id)).length,
+      optionalTotalCount: optionalItems.length,
     };
   });
 
@@ -1118,10 +1391,12 @@ export function exportChronologyMarkdown(chronology) {
     `- **Board:** ${chronology.boardName}`,
     `- **Central framework source:** ${chronology.jurisdictionScope?.centralFramework?.sourceUrl || 'Unavailable'}`,
     `- **State board source:** ${chronology.jurisdictionScope?.stateBoard?.sourceUrl || 'Unavailable / unverified'}`,
+    `- **Municipal / local cess authority:** ${chronology.jurisdictionScope?.municipal?.status || 'NEEDS_OFFICIAL_CONFIRMATION'}`,
+    `- **Facilitating agency scope:** ${chronology.jurisdictionScope?.agency?.status || 'SEPARATE_FROM_STATUTORY_BOARD'}`,
     `- **Overall Reconciliation Status:** ${chronology.overallStatus}`,
     `- **90-Day Work-History Evidence Status:** ${chronology.workHistoryStatus}`,
     '',
-    '## Chronological Events & Evidence Log',
+    '## Chronological Events & Evidence Log (User-entered notes are not official status)',
     '',
   ];
 
@@ -1129,7 +1404,7 @@ export function exportChronologyMarkdown(chronology) {
     lines.push('- No dated registration or evidence events recorded yet.');
   } else {
     for (const ev of chronology.chronologyEvents) {
-      lines.push(`- **${ev.date}** [${ev.kind}] — ${ev.title}`);
+      lines.push(`- **${ev.date}** [${ev.kind}]${ev.provenance ? ` (${ev.provenance})` : ''} — ${ev.title}`);
       if (ev.detail) lines.push(`  - Details: ${ev.detail}`);
       if (ev.source) lines.push(`  - Basis: ${ev.source}`);
     }

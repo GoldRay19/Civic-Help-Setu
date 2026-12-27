@@ -199,4 +199,72 @@ describe('BocwBenefitReconciliationPage integration (#3781, #3801 extension)', (
     expect(host.querySelector('[data-testid^="catalogue-freshness-"]').textContent).toContain('Source verification is stale');
     expect(host.querySelector('[data-testid="circular-catalogue"]').textContent).toContain('Last verified:');
   });
+
+  it('renders guided citizen journey, progressbars, 5-level jurisdiction scope, cess tab, glossary, and required/optional evidence badges', () => {
+    renderPage();
+    expect(host.querySelector('[data-testid="guided-journey"]')).not.toBeNull();
+    expect(host.querySelector('[role="progressbar"]')).not.toBeNull();
+    const scopeText = host.querySelector('[data-testid="bocw-authority-scope"]').textContent;
+    expect(scopeText).toContain('Municipal / local cess authority');
+    expect(scopeText).toContain('Facilitating agencies & portals');
+
+    act(() => host.querySelector('#bocw-tab-cess').click());
+    expect(host.querySelector('[data-testid="cess-jurisdiction-grid"]').children).toHaveLength(5);
+    expect(host.querySelector('[data-testid="official-grievance-routes"]').textContent).toContain('CPGRAMS');
+    expect(host.querySelector('[data-testid="bocw-glossary"]').textContent).toContain('Welfare Cess');
+
+    act(() => host.querySelector('#bocw-tab-checklists').click());
+    const checklistText = host.querySelector('[data-testid="checklist-application"]').textContent;
+    expect(checklistText).toContain('Required');
+    expect(checklistText).toContain('Optional');
+  });
+
+  it('handles benefits filter empty state, amendment history, duplicate evidence blocking, user-entered badges, and reviewer notes', () => {
+    renderPage({ initialTab: 'benefits' });
+    expect(host.querySelector('[data-testid="amendment-history-up-maternity-shishu-hitlabh"]')).not.toBeNull();
+    act(() => setControlValue(host.querySelector('#bocw-review-filter'), 'verified'));
+    expect(host.querySelector('[data-testid="benefits-filter-empty"]')).not.toBeNull();
+
+    // Evidence duplicate detection + user-entered badge
+    act(() => host.querySelector('#bocw-tab-evidence').click());
+    const titleInput = host.querySelector('#ev-title');
+    const form = host.querySelector('form[aria-label="Add grievance evidence log entry"]');
+    act(() => {
+      setControlValue(titleInput, 'Logged masked receipt');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-testid="evidence-log-list"]').textContent).toContain('User-entered');
+    act(() => {
+      setControlValue(titleInput, 'Logged masked receipt');
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-testid="evidence-error"]').textContent).toContain('Duplicate');
+
+    // Local reviewer note & change history
+    act(() => host.querySelector('#bocw-tab-review').click());
+    const reviewForm = host.querySelector('form[aria-label="Prepare a private BOCW source correction note"]');
+    act(() => {
+      setControlValue(host.querySelector('#bocw-review-record'), 'up-education-sant-ravidas');
+      setControlValue(host.querySelector('#bocw-review-notes'), 'Verify latest state circular number.');
+      reviewForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    const noteInput = host.querySelector('.bocw-inline-note-form input');
+    act(() => {
+      setControlValue(noteInput, 'Checked notice date locally.');
+      host.querySelector('.bocw-inline-note-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(host.querySelector('[data-testid="source-review-worklist"]').textContent).toContain('Checked notice date locally.');
+    expect(host.querySelector('[data-testid="source-review-worklist"]').textContent).toContain('Change history (2)');
+  });
+
+  it('displays offline banner and corrupted draft recovery controls', () => {
+    const storage = createMemoryStorage();
+    storage.setItem('chs_bocw_benefit_reconciliation_v1', '{broken-json');
+    renderPage({ storage });
+    expect(host.querySelector('[data-testid="draft-corrupted-notice"]')).not.toBeNull();
+    act(() => {
+      window.dispatchEvent(new Event('offline'));
+    });
+    expect(host.querySelector('[data-testid="offline-banner"]')).not.toBeNull();
+  });
 });

@@ -1,11 +1,14 @@
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BENEFIT_CATEGORIES,
   BOCW_CHECKLISTS,
+  BOCW_GLOSSARY,
   BOCW_TRANSLATIONS,
   CHECKLIST_KINDS,
+  CONTENT_KIND,
   EVIDENCE_LOG_LABELS,
   EVIDENCE_LOG_TYPES,
+  GUIDED_JOURNEY_STEPS,
   INDIAN_STATES_AND_UTS,
   NO_GUARANTEE_NOTICE,
   NO_SENSITIVE_UPLOAD_NOTICE,
@@ -20,6 +23,7 @@ import {
   exportChronologyJson,
   exportChronologyMarkdown,
   exportSourceCorrectionDrafts,
+  getCessNavigationInfo,
   listBenefitRules,
   reconcileWorkerRegistrationAndBenefits,
   validateNoCredentialsOrSensitivePII,
@@ -27,14 +31,14 @@ import {
 import {
   clearBocwWorkspaceState,
   getBocwStorageConsent,
-  loadBocwWorkspaceState,
+  loadBocwWorkspaceStateWithStatus,
   saveBocwWorkspaceState,
   setBocwStorageConsent,
 } from '../services/bocwBenefitReconciliationStorage';
 import { LanguageContext } from '../context/LanguageContext';
 import './BocwBenefitReconciliationPage.css';
 
-const TAB_IDS = ['reconcile', 'benefits', 'checklists', 'evidence', 'review'];
+const TAB_IDS = ['reconcile', 'benefits', 'cess', 'checklists', 'evidence', 'review'];
 
 const DEFAULT_WORKER_INPUT = {
   state: 'Uttar Pradesh',
@@ -95,11 +99,34 @@ export default function BocwBenefitReconciliationPage({
   const [formError, setFormError] = useState('');
 
   const [consentGranted, setConsentGranted] = useState(() => getBocwStorageConsent(storage));
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? !navigator.onLine : false
+  );
+  const [benefitReviewFilter, setBenefitReviewFilter] = useState('all');
+  const [reviewerNoteDrafts, setReviewerNoteDrafts] = useState({});
+  const [draftRetryTick, setDraftRetryTick] = useState(0);
+
+  const recoveryResult = useMemo(() => {
+    void draftRetryTick;
+    return loadBocwWorkspaceStateWithStatus({ storage });
+  }, [storage, draftRetryTick]);
 
   const savedSnapshot = useMemo(() => {
     if (!consentGranted) return null;
-    return loadBocwWorkspaceState({ storage });
-  }, [consentGranted, storage]);
+    return recoveryResult.state;
+  }, [consentGranted, recoveryResult]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const [workerInput, setWorkerInput] = useState(() => ({
     ...DEFAULT_WORKER_INPUT,
@@ -185,6 +212,34 @@ export default function BocwBenefitReconciliationPage({
       }),
     [workerInput.state, workerInput.targetBenefitCategory, referenceDate]
   );
+
+  const filteredBenefits = useMemo(() => {
+    if (benefitReviewFilter === 'needs_review') {
+      return stateAllBenefits.filter(
+        (rule) => rule.requiresHumanVerification || (rule.recordReviewFlags?.length ?? 0) > 0
+      );
+    }
+    if (benefitReviewFilter === 'verified') {
+      return stateAllBenefits.filter(
+        (rule) => !rule.requiresHumanVerification && (rule.recordReviewFlags?.length ?? 0) === 0
+      );
+    }
+    return stateAllBenefits;
+  }, [stateAllBenefits, benefitReviewFilter]);
+
+  const cessInfo = useMemo(() => getCessNavigationInfo(referenceDate), [referenceDate]);
+
+  const checklistProgressStats = useMemo(() => {
+    let total = 0;
+    let done = 0;
+    for (const kind of CHECKLIST_KINDS) {
+      const items = BOCW_CHECKLISTS[kind].items;
+      const checkedIds = Array.isArray(checklistProgress[kind]) ? checklistProgress[kind] : [];
+      total += items.length;
+      done += items.filter((item) => checkedIds.includes(item.id)).length;
+    }
+    return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
+  }, [checklistProgress]);
 
   const chronology = useMemo(() => {
     if (!reconciliation.result) return null;
@@ -273,6 +328,28 @@ export default function BocwBenefitReconciliationPage({
     setLiveAnnouncement('Removed private source review draft.');
   };
 
+  const handleAddReviewerNote = (e, reportId) => {
+    e.preventDefault();
+    setFormError('');
+    const noteText = reviewerNoteDrafts[reportId] || '';
+    try {
+      const queue = new BocwSourceCorrectionQueue(sourceCorrectionReports);
+      queue.addReviewerNote(reportId, { note: noteText, actorScope: 'local-reviewer' });
+      const nextReports = queue.listReports();
+      setSourceCorrectionReports(nextReports);
+      setReviewerNoteDrafts((prev) => ({ ...prev, [reportId]: '' }));
+      persistIfConsented(workerInput, checklistProgress, evidenceEntries, nextReports);
+      setLiveAnnouncement('Added local reviewer note and updated change history.');
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleRetryDraftLoad = () => {
+    setDraftRetryTick((n) => n + 1);
+    setLiveAnnouncement('Retried reading saved local draft.');
+  };
+
   const handleToggleConsent = (checked) => {
     const res = setBocwStorageConsent(checked, storage);
     setConsentGranted(res.consentGranted);
@@ -336,9 +413,15 @@ export default function BocwBenefitReconciliationPage({
           <span className="bocw-eyebrow">{t.eyebrow}</span>
           <h1>{t.pageTitle}</h1>
           <p className="bocw-subtitle">{t.pageSubtitle}</p>
-          <a href={`/learn/construction-worker-claims?state=${encodeURIComponent(workerInput.state)}`}>
-            Compare documents with a board response and plan follow-up
-          </a>
+          <div className="bocw-cross-links no-print">
+            <a href={`/learn/construction-worker-claims?state=${encodeURIComponent(workerInput.state)}`}>
+              Compare documents with a board response and plan follow-up
+            </a>
+            {' · '}
+            <a href="/learn/workspaces/construction-worker-welfare-board">
+              Track work certificates, contribution receipts &amp; cess queries
+            </a>
+          </div>
 
           <div className="bocw-toolbar no-print">
             <label className="bocw-control-group" htmlFor="bocw-lang-select">
@@ -410,6 +493,30 @@ export default function BocwBenefitReconciliationPage({
           <strong>No Mandatory Sensitive-Data Upload:</strong> {NO_SENSITIVE_UPLOAD_NOTICE}
         </div>
 
+        {isOffline && (
+          <div className="bocw-alert bocw-alert--warning" role="status" data-testid="offline-banner">
+            <strong>Offline mode:</strong> {t.offlineNotice}
+          </div>
+        )}
+
+        {recoveryResult.recovered && consentGranted && (
+          <div className="bocw-alert bocw-alert--info" role="status" data-testid="draft-recovered-notice">
+            {t.draftRecoveredNotice}
+          </div>
+        )}
+
+        {recoveryResult.corrupted && (
+          <div className="bocw-alert bocw-alert--warning" role="alert" data-testid="draft-corrupted-notice">
+            <span>{t.draftCorruptedNotice} </span>
+            <button type="button" className="bocw-btn bocw-btn--sm" onClick={handleRetryDraftLoad}>
+              {t.retryButton}
+            </button>{' '}
+            <button type="button" className="bocw-btn bocw-btn--sm" onClick={handleClearSavedData}>
+              Reset / Clear Local Data
+            </button>
+          </div>
+        )}
+
         <div className="sr-only" aria-live="polite" data-testid="live-announcer">
           {liveAnnouncement}
         </div>
@@ -465,6 +572,7 @@ export default function BocwBenefitReconciliationPage({
             const labelMap = {
               reconcile: t.tabReconcile,
               benefits: t.tabBenefits,
+              cess: t.tabCess,
               checklists: t.tabChecklists,
               evidence: t.tabEvidence,
               review: t.tabReview,
@@ -506,6 +614,52 @@ export default function BocwBenefitReconciliationPage({
           hidden={activeTab !== 'reconcile'}
           className="bocw-panel"
         >
+          <div className="bocw-card bocw-journey no-print" data-testid="guided-journey">
+            <div className="bocw-card-top">
+              <h3>{t.journeyTitle}</h3>
+              <span className="bocw-badge">{t.generalGuidanceBadge}</span>
+            </div>
+            <div className="bocw-progress-block">
+              <div className="bocw-progress-label">
+                <span>{t.journeyProgressLabel}</span>
+                <strong>{checklistProgressStats.done}/{checklistProgressStats.total} ({checklistProgressStats.percent}%)</strong>
+              </div>
+              <div
+                className="bocw-progress-track"
+                role="progressbar"
+                aria-label={t.journeyProgressLabel}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={checklistProgressStats.percent}
+              >
+                <span className="bocw-progress-fill" style={{ width: `${checklistProgressStats.percent}%` }} />
+              </div>
+            </div>
+            <ol className="bocw-journey-list">
+              {GUIDED_JOURNEY_STEPS.map((step) => (
+                <li key={step.id} className="bocw-journey-step">
+                  <div className="bocw-card-top">
+                    <strong>{step.stepNumber}. {step.title}</strong>
+                    <span className={`bocw-badge ${step.evidenceStatus === 'required' ? 'bocw-badge--warn' : ''}`}>
+                      {step.evidenceStatus === 'required' ? t.requiredBadge : t.optionalBadge}
+                    </span>
+                  </div>
+                  <p>{step.plainSummary}</p>
+                  <p className="bocw-meta-line">
+                    <strong>Official next step:</strong> {step.officialNextStep}
+                  </p>
+                  <button
+                    type="button"
+                    className="bocw-btn bocw-btn--sm"
+                    onClick={() => setActiveTab(step.targetTab)}
+                  >
+                    Open step
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
           <h2>Compare Worker Registration Dates &amp; 90-Day Work Evidence</h2>
           <p className="bocw-help">
             Enter dates manually below. No file upload or identity document number is required.
@@ -678,6 +832,24 @@ export default function BocwBenefitReconciliationPage({
                       <dt>{t.districtContext}</dt>
                       <dd>{rec.district || t.districtNotProvided} · official route not mapped</dd>
                     </div>
+                    <div>
+                      <dt>{t.municipalityContext}</dt>
+                      <dd>
+                        <a href={rec.jurisdictionScope.municipal.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          {rec.jurisdictionScope.municipal.authority}
+                        </a>{' '}
+                        · confirm locally
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.agencyContext}</dt>
+                      <dd>
+                        <a href={rec.jurisdictionScope.agency.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          {rec.jurisdictionScope.agency.authority}
+                        </a>{' '}
+                        · separate from statutory board
+                      </dd>
+                    </div>
                   </dl>
                 </article>
               </div>
@@ -842,14 +1014,39 @@ export default function BocwBenefitReconciliationPage({
                 )}
               </article>
 
-              <h3>
-                Documented Benefit Catalogue ({workerInput.state})
-              </h3>
+              <div className="bocw-toolbar no-print">
+                <h3>
+                  Documented Benefit Catalogue ({workerInput.state})
+                </h3>
+                <label className="bocw-control-group" htmlFor="bocw-review-filter">
+                  <span>{t.reviewFilterLabel}</span>
+                  <select
+                    id="bocw-review-filter"
+                    value={benefitReviewFilter}
+                    onChange={(e) => setBenefitReviewFilter(e.target.value)}
+                  >
+                    <option value="all">All records ({stateAllBenefits.length})</option>
+                    <option value="needs_review">Needs review</option>
+                    <option value="verified">Verified only</option>
+                  </select>
+                </label>
+              </div>
               <div className="bocw-grid" data-testid="state-benefits-catalogue">
                 {stateAllBenefits.length === 0 ? (
                   <p>No officially verified benefit rules mapped for {workerInput.state}.</p>
+                ) : filteredBenefits.length === 0 ? (
+                  <div className="bocw-alert bocw-alert--warning" data-testid="benefits-filter-empty">
+                    <p>{t.reviewEmptyFilter}</p>
+                    <button
+                      type="button"
+                      className="bocw-btn bocw-btn--sm"
+                      onClick={() => setBenefitReviewFilter('all')}
+                    >
+                      Reset filter
+                    </button>
+                  </div>
                 ) : (
-                  stateAllBenefits.map((rule) => (
+                  filteredBenefits.map((rule) => (
                     <article key={rule.id} className="bocw-card">
                       <div className="bocw-card-top">
                         <span className="bocw-badge">{rule.category.toUpperCase()}</span>
@@ -857,13 +1054,27 @@ export default function BocwBenefitReconciliationPage({
                           {rule.verificationStatus}
                         </span>
                         <span className="bocw-badge">{rule.circularStatus}</span>
+                        <span className={`bocw-badge ${rule.contentKind === CONTENT_KIND.VERIFIED_SOURCE ? 'bocw-badge--ok' : 'bocw-badge--warn'}`}>
+                          {rule.contentKind === CONTENT_KIND.VERIFIED_SOURCE
+                            ? t.verifiedSourceBadge
+                            : t.generalGuidanceBadge}
+                        </span>
                       </div>
                       <h4>{rule.title}</h4>
                       <p>{plainLanguage ? rule.plainSummary : rule.ruleSummary}</p>
+                      {rule.recordReviewFlags?.length > 0 && (
+                        <p className="bocw-meta-line" data-testid={`rule-flags-${rule.id}`}>
+                          <strong>Review flags:</strong> {rule.recordReviewFlags.join(', ')}
+                        </p>
+                      )}
                       <dl className="bocw-meta-grid">
                         <div>
-                          <dt>State</dt>
-                          <dd>{rule.state}</dd>
+                          <dt>State / Jurisdiction</dt>
+                          <dd>{rule.state} ({rule.jurisdictionLevel})</dd>
+                        </div>
+                        <div>
+                          <dt>Version / Publication Date</dt>
+                          <dd>v{rule.version} · {rule.publicationDate || 'Not published separately'}</dd>
                         </div>
                         <div>
                           <dt>Effective Date</dt>
@@ -890,6 +1101,19 @@ export default function BocwBenefitReconciliationPage({
                           </dd>
                         </div>
                       </dl>
+                      {rule.amendmentHistory?.length > 0 && (
+                        <details className="bocw-details" data-testid={`amendment-history-${rule.id}`}>
+                          <summary>{t.amendmentHistoryLabel} ({rule.amendmentHistory.length})</summary>
+                          <ul className="bocw-history-list">
+                            {rule.amendmentHistory.map((entry, idx) => (
+                              <li key={`${rule.id}-v-${idx}`}>
+                                <strong>v{entry.version}</strong> ({entry.effectiveDate || 'Date unavailable'}) ·{' '}
+                                <span className="bocw-badge">{entry.status}</span> — {entry.note}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
                       {rule.freshnessStatus !== 'CURRENT' && (
                         <div className="bocw-alert bocw-alert--warning" role="note" data-testid={`catalogue-freshness-${rule.id}`}>
                           {rule.freshnessStatus === 'STALE'
@@ -941,6 +1165,114 @@ export default function BocwBenefitReconciliationPage({
           )}
         </section>
 
+        {/* TAB: CESS BENEFIT & OFFICIAL GRIEVANCE ROUTES */}
+        <section
+          id="bocw-panel-cess"
+          role="tabpanel"
+          aria-labelledby="bocw-tab-cess"
+          hidden={activeTab !== 'cess'}
+          className="bocw-panel"
+          data-testid="cess-grievance-panel"
+        >
+          <h2>{t.cessTitle}</h2>
+          <article className="bocw-card">
+            <div className="bocw-card-top">
+              <span className="bocw-badge bocw-badge--ok">{t.verifiedSourceBadge}</span>
+              <span className="bocw-badge">{cessInfo.verificationStatus}</span>
+            </div>
+            <h3>{cessInfo.title}</h3>
+            <p>{cessInfo.summary}</p>
+            <p className="bocw-meta-line">
+              <strong>Issuing authority:</strong> {cessInfo.issuingAuthority} ·{' '}
+              <strong>Publication/Effective:</strong> {cessInfo.publicationDate} ·{' '}
+              <strong>Last verified:</strong> {cessInfo.lastVerifiedAt} ·{' '}
+              {cessInfo.safeSourceUrl && (
+                <a href={cessInfo.safeSourceUrl} target="_blank" rel="noopener noreferrer">
+                  India Code Source
+                </a>
+              )}
+            </p>
+            <div className="bocw-alert bocw-alert--guardrail" role="note">
+              {cessInfo.disclaimer}
+            </div>
+          </article>
+
+          <h3>Jurisdiction Breakdown (National, State, District, Municipal, Agency)</h3>
+          <div className="bocw-grid" data-testid="cess-jurisdiction-grid">
+            {cessInfo.jurisdictionBreakdown.map((tier) => (
+              <article key={tier.level} className="bocw-card">
+                <div className="bocw-card-top">
+                  <span className="bocw-badge bocw-badge--status">{tier.level.toUpperCase()}</span>
+                  <span className="bocw-badge">{tier.verificationStatus}</span>
+                </div>
+                <h4>{tier.label}</h4>
+                <p><strong>Authority:</strong> {tier.authority}</p>
+                <p>{tier.role}</p>
+                <p className="bocw-meta-line">
+                  <strong>Published:</strong> {tier.publicationDate || 'Not listed'} ·{' '}
+                  <strong>Verified:</strong> {tier.lastVerifiedAt || 'Unavailable'}{' '}
+                  {tier.safeSourceUrl && (
+                    <>
+                      ·{' '}
+                      <a href={tier.safeSourceUrl} target="_blank" rel="noopener noreferrer">
+                        Official link
+                      </a>
+                    </>
+                  )}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <h3>Official Grievance &amp; Escalation Routes</h3>
+          <div className="bocw-grid" data-testid="official-grievance-routes">
+            {cessInfo.grievanceRoutes.map((route) => (
+              <article key={route.id} className="bocw-card">
+                <div className="bocw-card-top">
+                  <span className="bocw-badge bocw-badge--status">{route.level.toUpperCase()}</span>
+                  <span className={`bocw-badge ${route.contentKind === CONTENT_KIND.VERIFIED_SOURCE ? 'bocw-badge--ok' : 'bocw-badge--warn'}`}>
+                    {route.contentKind === CONTENT_KIND.VERIFIED_SOURCE
+                      ? t.verifiedSourceBadge
+                      : t.generalGuidanceBadge}
+                  </span>
+                  <span className="bocw-badge">{route.verificationStatus}</span>
+                </div>
+                <h4>{route.title}</h4>
+                <p><strong>Authority:</strong> {route.authority}</p>
+                <p>{route.whenToUse}</p>
+                <p className="bocw-meta-line">
+                  {route.safeSourceUrl ? (
+                    <a href={route.safeSourceUrl} target="_blank" rel="noopener noreferrer">
+                      Open official channel
+                    </a>
+                  ) : (
+                    'Official local link unavailable — confirm directly with your State board.'
+                  )}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <details className="bocw-card bocw-details" data-testid="bocw-glossary">
+            <summary><strong>{t.glossaryTitle} ({BOCW_GLOSSARY.length} terms)</strong></summary>
+            <dl className="bocw-glossary-list">
+              {BOCW_GLOSSARY.map((item) => (
+                <div key={item.id} className="bocw-glossary-item">
+                  <dt>
+                    {item.term}{' '}
+                    <span className={`bocw-badge ${item.contentKind === CONTENT_KIND.VERIFIED_SOURCE ? 'bocw-badge--ok' : ''}`}>
+                      {item.contentKind === CONTENT_KIND.VERIFIED_SOURCE
+                        ? t.verifiedSourceBadge
+                        : t.generalGuidanceBadge}
+                    </span>
+                  </dt>
+                  <dd>{item.plainMeaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </section>
+
         {/* TAB 3: SEPARATE CHECKLISTS FOR APPLICATION, RENEWAL, REJECTION, APPEAL */}
         <section
           id="bocw-panel-checklists"
@@ -961,6 +1293,8 @@ export default function BocwBenefitReconciliationPage({
               const checkedIds = Array.isArray(checklistProgress[kind])
                 ? checklistProgress[kind]
                 : [];
+              const completed = def.items.filter((item) => checkedIds.includes(item.id)).length;
+              const pct = def.items.length ? Math.round((completed / def.items.length) * 100) : 0;
               const isRecommended = rec?.recommendedChecklistKinds?.includes(kind);
               return (
                 <article
@@ -974,10 +1308,20 @@ export default function BocwBenefitReconciliationPage({
                       <span className="bocw-badge bocw-badge--ok">Recommended</span>
                     )}
                     <span className="bocw-meta-line">
-                      {checkedIds.length}/{def.items.length} done
+                      {completed}/{def.items.length} done ({pct}%)
                     </span>
                   </div>
                   <h3>{plainLanguage ? def.plainTitle : def.title}</h3>
+                  <div
+                    className="bocw-progress-track"
+                    role="progressbar"
+                    aria-label={`${kind} checklist progress`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                  >
+                    <span className="bocw-progress-fill" style={{ width: `${pct}%` }} />
+                  </div>
                   <ul className="bocw-checklist">
                     {def.items.map((item) => {
                       const inputId = `ck-${kind}-${item.id}`;
@@ -990,7 +1334,12 @@ export default function BocwBenefitReconciliationPage({
                               checked={checkedIds.includes(item.id)}
                               onChange={() => handleChecklistToggle(kind, item.id)}
                             />
-                            <span>{item.label}</span>
+                            <span>
+                              {item.label}{' '}
+                              <span className={`bocw-badge ${item.requiredForEvidence ? 'bocw-badge--warn' : ''}`}>
+                                {item.requiredForEvidence ? t.requiredBadge : t.optionalBadge}
+                              </span>
+                            </span>
                           </label>
                         </li>
                       );
@@ -1170,6 +1519,9 @@ export default function BocwBenefitReconciliationPage({
                 {chronology.chronologyEvents.map((ev, index) => (
                   <li key={`${ev.date}-${ev.kind}-${index}`} className="bocw-chronology-item">
                     <strong>{ev.date}</strong> — <span className="bocw-badge">{ev.kind}</span>{' '}
+                    {ev.provenance === CONTENT_KIND.USER_ENTERED && (
+                      <span className="bocw-badge bocw-badge--warn">{t.userEnteredBadge}</span>
+                    )}{' '}
                     <strong>{ev.title}</strong>
                     {ev.detail && <p>{ev.detail}</p>}
                   </li>
@@ -1187,7 +1539,8 @@ export default function BocwBenefitReconciliationPage({
                     <li key={entry.id} className="bocw-card">
                       <div className="bocw-card-top">
                         <span>
-                          <strong>{entry.eventDate}</strong> · {evidenceLabels[entry.eventType] || entry.eventType} — {entry.title}
+                          <strong>{entry.eventDate}</strong> · {evidenceLabels[entry.eventType] || entry.eventType}{' '}
+                          <span className="bocw-badge bocw-badge--warn">{t.userEnteredBadge}</span> — {entry.title}
                         </span>
                         <button
                           type="button"
@@ -1314,6 +1667,54 @@ export default function BocwBenefitReconciliationPage({
                   {report.sourceUrl && <p><strong>Additional source:</strong> <a href={report.sourceUrl} target="_blank" rel="noopener noreferrer">{report.sourceUrl}</a></p>}
                   <p>{report.notes}</p>
                   <small>Created {report.createdAt.slice(0, 10)}</small>
+
+                  <div className="bocw-reviewer-section" data-testid={`review-history-${report.id}`}>
+                    <h4>{t.reviewerNotesTitle}</h4>
+                    {report.reviewerNotes?.length > 0 && (
+                      <ul className="bocw-history-list">
+                        {report.reviewerNotes.map((rn) => (
+                          <li key={rn.id}>
+                            <span className="bocw-badge bocw-badge--warn">{t.userEnteredBadge}</span>{' '}
+                            {rn.note} <small>({rn.actorScope} · {rn.at.slice(0, 10)})</small>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {report.changeHistory?.length > 0 && (
+                      <details className="bocw-details">
+                        <summary>Change history ({report.changeHistory.length})</summary>
+                        <ul className="bocw-history-list">
+                          {report.changeHistory.map((ch, idx) => (
+                            <li key={`${report.id}-ch-${idx}`}>
+                              <strong>{ch.action}</strong> · {ch.actorScope} · {ch.at.slice(0, 10)} — {ch.reason}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                    <form
+                      className="bocw-inline-note-form no-print"
+                      onSubmit={(e) => handleAddReviewerNote(e, report.id)}
+                    >
+                      <label htmlFor={`note-${report.id}`}>{t.addReviewerNoteLabel}</label>
+                      <input
+                        id={`note-${report.id}`}
+                        type="text"
+                        maxLength={400}
+                        value={reviewerNoteDrafts[report.id] || ''}
+                        onChange={(e) =>
+                          setReviewerNoteDrafts((prev) => ({
+                            ...prev,
+                            [report.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="e.g., Checked portal notice number; awaiting state update"
+                      />
+                      <button type="submit" className="bocw-btn bocw-btn--sm">
+                        {t.addReviewerNoteButton}
+                      </button>
+                    </form>
+                  </div>
                 </li>
               ))}
             </ul>

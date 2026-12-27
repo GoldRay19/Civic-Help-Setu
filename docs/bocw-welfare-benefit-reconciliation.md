@@ -69,3 +69,23 @@ This issue extends the existing BOCW reconciliation route; it does not add a par
 5. Enter a sensitive identifier in a source-review note and confirm local validation rejects it.
 6. Withdraw local-storage consent and confirm saved checklist, evidence, and source-review drafts are cleared.
 7. Use the interface with keyboard-only navigation and a screen reader; verify the fifth tab and its form labels/alerts are announced.
+
+## #6102 Renewal, Cess Benefit & Grievance Navigator additions
+
+Extends the existing `/bocw-benefit-reconciliation` workspace (no duplicate page added) and adds a discoverable entry in `src/components/Navbar.jsx`.
+
+- **Discoverability & cross-links**: Added `Construction Worker Renewal & Cess Benefit Navigator` (`/bocw-benefit-reconciliation`) to the Navbar quick-search and drawer workspace menu without duplicating `/construction-worker-welfare` or `/construction-worker-benefit-tracker`. Cross-links to `/learn/construction-worker-claims` (document-vs-response comparison) and `/learn/workspaces/construction-worker-welfare-board` (work certificates & cess query records).
+- **5-layer jurisdiction separation**: `getBocwJurisdictionScope()` and the new `Cess & Grievance Routes` tab keep **national**, **state**, **district**, **municipal**, and **agency** rules separate and clearly labelled (retaining backwards-compatible keys `centralFramework`, `stateBoard`, and `districtOffice`).
+- **Guided citizen journey & progress**: Plain-language numbered steps (`GUIDED_JOURNEY_STEPS`), official next steps, required-vs-optional evidence badges on checklist items, and accessible `role="progressbar"` indicators on both the journey overview and each of the 4 checklists.
+- **Welfare cess & official grievance routes**: `CESS_NAVIGATION_GUIDE` explains the employer-paid 1%–2% welfare cess under the Code on Social Security, 2020 (sections 100, 106, 107 & 164; source: `https://indiacode.gov.in/`, verified 2026-12-11). `OFFICIAL_GRIEVANCE_ROUTES` covers CPGRAMS (`https://pgportal.gov.in/`), NALSA (`https://nalsa.gov.in/`, helpline `15100`), CLC state labour departments (`https://clc.gov.in/state-labour-departments/`), and explicit unavailable/confirmation-needed entries for district, municipal, and portal channels. No contacts, fees, or deadlines are fabricated.
+- **Plain-language glossary & content-kind badges**: `BOCW_GLOSSARY` explains key official terms; UI distinguishes `Verified source`, `General guidance`, and `User-entered · not officially confirmed`.
+- **Source versions, validation, duplicate detection & redaction**: Added `RULE_AMENDMENT_HISTORY`, `INCOMPLETE` and `UNAVAILABLE` verification statuses, `recordReviewFlags`, `validateBocwPublicRecord()`, `detectDuplicateBocwRecords()`, `redactSensitiveValues()`, and duplicate blocking in `BocwEvidenceLogStore`.
+- **Local reviewer notes & auditable change history**: `BocwSourceCorrectionQueue.addReviewerNote()` appends non-PII local reviewer notes and an append-only `changeHistory` trail while strictly preserving `LOCAL_DRAFT_NOT_SUBMITTED` and `officialDecision: false`.
+- **Offline, draft-recovery, empty & retry states**: Live `online`/`offline` banner, `loadBocwWorkspaceStateWithStatus()` recovery and corrupted-JSON retry/clear controls, and Benefits review-status filter with empty state and reset button.
+- **Storage schema**: Bumped to `1.2.0`; pre-`1.2` saved drafts migrate cleanly with empty `reviewerNotes` and `changeHistory` arrays.
+
+## Maintenance & verification
+
+- Re-verify cess, statutory, and grievance sources every 180 days (or sooner when state boards publish new circulars). Never update `lastVerifiedAt` on a failed check.
+- Automated checks cover validation, duplicates, redaction, amendment history, 5-level jurisdiction boundaries, permissions/consent, storage migration/corruption recovery, and UI accessibility controls (note: running `.test.jsx` jsdom suites requires `jsdom` installed in `node_modules`).
+- No new npm dependencies were added.

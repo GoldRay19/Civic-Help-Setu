@@ -3,27 +3,38 @@ import {
   BENEFIT_CATEGORIES,
   BOCW_BENEFIT_RULES,
   BOCW_CHECKLISTS,
+  BOCW_GLOSSARY,
+  CESS_NAVIGATION_GUIDE,
   CHECKLIST_KINDS,
   CIRCULAR_STATUS,
+  CONTENT_KIND,
+  GUIDED_JOURNEY_STEPS,
+  JURISDICTION_LEVELS,
+  OFFICIAL_GRIEVANCE_ROUTES,
   STATE_BOARD_PROFILES,
+  VERIFICATION_STATUS,
 } from '../data/bocwBenefitReconciliationData';
 import {
   BocwEvidenceLogStore,
   BocwSourceCorrectionQueue,
   buildPrintableChronology,
   detectCircularAlerts,
+  detectDuplicateBocwRecords,
   evaluateRegistrationDates,
   evaluateBenefitRuleRecord,
   exportSourceCorrectionDrafts,
   evaluateWorkHistoryEvidence,
   exportChronologyJson,
   exportChronologyMarkdown,
+  getCessNavigationInfo,
   getStateBoardProfile,
   getBocwJurisdictionScope,
   getSourceFreshnessStatus,
   listBenefitRules,
   reconcileWorkerRegistrationAndBenefits,
+  redactSensitiveValues,
   safeHttpUrl,
+  validateBocwPublicRecord,
   validateNoCredentialsOrSensitivePII,
 } from './bocwBenefitReconciliationService';
 
@@ -340,5 +351,179 @@ describe('bocwBenefitReconciliationService (#3781, #3801 extension)', () => {
     expect(exported.submissionStatus).toBe('NOT_SUBMITTED');
     expect(exported.reports).toHaveLength(1);
     expect(queue.removeReport(note.id)).toBe(true);
+  });
+
+  it('separates all five jurisdiction levels (national, state, district, municipal, agency)', () => {
+    const scope = getBocwJurisdictionScope('Maharashtra', 'Pune');
+    expect(scope.levels).toEqual(JURISDICTION_LEVELS);
+    expect(scope.national.level).toBe('national');
+    expect(scope.stateBoard.level).toBe('state');
+    expect(scope.districtOffice.level).toBe('district');
+    expect(scope.municipal.level).toBe('municipal');
+    expect(scope.municipal.status).toBe('NEEDS_OFFICIAL_CONFIRMATION');
+    expect(scope.agency.level).toBe('agency');
+    expect(scope.agency.status).toBe('SEPARATE_FROM_STATUTORY_BOARD');
+
+    const cess = getCessNavigationInfo('2026-12-19');
+    expect(cess.id).toBe(CESS_NAVIGATION_GUIDE.id);
+    expect(cess.safeSourceUrl).toBe('https://indiacode.gov.in/');
+    expect(cess.jurisdictionBreakdown.map((j) => j.level)).toEqual(JURISDICTION_LEVELS);
+    expect(cess.grievanceRoutes).toHaveLength(OFFICIAL_GRIEVANCE_ROUTES.length);
+    for (const route of cess.grievanceRoutes) {
+      if (route.sourceUrl) expect(route.safeSourceUrl).not.toBeNull();
+      else expect(route.verificationStatus).toBe(VERIFICATION_STATUS.UNAVAILABLE);
+    }
+    expect(GUIDED_JOURNEY_STEPS.length).toBeGreaterThanOrEqual(5);
+    expect(BOCW_GLOSSARY.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it('validates public records, flags invalid/incomplete/unavailable records, and detects duplicates', () => {
+    const valid = validateBocwPublicRecord(
+      {
+        id: 'test-rule-1',
+        title: 'Sample Benefit Rule',
+        state: 'Delhi',
+        jurisdictionLevel: 'state',
+        issuingAuthority: 'DBOCWWB',
+        sourceUrl: 'https://bocw.delhi.gov.in/',
+        publicationDate: '2025-01-10',
+        effectiveDate: '2025-02-01',
+        lastVerifiedAt: '2026-12-01',
+        verificationStatus: VERIFICATION_STATUS.VERIFIED,
+      },
+      '2026-12-19'
+    );
+    expect(valid.valid).toBe(true);
+    expect(valid.flags).toEqual([]);
+
+    const invalid = validateBocwPublicRecord(
+      {
+        id: '',
+        title: 'Incomplete Rule',
+        state: 'Delhi',
+        jurisdictionLevel: 'planet',
+        issuingAuthority: '',
+        sourceUrl: 'javascript:alert(1)',
+        effectiveDate: 'not-a-date',
+        lastVerifiedAt: '2028-01-01',
+        verificationStatus: VERIFICATION_STATUS.UNAVAILABLE,
+        notes: 'Aadhaar 1234 5678 9012',
+      },
+      '2026-12-19'
+    );
+    expect(invalid.valid).toBe(false);
+    expect(invalid.issues).toEqual(
+      expect.arrayContaining([
+        'MISSING_ID',
+        'INVALID_JURISDICTION_LEVEL',
+        'MISSING_ISSUING_AUTHORITY',
+        'INVALID_OR_MISSING_SOURCE_URL',
+        'INVALID_OR_MISSING_EFFECTIVE_DATE',
+        'FUTURE_DATED_LAST_VERIFIED',
+        'PII_DETECTED:AADHAAR',
+      ])
+    );
+    expect(invalid.flags).toEqual(expect.arrayContaining(['UNAVAILABLE', 'INCOMPLETE']));
+
+    const dupResult = detectDuplicateBocwRecords([
+      { id: 'r1', state: 'Delhi', category: 'education', title: 'Scholarship Scheme', circularReference: 'C-1' },
+      { id: 'r1', state: 'Delhi', category: 'maternity', title: 'Maternity Scheme', circularReference: 'C-2' },
+      { id: 'r2', state: 'delhi', category: 'education', title: '  scholarship   scheme ', circularReference: 'c-1' },
+    ]);
+    expect(dupResult.hasDuplicates).toBe(true);
+    expect(dupResult.duplicateIds).toEqual(['r1']);
+    expect(dupResult.semanticDuplicates).toHaveLength(1);
+
+    const existingDup = detectDuplicateBocwRecords(BOCW_BENEFIT_RULES);
+    expect(existingDup.hasDuplicates).toBe(false);
+  });
+
+  it('preserves amendment history, rejects duplicate evidence entries, and marks user-entered provenance', () => {
+    const upMaternity = listBenefitRules({ state: 'Uttar Pradesh', category: 'maternity' })[0];
+    expect(upMaternity.amendmentHistory.length).toBeGreaterThanOrEqual(2);
+    expect(upMaternity.amendmentHistory.some((h) => h.status === CIRCULAR_STATUS.SUPERSEDED)).toBe(true);
+    expect(upMaternity.recordReviewFlags).toContain('OVERLAPPING');
+
+    const store = new BocwEvidenceLogStore();
+    const added = store.addEntry({
+      eventType: 'BENEFIT_APPLICATION',
+      eventDate: '2026-12-01',
+      title: 'Submitted application receipt',
+      maskedReference: 'DBOCWWB-****-99',
+    });
+    expect(added.provenance).toBe(CONTENT_KIND.USER_ENTERED);
+    expect(() =>
+      store.addEntry({
+        eventType: 'BENEFIT_APPLICATION',
+        eventDate: '2026-12-01',
+        title: '  submitted   application receipt ',
+        maskedReference: 'dbocwwb-****-99',
+      })
+    ).toThrow(/Duplicate evidence log entry/i);
+
+    const rec = reconcileWorkerRegistrationAndBenefits(
+      {
+        state: 'Delhi',
+        district: 'North',
+        workerAge: 32,
+        registrationDate: '2024-01-01',
+        lastRenewalDate: '2026-06-01',
+        daysWorkedLast12Months: 110,
+        workHistoryIssuer: 'EMPLOYER_CONTRACTOR',
+      },
+      '2026-12-19'
+    );
+    const chronology = buildPrintableChronology({
+      reconciliation: rec,
+      evidenceLog: store.listEntries(),
+      checklistProgress: { application: ['app-age'] },
+    });
+    const ev = chronology.chronologyEvents.find((e) => e.kind === 'BENEFIT_APPLICATION');
+    expect(ev.provenance).toBe(CONTENT_KIND.USER_ENTERED);
+    expect(chronology.checklistSummary[0].requiredTotalCount).toBeGreaterThan(0);
+    const md = exportChronologyMarkdown(chronology);
+    expect(md).toContain('Municipal / local cess authority');
+    expect(md).toContain(CONTENT_KIND.USER_ENTERED);
+  });
+
+  it('tracks local reviewer notes and auditable change history without turning drafts into official decisions', () => {
+    const queue = new BocwSourceCorrectionQueue();
+    const report = queue.addReport({
+      state: 'Uttar Pradesh',
+      ruleId: 'up-maternity-shishu-hitlabh',
+      issueType: 'stale_source',
+      notes: 'Checking whether a newer circular replaced the 2023 notice.',
+    });
+    expect(report.changeHistory).toHaveLength(1);
+    expect(report.changeHistory[0].action).toBe('DRAFT_CREATED');
+
+    expect(() =>
+      queue.addReviewerNote(report.id, { note: 'Call +91 9876543210 for update' })
+    ).toThrow(/sensitive data/i);
+
+    const updated = queue.addReviewerNote(report.id, {
+      note: 'Reviewed locally; awaiting official board portal confirmation.',
+      actorScope: 'local-reviewer',
+    });
+    expect(updated.status).toBe('LOCAL_DRAFT_NOT_SUBMITTED');
+    expect(updated.reviewerNotes).toHaveLength(1);
+    expect(updated.reviewerNotes[0].officialDecision).toBe(false);
+    expect(updated.changeHistory).toHaveLength(2);
+    expect(updated.changeHistory[1].action).toBe('REVIEWER_NOTE_ADDED');
+  });
+
+  it('redacts sensitive identifiers and credentials from diagnostic strings', () => {
+    const raw = 'Aadhaar 1234 5678 9012, phone +91 9876543210, email test@example.com, IFSC SBIN0001234, OTP is 123456';
+    const redacted = redactSensitiveValues(raw);
+    expect(redacted).not.toContain('1234 5678 9012');
+    expect(redacted).not.toContain('9876543210');
+    expect(redacted).not.toContain('test@example.com');
+    expect(redacted).not.toContain('SBIN0001234');
+    expect(redacted).not.toContain('123456');
+    expect(redacted).toContain('[REDACTED:AADHAAR]');
+    expect(redacted).toContain('[REDACTED:PHONE_NUMBER]');
+    expect(redacted).toContain('[REDACTED:EMAIL_ADDRESS]');
+    expect(redacted).toContain('[REDACTED:IFSC_OR_BANK]');
+    expect(redacted).toContain('[REDACTED:OTP_OR_PIN]');
   });
 });

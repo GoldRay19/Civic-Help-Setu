@@ -512,6 +512,7 @@ const EXPLORE_LINKS = [
   { to: '/patient-rights-workflow', label: 'Patient Rights & Medical Record Access', icon: HeartPulse },
   { to: '/medicine-price-control', label: 'Medicine Price-Control & Essential Drugs', icon: HeartPulse },
   { to: '/construction-worker-benefit-tracker', label: 'Construction Worker Benefit Tracker', icon: BookOpen },
+  { to: '/bocw-benefit-reconciliation', label: 'Construction Worker Renewal & Cess Benefit Navigator', icon: BookOpen },
   { to: '/learn/discharge-continuity-simulator', labelKey: 'nav.dischargeContinuitySimulator', fallback: 'Discharge Continuity Simulator', icon: HeartPulse },
   { to: '/outbreak-info-simulator', labelKey: 'nav.outbreakSimulator', fallback: 'Outbreak Info Simulator', icon: Radio },
   { to: '/electricity-consumer-workspace', label: 'Electricity & Consumer Rights', icon: Zap },
@@ -2074,6 +2075,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/construction-worker-benefit-tracker',
                 activeTarget: '/construction-worker-benefit-tracker',
                 label: 'Construction Worker Benefit Tracker',
+                icon: BookOpen,
+              })}
+              {renderNavLink({
+                to: '/bocw-benefit-reconciliation',
+                activeTarget: '/bocw-benefit-reconciliation',
+                label: 'Construction Worker Renewal & Cess Benefit Navigator',
                 icon: BookOpen,
               })}
 

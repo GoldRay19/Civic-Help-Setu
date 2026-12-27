@@ -29,19 +29,23 @@ function resolveActorScope(actorId) {
   return getCurrentActor()?.id || 'guest';
 }
 
-function readEnvelope(storage) {
-  if (!storage) return { version: SCHEMA_VERSION, actors: {} };
+function readEnvelopeWithStatus(storage) {
+  if (!storage) return { envelope: { version: SCHEMA_VERSION, actors: {} }, corrupted: false };
   try {
     const raw = storage.getItem(BOCW_RECONCILIATION_STORAGE_KEY);
-    if (!raw) return { version: SCHEMA_VERSION, actors: {} };
+    if (!raw) return { envelope: { version: SCHEMA_VERSION, actors: {} }, corrupted: false };
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || typeof parsed.actors !== 'object') {
-      return { version: SCHEMA_VERSION, actors: {} };
+      return { envelope: { version: SCHEMA_VERSION, actors: {} }, corrupted: true };
     }
-    return parsed;
+    return { envelope: parsed, corrupted: false };
   } catch {
-    return { version: SCHEMA_VERSION, actors: {} };
+    return { envelope: { version: SCHEMA_VERSION, actors: {} }, corrupted: true };
   }
+}
+
+function readEnvelope(storage) {
+  return readEnvelopeWithStatus(storage).envelope;
 }
 
 function writeEnvelope(storage, envelope) {
@@ -143,19 +147,35 @@ export function saveBocwWorkspaceState(
   return { saved: persisted, reason: persisted ? null : 'storage_guard_blocked' };
 }
 
-export function loadBocwWorkspaceState({ storage = resolveStorage(), actorId = null } = {}) {
-  if (!storage) return null;
+export function loadBocwWorkspaceStateWithStatus({ storage = resolveStorage(), actorId = null } = {}) {
+  if (!storage) return { state: null, recovered: false, corrupted: false, migrated: false };
   const scope = resolveActorScope(actorId);
-  const env = readEnvelope(storage);
-  if (!env.actors?.[scope]?.consentGranted) return null;
-  const workspaceState = env.actors[scope].workspaceState;
-  if (!workspaceState) return null;
-  return {
+  const { envelope, corrupted } = readEnvelopeWithStatus(storage);
+  if (corrupted) return { state: null, recovered: false, corrupted: true, migrated: false };
+  if (!envelope.actors?.[scope]?.consentGranted) {
+    return { state: null, recovered: false, corrupted: false, migrated: false };
+  }
+  const workspaceState = envelope.actors[scope].workspaceState;
+  if (!workspaceState) {
+    return { state: null, recovered: false, corrupted: false, migrated: false };
+  }
+  const migrated = (workspaceState.schemaVersion || envelope.version) !== SCHEMA_VERSION;
+  const normalizedReports = Array.isArray(workspaceState.sourceCorrectionReports)
+    ? workspaceState.sourceCorrectionReports.map((report) => ({
+        ...report,
+        reviewerNotes: Array.isArray(report?.reviewerNotes) ? report.reviewerNotes : [],
+        changeHistory: Array.isArray(report?.changeHistory) ? report.changeHistory : [],
+      }))
+    : [];
+  const state = {
     ...workspaceState,
-    sourceCorrectionReports: Array.isArray(workspaceState.sourceCorrectionReports)
-      ? workspaceState.sourceCorrectionReports
-      : [],
+    sourceCorrectionReports: normalizedReports,
   };
+  return { state, recovered: true, corrupted: false, migrated };
+}
+
+export function loadBocwWorkspaceState({ storage = resolveStorage(), actorId = null } = {}) {
+  return loadBocwWorkspaceStateWithStatus({ storage, actorId }).state;
 }
 
 export function clearBocwWorkspaceState({ storage = resolveStorage(), actorId = null } = {}) {
