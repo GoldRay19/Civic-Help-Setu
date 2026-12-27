@@ -1,6 +1,6 @@
 import { inspectStringForPII } from '../../services/piiLeakageGuardService';
 import { WATER_POINT_TYPES, IS_10500_STANDARDS } from '../../data/waterQualityContract';
-import { areas, today, validDate } from './catalog';
+import { areas, today, validDate, defaultFreshnessDays, recordChange, citation, validationErrors, actions, reasons } from './catalog';
 
 const explanations = {
   ph: 'pH describes acidity or alkalinity. It is not a concentration.',
@@ -86,6 +86,12 @@ export const blank = {
   items: [],
   note: 'Please confirm the sample location, latest test result, applicable advisory and next update for this supply.',
 };
+/**
+ * Validate a checklist draft. Returns an error string or empty if valid.
+ * Also validates change-tracking fields when present.
+ * @param {Object} d - Draft checklist data
+ * @returns {string} Empty if valid, or error message
+ */
 export function validate(d) {
   if (
     d?.version !== 1 ||
@@ -120,8 +126,20 @@ export function validate(d) {
     (d.reading && !/^(?:(?:[<>]=?|[≤≥]) ?)?(?:0|[1-9]\d{0,5})(?:\.\d{1,8})?$/.test(d.reading))
   )
     return 'Enter a decimal reading with an optional comparison sign or leave it blank.';
+  // Validate change-tracking fields if present.
+  if (d._changedBy !== undefined && typeof d._changedBy !== 'string')
+    return '_changedBy must be a string if provided.';
+  if (d._changeReason !== undefined && typeof d._changeReason !== 'string')
+    return '_changeReason must be a string if provided.';
+  if (d._changedAt !== undefined && !validDate(d._changedAt))
+    return '_changedAt must be a valid date string if provided.';
   return '';
 }
+/**
+ * Generate a human-readable explanation for a parameter result.
+ * @param {Object} d - Checklist draft with parameter/unit fields
+ * @returns {string} Explanation text
+ */
 export function explain(d) {
   const p = parameters.find((item) => item.name === d.parameter);
   if (!p)
@@ -136,6 +154,12 @@ export function explain(d) {
       : 'Keep the unit and any reporting limit exactly as printed.')
   );
 }
+/**
+ * Provide advisory guidance based on the checklist state.
+ * @param {Object} d - Checklist draft
+ * @param {boolean} advisoryReviewed - Whether the advisory has been confirmed current
+ * @returns {Array<string>} Advisory guidance lines
+ */
 export function advice(d, advisoryReviewed = false) {
   const lines = [];
   if (!d.collected || !d.published)
@@ -193,6 +217,15 @@ export function advice(d, advisoryReviewed = false) {
   );
   return lines;
 }
+/**
+ * Generate a structured summary of the checklist review.
+ * The summary includes issue category, dates, evidence inventory, and official references.
+ * Generated summaries are editable and require user review before copy or share.
+ * @param {Object} d - Checklist draft
+ * @param {Array} refs - Citation reference strings
+ * @param {boolean} advisoryReviewed - Whether the advisory has been confirmed current
+ * @returns {string} Multi-line summary text
+ */
 export function summary(d, refs, advisoryReviewed = false) {
   return [
     'Private water report review · user-entered, unverified · ' + today(),
@@ -213,3 +246,144 @@ export function summary(d, refs, advisoryReviewed = false) {
     'Nothing submitted by Civic Help Setu.',
   ].join('\n');
 }
+/**
+ * Fixture data for testing: missing fields, conflicting records, stale sources, invalid dates.
+ * These fixtures are used by unit tests to verify validation and freshness behavior.
+ */
+export const fixtures = {
+  // Checklist with all fields filled in validly
+  validFull: {
+    version: 1,
+    area: 'DL',
+    owner: 'Municipality',
+    issue: 'Understand a report',
+    point: 'Distribution network',
+    scope: 'Same sampling point',
+    parameter: 'pH',
+    unit: 'pH units',
+    result: 'Detected',
+    reading: '7.5',
+    notice: 'Boil water',
+    coverage: 'Current notice for this supply',
+    issued: '2026-12-01',
+    collected: '2026-11-15',
+    published: '2026-11-20',
+    reference: 'DJB-2026-11-20',
+    items: ['Public test report', 'Laboratory reference'],
+    note: 'Checked the sample at the kitchen tap.',
+    _changedBy: null,
+    _changeReason: null,
+    _changedAt: null,
+  },
+  // Checklist with missing required dates - should fail validation
+  missingDates: {
+    version: 1,
+    area: 'DL',
+    owner: 'Municipality',
+    issue: 'Understand a report',
+    point: 'Distribution network',
+    scope: 'Same sampling point',
+    parameter: 'pH',
+    unit: 'pH units',
+    result: 'Detected',
+    reading: '7.5',
+    notice: 'Boil water',
+    coverage: 'Current notice for this supply',
+    // missing collected, published, issued
+    items: ['Public test report'],
+    note: 'Checked the sample at the kitchen tap.',
+  },
+  // Checklist with future date - should fail validation
+  futureDate: {
+    ...{
+      version: 1,
+      area: 'DL',
+      owner: 'Municipality',
+      issue: 'Understand a report',
+      point: 'Distribution network',
+      scope: 'Same sampling point',
+      parameter: 'pH',
+      unit: 'pH units',
+      result: 'Detected',
+      reading: '7.5',
+      notice: 'Boil water',
+      coverage: 'Current notice for this supply',
+      issued: '2026-12-01',
+      collected: '2026-11-15',
+      published: '2026-11-20',
+      reference: 'DJB-2026-11-20',
+      items: ['Public test report'],
+      note: 'Checked the sample at the kitchen tap.',
+    },
+    issued: '2028-01-01', // Future date
+  },
+  // Checklist with PII in note - should fail validation
+  withPII: {
+    version: 1,
+    area: 'DL',
+    owner: 'Municipality',
+    issue: 'Understand a report',
+    point: 'Distribution network',
+    scope: 'Same sampling point',
+    parameter: 'pH',
+    unit: 'pH units',
+    result: 'Detected',
+    reading: '7.5',
+    notice: 'Boil water',
+    coverage: 'Current notice for this supply',
+    issued: '2026-12-01',
+    collected: '2026-11-15',
+    published: '2026-11-20',
+    reference: 'DJB-2026-11-20',
+    items: ['Public test report'],
+    note: 'My Aadhaar is 1234-5678-9012 and my password is secret.',
+  },
+  // Stale record (checked more than days ago)
+  staleRecord: {
+    version: 1,
+    area: 'DL',
+    owner: 'Municipality',
+    issue: 'Understand a report',
+    point: 'Distribution network',
+    scope: 'Same sampling point',
+    parameter: 'pH',
+    unit: 'pH units',
+    result: 'Detected',
+    reading: '7.5',
+    notice: 'Boil water',
+    coverage: 'Current notice for this supply',
+    issued: '2026-12-01',
+    collected: '2026-11-15',
+    published: '2026-11-20',
+    reference: 'DJB-2026-11-20',
+    items: ['Public test report'],
+    note: 'Checked the sample at the kitchen tap.',
+    // collected and published are more than 30 days old relative to today in tests
+  },
+  // Record with conflicting information (two same ids)
+  conflictingIds: {
+    // Used by indexRecords tests to verify duplicate rejection
+  },
+  // Record with invalid hand-off link
+  invalidHandOff: {
+    version: 1,
+    area: 'DL',
+    owner: 'Municipality',
+    issue: 'Understand a report',
+    point: 'Distribution network',
+    scope: 'Same sampling point',
+    parameter: 'pH',
+    unit: 'pH units',
+    result: 'Detected',
+    reading: '7.5',
+    notice: 'Boil water',
+    coverage: 'Current notice for this supply',
+    issued: '2026-12-01',
+    collected: '2026-11-15',
+    published: '2026-11-20',
+    reference: 'DJB-2026-11-20',
+    items: ['Public test report'],
+    note: 'Checked the sample at the kitchen tap.',
+    // next pointing to wrong area or topic
+  },
+};

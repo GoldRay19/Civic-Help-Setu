@@ -36,7 +36,8 @@ function Preview() {
       ) : (
         src && <img src={src} alt="Private evidence preview" />
       )}
-      {src && <button onClick={() => show('')}>Remove preview</button>}
+      {src && <button onClick={() => show('')}>Remove preview</button>
+      }
     </details>
   );
 }
@@ -248,6 +249,31 @@ export default function Checklist({ rows, reviews, area }) {
       >
         Clear all drafts
       </button>
+      {ok && (
+        <div>
+          <button
+            disabled={!ok}
+            onClick={() => {
+              save(text, 'drinking-summary.txt', 'text/plain');
+              say('Text summary downloaded.');
+            }}
+          >
+            Download summary (text)
+          </button>
+          <button
+            disabled={!ok}
+            onClick={() =>
+              save(
+                JSON.stringify({ ...d, references: refs }),
+                'drinking-checklist.json',
+                'application/json',
+              )
+            }
+          >
+            Save checklist (JSON)
+          </button>
+        </div>
+      )}
     </section>
   );
 }
