@@ -37,7 +37,14 @@ const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes cache
  */
 export async function fetchLiveContributors(options = {}) {
   const fetchFn = options.fetchImpl || (typeof window !== 'undefined' ? window.fetch : null);
-  const storage = options.storage || (typeof window !== 'undefined' ? window.localStorage : null);
+  let storage = options.storage || null;
+  if (!storage && typeof window !== 'undefined') {
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+  }
   const forceRefresh = Boolean(options.forceRefresh);
   const timeoutMs = Number.isFinite(options.timeoutMs) ? Math.max(1000, options.timeoutMs) : 8000;
 
