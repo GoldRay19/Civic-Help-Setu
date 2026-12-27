@@ -97,6 +97,18 @@ const SearchBox = ({
 @media(prefers-contrast:more){.search-box-clear{border-width:2px;font-weight:800}}
 @media(forced-colors:active){.search-box-clear{forced-color-adjust:auto;border:1px solid ButtonText;color:ButtonText}}
 
+/* Search controls communicate focus, entered state and reset affordance clearly. */
+.input-field:focus-visible { outline: 3px solid var(--accent-main); outline-offset: 2px; }
+.input-field:not(:placeholder-shown) { border-color: var(--accent-main); }
+.search-box-clear { border: 1px solid var(--border-main); border-radius: .65rem; background: var(--glass-bg); }
+.search-box-clear[aria-label] { color: var(--text-secondary); }
+.search-box-clear:focus-visible { background: var(--accent-light); box-shadow: 0 0 0 2px var(--bg-main); }
+@media (max-width: 560px) {
+  .input-field { font-size: 1rem; }
+  .search-box-clear { min-width: 2.75rem; min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .search-box-clear { transition: none !important; } }
+
 .search-box-clear:focus{outline-offset:3px}
 .search-box-clear svg{display:block}
 .search-box-clear:hover svg{color:var(--accent-main)}
