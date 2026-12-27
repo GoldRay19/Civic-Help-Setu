@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { safeHttpUrl } from '../../utils/safeContent';
 import {
   COMPENSATION_CHANNELS,
   DISTRICT_OPTIONS,
   getSourceFreshness,
+  isCuratedDistrict,
+  isValidIsoDate,
   todayIso,
 } from './catalog';
 import {
@@ -24,6 +27,7 @@ import {
   downloadTextFile,
   loadDraftStore,
   parseImportedDraft,
+  sanitizeDraft,
   saveDraftStore,
 } from './storage';
 import './hub.css';
@@ -136,7 +140,15 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
       activeId: nextActiveId,
     }));
     const saved = saveDraftStore(nextDrafts, nextActiveId);
-    setSaveMessage(label ? `${label} · ${saved.message}` : saved.message);
+    if (saved.blockedSensitive) {
+      setSaveMessage(saved.message);
+    } else if (!saved.storageAvailable) {
+      setSaveMessage(
+        label ? `${label} · Session memory only (${saved.message})` : saved.message,
+      );
+    } else {
+      setSaveMessage(label ? `${label} · ${saved.message}` : saved.message);
+    }
     setExportConfirmedText('');
   };
 
@@ -199,10 +211,22 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
     return '';
   };
 
+  const validateLogDate = (dateVal, label) => {
+    if (!dateVal) return '';
+    if (!isValidIsoDate(dateVal)) return `${label} must be a valid YYYY-MM-DD date.`;
+    if (dateVal > initialDate) return `${label} cannot be in the future.`;
+    return '';
+  };
+
   const handleAddUpdate = (e) => {
     e.preventDefault();
     if (!newUpdate.summary.trim()) {
       setEntryError('Enter a brief written status summary.');
+      return;
+    }
+    const dateError = validateLogDate(newUpdate.date, 'Update date');
+    if (dateError) {
+      setEntryError(dateError);
       return;
     }
     const privacyIssue = checkLogText(newUpdate.reference, newUpdate.summary);
@@ -231,6 +255,11 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
       setEntryError('Enter the inspecting office or acknowledgement reference.');
       return;
     }
+    const dateError = validateLogDate(newInspection.date, 'Inspection request date');
+    if (dateError) {
+      setEntryError(dateError);
+      return;
+    }
     const privacyIssue = checkLogText(newInspection.office, newInspection.reference);
     if (privacyIssue) {
       setEntryError(privacyIssue);
@@ -255,6 +284,15 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
     e.preventDefault();
     if (!newNotice.summary.trim()) {
       setEntryError('Describe the deficiency or correction asked in the notice.');
+      return;
+    }
+    const dateError = validateLogDate(newNotice.date, 'Notice date');
+    if (dateError) {
+      setEntryError(dateError);
+      return;
+    }
+    if (newNotice.dueDate && !isValidIsoDate(newNotice.dueDate)) {
+      setEntryError('Response due date must be a valid YYYY-MM-DD date.');
       return;
     }
     const privacyIssue = checkLogText(newNotice.reference, newNotice.summary);
@@ -305,9 +343,14 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
   };
 
   const activeOrder = evaluation.schemeOrder.activeOrder;
+  const safeGrievanceUrl = safeHttpUrl(evaluation.grievancePlan.officialUrl);
+  const curatedDistrict = isCuratedDistrict(activeDraft.districtId);
 
   return (
     <div className={`drh-hub${lowDataMode ? ' drh-compact' : ''}`}>
+      <a className="drh-skip-link drh-no-print" href="#drh-main-content">
+        Skip to disaster relief organizer
+      </a>
       <header className="drh-header">
         <Link className="drh-back-link drh-no-print" to="/learn">
           All learning tools
@@ -319,6 +362,19 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
           offline in your browser.
         </p>
       </header>
+
+      <nav className="drh-jump-nav drh-no-print" aria-label="Workspace sections">
+        <a href="#drh-sec-channels">Channels</a>
+        <a href="#drh-sec-app">1. Application</a>
+        <a href="#drh-sec-survey">2. Survey</a>
+        <a href="#drh-sec-checklist">3. Checklist</a>
+        <a href="#drh-sec-logs">4. Updates &amp; Notices</a>
+        <a href="#drh-sec-grievance">5. Grievance</a>
+        <a href="#drh-sec-sources">6. Verified Sources</a>
+        <a href="#drh-sec-export">7. Backup</a>
+      </nav>
+
+      <main id="drh-main-content">
 
       <div
         className={`drh-status-bar${!connectivity.online ? ' drh-status-bar--offline' : ''}`}
@@ -369,6 +425,10 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         <div className="drh-metric">
           <span className="drh-metric-value">{evaluation.inconsistentDocuments.length}</span>
           <span className="drh-metric-label">Inconsistent docs</span>
+        </div>
+        <div className="drh-metric">
+          <span className="drh-metric-value">{evaluation.recordInconsistencies.length}</span>
+          <span className="drh-metric-label">Record contradictions</span>
         </div>
         <div className="drh-metric">
           <span className="drh-metric-value">{evaluation.surveyMismatches.length}</span>
@@ -472,7 +532,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         </div>
       </section>
 
-      <section className="drh-card" aria-label="Channel distinction">
+      <section id="drh-sec-channels" className="drh-card" aria-label="Channel distinction">
         <h2>Understand the compensation channel</h2>
         <p className="drh-muted">
           Government disaster relief and private/regulated insurance are completely separate tracks.
@@ -512,8 +572,21 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         </div>
       </section>
 
-      <section className="drh-card" aria-label="Application details">
+      <section id="drh-sec-app" className="drh-card" aria-label="Application details">
         <h2>1. Application &amp; jurisdiction details</h2>
+        {!curatedDistrict && (
+          <div className="drh-notice" role="note">
+            <strong>Unlisted district — All-India framework view</strong>
+            <p>
+              Your district is not individually listed yet, so All-India framework guidance is shown.
+              Confirm operative State/UT relief orders and local survey offices directly via{' '}
+              <a href="https://services.india.gov.in/" target="_blank" rel="noopener noreferrer">
+                services.india.gov.in
+              </a>{' '}
+              or your District Collectorate.
+            </p>
+          </div>
+        )}
         <div className="drh-grid">
           <div className="drh-field">
             <label htmlFor="drh-district">District / Jurisdiction</label>
@@ -610,6 +683,15 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
                 updateActive({ citedSchemeOrderRef: e.target.value }, 'Order reference updated')
               }
             />
+            {activeOrder && (
+              <span className="drh-muted">
+                Active verified order: <strong>{activeOrder.schemeOrderRef}</strong> (effective{' '}
+                {activeOrder.effectiveDate}, verified {activeOrder.lastVerified})
+                {activeOrder.supersedesOrderRef
+                  ? ` · supersedes ${activeOrder.supersedesOrderRef}`
+                  : ''}
+              </span>
+            )}
           </div>
 
           <div className="drh-field">
@@ -772,7 +854,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         )}
       </section>
 
-      <section className="drh-card" aria-label="Survey and inspection comparison">
+      <section id="drh-sec-survey" className="drh-card" aria-label="Survey and inspection comparison">
         <h2>2. Survey / inspection stage &amp; mismatch check</h2>
         <div className="drh-grid">
           <div className="drh-field">
@@ -920,8 +1002,20 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         )}
       </section>
 
-      <section className="drh-card" aria-label="Document checklist">
+      <section id="drh-sec-checklist" className="drh-card" aria-label="Document checklist">
         <h2>3. Verified-guidance document checklist</h2>
+        {evaluation.recordInconsistencies.length > 0 && (
+          <div className="drh-notice drh-notice--warn" role="status">
+            <strong>Record inconsistencies &amp; missing links detected</strong>
+            <ul>
+              {evaluation.recordInconsistencies.map((item) => (
+                <li key={item.id}>
+                  <strong>{item.title}:</strong> {item.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="drh-muted">
           Generated for <strong>{evaluation.district.districtName}</strong> ·{' '}
           <strong>
@@ -980,7 +1074,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         </ul>
       </section>
 
-      <section className="drh-card" aria-label="Status updates, inspections, and notices">
+      <section id="drh-sec-logs" className="drh-card" aria-label="Status updates, inspections, and notices">
         <h2>4. Written status updates, inspection requests &amp; correction notices</h2>
         {entryError && (
           <div className="drh-notice drh-notice--danger" role="alert">
@@ -1276,7 +1370,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         )}
       </section>
 
-      <section className="drh-card" aria-label="Appeal and grievance routes">
+      <section id="drh-sec-grievance" className="drh-card" aria-label="Appeal and grievance routes">
         <h2>5. Appeal &amp; grievance route</h2>
         <div
           className={`drh-notice ${
@@ -1291,13 +1385,17 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
           <br />
           <strong>Escalation route:</strong> {evaluation.grievancePlan.routeSummary}
           <br />
-          <a
-            href={evaluation.grievancePlan.officialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open official portal (external site)
-          </a>
+          {safeGrievanceUrl && (
+            <a href={safeGrievanceUrl} target="_blank" rel="noopener noreferrer">
+              Open official portal (external site)
+            </a>
+          )}
+          {!connectivity.online && (
+            <span className="drh-muted" style={{ display: 'block', marginTop: '0.25rem' }}>
+              Offline now — external portal links require connectivity; your drafts and exports
+              continue to work offline.
+            </span>
+          )}
         </p>
         <ol>
           {evaluation.grievancePlan.steps.map((step) => (
@@ -1306,7 +1404,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         </ol>
       </section>
 
-      <section className="drh-card" aria-label="Verified official sources">
+      <section id="drh-sec-sources" className="drh-card" aria-label="Verified official sources">
         <h2>6. Verified authority sources &amp; scheme orders</h2>
         <p className="drh-muted">
           Every source lists its issuing authority, jurisdiction, effective date, and last
@@ -1316,6 +1414,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
         <div className="drh-sources-grid">
           {evaluation.applicableSources.map((src) => {
             const freshness = getSourceFreshness(src, initialDate);
+            const safeSrcUrl = safeHttpUrl(src.url);
             return (
               <article key={src.id} className="drh-source-card">
                 <div>
@@ -1331,7 +1430,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
                       freshness.code === 'verified' ? 'drh-badge--ok' : 'drh-badge--medium'
                     }`}
                   >
-                    {freshness.code === 'verified' ? 'Verified' : 'Re-verify'}
+                    {freshness.code === 'verified' ? 'Verified' : freshness.label}
                   </span>
                 </div>
                 <strong>{src.authority}</strong>
@@ -1343,22 +1442,24 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
                   <br />
                   Effective date: {src.effectiveDate} · Last verified: {src.lastVerified}
                 </p>
-                <p>{src.guidanceNote}</p>
+                {!lowDataMode && <p>{src.guidanceNote}</p>}
                 {src.orderChangeSummary && (
                   <p className="drh-source-meta">
                     <strong>Revision note:</strong> {src.orderChangeSummary}
                   </p>
                 )}
-                <a href={src.url} target="_blank" rel="noopener noreferrer">
-                  {src.portalLabel} (leaves Civic Help Setu)
-                </a>
+                {safeSrcUrl && (
+                  <a href={safeSrcUrl} target="_blank" rel="noopener noreferrer">
+                    {src.portalLabel} (leaves Civic Help Setu)
+                  </a>
+                )}
               </article>
             );
           })}
         </div>
       </section>
 
-      <section className="drh-card" aria-label="Private notes and offline export">
+      <section id="drh-sec-export" className="drh-card" aria-label="Private notes and offline export">
         <h2>7. Notes &amp; offline backup / summary export</h2>
         <div className="drh-field">
           <label htmlFor="drh-private-notes">
@@ -1409,7 +1510,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
             disabled={!exportApproved}
             onClick={() =>
               downloadTextFile(
-                JSON.stringify(activeDraft, null, 2),
+                JSON.stringify(sanitizeDraft(activeDraft), null, 2),
                 `disaster-relief-draft-${activeDraft.pathway}.json`,
                 'application/json',
               )
@@ -1447,6 +1548,7 @@ export default function DisasterReliefStatusHub({ initialDate = todayIso() } = {
           )}
         </div>
       </section>
+      </main>
     </div>
   );
 }

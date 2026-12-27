@@ -1,0 +1,1 @@
+export default [{path:'vehicle-pollution-certificate-verification',title:'Vehicle pollution certificate verification guide',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/vehicle-pollution-certificate-verification/Workspace.jsx')}];

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CATALOG_DATA_DISCLOSURE,
   CHARGE_CATEGORIES,
+  FEE_SCHEDULES,
   FACILITY_CLASSES,
+  GRIEVANCE_CHANNELS,
 } from './catalog.js';
 import {
   auditReceiptLineItems,
@@ -15,7 +18,15 @@ import {
 import { inspectPrivacyRisks, redactCaseForExport, redactTextForExport } from './privacy.js';
 import { clearSavedAuditCases, loadSavedAuditCases, saveAuditCases } from './storage.js';
 
-describe('cremationBurialFeeAudit engine (#5474)', () => {
+describe('cremationBurialFeeAudit engine (#5494)', () => {
+  it('marks fee schedules as synthetic and leaves unsupported grievance channels unverified', () => {
+    expect(CATALOG_DATA_DISCLOSURE).toContain('not verified current authority records');
+    expect(FEE_SCHEDULES.length).toBeGreaterThan(0);
+    expect(FEE_SCHEDULES.every((schedule) => schedule.dataProvenance === 'synthetic_fixture')).toBe(true);
+    expect(GRIEVANCE_CHANNELS.every((channel) => channel.verified === false)).toBe(true);
+    expect(GRIEVANCE_CHANNELS.every((channel) => channel.verifiedDate === null)).toBe(true);
+  });
+
   it('resolves revised schedules accurately by service date across effective periods', () => {
     const prior = findApplicableSchedule({
       authorityId: 'mcd_delhi',
@@ -52,7 +63,7 @@ describe('cremationBurialFeeAudit engine (#5474)', () => {
     expect(bmcRevised.schedule.id).toBe('bmc-electric-2026-v2');
   });
 
-  it('catalogues all five facility classes with source provenance and validity dates', () => {
+  it('includes source-reference fixture fields and validity windows for all five facility classes', () => {
     const classes = Object.values(FACILITY_CLASSES);
     for (const facilityClass of classes) {
       const schedules = getSchedulesForFacility({ facilityClass });
@@ -63,6 +74,7 @@ describe('cremationBurialFeeAudit engine (#5474)', () => {
         expect(sch.provenance.sourceTitle).toBeTruthy();
         expect(sch.provenance.sourceRef).toBeTruthy();
         expect(sch.provenance.verifiedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(sch.dataProvenance).toBe('synthetic_fixture');
       }
     }
   });
@@ -150,8 +162,8 @@ describe('cremationBurialFeeAudit engine (#5474)', () => {
     expect(audit.summary.donationBilledInr).toBe(251);
     expect(audit.summary.unverifiedBilledInr).toBe(150);
     expect(audit.summary.verifiableOverchargeInr).toBe(300);
-    expect(audit.items[0].auditStatus).toBe('exceeds_published_schedule');
-    expect(audit.items[1].auditStatus).toBe('optional_service_verified');
+    expect(audit.items[0].auditStatus).toBe('exceeds_example_schedule');
+    expect(audit.items[1].auditStatus).toBe('optional_service_listed_in_example');
     expect(audit.items[2].auditStatus).toBe('voluntary_donation_recorded');
     expect(audit.items[3].auditStatus).toBe('unverified_needs_clarification');
   });
@@ -268,6 +280,9 @@ describe('cremationBurialFeeAudit engine (#5474)', () => {
     expect(exported.text).toContain('[REDACTED-NAME]');
     expect(exported.text).toContain('BMC/PH/CEM/2026/014');
     expect(exported.text).toContain('2026-01-01 to 2027-12-31');
+    expect(exported.text).toContain('DATA LIMITATION: Demonstration catalog only');
+    expect(exported.text).toContain('Example source fields (unverified)');
+    expect(exported.text).toContain('not a schedule citation');
     expect(exported.text).toContain('GRV-2026-4412');
 
     const privacyScan = inspectPrivacyRisks(
@@ -286,12 +301,11 @@ describe('cremationBurialFeeAudit engine (#5474)', () => {
     expect(caseRedact.familyDetailSummary).toBe('[REDACTED-FAMILY-DETAIL]');
   });
 
-  it('distinguishes verified vs unverified municipal grievance and audit channels', () => {
+  it('keeps unsupported municipal grievance and audit channels unverified and unlinked', () => {
     const lmcChannels = getChannelsForAuthority('lmc_lucknow');
-    const verified = lmcChannels.find((c) => c.verified);
-    const unverified = lmcChannels.find((c) => !c.verified);
-    expect(verified.hasSafeLink).toBe(true);
-    expect(unverified.hasSafeLink).toBe(false);
+    expect(lmcChannels.length).toBeGreaterThan(0);
+    expect(lmcChannels.every((channel) => !channel.verified)).toBe(true);
+    expect(lmcChannels.every((channel) => !channel.hasSafeLink)).toBe(true);
   });
 
   it('safely handles offline storage helpers when window is unavailable', () => {

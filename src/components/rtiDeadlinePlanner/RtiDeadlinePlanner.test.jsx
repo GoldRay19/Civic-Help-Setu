@@ -9,10 +9,20 @@ function chooseCentralRoads() {
   fireEvent.change(screen.getByLabelText('Authority level'), { target: { value: 'central' } });
   fireEvent.change(screen.getByLabelText('Record subject'), { target: { value: 'roads' } });
 }
+function verifyEstimateInputs() {
+  const rule = screen.getByLabelText(/I checked the applicable RTI rule/);
+  const trigger = screen.getByLabelText(/I checked the receipt, transfer and reply dates/);
+  if (!rule.checked) fireEvent.click(rule);
+  if (!trigger.checked) fireEvent.click(trigger);
+}
+function mainResult(container) {
+  const results = container.querySelectorAll('.rdp-result');
+  return results.item(results.length - 1);
+}
 
 describe('RTI deadline planner', () => {
   it('routes a local request, generates a focused draft and calculates a partial reply', () => {
-    render(<RtiDeadlinePlanner />);
+    const { container } = render(<RtiDeadlinePlanner />);
     fireEvent.change(screen.getByLabelText('Authority level'), { target: { value: 'local' } });
     fireEvent.change(screen.getByLabelText('State or Union Territory'), { target: { value: 'Delhi' } });
     fireEvent.change(screen.getByLabelText('Record subject'), { target: { value: 'roads' } });
@@ -25,23 +35,29 @@ describe('RTI deadline planner', () => {
     fireEvent.change(screen.getByLabelText('Response status'), { target: { value: 'partial' } });
     fireEvent.change(screen.getByLabelText('Reply received date'), { target: { value: '2026-02-02' } });
     fireEvent.click(screen.getByRole('button', { name: 'Calculate planning estimates' }));
-    expect(screen.getByText('2026-03-04')).toBeTruthy();
+    expect(mainResult(container).textContent).toMatch(/No date ranges calculated/);
+    verifyEstimateInputs();
+    fireEvent.click(screen.getByRole('button', { name: 'Calculate planning estimates' }));
+    expect(mainResult(container).textContent).toContain('2026-03-04');
     expect(screen.getByRole('button', { name: 'Download text' }).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('I reviewed the summary and privacy choices.'));
     expect(screen.getByRole('button', { name: 'Print / save as PDF' }).disabled).toBe(false);
   });
 
   it('clears dependent dates and withholds estimates for an unconfirmed transfer', () => {
-    render(<RtiDeadlinePlanner />);
+    const { container } = render(<RtiDeadlinePlanner />);
     chooseCentralRoads();
     fireEvent.change(screen.getByLabelText('Date the request was received'), { target: { value: '2026-01-01' } });
     fireEvent.change(screen.getByLabelText('Transfer date'), { target: { value: '2026-01-04' } });
+    verifyEstimateInputs();
     fireEvent.click(screen.getByRole('button', { name: 'Calculate planning estimates' }));
-    expect(screen.getByText('Confirm with authority')).toBeTruthy();
+    expect(mainResult(container).textContent).toContain('Confirm with authority');
     fireEvent.change(screen.getByLabelText('Receiving authority receipt date'), { target: { value: '2026-01-08' } });
+    expect(screen.getByLabelText(/I checked the receipt, transfer and reply dates/).checked).toBe(false);
     fireEvent.change(screen.getByLabelText('Transfer date'), { target: { value: '' } });
+    verifyEstimateInputs();
     fireEvent.click(screen.getByRole('button', { name: 'Calculate planning estimates' }));
-    expect(screen.getByText('2026-01-31')).toBeTruthy();
+    expect(mainResult(container).textContent).toContain('2026-01-31');
   });
 
   it('shows invalid date ordering and keeps proof optional', () => {

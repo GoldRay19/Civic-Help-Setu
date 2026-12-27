@@ -1,22 +1,43 @@
 export const categories = ['Student', 'Senior citizen', 'Disability', 'General'];
+export const agencies = [
+  { id: 'dtc', label: 'Delhi Transport Corporation (DTC)', area: 'Delhi · DTC services' },
+  { id: 'mtc', label: 'Metropolitan Transport Corporation (MTC)', area: 'Chennai · MTC services' },
+];
 const dtc = {
+  agencyId: 'dtc',
   agency: 'Delhi Transport Corporation (DTC)',
   area: 'Delhi · DTC services',
   url: 'https://dtc.delhi.gov.in/dtc/get-dtc-pass',
   channel: 'DTC pass section',
   renewal:
     'Ask the pass section about the final three days of validity and whether your pass type qualifies.',
-  checked: '2026-12-25',
+  sourceAuthority: 'Delhi Transport Corporation, Government of NCT of Delhi',
+  published: '2026-12-23',
+  checked: '2026-12-26',
   effective: null,
   changes: [],
 };
 const mtc = {
+  agencyId: 'mtc',
   agency: 'Metropolitan Transport Corporation (MTC)',
   area: 'Chennai · MTC services',
-  checked: '2026-12-25',
+  url: 'https://mtcbus.tn.gov.in/',
+  channel: null,
+  renewal: null,
+  sourceAuthority: 'Metropolitan Transport Corporation (Chennai) Limited, Government of Tamil Nadu',
+  published: null,
+  checked: '2026-12-26',
   effective: null,
   changes: [],
 };
+
+function isHttpsUrl(value) {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 // Keep fee references with the exact product. Never infer renewal from a sales channel.
 export const rules = [
@@ -53,10 +74,18 @@ export const rules = [
     ...dtc,
     category: 'Disability',
     name: 'Disability pass',
-    group: 'Applicants under the DTC disability category',
+    group: 'Applicants in the DTC-published Divyangjan pass categories',
     fee: 'Listed as free',
     validity: 'Annual',
-    documents: ['Delhi ration card', 'Medical certificate', 'Local SDM-issued identity card'],
+    documents: [
+      'DTC lists proof of Delhi residence and disability proof; its Citizen Charter also names a Government Hospital/SDM certificate or UDID card as proof options.',
+    ],
+    additionalSources: [
+      {
+        label: 'DTC Citizen Charter · Divyangjan document and pass details',
+        url: 'https://dtc.delhi.gov.in/dtc/citizen-charter',
+      },
+    ],
   },
   {
     ...dtc,
@@ -96,12 +125,13 @@ export const rules = [
     ...mtc,
     category: 'Disability',
     name: 'Visual impairment concession',
-    url: 'https://mtcbus.tn.gov.in//Home/concblind/16',
-    group: 'People with visual impairment recommended by the district rehabilitation officer',
+    url: 'https://mtcbus.tn.gov.in/Home/concblind/16',
+    group:
+      'People recommended by the District Rehabilitation Officer; MTC lists 40%–69% for point-to-point and 70%–100% for all-route travel except AC buses',
     channel: 'Tamil Nadu e-Sevai',
     documents: ['District rehabilitation officer recommendation'],
     caution:
-      'Coverage varies between point-to-point and all-route travel. Published percentage boundaries are unclear. Confirm the applicable band and AC restrictions.',
+      'The listed bands are from MTC’s page. Confirm the current route, supporting records and travel conditions with MTC or e-Sevai before applying.',
   },
   {
     ...mtc,
@@ -135,9 +165,12 @@ export function sourceStatus(rule, today = new Date().toISOString().slice(0, 10)
     !valid(today) ||
     !valid(rule.checked) ||
     rule.checked > today ||
-    (rule.effective !== null && !valid(rule.effective))
+    (rule.effective !== null && !valid(rule.effective)) ||
+    (rule.published !== null && (!valid(rule.published) || rule.published > today))
   )
     return 'Unverified dates';
+  if (!rule.agency || !rule.sourceAuthority || !rule.area || !isHttpsUrl(rule.url))
+    return 'Incomplete source record';
   if (rule.effective > today) return 'Future notice';
   if (rule.expires && (!valid(rule.expires) || rule.expires < today))
     return 'Expired or invalid notice';
@@ -156,12 +189,17 @@ export function checklist(rule, renewal, boundaryChanged, today) {
   if (renewal)
     items.push('Check current pass expiry and whether renewal or a fresh application is needed.');
   const channel = renewal ? rule.renewal : rule.channel;
-  items.push(channel || 'Renewal channel unverified. Ask the issuer where and when to renew.');
+  items.push(
+    channel ||
+      (renewal
+        ? 'Renewal channel unavailable in the official source. Ask the issuer where and when to renew.'
+        : 'Application channel unavailable in the official source. Ask the issuer where to apply.'),
+  );
   const docs = renewal ? rule.renewalDocuments : rule.documents;
-  if (!docs?.length) items.push('Request the current document list from the issuer.');
+  if (!docs?.length) items.push('Request the current document list from the issuing agency.');
   for (const doc of docs || []) items.push('Prepare for agency review · ' + doc);
   if (renewal && !docs)
     for (const doc of rule.documents) items.push('Ask if still required · ' + doc);
-  items.push('Verify validity, extra card charges and route restrictions before paying.');
+  items.push('Verify validity, any fee and route or service-class restrictions before paying.');
   return items;
 }

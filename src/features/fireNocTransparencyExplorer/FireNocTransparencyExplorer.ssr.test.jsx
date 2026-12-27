@@ -7,7 +7,7 @@ import route from '../../learn/routes/public-building-fire-noc-explorer.js';
 const allRouteFiles = import.meta.glob('../../learn/routes/*.js', { eager: true });
 const allRouteDefs = Object.values(allRouteFiles).flatMap((m) => m.default || []);
 
-describe('FireNocTransparencyExplorer route & SSR render', () => {
+describe('FireNocTransparencyExplorer route & SSR render (#5495)', () => {
   it('registers a unique learn route and appears on the LearnIndex page', () => {
     const paths = allRouteDefs.map((d) => d.path);
     expect(new Set(paths).size).toBe(paths.length);
@@ -41,6 +41,7 @@ describe('FireNocTransparencyExplorer route & SSR render', () => {
     expect(html).toContain('101 (Fire &amp; Rescue Services)');
     expect(html).toContain('never declare a building physically safe or unsafe');
     expect(html).toContain('NOT_DETERMINED_BY_PORTAL');
+    expect(html).toContain('Demonstration fixtures only — not public building records.');
     expect(html).toContain('Ward 14 Municipal Mercantile Complex');
     expect(html).toContain('Kempegowda Regional Bus Terminal');
     expect(html).toContain('Metro Link Mixed-Use Civic Plaza');

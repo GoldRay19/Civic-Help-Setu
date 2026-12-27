@@ -1,0 +1,1 @@
+export default [{path:'water-connection-new-application',title:'Water connection new application checklist',summary:'Water service application preparation workspace.',load:()=>import('../../features/water-connection-new-application/Workspace.jsx')}];

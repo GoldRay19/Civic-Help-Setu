@@ -1,0 +1,1 @@
+export default [{ path: 'electricity-bill-high-consumption-complaint', title: 'Electricity bill high-consumption complaint checklist', summary: 'Source-first checklist and preparation workspace.', load: () => import('../../features/electricity-bill-high-consumption-complaint/Workspace.jsx') }];

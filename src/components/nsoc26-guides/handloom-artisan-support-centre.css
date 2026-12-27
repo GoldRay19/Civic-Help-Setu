@@ -1,0 +1,37 @@
+.handloom-artisan-support-centre-page { max-width:1120px; margin:auto; padding:24px 20px 56px; color:#172b4d; }
+.handloom-artisan-support-centre-page * { box-sizing:border-box; }
+.handloom-artisan-support-centre-page .top { display:flex; justify-content:space-between; gap:12px; margin:5px 0 18px; color:#64748b; font-size:.9rem; }
+.handloom-artisan-support-centre-page a { color:#145b78; font-weight:700; }
+.handloom-artisan-support-centre-page .hero { padding:clamp(24px,5vw,48px); border-radius:24px; background:linear-gradient(125deg,#102f50,#145b78 56%,#0f766e); color:white; box-shadow:0 18px 45px #143b5624; }
+.handloom-artisan-support-centre-page .hero small,.handloom-artisan-support-centre-page .panel>small { font-weight:800; letter-spacing:.13em; }
+.handloom-artisan-support-centre-page h1 { font-size:clamp(1.8rem,4vw,2.8rem); line-height:1.15; }
+.handloom-artisan-support-centre-page .hero p { max-width:820px; line-height:1.7; color:#e7f2f7; }
+.handloom-artisan-support-centre-page .stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+.handloom-artisan-support-centre-page .stats span { padding:9px 13px; border:1px solid #ffffff4d; background:#ffffff14; border-radius:999px; font-size:.84rem; }
+.handloom-artisan-support-centre-page .notice { margin:18px 0; padding:18px 20px; border:1px solid #f0d9a6; border-left:5px solid #d69a28; background:#fff9eb; border-radius:14px; color:#5e4822; }
+.handloom-artisan-support-centre-page .panel { margin:18px 0; padding:clamp(18px,3vw,28px); background:#fff; border:1px solid #dbe5ef; border-radius:18px; box-shadow:0 8px 24px #183b5510; }
+.handloom-artisan-support-centre-page h2 { font-size:1.35rem; margin:8px 0; color:#172b4d; }
+.handloom-artisan-support-centre-page .panel-head { display:flex; justify-content:space-between; gap:16px; }
+.handloom-artisan-support-centre-page .percent { font-size:1.8rem; color:#0f766e; }
+.handloom-artisan-support-centre-page .progress { height:10px; margin:18px 0; background:#e6edf3; border-radius:99px; overflow:hidden; }
+.handloom-artisan-support-centre-page .progress span { display:block; height:100%; background:linear-gradient(90deg,#145b78,#0f9b8e); transition:width .2s; }
+.handloom-artisan-support-centre-page .toolbar { display:grid; grid-template-columns:1fr 150px auto; gap:10px; }
+.handloom-artisan-support-centre-page input,.handloom-artisan-support-centre-page select,.handloom-artisan-support-centre-page textarea { width:100%; min-height:44px; padding:10px 12px; border:1px solid #c8d5e1; border-radius:10px; background:#fff; color:#172b4d; font:inherit; }
+.handloom-artisan-support-centre-page button { min-height:44px; padding:10px 15px; border:1px solid #145b78; border-radius:10px; background:#145b78; color:white; font-weight:750; cursor:pointer; }
+.handloom-artisan-support-centre-page .tasks,.handloom-artisan-support-centre-page .situations,.handloom-artisan-support-centre-page .sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.handloom-artisan-support-centre-page .task { display:flex; gap:11px; align-items:flex-start; padding:13px; border:1px solid #dbe5ef; border-radius:12px; background:#fbfdff; }
+.handloom-artisan-support-centre-page .task input { width:18px; flex:none; accent-color:#0f766e; }
+.handloom-artisan-support-centre-page .task span { display:grid; gap:5px; }
+.handloom-artisan-support-centre-page .task small { color:#64748b; line-height:1.45; }
+.handloom-artisan-support-centre-page .journey { display:grid; gap:9px; }
+.handloom-artisan-support-centre-page .journey article { border:1px solid #dbe5ef; border-radius:12px; overflow:hidden; }
+.handloom-artisan-support-centre-page .journey article>button { width:100%; display:flex; justify-content:space-between; gap:10px; text-align:left; border:0; border-radius:0; background:#f7fafc; color:#172b4d; }
+.handloom-artisan-support-centre-page .situations article,.handloom-artisan-support-centre-page .sources p { margin:0; padding:14px; border:1px solid #dbe5ef; border-radius:12px; background:#f7fafc; }
+.handloom-artisan-support-centre-page .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin:16px 0; }
+.handloom-artisan-support-centre-page .fields label,.handloom-artisan-support-centre-page .notes { display:grid; gap:7px; font-weight:700; font-size:.9rem; }
+.handloom-artisan-support-centre-page textarea { min-height:120px; resize:vertical; }
+.handloom-artisan-support-centre-page .actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.handloom-artisan-support-centre-page .actions .secondary { background:white; color:#145b78; }
+.handloom-artisan-support-centre-page footer { padding:18px; text-align:center; color:#64748b; font-size:.84rem; }
+.handloom-artisan-support-centre-page :focus-visible { outline:3px solid #e3a72f; outline-offset:3px; }
+@media(max-width:720px) { .handloom-artisan-support-centre-page .tasks,.handloom-artisan-support-centre-page .situations,.handloom-artisan-support-centre-page .sources,.handloom-artisan-support-centre-page .fields { grid-template-columns:1fr; } .handloom-artisan-support-centre-page .toolbar { grid-template-columns:1fr; } }

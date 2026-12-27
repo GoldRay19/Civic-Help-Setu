@@ -1,0 +1,54 @@
+.food-business-hygiene-explorer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: var(--text-primary, #243044);
+}
+.food-business-hygiene-explorer * { box-sizing: border-box; }
+.explorer-header { margin-bottom: 1.5rem; }
+.explorer-subtitle { max-width: 72ch; color: var(--text-secondary, #5b6678); line-height: 1.6; }
+.explorer-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1.25rem 0; }
+.filter-group, .form-group { display: grid; gap: .4rem; min-width: min(100%, 220px); }
+.search-input, .food-business-hygiene-explorer input, .food-business-hygiene-explorer select, .food-business-hygiene-explorer textarea {
+  width: 100%; min-height: 2.6rem; padding: .65rem .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; color: inherit;
+}
+.food-business-hygiene-explorer textarea { min-height: 6rem; resize: vertical; }
+.explorer-main { display: grid; gap: 1.25rem; }
+.tab-navigation { display: flex; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid #dbe2ea; padding-bottom: .75rem; }
+.explorer-tab { border: 1px solid #cbd5e1; border-radius: .5rem; padding: .65rem .9rem; background: #f8fafc; color: inherit; cursor: pointer; }
+.explorer-tab[aria-selected="true"], .explorer-tab.active { background: #e8f1ff; border-color: #5287c8; }
+.announcement-banner, .observation-announcement, .feedback-success, .guidance, .notice-info, .appeal-info, .record-context {
+  padding: .9rem 1rem; border-radius: .6rem; background: #f1f6fc; border: 1px solid #d6e3f2; line-height: 1.55;
+}
+.records-list { display: grid; gap: 1rem; }
+.record-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.record-stage, .record-jurisdiction, .record-authority, .record-meta, .staleness-badge, .freshness-badge { font-size: .875rem; color: #526174; }
+.record-title { margin: .4rem 0; font-size: 1.1rem; }
+.record-summary { line-height: 1.6; }
+.notice-detail, .notice-active, .notice-obsolete, .obsolete-notice, .appeal-stay {
+  padding: .8rem 1rem; border-radius: .5rem; margin: .75rem 0; background: #f8fafc; border: 1px solid #dbe2ea;
+}
+.notice-active { border-left: 4px solid #16834a; }
+.notice-obsolete, .obsolete-notice { border-left: 4px solid #b7791f; }
+.appeal-stay { border-left: 4px solid #4778bd; }
+.correction-form { display: grid; gap: 1rem; margin-top: 1rem; padding: 1rem; border: 1px solid #dbe2ea; border-radius: .75rem; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.submit-btn, .export-btn { border: 0; border-radius: .5rem; padding: .7rem 1rem; background: #245fa8; color: white; font-weight: 600; cursor: pointer; }
+.submit-btn:disabled, .export-btn:disabled { opacity: .55; cursor: not-allowed; }
+.feedback-errors { padding: .8rem 1rem; border-radius: .5rem; background: #fff1f2; color: #9f1239; }
+.checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; }
+.checklist-item { display: flex; align-items: flex-start; gap: .65rem; padding: .85rem; border: 1px solid #dbe2ea; border-radius: .6rem; }
+.checklist-item input { width: auto; min-height: auto; margin-top: .2rem; }
+.observation-input { display: grid; gap: .5rem; margin-top: 1rem; }
+.export-summary { padding: 1rem; border-radius: .6rem; background: #f8fafc; }
+.export-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.defamation-safe { border-left: 4px solid #16834a; padding: .9rem 1rem; background: #f0fdf4; line-height: 1.6; }
+.food-business-hygiene-explorer a { color: #245fa8; }
+.food-business-hygiene-explorer button:focus-visible, .food-business-hygiene-explorer a:focus-visible, .food-business-hygiene-explorer input:focus-visible, .food-business-hygiene-explorer select:focus-visible, .food-business-hygiene-explorer textarea:focus-visible {
+  outline: 3px solid #93c5fd; outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .food-business-hygiene-explorer { padding: 1rem; }
+  .tab-navigation { overflow-x: auto; flex-wrap: nowrap; }
+  .explorer-tab { flex: 0 0 auto; }
+}

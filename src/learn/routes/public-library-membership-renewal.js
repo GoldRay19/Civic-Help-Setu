@@ -1,0 +1,1 @@
+export default [{path:'public-library-membership-renewal',title:'Public library membership and renewal directory',summary:'Public facility preparation and request workspace.',load:()=>import('../../features/public-library-membership-renewal/Workspace.jsx')}];

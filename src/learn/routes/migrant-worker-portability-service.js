@@ -1,0 +1,1 @@
+export default [{path:'migrant-worker-portability-service',title:'Migrant worker portability service guide',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/migrant-worker-portability-service/Workspace.jsx')}];

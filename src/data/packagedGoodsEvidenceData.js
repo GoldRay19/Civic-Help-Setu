@@ -1,0 +1,625 @@
+/**
+ * @file packagedGoodsEvidenceData.js
+ * @description Schema-versioned catalog, 5-tier jurisdiction taxonomy, source provenance records
+ * with amendment history and status flags, guided journey steps, and plain-language glossary for
+ * the Legal Metrology Packaged Goods Overcharge and Short-Weight Evidence Guide (#6123).
+ *
+ * Reuses existing statutory metadata, official complaint channels, and State/UT Controller entries
+ * from `issue3323PackagedCommodityMrpLabelGuideService.js` without duplicating them.
+ *
+ * Boundaries:
+ * - Independent civic-information platform: NOT a government authority.
+ * - Never fabricates live case status, deadlines, fees, eligibility, approvals, or contacts.
+ * - Clearly separates national, state, district, municipal, and agency-specific rules.
+ * - Flags superseded, conflicting, incomplete, unavailable, and stale records explicitly.
+ */
+
+import {
+  OFFICIAL_COMPLAINT_CHANNELS,
+  SOURCE_VERSION_INFO,
+  STATE_LEGAL_METROLOGY_DIRECTORY,
+} from '../services/issue3323PackagedCommodityMrpLabelGuideService.js';
+
+export const SCHEMA_VERSION = 'packaged-goods-evidence/v1';
+export const SOURCE_SCHEMA_VERSION = 'packaged-goods-source-registry/v1';
+export const DEFAULT_REFERENCE_DATE = '2026-12-26';
+
+export const PLATFORM_NON_AUTHORITY_NOTICE =
+  'Civic Help Setu is an independent civic-information platform. It is NOT a government authority, cannot issue legal rulings or official inspection findings, and does not guarantee refunds, penalties, or complaint outcomes.';
+
+export const JURISDICTION_LEVELS = Object.freeze([
+  Object.freeze({
+    id: 'national',
+    label: 'National (Central)',
+    plainLabel: 'Applies across India',
+    description: 'Central statutes, Packaged Commodities Rules, and national grievance portals.',
+    order: 1,
+  }),
+  Object.freeze({
+    id: 'state',
+    label: 'State / UT',
+    plainLabel: 'State or Union Territory rules & controllers',
+    description: 'State/UT Controllers of Legal Metrology, state enforcement portals, and state grievance systems.',
+    order: 2,
+  }),
+  Object.freeze({
+    id: 'district',
+    label: 'District',
+    plainLabel: 'Local district officer & commission',
+    description: 'District Legal Metrology offices and District Consumer Disputes Redressal Commissions.',
+    order: 3,
+  }),
+  Object.freeze({
+    id: 'municipal',
+    label: 'Municipal / Local Body',
+    plainLabel: 'City market or ward guidance',
+    description: 'Municipal market bye-laws or local vending oversight where distinct from Legal Metrology enforcement.',
+    order: 4,
+  }),
+  Object.freeze({
+    id: 'agency',
+    label: 'Agency-Specific',
+    plainLabel: 'Specialised regulator (e.g., drugs, e-commerce)',
+    description: 'Sectoral agencies handling exemptions or parallel rules such as DPCO 2013 medicines or consumer protection orders.',
+    order: 5,
+  }),
+]);
+
+export const VERIFICATION_STATUSES = Object.freeze({
+  VERIFIED: 'verified',
+  STALE: 'stale',
+  SUPERSEDED: 'superseded',
+  CONFLICTING: 'conflicting',
+  INCOMPLETE: 'incomplete',
+  UNAVAILABLE: 'unavailable',
+});
+
+export const REVIEW_DECISIONS = Object.freeze({
+  AWAITING_REVIEW: 'awaiting_review',
+  APPROVED: 'approved',
+  NEEDS_CORRECTION: 'needs_correction',
+  REJECTED: 'rejected',
+  SUPERSEDED: 'superseded',
+  RETIRED: 'retired',
+});
+
+export const BINDING_NATURE = Object.freeze({
+  BINDING_REQUIREMENT: 'binding_requirement',
+  EXPLANATORY_NOTE: 'explanatory_note',
+  UNVERIFIED_SUBMISSION: 'unverified_submission',
+});
+
+export const ENTRY_ORIGINS = Object.freeze({
+  USER_ENTERED: 'user_entered',
+  OFFICIAL_RECORD: 'official_record',
+});
+
+export const GUIDED_JOURNEY_STEPS = Object.freeze([
+  Object.freeze({
+    id: 'check',
+    order: 1,
+    title: 'Check Package & Price Details',
+    plainSummary: 'Enter printed MRP, billed total, declared net quantity, and sale channel to see applicable Legal Metrology rules.',
+    requiredLabel: 'Required: product type/channel & observation details',
+  }),
+  Object.freeze({
+    id: 'checklist',
+    order: 2,
+    title: 'Preserve Labels & Receipts',
+    plainSummary: 'Follow the required vs. optional photo and receipt checklist before discarding wrappers or opening sealed packs.',
+    requiredLabel: 'Required items must be ready before official submission',
+  }),
+  Object.freeze({
+    id: 'chronology',
+    order: 3,
+    title: 'Build Evidence Chronology',
+    plainSummary: 'Log dated events privately on your device. User-entered notes are kept clearly separate from official records.',
+    requiredLabel: 'Optional local log — never presented as official case status',
+  }),
+  Object.freeze({
+    id: 'channels',
+    order: 4,
+    title: 'Find Verified Channels',
+    plainSummary: 'Filter official rules and complaint routes separately across national, state, district, municipal, and agency levels.',
+    requiredLabel: 'Check jurisdiction and source freshness before acting',
+  }),
+  Object.freeze({
+    id: 'summary',
+    order: 5,
+    title: 'Summary, Print & Review',
+    plainSummary: 'Print or download a privacy-minimized summary with placeholders for private details, or flag outdated sources for review.',
+    requiredLabel: 'Never enter passwords, OTPs, Aadhaar, PAN, or bank credentials',
+  }),
+]);
+
+export const PLAIN_LANGUAGE_GLOSSARY = Object.freeze([
+  Object.freeze({
+    term: 'MRP (Maximum Retail Price)',
+    plainMeaning: 'The highest price a shop or website may charge for a retail packaged item, inclusive of all taxes (GST included).',
+    officialContext: 'Legal Metrology (Packaged Commodities) Rules, 2011 — Rule 6(1)(e) & Rule 18(2).',
+  }),
+  Object.freeze({
+    term: 'Unit Sale Price (USP)',
+    plainMeaning: 'Price per standard unit (like per g, per kg, per ml, or per L) printed so buyers can compare pack sizes easily.',
+    officialContext: 'Rule 6(11), rounded to 2 decimal places; exempt when MRP equals USP or for wholesale/combo packs.',
+  }),
+  Object.freeze({
+    term: 'Principal Display Panel (PDP)',
+    plainMeaning: 'The main front part of a package that a shopper normally reads first.',
+    officialContext: 'Mandatory declarations under Rule 6(1) must appear legibly on the PDP.',
+  }),
+  Object.freeze({
+    term: 'Net Quantity & Tare Weight',
+    plainMeaning: 'Net quantity is the product itself without the wrapper, bottle, or box. Tare weight is the empty packaging weight.',
+    officialContext: 'Rule 6(1)(c) & Rule 12 — weighing a full pack on a home scale does not separate tare weight.',
+  }),
+  Object.freeze({
+    term: 'Maximum Permissible Error (MPE)',
+    plainMeaning: 'A narrow legally allowed rounding/fill tolerance during normal factory packing.',
+    officialContext: 'First Schedule to the Packaged Commodities Rules, 2011. Only an empowered officer can test lot averages against MPE.',
+  }),
+  Object.freeze({
+    term: 'When Packed Legend',
+    plainMeaning: 'Allowed on some goods that naturally lose moisture over time (such as soaps) so their weight is measured when originally packed.',
+    officialContext: 'Third Schedule to the Packaged Commodities Rules, 2011.',
+  }),
+  Object.freeze({
+    term: 'Suspected Discrepancy vs. Verified Violation',
+    plainMeaning: 'Your photo, receipt, or home scale check is a suspected concern. Only a Legal Metrology Officer or Consumer Commission can verify an official violation.',
+    officialContext: 'Requires inspection of exemptions (Rule 26), valid amendment circulars, tare weight, and batch sampling.',
+  }),
+  Object.freeze({
+    term: 'Rule 6(10) E-Commerce Proviso',
+    plainMeaning: 'Online product pages must show key package details before purchase, except month/year of manufacture (which must still be on the delivered pack).',
+    officialContext: 'Rule 6(10) of the Legal Metrology (Packaged Commodities) Rules, 2011.',
+  }),
+  Object.freeze({
+    term: 'Panchnama / Seizure Memo',
+    plainMeaning: 'An official witnessed record prepared by a Legal Metrology Officer during an inspection or sample collection.',
+    officialContext: 'Prepared under the Legal Metrology Act, 2009 — Civic Help Setu cannot issue one.',
+  }),
+  Object.freeze({
+    term: 'DPCO 2013 Medicines',
+    plainMeaning: 'Regulated prescription/scheduled medicines whose maximum prices are controlled separately from grocery/retail packaged goods.',
+    officialContext: 'Exempt from Packaged Commodities Rules under Rule 26(c); handled by NPPA Pharma Jan Samadhan.',
+  }),
+]);
+
+export const INITIAL_SOURCE_RECORDS = Object.freeze([
+  Object.freeze({
+    id: 'src-nat-lm-act-2009',
+    title: 'Legal Metrology Act, 2009 & Packaged Commodities Rules, 2011 (Consolidated Reference)',
+    issuingAuthority: SOURCE_VERSION_INFO.issuingAuthority,
+    jurisdictionLevel: 'national',
+    jurisdiction: 'All India',
+    sourceUrl: 'https://consumeraffairs.gov.in',
+    publicationDate: '2011-03-07',
+    effectiveDate: '2011-04-01',
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: SOURCE_VERSION_INFO.versionId,
+    officialWordingNote: 'Governs pre-packaged commodity mandatory declarations, retail sale at or below printed MRP inclusive of taxes, and statutory inspection powers.',
+    plainLanguageSummary: 'Main national law for packaged goods labels, tax-inclusive MRP, net quantity, and weights-and-measures enforcement.',
+    reviewerNotes: 'Verified official central ministry domain; re-check quarterly for Packaged Commodities amendment notifications.',
+    supersedesId: 'src-nat-pc-rules-pre2022-usp',
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2011.04-original',
+        date: '2011-04-01',
+        summary: 'Base Legal Metrology (Packaged Commodities) Rules, 2011 commenced.',
+        changeType: 'initial',
+      }),
+      Object.freeze({
+        versionId: '2018.01-ecom-rule-6-10',
+        date: '2018-01-01',
+        summary: 'E-commerce pre-purchase declaration mandate (Rule 6(10)) incorporated.',
+        changeType: 'amendment',
+      }),
+      Object.freeze({
+        versionId: '2022.10-usp-rule-6-11',
+        date: '2022-10-01',
+        summary: 'Unit Sale Price (Rule 6(11)) mandate entered into force after amendment notifications.',
+        changeType: 'amendment',
+      }),
+      Object.freeze({
+        versionId: SOURCE_VERSION_INFO.versionId,
+        date: '2026-12-18',
+        summary: 'Re-verified against Department of Consumer Affairs portal reference.',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-nat-pc-rules-pre2022-usp',
+    title: 'Packaged Commodities Rules — Pre-2022 Labeling Guidance (Without Unit Sale Price)',
+    issuingAuthority: SOURCE_VERSION_INFO.issuingAuthority,
+    jurisdictionLevel: 'national',
+    jurisdiction: 'All India',
+    sourceUrl: 'https://consumeraffairs.gov.in',
+    publicationDate: '2017-06-23',
+    effectiveDate: '2018-01-01',
+    lastVerified: '2022-05-01',
+    verificationStatus: VERIFICATION_STATUSES.SUPERSEDED,
+    reviewState: REVIEW_DECISIONS.SUPERSEDED,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: '2018.01-pre-usp',
+    officialWordingNote: 'Historical pre-amendment reference kept strictly for provenance; superseded after Rule 6(11) Unit Sale Price amendments took effect.',
+    plainLanguageSummary: 'Outdated label guidance from before Unit Sale Price (per g/kg/ml/L) became mandatory. Do not rely on this for current purchases.',
+    reviewerNotes: 'Retained for amendment history audit trail; superseded by src-nat-lm-act-2009.',
+    supersedesId: null,
+    supersededById: 'src-nat-lm-act-2009',
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2018.01-pre-usp',
+        date: '2018-01-01',
+        summary: 'Included Rule 6(10) e-commerce mandate but predated Unit Sale Price.',
+        changeType: 'initial',
+      }),
+      Object.freeze({
+        versionId: '2022.10-superseded',
+        date: '2022-10-01',
+        summary: 'Marked superseded following Rule 6(11) implementation.',
+        changeType: 'superseded',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-nat-nch-1915',
+    title: OFFICIAL_COMPLAINT_CHANNELS[0].name,
+    issuingAuthority: OFFICIAL_COMPLAINT_CHANNELS[0].authority,
+    jurisdictionLevel: 'national',
+    jurisdiction: 'All India',
+    sourceUrl: OFFICIAL_COMPLAINT_CHANNELS[0].officialUrl,
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: OFFICIAL_COMPLAINT_CHANNELS[0].lastVerified,
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: SOURCE_VERSION_INFO.versionId,
+    helpline: OFFICIAL_COMPLAINT_CHANNELS[0].helpline,
+    officialWordingNote: 'Official national intake channel for consumer complaints including MRP overcharging, short quantity, and e-commerce label gaps.',
+    plainLanguageSummary: 'First national stop to log a packaged-goods overcharge or label issue (toll-free 1915 or NCH portal).',
+    reviewerNotes: 'URL and helpline verified from #3323 catalog on 2026-12-18.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: SOURCE_VERSION_INFO.versionId,
+        date: '2026-12-18',
+        summary: 'Imported from existing #3323 OFFICIAL_COMPLAINT_CHANNELS catalog.',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-nat-emaap',
+    title: OFFICIAL_COMPLAINT_CHANNELS[2].name,
+    issuingAuthority: OFFICIAL_COMPLAINT_CHANNELS[2].authority,
+    jurisdictionLevel: 'national',
+    jurisdiction: 'All India',
+    sourceUrl: OFFICIAL_COMPLAINT_CHANNELS[2].officialUrl,
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: OFFICIAL_COMPLAINT_CHANNELS[2].lastVerified,
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: SOURCE_VERSION_INFO.versionId,
+    officialWordingNote: 'National unified Legal Metrology portal connecting central and state workflows.',
+    plainLanguageSummary: 'Central Legal Metrology portal linking state enforcement offices and notices.',
+    reviewerNotes: 'Verified domain emaap.gov.in; check portal uptime before redirecting users.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: SOURCE_VERSION_INFO.versionId,
+        date: '2026-12-18',
+        summary: 'Reused from #3323 OFFICIAL_COMPLAINT_CHANNELS.',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-state-mh-vaidhmapan',
+    title: 'Maharashtra Legal Metrology (Vaidhmapan) & Aaple Sarkar Grievance',
+    issuingAuthority: 'Controller of Legal Metrology (Vaidhmapan), Government of Maharashtra',
+    jurisdictionLevel: 'state',
+    jurisdiction: 'Maharashtra',
+    sourceUrl: 'https://www.vaidhmapan.maharashtra.gov.in',
+    alternateOfficialUrl: 'https://grievances.maharashtra.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: '2026.12.18-mh-lm',
+    officialWordingNote: 'State enforcement channel for packaged-commodity complaints within Maharashtra.',
+    plainLanguageSummary: 'Maharashtra residents can review Legal Metrology notices here or file a state grievance via Aaple Sarkar.',
+    reviewerNotes: 'Verified HTTPS .gov.in URL from #3323 state directory.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2026.12.18-mh-lm',
+        date: '2026-12-18',
+        summary: 'Synced with #3323 STATE_LEGAL_METROLOGY_DIRECTORY (MH).',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-state-dl-wm',
+    title: 'Delhi Department of Weights & Measures (GNCTD)',
+    issuingAuthority: 'Controller of Legal Metrology, Govt. of NCT of Delhi',
+    jurisdictionLevel: 'state',
+    jurisdiction: 'Delhi (NCT)',
+    sourceUrl: 'https://weightnmeasures.delhi.gov.in',
+    alternateOfficialUrl: 'https://pgms.delhi.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: '2026.12.18-dl-wm',
+    officialWordingNote: 'GNCTD Legal Metrology enforcement portal and PGMS grievance route.',
+    plainLanguageSummary: 'Official Delhi portal for weights-and-measures notices and zonal contacts; complaints may also go through PGMS Delhi.',
+    reviewerNotes: 'Verified HTTPS .gov.in URL from #3323 state directory.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2026.12.18-dl-wm',
+        date: '2026-12-18',
+        summary: 'Synced with #3323 STATE_LEGAL_METROLOGY_DIRECTORY (DL).',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-state-kl-lmd',
+    title: 'Kerala Legal Metrology Department',
+    issuingAuthority: 'Controller of Legal Metrology, Government of Kerala',
+    jurisdictionLevel: 'state',
+    jurisdiction: 'Kerala',
+    sourceUrl: 'https://lmd.kerala.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: '2026.12.18-kl-lmd',
+    officialWordingNote: 'State Legal Metrology department publishing district Assistant Controller contacts and consumer complaint procedures.',
+    plainLanguageSummary: 'Official Kerala weights-and-measures portal with district contact guidance.',
+    reviewerNotes: 'Verified HTTPS .gov.in URL from #3323 state directory.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2026.12.18-kl-lmd',
+        date: '2026-12-18',
+        summary: 'Synced with #3323 STATE_LEGAL_METROLOGY_DIRECTORY (KL).',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-state-ts-portal-conflict',
+    title: 'Telangana Legal Metrology — Dual Portal Submission Note',
+    issuingAuthority: 'Controller of Legal Metrology, Government of Telangana',
+    jurisdictionLevel: 'state',
+    jurisdiction: 'Telangana',
+    sourceUrl: 'https://tglm.cgg.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.CONFLICTING,
+    reviewState: REVIEW_DECISIONS.NEEDS_CORRECTION,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: '2026.12.18-ts-lm-conflict',
+    officialWordingNote: 'Central directory points to consumeraffairs.gov.in while state portal tglm.cgg.gov.in also publishes district contacts; intake routing confirmation pending.',
+    plainLanguageSummary: 'Two official sources list different starting links for Telangana. Verify active submission channel on tglm.cgg.gov.in or NCH 1915.',
+    reviewerNotes: 'Flagged as conflicting until active online complaint intake path is re-confirmed against e-Maap onboarding.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2026.12.18-ts-lm-conflict',
+        date: '2026-12-18',
+        summary: 'Conflict flag raised between state portal and unified national workflow.',
+        changeType: 'review_flag',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-state-stale-archive-notice',
+    title: 'Legacy State Packaged-Goods Helpline Circular (Re-Verification Overdue)',
+    issuingAuthority: 'Department of Consumer Affairs — State Controller Directory',
+    jurisdictionLevel: 'state',
+    jurisdiction: 'All States (Legacy Reference)',
+    sourceUrl: 'https://consumeraffairs.gov.in',
+    publicationDate: '2024-03-15',
+    effectiveDate: '2024-04-01',
+    lastVerified: '2025-11-10',
+    verificationStatus: VERIFICATION_STATUSES.STALE,
+    reviewState: REVIEW_DECISIONS.NEEDS_CORRECTION,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: '2025.11-legacy-directory',
+    officialWordingNote: 'Last verified more than 180 days ago. Do not rely on older contact tables without checking the current DoCA directory.',
+    plainLanguageSummary: 'Older directory snapshot that is overdue for re-checking. Use NCH 1915 or the live central directory link instead.',
+    reviewerNotes: 'Stale source preserved so reviewers see overdue records explicitly.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2025.11-legacy-directory',
+        date: '2025-11-10',
+        summary: 'Previous verification recorded; now stale (>180 days).',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-district-consumer-commission',
+    title: 'District Consumer Disputes Redressal Commission (via e-Jagriti / e-Daakhil)',
+    issuingAuthority: 'National / State / District Consumer Disputes Redressal Commissions',
+    jurisdictionLevel: 'district',
+    jurisdiction: 'District of Purchase / Residence',
+    sourceUrl: 'https://e-jagriti.gov.in',
+    alternateOfficialUrl: 'https://edaakhil.nic.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: SOURCE_VERSION_INFO.versionId,
+    officialWordingNote: 'Formal statutory forum for consumer complaints seeking refund or compensation for unfair trade practice when conciliation fails.',
+    plainLanguageSummary: 'District-level consumer forum for formal cases if helpline complaints do not resolve the overcharge or short-weight dispute.',
+    reviewerNotes: 'Do not list court fees or fixed filing deadlines without verifying current Consumer Protection Act rules.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: SOURCE_VERSION_INFO.versionId,
+        date: '2026-12-18',
+        summary: 'Reused from #3323 OFFICIAL_COMPLAINT_CHANNELS (e-Jagriti).',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-district-inspector-incomplete',
+    title: 'District Legal Metrology Inspector Counter Schedule (Incomplete Entry)',
+    issuingAuthority: 'District Legal Metrology Office (State-specific)',
+    jurisdictionLevel: 'district',
+    jurisdiction: 'District — Verify Locally',
+    sourceUrl: 'https://consumeraffairs.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: null,
+    verificationStatus: VERIFICATION_STATUSES.INCOMPLETE,
+    reviewState: REVIEW_DECISIONS.AWAITING_REVIEW,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: 'pending-verification',
+    officialWordingNote: 'District office counter hours, addresses, and officer emails are not uniformly published in a single machine-readable feed.',
+    plainLanguageSummary: 'Missing district-specific office hours and phone number. Do not assume walk-in timings — verify via your State Controller or NCH 1915.',
+    reviewerNotes: 'Incomplete: missing lastVerified date, district address, and official counter hours.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: 'pending-verification',
+        date: '2026-12-26',
+        summary: 'Logged as incomplete placeholder to prevent fabricated local contacts.',
+        changeType: 'initial',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-municipal-market-notice',
+    title: 'Municipal Market Bye-Laws & Local Retail Oversight (Distinction Note)',
+    issuingAuthority: 'Local Urban Body / Municipal Corporation (Varies by City)',
+    jurisdictionLevel: 'municipal',
+    jurisdiction: 'City / Municipal Ward',
+    sourceUrl: 'https://pgportal.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: null,
+    verificationStatus: VERIFICATION_STATUSES.UNAVAILABLE,
+    reviewState: REVIEW_DECISIONS.AWAITING_REVIEW,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: 'local-unavailable',
+    officialWordingNote: 'Municipal bodies regulate shop trade licences and market sanitation, not Packaged Commodities Act compounding or lab net-quantity testing.',
+    plainLanguageSummary: 'City-level rule feed is unavailable here. Packaged-goods MRP and short-weight enforcement belongs to State Legal Metrology, not municipal ward desks.',
+    reviewerNotes: 'Kept unavailable rather than inventing municipal URLs or powers.',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: 'local-unavailable',
+        date: '2026-12-26',
+        summary: 'Marked unavailable until verified municipal market URLs are contributed.',
+        changeType: 'initial',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-agency-nppa-dpco',
+    title: 'NPPA Pharma Jan Samadhan (DPCO 2013 Medicines Only)',
+    issuingAuthority: 'National Pharmaceutical Pricing Authority, Govt. of India',
+    jurisdictionLevel: 'agency',
+    jurisdiction: 'All India (Medicines Sector)',
+    sourceUrl: 'https://nppaipdms.gov.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-18',
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.BINDING_REQUIREMENT,
+    sourceVersion: '2026.12.18-nppa-dpco',
+    helpline: '1800-111-255',
+    officialWordingNote: 'Rule 26(c) exempts DPCO 2013 drug formulations from Packaged Commodities Rules; price overcharging for covered medicines routes to NPPA.',
+    plainLanguageSummary: 'Specialised agency channel for overcharging on regulated medicines — use this instead of standard Legal Metrology.',
+    reviewerNotes: 'Reused from #3323 OFFICIAL_COMPLAINT_CHANNELS (NPPA).',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: '2026.12.18-nppa-dpco',
+        date: '2026-12-18',
+        summary: 'Synced from #3323 OFFICIAL_COMPLAINT_CHANNELS.',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'src-agency-cpgrams',
+    title: OFFICIAL_COMPLAINT_CHANNELS[4].name,
+    issuingAuthority: OFFICIAL_COMPLAINT_CHANNELS[4].authority,
+    jurisdictionLevel: 'agency',
+    jurisdiction: 'All India (Administrative Escalation)',
+    sourceUrl: OFFICIAL_COMPLAINT_CHANNELS[4].officialUrl,
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: OFFICIAL_COMPLAINT_CHANNELS[4].lastVerified,
+    verificationStatus: VERIFICATION_STATUSES.VERIFIED,
+    reviewState: REVIEW_DECISIONS.APPROVED,
+    bindingNature: BINDING_NATURE.EXPLANATORY_NOTE,
+    sourceVersion: SOURCE_VERSION_INFO.versionId,
+    officialWordingNote: 'Administrative escalation platform if a statutory complaint receives no action from the responsible department.',
+    plainLanguageSummary: 'Use for follow-up if an already-filed Legal Metrology complaint receives no official response.',
+    reviewerNotes: 'Reused from #3323 OFFICIAL_COMPLAINT_CHANNELS (CPGRAMS).',
+    supersedesId: null,
+    supersededById: null,
+    versionHistory: Object.freeze([
+      Object.freeze({
+        versionId: SOURCE_VERSION_INFO.versionId,
+        date: '2026-12-18',
+        summary: 'Synced from #3323 OFFICIAL_COMPLAINT_CHANNELS.',
+        changeType: 'verification',
+      }),
+    ]),
+  }),
+]);
+
+export const STATE_DIRECTORY_COUNT = STATE_LEGAL_METROLOGY_DIRECTORY.length;
+export const STATE_OPTIONS = Object.freeze(
+  STATE_LEGAL_METROLOGY_DIRECTORY.map((entry) => ({
+    stateCode: entry.stateCode,
+    stateName: entry.stateName,
+  }))
+);
+
+export const SALE_CHANNEL_OPTIONS = Object.freeze([
+  Object.freeze({ id: 'retail_physical', label: 'Physical retail shop / supermarket' }),
+  Object.freeze({ id: 'ecommerce_listing', label: 'Online store / e-commerce app' }),
+  Object.freeze({ id: 'imported_retail', label: 'Imported retail packaged product' }),
+  Object.freeze({ id: 'wholesale_package', label: 'Wholesale / bulk package' }),
+]);

@@ -48,13 +48,24 @@ describe('Apprenticeship Certificate Verification & Record Correction Engine', (
     });
   });
 
-  it('includes source dates and portal ownership for every official portal', () => {
+  it('keeps publication dates, verification dates, ownership, and review status explicit', () => {
     for (const portal of OFFICIAL_PORTALS) {
       expect(portal.owner).toBeTruthy();
-      expect(portal.sourceDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(portal.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(portal.url).toMatch(/^https:\/\/.+\.gov\.in\/?$/);
+      expect(portal.sourceDate === null || /^\d{4}-\d{2}-\d{2}$/.test(portal.sourceDate)).toBe(true);
+      expect(portal.sourceDateNote).toBeTruthy();
+      expect(portal.sourceReviewStatus).toMatch(/^(reviewed|needs_manual_review)$/);
+      expect(
+        portal.lastReviewed === null || /^\d{4}-\d{2}-\d{2}$/.test(portal.lastReviewed)
+      ).toBe(true);
+      expect(portal.sourceReviewStatus === 'reviewed').toBe(Boolean(portal.lastReviewed));
+      expect(portal.sourceUrl).toMatch(/^https:\/\/.+\.gov\.in\//);
+      expect(portal.url).toMatch(/^https:\/\/.+\.gov\.in(?:\/[^\s]*)?$/);
     }
+    const nats = OFFICIAL_PORTALS.find((portal) => portal.id === 'nats');
+    expect(nats.sourceDate).toBeNull();
+    expect(nats.sourceDateNote).toMatch(/not stated/i);
+    const unreviewed = OFFICIAL_PORTALS.find((portal) => portal.sourceReviewStatus === 'needs_manual_review');
+    expect(unreviewed.id).toBe('skill_india_digital');
   });
 
   it('distinguishes certificate verification from recognition or employment guarantees', () => {
@@ -171,7 +182,9 @@ describe('Apprenticeship Certificate Verification & Record Correction Engine', (
     const md = exportAsMarkdown(scenario.record, scenario.checkedIds, scenario.timeline, '2026-12-25T10:00:00Z');
     expect(md).toContain('Old Deccan Foundry Works');
     expect(md).toContain('Historical / legacy batch (before 2018)');
-    expect(md).toContain('Source date:');
+    expect(md).toContain('Source publication date:');
+    expect(md).toContain('Last verified:');
+    expect(md).toContain('Provenance: https://');
   });
 
   it('supports scenario 4: incomplete assessment', () => {
@@ -212,6 +225,21 @@ describe('Apprenticeship Certificate Verification & Record Correction Engine', (
     const txt = exportAsPlainText(scenario.record, scenario.checkedIds, scenario.timeline, '2026-12-25T10:00:00Z');
     expect(txt).toContain('Portal availability reported: down');
     expect(txt).toContain('Blocked by portal downtime');
+  });
+
+  it('exports honest provenance instead of filling an unknown source date', () => {
+    const scenario = SAMPLE_SCENARIOS.find((item) => item.id === 'spelling_correction');
+    const payload = buildExportPayload(scenario.record, scenario.checkedIds, scenario.timeline);
+    expect(payload.record.portalSourceDate).toBeNull();
+    expect(payload.record.portalSourceDateLabel).toMatch(/not stated/i);
+    expect(payload.routingChannels[0].sourceUrl).toMatch(/^https:\/\//);
+    const needsReview = payload.routingChannels.find(
+      (channel) => channel.sourceReviewStatus === 'needs_manual_review'
+    );
+    expect(needsReview).toMatchObject({
+      sourceReviewLabel: 'Needs manual source review',
+      lastReviewed: null,
+    });
   });
 
   it('validates contract period and warns on historical batch mismatch', () => {

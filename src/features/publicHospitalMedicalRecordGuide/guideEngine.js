@@ -1,13 +1,14 @@
 /**
  * @file guideEngine.js
  * @description Pure domain engine for the Public Hospital Medical Record Copy Request
- * and Delay Escalation Guide (#5473). Handles policy distinctions, authorization
+ * and Delay Escalation Guide (#5493). Handles policy distinctions, authorization
  * verification without assuming authority, request checklist completeness, partial-copy
  * and missing-page tracking, follow-up history, delay escalation evaluation, plain-language
  * request outlines, and privacy-safe exports.
  */
 
 import {
+  POLICY_SOURCES,
   PUBLIC_FACILITIES,
   RECORD_CATEGORIES,
   REQUESTER_SCENARIOS,
@@ -38,6 +39,18 @@ export function daysBetweenIso(startIso, endIso) {
   const startMs = Date.parse(`${startIso.trim()}T00:00:00Z`);
   const endMs = Date.parse(`${endIso.trim()}T00:00:00Z`);
   return Math.floor((endMs - startMs) / DAY_MS);
+}
+
+export function getSourceFreshness(source, asOfDate = todayIsoDate(), staleAfterDays = 365) {
+  if (!source || !isValidIsoDate(source.lastVerifiedDate) || !isValidIsoDate(asOfDate)) {
+    return { state: 'unknown', ageDays: null, label: 'Verification date unavailable' };
+  }
+  const ageDays = daysBetweenIso(source.lastVerifiedDate, asOfDate);
+  if (ageDays < 0) return { state: 'unknown', ageDays, label: 'Verification date is in the future' };
+  if (ageDays > staleAfterDays) {
+    return { state: 'stale', ageDays, label: 'Source review is overdue' };
+  }
+  return { state: 'current', ageDays, label: 'Within review interval' };
 }
 
 export function getFacilityById(facilityId) {
@@ -101,6 +114,10 @@ export function getPolicyDistinction(facilityId, scenarioId) {
       categoryLabel: 'Applicable Legal Rights & Regulatory Norms',
       rights: facility.applicableLegalRights,
     },
+    sources: POLICY_SOURCES.filter((source) =>
+      facility.applicableLegalRights.some((right) => right.sourceId === source.id)
+      || source.id === 'nmc-2023-abeyance-notice',
+    ),
   };
 }
 
@@ -116,60 +133,60 @@ export function evaluateAuthorizationScenario(scenarioId, evidenceState = {}) {
 
   if (scenario.id === 'patient_self') {
     checks.push(
-      { key: 'hasPatientId', label: 'Patient government photo ID', met: Boolean(evidenceState.hasPatientId) },
-      { key: 'hasRecordReference', label: 'OPD/IPD/UHID reference on official form', met: Boolean(evidenceState.hasRecordReference) },
+      { key: 'hasPatientId', label: 'Asked the facility what identity check it accepts', met: Boolean(evidenceState.hasPatientId) },
+      { key: 'hasRecordReference', label: 'Asked which facility reference to use on its official form', met: Boolean(evidenceState.hasRecordReference) },
     );
   } else if (scenario.id === 'minor_parent_guardian') {
     checks.push(
-      { key: 'hasGuardianId', label: 'Parent or legal guardian photo ID', met: Boolean(evidenceState.hasGuardianId) },
+      { key: 'hasGuardianId', label: 'Asked the facility what parent or guardian authority it recognizes', met: Boolean(evidenceState.hasGuardianId) },
       {
         key: 'hasParentageOrGuardianshipProof',
-        label: 'Birth record or court guardianship proof linking applicant to minor',
+        label: 'Asked what relationship or guardianship documentation it accepts',
         met: Boolean(evidenceState.hasParentageOrGuardianshipProof),
       },
-      { key: 'hasRecordReference', label: 'Minor hospital visit/admission reference', met: Boolean(evidenceState.hasRecordReference) },
+      { key: 'hasRecordReference', label: 'Asked which local reference to use on its official form', met: Boolean(evidenceState.hasRecordReference) },
     );
     if (evidenceState.isAccompanyingNonGuardian) {
       missingEvidence.push(
-        'Accompanying adult is not automatically authorized for a minor; obtain parent/legal guardian signature or court guardianship order.',
+        'An accompanying adult’s authority is not established by this checklist. Ask the facility what process applies.',
       );
     }
   } else if (scenario.id === 'authorized_representative') {
     checks.push(
       {
         key: 'hasSignedAuthorization',
-        label: 'Written authorization signed by adult patient naming representative & record scope',
+        label: 'Asked whether patient consent or a representative authority document is needed',
         met: Boolean(evidenceState.hasSignedAuthorization),
       },
-      { key: 'hasPatientIdCopy', label: 'Patient photo ID copy (or medical incapacity attestation)', met: Boolean(evidenceState.hasPatientIdCopy) },
-      { key: 'hasRepresentativeId', label: 'Representative original photo ID', met: Boolean(evidenceState.hasRepresentativeId) },
+      { key: 'hasPatientIdCopy', label: 'Asked what process applies if the patient cannot provide consent', met: Boolean(evidenceState.hasPatientIdCopy) },
+      { key: 'hasRepresentativeId', label: 'Asked what identity verification is used', met: Boolean(evidenceState.hasRepresentativeId) },
     );
     if (evidenceState.patientIncapacitated && !evidenceState.hasIncapacityAttestation) {
       missingEvidence.push(
-        'Patient incapacity requires treating-unit / Medical Superintendent attestation or legal guardianship order—authority cannot be assumed.',
+        'Authority where the patient cannot provide consent is not determined here. Ask the facility what process applies.',
       );
     }
   } else if (scenario.id === 'deceased_legal_heir') {
     checks.push(
-      { key: 'hasDeathCertificate', label: 'Death certificate or hospital death intimation', met: Boolean(evidenceState.hasDeathCertificate) },
-      { key: 'hasApplicantId', label: 'Applicant government photo ID', met: Boolean(evidenceState.hasApplicantId) },
+      { key: 'hasDeathCertificate', label: 'Asked whether the facility needs proof of death and what it accepts', met: Boolean(evidenceState.hasDeathCertificate) },
+      { key: 'hasApplicantId', label: 'Asked how the facility verifies requester authority', met: Boolean(evidenceState.hasApplicantId) },
       {
         key: 'hasLegalHeirOrRelationProof',
-        label: 'Relationship / legal-heir or next-of-kin proof per facility policy',
+        label: 'Asked whether a separate medico-legal or post-mortem process applies',
         met: Boolean(evidenceState.hasLegalHeirOrRelationProof),
       },
     );
     if (evidenceState.isMedicoLegalCase) {
       cautions.push(
-        'Medico-legal (MLC) or post-mortem records may require police/magistrate requisition or Medical Superintendent clearance.',
+        'Medico-legal or post-mortem records may follow a different process; confirm it with the facility.',
       );
     }
   } else if (scenario.id === 'facility_transfer') {
     checks.push(
-      { key: 'hasTransferSlip', label: 'Inter-facility referral / transfer slip with sending & receiving hospitals', met: Boolean(evidenceState.hasTransferSlip) },
+      { key: 'hasTransferSlip', label: 'Asked the sending facility which records were transferred', met: Boolean(evidenceState.hasTransferSlip) },
       {
         key: 'hasAuthorizationOrSelfProof',
-        label: 'Patient ID or verified representative/guardian authorization (never assumed)',
+        label: 'Asked the receiving facility how to request any missing copy',
         met: Boolean(evidenceState.hasAuthorizationOrSelfProof),
       },
     );
@@ -177,19 +194,19 @@ export function evaluateAuthorizationScenario(scenarioId, evidenceState = {}) {
 
   for (const item of checks) {
     if (!item.met) {
-      missingEvidence.push(`Missing: ${item.label}`);
+      missingEvidence.push(`Preparation prompt not checked: ${item.label}`);
     }
   }
 
-  const ready = missingEvidence.length === 0;
+  const questionsRecorded = missingEvidence.length === 0;
 
   return {
     scenarioId: scenario.id,
     scenarioLabel: scenario.label,
     assumesAuthority: false,
     authorityRule: scenario.authorityRule,
-    ready,
-    status: ready ? 'evidence_ready_for_verification' : 'incomplete_authorization_evidence',
+    questionsRecorded,
+    status: questionsRecorded ? 'preparation_questions_recorded' : 'preparation_questions_incomplete',
     checks,
     missingEvidence,
     cautions,
@@ -279,10 +296,9 @@ export function evaluateChecklistCompleteness(checklistItems = []) {
 }
 
 /**
- * Evaluates delay duration, partial-copy status, and next verified escalation step.
+ * Tracks user-entered dates and partial-copy status without inventing a response deadline.
  */
 export function computeDelayAndEscalationStatus(requestCase = {}, referenceDate = todayIsoDate()) {
-  const facility = getFacilityById(requestCase.facilityId);
   const checklistEval = evaluateChecklistCompleteness(requestCase.checklistItems);
   const aggregateMissing = Math.max(
     Number(requestCase.missingPages) || 0,
@@ -294,49 +310,25 @@ export function computeDelayAndEscalationStatus(requestCase = {}, referenceDate 
     ? daysBetweenIso(requestCase.requestDate, referenceDate)
     : null;
 
-  const verifiedSteps = getVerifiedProceduresForFacility(facility.id).escalationSteps;
   let delayTier = 'not_submitted';
-  let headline = 'Request still in draft — submit to facility MRD and obtain a dated acknowledgement slip.';
-  let recommendedStep = verifiedSteps[0] || null;
+  let headline = 'Request is still a draft. Use the facility’s current official request channel if you choose to submit it.';
 
   if (status === 'resolved_complete' && aggregateMissing === 0) {
     delayTier = 'resolved';
     headline = 'Complete requested records received and verified.';
-    recommendedStep = null;
   } else if (status === 'closed_with_written_reason') {
     delayTier = 'closed_reviewed';
-    headline = 'Closed with written facility explanation — review against applicable rights if incomplete.';
-    recommendedStep = verifiedSteps[verifiedSteps.length - 1] || null;
+    headline = 'A written facility response is recorded. The guide does not assess whether it satisfies an applicable rule.';
   } else if (status !== 'draft') {
     if (status === 'partial_copy_issued' || aggregateMissing > 0) {
-      delayTier = elapsedDays !== null && elapsedDays >= 7 ? 'partial_copy_escalation_due' : 'partial_copy_follow_up';
-      headline = `Partial copy recorded (${aggregateMissing || 'unspecified'} missing page(s)) — request a written addendum referencing original acknowledgement.`;
-      recommendedStep = elapsedDays !== null && elapsedDays >= 7
-        ? verifiedSteps[1] || verifiedSteps[0] || null
-        : verifiedSteps[0] || null;
+      delayTier = 'partial_copy_follow_up';
+      headline = `Partial copy recorded (${aggregateMissing || 'unspecified'} missing page(s)). Ask the facility how to record the missing items and any response; no generic follow-up deadline is applied.`;
     } else if (elapsedDays === null || elapsedDays < 0) {
       delayTier = 'invalid_or_future_date';
-      headline = 'Check request date — request date cannot be in the future relative to reference date.';
-    } else if (elapsedDays <= 3) {
-      delayTier = 'within_72h_norm';
-      headline = `Within 72-hour indoor record norm (${elapsedDays} day(s) elapsed). Keep acknowledgement slip safe.`;
-      recommendedStep = verifiedSteps[0] || null;
-    } else if (elapsedDays <= 7) {
-      delayTier = 'overdue_mrd_follow_up';
-      headline = `${elapsedDays} day(s) elapsed — past 72-hour indoor record norm; follow up with MRD Officer.`;
-      recommendedStep = verifiedSteps[0] || null;
-    } else if (elapsedDays <= 15) {
-      delayTier = 'ms_escalation_ready';
-      headline = `${elapsedDays} day(s) elapsed — escalate to Medical Superintendent / Hospital Grievance Cell.`;
-      recommendedStep = verifiedSteps[1] || verifiedSteps[0] || null;
-    } else if (elapsedDays < 30) {
-      delayTier = 'health_dept_escalation_ready';
-      headline = `${elapsedDays} day(s) elapsed — eligible for Health Department / CPGRAMS or RTI filing.`;
-      recommendedStep = verifiedSteps[2] || verifiedSteps[verifiedSteps.length - 1] || null;
+      headline = 'Check the dates entered. The request date must not be after the tracker’s reference date.';
     } else {
-      delayTier = 'rti_statutory_escalation_ready';
-      headline = `${elapsedDays} day(s) elapsed — past 30-day public-authority window; escalate via RTI First Appeal / CPGRAMS.`;
-      recommendedStep = verifiedSteps[verifiedSteps.length - 1] || null;
+      delayTier = 'tracking_only';
+      headline = `${elapsedDays} calendar day(s) are recorded since the date entered. This date-only tracker does not establish an official deadline or violation; check current sources and the facility’s local procedure.`;
     }
   }
 
@@ -346,8 +338,6 @@ export function computeDelayAndEscalationStatus(requestCase = {}, referenceDate 
     headline,
     aggregateMissingPages: aggregateMissing,
     hasPartialCopies: status === 'partial_copy_issued' || checklistEval.hasPartialCopies || aggregateMissing > 0,
-    recommendedStep,
-    verifiedSteps,
   };
 }
 
@@ -405,8 +395,8 @@ export function createRecordRequestCase(input = {}) {
     requestDate,
     acknowledgementDate: ackDate,
     acknowledgementNumber: String(input.acknowledgementNumber || '').trim(),
-    submissionChannel: String(input.submissionChannel || facility.requestChannels[0]?.name || 'MRD Counter').trim(),
-    facilityResponse: String(input.facilityResponse || 'submitted_pending_ack').trim(),
+    submissionChannel: String(input.submissionChannel || facility.requestChannels[0]?.name || 'Not specified by user').trim(),
+    facilityResponse: String(input.facilityResponse || 'draft').trim(),
     missingPages: effectiveMissing,
     missingPagesSummary: String(input.missingPagesSummary || '').trim(),
     patientLabel: String(input.patientLabel || '').trim(),
@@ -468,9 +458,9 @@ export function recordFollowUpEvent(existingCase, eventInput = {}) {
   const entry = {
     id: `fu-${Date.now().toString(36)}-${(existingCase.followUpHistory?.length || 0) + 1}`,
     date: followUpDate,
-    channel: String(eventInput.channel || 'MRD Counter').trim(),
+    channel: String(eventInput.channel || 'Not specified by user').trim(),
     referenceId: String(eventInput.referenceId || nextAck || 'Unnumbered').trim(),
-    officialOrDesk: String(eventInput.officialOrDesk || 'MRD Desk').trim(),
+    officialOrDesk: String(eventInput.officialOrDesk || 'Not specified by user').trim(),
     responseStatus: nextStatus,
     responseSummary,
     missingPagesReported,
@@ -526,13 +516,13 @@ export function buildPlainLanguageRequestOutline(
 
   const authorizationLines = [];
   if (scenario.id === 'patient_self') {
-    authorizationLines.push('Requester capacity: Patient requesting own records (photo ID presented at counter; UHID/IPD filled only on official form).');
+    authorizationLines.push('Requester context: Patient is preparing a request for their own records. Confirm the facility’s identity check and official form requirements.');
   } else if (scenario.id === 'minor_parent_guardian') {
-    authorizationLines.push('Requester capacity: Parent / court-appointed legal guardian of minor patient (<18). Enclosed: guardian photo ID and parentage/guardianship linkage proof (authority not assumed without linkage).');
+    authorizationLines.push('Requester context: Request concerns a minor. The facility must confirm who may request these records and what documentation it accepts; no authority is asserted here.');
   } else if (scenario.id === 'authorized_representative') {
-    authorizationLines.push('Requester capacity: Authorized representative of adult patient. Enclosed: signed patient authorization letter specifying scope/dates, patient ID copy, and representative original photo ID.');
+    authorizationLines.push('Requester context: A representative may be involved. Confirm whether the facility accepts this person’s authority and which consent or verification process applies.');
   } else if (scenario.id === 'deceased_legal_heir') {
-    authorizationLines.push('Requester capacity: Legal heir / next of kin of deceased patient. Enclosed: death certificate copy, applicant photo ID, and legal-heir / relationship verification.');
+    authorizationLines.push('Requester context: Request concerns a deceased patient. Confirm who may request the records, what documentation is accepted, and whether a separate review applies.');
   } else if (scenario.id === 'facility_transfer') {
     const fromFac = requestCase.transferDetails?.fromFacility
       ? redactTextForExport(requestCase.transferDetails.fromFacility, { redactNamesAndIdentifiers: redactSensitive })
@@ -540,19 +530,19 @@ export function buildPlainLanguageRequestOutline(
     const toFac = requestCase.transferDetails?.toFacility
       ? redactTextForExport(requestCase.transferDetails.toFacility, { redactNamesAndIdentifiers: redactSensitive })
       : '[Receiving Public Hospital Name]';
-    authorizationLines.push(`Requester capacity: Facility transfer continuity / archival copy request (Transfer from ${fromFac} to ${toFac}${requestCase.transferDetails?.transferDate ? ` on ${requestCase.transferDetails.transferDate}` : ''}). Enclosed: transfer/referral slip and patient/guardian/representative authorization.`);
+    authorizationLines.push(`Requester context: Facility transfer record check (from ${fromFac} to ${toFac}${requestCase.transferDetails?.transferDate ? ` on ${requestCase.transferDetails.transferDate}` : ''}). Confirm which facility holds the requested copy and what authority check applies.`);
   }
 
   const lines = [
     'To,',
-    'The Medical Superintendent / Medical Records Officer (MRO),',
+    'The official responsible for records / facility administration (confirm locally),',
     safeFacilityNote,
     '',
     `Subject: ${subjectLine}`,
     `Original Request Date: ${requestCase.requestDate || '[YYYY-MM-DD]'}`,
     '',
     'Respected Sir / Madam,',
-    'I am submitting this written request for certified/photocopied copies of the following medical records under applicable hospital MRD procedure, the MoHFW Charter of Patients’ Rights, and (for indoor records) NMC / IMC Code of Medical Ethics Regulation 1.3.2 (72-hour indoor copy norm):',
+    'I am requesting the record categories listed below. Please advise which current facility procedure, authorization check, fees (if any), and response timeframe apply to this request. The source references shown in the guide are for context and do not determine their application to this case.',
     '',
     ...selectedLabels,
     '',
@@ -566,10 +556,10 @@ export function buildPlainLanguageRequestOutline(
     );
   }
 
-  if (delayInfo.elapsedDays !== null && delayInfo.elapsedDays > 3 && requestCase.facilityResponse !== 'resolved_complete') {
+  if (delayInfo.elapsedDays !== null && delayInfo.elapsedDays > 0 && requestCase.facilityResponse !== 'resolved_complete') {
     lines.push(
       '',
-      `Delay Note: ${delayInfo.elapsedDays} calendar day(s) have elapsed since the request date (${requestCase.requestDate}). Kindly provide a dated receipt/status update or written reason for delay.`,
+      `Tracking note: ${delayInfo.elapsedDays} calendar day(s) are recorded since the date entered (${requestCase.requestDate}). This is not a determination that a deadline has passed. Kindly provide a dated status update or written reason, if appropriate.`,
     );
   }
 
@@ -637,6 +627,11 @@ export function buildExportSummary(
             `- ${f.date} | ${f.channel} | Ref: ${f.referenceId} | ${getResponseStatusLabel(f.responseStatus)} | ${f.responseSummary}`,
         )
       : ['- None logged yet.']),
+    '',
+    'OFFICIAL SOURCE REFERENCES (not facility-specific procedures):',
+    ...POLICY_SOURCES.map((source) =>
+      `- ${source.title} | Issuer: ${source.issuingAuthority} | Jurisdiction: ${source.jurisdiction} | Publication: ${source.publicationDate || 'not stated'} | Effective: ${source.effectiveDate || 'not stated'} | Last verified: ${source.lastVerifiedDate} | ${source.canonicalUrl}`,
+    ),
     '',
     'PLAIN-LANGUAGE REQUEST OUTLINE:',
     outline.outlineText,

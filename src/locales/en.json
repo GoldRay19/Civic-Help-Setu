@@ -78,6 +78,7 @@
     "volunteer": "Volunteer Coordination",
     "roadSafety": "Road Safety Blackspots",
     "schoolZoneSafety": "School Zone Safety",
+    "streetFoodHygieneDirectory": "Street Food Hygiene & Support",
     "rentalChecklist": "Rental Checklist",
     "neighbourhoodResource": "Neighbourhood Resource Exchange",
     "toiletAuditNetwork": "Toilet Audit Network",
@@ -117,10 +118,13 @@
     "cooperativeHousing": "Cooperative Housing & Registrar",
     "publicHousingAllotment": "Public Housing Draw & Waitlist",
     "irrigationCanal": "Irrigation Canal Rotation & Grievance",
+    "inlandWaterway": "Inland Waterway Terminals & Notices",
     "dataQualityPortal": "Public Data Quality & Lineage",
     "crematoriumEnvironmentalHub": "Crematorium Environmental Information",
     "weighbridgeCalibration": "Weighbridge & Market Measurement",
+    "packagedGoodsGuide": "Packaged Goods Overcharge & Short-Weight",
     "marketAuctionTransparency": "Market Auction & Trader Licence",
+    "pdsWeighingScaleTracker": "PDS Weighing Scale Verification",
     "inlandPortCustoms": "Inland Port Customs Directory",
     "agriculturalProcurementDispute": "Agricultural Procurement Dispute Builder",
     "busPassNavigator": "Bus Pass & Concession Navigator",
@@ -560,6 +564,22 @@
       "summary": "4. Summary, Review & Glossary"
     }
   },
+  "inlandWaterway": {
+    "eyebrow": "Inland Waterway Public Directory & Notice Tracker",
+    "title": "Inland Waterway Terminal Facility & Cargo Service Notice Directory",
+    "subtitle": "Verified directory index of inland waterway terminals, multi-agency responsibilities, officially listed cargo categories, seasonal schedules, notice timelines, tariff links, and structured enquiry preparation.",
+    "subtitlePlain": "Find inland river terminals, check passenger ferries separately from cargo handling, read closure or dredging notices, and prepare a clean service enquiry.",
+    "languageLabel": "Language",
+    "lowBandwidth": "Low-bandwidth compact mode",
+    "printSummary": "Print summary",
+    "refresh": "Refresh directory",
+    "tabs": {
+      "terminals": "1. Terminals & Search",
+      "notices": "2. Notices & Timeline",
+      "enquiry": "3. Service Enquiry Prep",
+      "reference": "4. Glossary, Tariffs & Review"
+    }
+  },
   "weighbridgeCalibration": {
     "eyebrow": "Legal Metrology & Market Measurement",
     "badge": "No-Login Export • Local Privacy Check • 5-Tier Routing",
@@ -985,6 +1005,19 @@
       "closed-by-user": "You marked this private worksheet closed."
     }
   },
+  "pdsWeighingScale": {
+    "eyebrow": "Public Distribution System · Legal Metrology",
+    "badge": "Independent Civic Guidance",
+    "title": "PDS Weighing Scale Verification & Complaint Tracker",
+    "subtitle": "Understand ration shop weighing-scale verification marks, compare printed receipt evidence, separate official rules by jurisdiction, and prepare a redacted complaint summary.",
+    "tabs": {
+      "guided": "1. Scale & Receipt Check",
+      "authorities": "2. Authorities & Rules",
+      "chronology": "3. Evidence & Chronology",
+      "summary": "4. Glossary & Print Summary",
+      "review": "5. Public Record Review"
+    }
+  },
   "marketAuctionTransparency": {
     "eyebrow": "Agricultural market transparency",
     "badge": "Official sources · State rules kept distinct",
@@ -1057,6 +1090,31 @@
       "fee-schedule": "Compare a fee or charge with the dated official schedule for this market.",
       "licence-register": "Check trader licence claims against the official state/market source.",
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
+    }
+  },
+"streetFoodHygiene": {
+    "eyebrow": "Urban Livelihoods · Food Hygiene & Municipal Support",
+    "title": "Street Food Vendor Hygiene Training & Municipal Support Directory",
+    "subtitle": "Explore source-linked hygiene training, licensing desks, potable-water standards, and public-health guidance with national, state, district, municipal, and agency rules kept separate.",
+    "tabs": {
+      "directory": "1. Directory & Sources",
+      "journey": "2. Guided Journey",
+      "notes": "3. Private Notes & Drafts",
+      "summary": "4. Glossary & Print Summary",
+      "review": "5. Record Review & Audit"
+    }
+  },
+  "packagedGoodsGuide": {
+    "eyebrow": "Legal Metrology · Packaged Goods",
+    "title": "Packaged Goods Overcharge & Short-Weight Evidence Guide",
+    "subtitle": "Preserve labels and receipts, track dated observations privately on your device, and locate verified weights-and-measures complaint channels separated by jurisdiction.",
+    "badge": "Independent civic guide · Not a government authority",
+    "tabs": {
+      "check": "1. Check Package & Price",
+      "checklist": "2. Labels & Receipts",
+      "chronology": "3. Evidence Chronology",
+      "channels": "4. Verified Channels",
+      "summary": "5. Summary & Review"
     }
   },
   "inlandPortCustoms": {

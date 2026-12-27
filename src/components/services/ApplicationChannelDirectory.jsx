@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Building2, ExternalLink, Search, Globe2, CircleHelp } from 'lucide-react';
 import { getApplicationChannelDirectory, getChannelDirectorySummary, searchApplicationChannels } from '../../services/applicationChannelDirectory';
 
@@ -60,6 +61,13 @@ export default function ApplicationChannelDirectory({ services = [] }) {
           </p>
         </div>
       </details>
+      <p style={{ margin: '0.7rem 0 0', paddingTop: '0.6rem', borderTop: '1px solid var(--border-main)', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+        Portal unavailable or under maintenance?{' '}
+        <Link to="/portal-outage-directory" style={{ fontWeight: 700 }}>
+          Open Official Portal Outage Notice &amp; Alternate Service Channel Directory
+        </Link>{' '}
+        to check source-verified advisories, freshness flags, and authorized offline or backup channels.
+      </p>
     </section>
   );
 }

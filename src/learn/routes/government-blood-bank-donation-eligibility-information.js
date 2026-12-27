@@ -1,0 +1,1 @@
+export default [{path:"government-blood-bank-donation-eligibility-information",title:"Government blood bank donation eligibility information",summary:'Source-first public information and preparation workspace.',load:()=>import('../../features/government-blood-bank-donation-eligibility-information/Workspace.jsx')}];

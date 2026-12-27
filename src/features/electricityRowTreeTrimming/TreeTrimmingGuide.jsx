@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CHECKLIST_ITEMS,
+  COMPLAINT_CHANNELS,
+  CORRIDOR_LINE_OPTIONS,
   EMPTY_DRAFT,
   INITIAL_TRACKER_ENTRIES,
   MISSING_INVENTORY_OPTIONS,
+  NOTICE_CHANNEL_OPTIONS,
   OFFICIAL_SOURCES,
+  RECORD_LOCATOR_STEPS,
   RESPONSE_STATUS_OPTIONS,
   SAMPLE_SCENARIOS,
   SUPPORTED_LANGUAGES,
@@ -13,6 +17,8 @@ import {
   VERIFICATION_STATUS_META,
   buildRedactedSummaryText,
   evaluateNotice,
+  getRecommendedChecklistIds,
+  isValidOfficialHttpsUrl,
   redactPrivateLocationDetails,
 } from './records';
 import './treeTrimming.css';
@@ -36,7 +42,12 @@ function TrackerTable({ idPrefix, title, entries, onAdd, onUpdate, onRemove, add
       {entries.length === 0 ? (
         <p>{t.emptyTrackerText}</p>
       ) : (
-        <div className="ert-table-scroll">
+        <div
+          className="ert-table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label={`${title} — ${t.trackerScrollAriaSuffix}`}
+        >
           <table className="ert-table">
             <thead>
               <tr>
@@ -46,12 +57,13 @@ function TrackerTable({ idPrefix, title, entries, onAdd, onUpdate, onRemove, add
                 <th scope="col">{t.trackerStatusLabel}</th>
                 <th scope="col">{t.trackerFollowUpLabel}</th>
                 <th scope="col">{t.trackerNotesLabel}</th>
-                <th scope="col">Action</th>
+                <th scope="col">{t.trackerActionLabel}</th>
               </tr>
             </thead>
             <tbody>
               {entries.map((entry, idx) => {
                 const rowLabel = `${title} #${idx + 1}`;
+                const refRedaction = redactPrivateLocationDetails(entry.reference);
                 const noteRedaction = redactPrivateLocationDetails(entry.notes);
                 return (
                   <tr key={entry.id}>
@@ -62,6 +74,11 @@ function TrackerTable({ idPrefix, title, entries, onAdd, onUpdate, onRemove, add
                         value={entry.reference}
                         onChange={(e) => onUpdate(entry.id, 'reference', e.target.value)}
                       />
+                      {refRedaction.redactedCount > 0 && (
+                        <small className="ert-live-warn" role="note">
+                          {t.redactedCountText}: {refRedaction.redactedCount}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <input
@@ -113,7 +130,7 @@ function TrackerTable({ idPrefix, title, entries, onAdd, onUpdate, onRemove, add
                         onChange={(e) => onUpdate(entry.id, 'notes', e.target.value)}
                       />
                       {noteRedaction.redactedCount > 0 && (
-                        <small role="note">
+                        <small className="ert-live-warn" role="note">
                           {t.redactedCountText}: {noteRedaction.redactedCount}
                         </small>
                       )}
@@ -158,9 +175,20 @@ export default function TreeTrimmingGuide() {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const result = evaluateNotice(draft);
   const emergencyActive = result.emergencyMode;
+  const recommendedChecklist = new Set(getRecommendedChecklistIds(result, draft));
+
+  const areaLiveRedaction = redactPrivateLocationDetails(draft.affectedPublicArea);
+  const reasonLiveRedaction = redactPrivateLocationDetails(draft.statedReason);
+  const noticeRefLiveRedaction = redactPrivateLocationDetails(draft.noticeRef);
+  const otherAgencyLiveRedaction = redactPrivateLocationDetails(draft.otherAgencies);
 
   function updateField(field, value) {
-    setDraft((prev) => ({ ...prev, [field]: value }));
+    setDraft((prev) => {
+      if (field === 'inventoryDetailsComplete' && value) {
+        return { ...prev, inventoryDetailsComplete: true, missingInventoryFields: [] };
+      }
+      return { ...prev, [field]: value };
+    });
     setCopyMessage('');
   }
 
@@ -169,7 +197,11 @@ export default function TreeTrimmingGuide() {
       const next = checked
         ? [...new Set([...prev.missingInventoryFields, fieldKey])]
         : prev.missingInventoryFields.filter((item) => item !== fieldKey);
-      return { ...prev, missingInventoryFields: next };
+      return {
+        ...prev,
+        missingInventoryFields: next,
+        inventoryDetailsComplete: next.length > 0 ? false : prev.inventoryDetailsComplete,
+      };
     });
   }
 
@@ -224,7 +256,7 @@ export default function TreeTrimmingGuide() {
     }));
   }
 
-  const redactedSummary = buildRedactedSummaryText(draft, result, tracker, t);
+  const redactedSummary = buildRedactedSummaryText(draft, result, tracker, t, checkedItems);
 
   async function handleCopySummary() {
     try {
@@ -241,6 +273,8 @@ export default function TreeTrimmingGuide() {
 
   const requestChecklist = CHECKLIST_ITEMS.filter((item) => item.category === 'request_docs');
   const reportChecklist = CHECKLIST_ITEMS.filter((item) => item.category === 'report_mismatch');
+  const activeSourceMeta = t.sources?.[result.jurisdictionSource.id] || result.jurisdictionSource;
+  const activeSourceBadge = VERIFICATION_STATUS_META[result.jurisdictionSource.verificationStatus];
 
   return (
     <section className="section ert-guide" lang={lang} aria-labelledby="ert-title">
@@ -306,6 +340,11 @@ export default function TreeTrimmingGuide() {
                   value={draft.noticeRef}
                   onChange={(e) => updateField('noticeRef', e.target.value)}
                 />
+                {noticeRefLiveRedaction.redactedCount > 0 && (
+                  <small className="ert-live-warn" role="note">
+                    {t.liveRedactionWarning} ({noticeRefLiveRedaction.redactedCount})
+                  </small>
+                )}
               </label>
 
               <label>
@@ -334,12 +373,52 @@ export default function TreeTrimmingGuide() {
                   value={draft.jurisdictionId}
                   onChange={(e) => updateField('jurisdictionId', e.target.value)}
                 >
-                  {OFFICIAL_SOURCES.map((source) => (
-                    <option key={source.id} value={source.id}>
-                      {source.jurisdiction} — {source.authority}
+                  {OFFICIAL_SOURCES.map((source) => {
+                    const sourceMeta = t.sources?.[source.id] || source;
+                    return (
+                      <option key={source.id} value={source.id}>
+                        {sourceMeta.jurisdiction} — {sourceMeta.authority}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+
+              <label>
+                {t.corridorLineTypeLabel}
+                <select
+                  value={draft.corridorLineType}
+                  onChange={(e) => updateField('corridorLineType', e.target.value)}
+                >
+                  {CORRIDOR_LINE_OPTIONS.map((key) => (
+                    <option key={key} value={key}>
+                      {t.corridorLineTypes[key]}
                     </option>
                   ))}
                 </select>
+              </label>
+
+              <label>
+                {t.noticeChannelLabel}
+                <select
+                  value={draft.noticeChannel}
+                  onChange={(e) => updateField('noticeChannel', e.target.value)}
+                >
+                  {NOTICE_CHANNEL_OPTIONS.map((key) => (
+                    <option key={key} value={key}>
+                      {t.noticeChannels[key]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                {t.noticeIssueDateLabel}
+                <input
+                  type="date"
+                  value={draft.noticeIssueDate}
+                  onChange={(e) => updateField('noticeIssueDate', e.target.value)}
+                />
               </label>
 
               <label>
@@ -444,6 +523,11 @@ export default function TreeTrimmingGuide() {
                   value={draft.affectedPublicArea}
                   onChange={(e) => updateField('affectedPublicArea', e.target.value)}
                 />
+                {areaLiveRedaction.redactedCount > 0 && (
+                  <small className="ert-live-warn" role="note">
+                    {t.liveRedactionWarning} ({areaLiveRedaction.redactedCount})
+                  </small>
+                )}
               </label>
 
               <label>
@@ -454,6 +538,11 @@ export default function TreeTrimmingGuide() {
                   value={draft.statedReason}
                   onChange={(e) => updateField('statedReason', e.target.value)}
                 />
+                {reasonLiveRedaction.redactedCount > 0 && (
+                  <small className="ert-live-warn" role="note">
+                    {t.liveRedactionWarning} ({reasonLiveRedaction.redactedCount})
+                  </small>
+                )}
               </label>
             </div>
 
@@ -518,6 +607,11 @@ export default function TreeTrimmingGuide() {
                   value={draft.otherAgencies}
                   onChange={(e) => updateField('otherAgencies', e.target.value)}
                 />
+                {otherAgencyLiveRedaction.redactedCount > 0 && (
+                  <small className="ert-live-warn" role="note">
+                    {t.liveRedactionWarning} ({otherAgencyLiveRedaction.redactedCount})
+                  </small>
+                )}
               </label>
             )}
 
@@ -559,6 +653,43 @@ export default function TreeTrimmingGuide() {
             <article className="ert-card">
               <h3>{t.authStatusHeading}</h3>
               <p>{t.authStatusLabels[result.authorizationStatus]}</p>
+            </article>
+
+            <article className="ert-card">
+              <h3>{t.activeSourceMetaHeading}</h3>
+              <dl className="ert-meta-list">
+                <div>
+                  <dt>{t.sourceJurisdictionLabel}</dt>
+                  <dd>{activeSourceMeta.jurisdiction}</dd>
+                </div>
+                <div>
+                  <dt>{t.sourceAuthorityLabel}</dt>
+                  <dd>{activeSourceMeta.authority}</dd>
+                </div>
+                <div>
+                  <dt>{t.sourceEffectiveDateLabel}</dt>
+                  <dd>{result.jurisdictionSource.effectiveDate}</dd>
+                </div>
+                <div>
+                  <dt>{t.sourceVerificationLabel}</dt>
+                  <dd>
+                    <span className={`ert-badge ${activeSourceBadge.badgeClass}`}>
+                      {t.verificationLabels[result.jurisdictionSource.verificationStatus]}
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+              {isValidOfficialHttpsUrl(result.jurisdictionSource.sourceUrl) && (
+                <p>
+                  <a
+                    href={result.jurisdictionSource.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {result.jurisdictionSource.sourceUrl}
+                  </a>
+                </p>
+              )}
             </article>
 
             <article className="ert-card">
@@ -604,21 +735,49 @@ export default function TreeTrimmingGuide() {
         <section aria-labelledby="ert-sources-heading">
           <h2 id="ert-sources-heading">{t.sourcesHeading}</h2>
           <p>{t.sourcesIntro}</p>
+
+          <article className="ert-card" aria-labelledby="ert-locator-heading">
+            <h3 id="ert-locator-heading">{t.locatorHeading}</h3>
+            <ol className="ert-locator-list">
+              {RECORD_LOCATOR_STEPS.map((step) => (
+                <li key={step.id}>{t.locatorSteps[step.id]}</li>
+              ))}
+            </ol>
+          </article>
+
+          <article className="ert-card" aria-labelledby="ert-channels-heading">
+            <h3 id="ert-channels-heading">{t.channelsHeading}</h3>
+            <p>{t.channelsIntro}</p>
+            <div className="ert-channels-grid">
+              {COMPLAINT_CHANNELS.map((channel) => {
+                const info = t.complaintChannels[channel.id];
+                return (
+                  <div key={channel.id} className="ert-channel-item">
+                    <h4>{info.title}</h4>
+                    <p>{info.handles}</p>
+                    <p>{info.howToUse}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
           <div className="ert-grid">
             {OFFICIAL_SOURCES.map((source) => {
               const badge = VERIFICATION_STATUS_META[source.verificationStatus];
+              const sourceMeta = t.sources?.[source.id] || source;
               return (
                 <article key={source.id} className="ert-card">
-                  <h3>{source.title}</h3>
-                  <p>{source.scope}</p>
+                  <h3>{sourceMeta.title}</h3>
+                  <p>{sourceMeta.scope}</p>
                   <dl className="ert-meta-list">
                     <div>
                       <dt>{t.sourceJurisdictionLabel}</dt>
-                      <dd>{source.jurisdiction}</dd>
+                      <dd>{sourceMeta.jurisdiction}</dd>
                     </div>
                     <div>
                       <dt>{t.sourceAuthorityLabel}</dt>
-                      <dd>{source.authority}</dd>
+                      <dd>{sourceMeta.authority}</dd>
                     </div>
                     <div>
                       <dt>{t.sourceEffectiveDateLabel}</dt>
@@ -637,20 +796,38 @@ export default function TreeTrimmingGuide() {
                       </dd>
                     </div>
                   </dl>
+                  {sourceMeta.effectiveDateNote && (
+                    <p>
+                      <strong>{t.sourceDateNoteLabel}:</strong> {sourceMeta.effectiveDateNote}
+                    </p>
+                  )}
+                  {isValidOfficialHttpsUrl(source.sourceUrl) && (
+                    <p>
+                      <a
+                        href={source.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {source.sourceUrl}
+                      </a>
+                    </p>
+                  )}
+                  {source.secondarySourceUrl && isValidOfficialHttpsUrl(source.secondarySourceUrl) && (
+                    <p>
+                      <a
+                        href={source.secondarySourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.secondarySourceLinkLabel}
+                      </a>
+                    </p>
+                  )}
                   <p>
-                    <a
-                      href={source.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {source.sourceUrl}
-                    </a>
+                    <strong>{t.sourcePermissionLabel}:</strong> {sourceMeta.permissionHint}
                   </p>
                   <p>
-                    <strong>{t.sourcePermissionLabel}:</strong> {source.permissionHint}
-                  </p>
-                  <p>
-                    <strong>{t.sourceConsultationLabel}:</strong> {source.consultationHint}
+                    <strong>{t.sourceConsultationLabel}:</strong> {sourceMeta.consultationHint}
                   </p>
                 </article>
               );
@@ -682,7 +859,12 @@ export default function TreeTrimmingGuide() {
                   checked={checkedItems.includes(item.id)}
                   onChange={(e) => toggleChecklist(item.id, e.target.checked)}
                 />
-                {t.checklistItems[item.id]}
+                <span>
+                  {t.checklistItems[item.id]}{' '}
+                  {recommendedChecklist.has(item.id) && (
+                    <span className="ert-tag">{t.checklistRecommendedTag}</span>
+                  )}
+                </span>
               </label>
             ))}
             <h3>{t.checklistReportTitle}</h3>
@@ -693,7 +875,12 @@ export default function TreeTrimmingGuide() {
                   checked={checkedItems.includes(item.id)}
                   onChange={(e) => toggleChecklist(item.id, e.target.checked)}
                 />
-                {t.checklistItems[item.id]}
+                <span>
+                  {t.checklistItems[item.id]}{' '}
+                  {recommendedChecklist.has(item.id) && (
+                    <span className="ert-tag">{t.checklistRecommendedTag}</span>
+                  )}
+                </span>
               </label>
             ))}
             <p role="status">
@@ -712,6 +899,9 @@ export default function TreeTrimmingGuide() {
         <section aria-labelledby="ert-tracker-heading">
           <h2 id="ert-tracker-heading">{t.trackerHeading}</h2>
           <p>{t.trackerIntro}</p>
+          <p className="ert-sample-note" role="note">
+            {t.trackerSampleNote}
+          </p>
           <div className="ert-tracker-wrap">
             <TrackerTable
               idPrefix="ert-utility-tracker"

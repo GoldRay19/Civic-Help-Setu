@@ -1,17 +1,23 @@
 import { inspectStringForPII } from '../../services/piiLeakageGuardService';
+import { sanitizePlainText } from '../../utils/safeContent';
 import {
   COMPENSATION_CHANNELS,
+  DISTRICT_OPTIONS,
   SOURCE_RECORDS,
+  findSourceByOrderRef,
   getApplicableSources,
   getDistrictMeta,
   getPrimaryAuthorityOrder,
   getSourceFreshness,
+  getSupersededOrderReferences,
   isValidIsoDate,
   todayIso,
 } from './catalog';
 
 export const DRAFT_SCHEMA_VERSION = 1;
 export const ALLOW_COMPENSATION_CALCULATION = false;
+export const ALLOW_ELIGIBILITY_DETERMINATION = false;
+export const ALLOW_PAYOUT_PROMISE = false;
 
 export const INCIDENT_PATHWAYS = [
   {
@@ -205,6 +211,12 @@ export const DOCUMENT_CATALOG = {
     detail: 'Confirm directly at the official office whether passbook/DBT verification is required. Never enter account numbers, IFSC, UPI, or OTPs here.',
     required: false,
   },
+  relief_camp_or_ward_slip: {
+    id: 'relief_camp_or_ward_slip',
+    label: 'Immediate relief camp / ward distribution slip',
+    detail: 'Reference slip or camp register note if emergency shelter, dry rations, or urgent safety support were provided.',
+    required: true,
+  },
 };
 
 const PATHWAY_BASE_DOCS = {
@@ -263,24 +275,29 @@ const SENSITIVE_PATTERNS = [
     message: 'Remove long numeric sequences (such as bank account, phone, or ID numbers).',
   },
   {
+    type: 'SPACED_CARD_OR_AADHAAR',
+    regex: /(?<!\d)\d{4}[\s-]\d{4}[\s-]\d{4}(?:[\s-]\d{4})?(?!\d)/,
+    message: 'Remove 12-to-16 digit card or Aadhaar-like number sequences.',
+  },
+  {
     type: 'IFSC_CODE',
-    regex: /\b[A-Z]{4}0[A-Z0-9]{6}\b/,
+    regex: /\b[a-zA-Z]{4}0[a-zA-Z0-9]{6}\b/,
     message: 'Remove IFSC bank branch codes.',
   },
   {
     type: 'UPI_ID',
-    regex: /\b[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}\b/,
+    regex: /\b[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?\b/,
     message: 'Remove UPI IDs or email addresses.',
   },
   {
     type: 'OTP_OR_PIN',
-    regex: /\b(?:otp|mpin|pin|cvv|cvc|password|passcode|netbanking)\b/i,
-    message: 'Do not enter OTPs, PINs, CVVs, passwords, or netbanking references.',
+    regex: /\b(?:otp|mpin|atm\s*pin|upi\s*pin|cvv|cvc|password|passcode|netbanking|debit\s*card|credit\s*card)\b|\bpin\b(?!\s*code)/i,
+    message: 'Do not enter OTPs, PINs, CVVs, passwords, card details, or netbanking references.',
   },
   {
     type: 'AADHAAR_OR_BANK_KEYWORD',
-    regex: /\b(?:aadhaar|aadhar|pan\s*card|account\s*no\.?|a\/c\s*no\.?|iban|routing\s*number|card\s*number)\b/i,
-    message: 'Remove sensitive household/banking identifiers (Aadhaar, PAN, account or card details).',
+    regex: /\b(?:aadhaar|aadhar|pan\s*card|account\s*no\.?|a\/c\s*no\.?|iban|swift\s*code|micr|routing\s*number|card\s*number|passbook|ration\s*card|bpl\s*card|house\s*no\.?|door\s*no\.?|flat\s*no\.?)\b/i,
+    message: 'Remove sensitive household or banking identifiers (Aadhaar, PAN, ration/BPL, door/house, account, or card details).',
   },
 ];
 
@@ -302,6 +319,34 @@ export function inspectSensitiveText(value) {
     clean: reasons.length === 0,
     reasons: [...new Set(reasons)],
   };
+}
+
+export function hasSensitiveDraftContent(draft) {
+  if (!draft || typeof draft !== 'object') return false;
+  const scalars = [
+    draft.title,
+    draft.applicationRef,
+    draft.surveyRef,
+    draft.citedSchemeOrderRef,
+    draft.privateNotes,
+  ];
+  if (scalars.some((val) => typeof val === 'string' && !inspectSensitiveText(val).clean)) {
+    return true;
+  }
+  for (const [entries, keys] of [
+    [draft.statusUpdates, ['summary', 'reference']],
+    [draft.inspectionRequests, ['office', 'reference', 'status']],
+    [draft.correctionNotices, ['reference', 'summary']],
+  ]) {
+    if (!Array.isArray(entries)) continue;
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object') continue;
+      if (keys.some((k) => typeof entry[k] === 'string' && !inspectSensitiveText(entry[k]).clean)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 export function createBlankDraft(overrides = {}) {
@@ -350,7 +395,10 @@ export function generateChecklist(draft, rows = SOURCE_RECORDS) {
   const baseIds = [...(PATHWAY_BASE_DOCS[draft?.pathway] || PATHWAY_BASE_DOCS.flood)];
   const docIds = new Set(baseIds);
 
-  if (draft?.channelType === 'insurance') {
+  if (draft?.channelType === 'immediate_relief') {
+    docIds.add('relief_camp_or_ward_slip');
+    docIds.add('insurance_disclosure_note');
+  } else if (draft?.channelType === 'insurance') {
     docIds.add('insurance_policy_copy');
     docIds.add('insurance_disclosure_note');
   } else {
@@ -389,7 +437,9 @@ export function generateChecklist(draft, rows = SOURCE_RECORDS) {
         ? (draft?.correctionNotices || []).length > 0 || draft?.applicationStatus === 'deficiency_notice'
         : id === 'heirship_or_succession_note'
           ? Boolean(draft?.hasDeceasedCoOwner)
-          : Boolean(meta.required);
+          : id === 'survey_acknowledgement' && draft?.channelType === 'immediate_relief'
+            ? false
+            : Boolean(meta.required);
     return {
       ...meta,
       required: isRequired,
@@ -581,10 +631,38 @@ export function checkRevisedSchemeOrder(draft, rows = SOURCE_RECORDS, asOfDate =
   const activeOrder = getPrimaryAuthorityOrder(draft.districtId, draft.pathway, draft.channelType, rows);
   const alerts = [];
   const cited = (draft.citedSchemeOrderRef || '').trim();
+  const matchedOrderSource = cited ? findSourceByOrderRef(cited, rows) : null;
 
-  if (activeOrder) {
-    const freshness = getSourceFreshness(activeOrder, asOfDate);
-    if (cited && activeOrder.supersedesOrderRef && cited.toUpperCase() === activeOrder.supersedesOrderRef.toUpperCase()) {
+  if (matchedOrderSource && matchedOrderSource.channelType !== draft.channelType) {
+    const expectedChannel =
+      COMPENSATION_CHANNELS.find((c) => c.id === matchedOrderSource.channelType)?.label ||
+      matchedOrderSource.channelType;
+    const selectedChannel =
+      COMPENSATION_CHANNELS.find((c) => c.id === draft.channelType)?.label || draft.channelType;
+    alerts.push({
+      id: 'cross-channel-order',
+      severity: 'high',
+      title: `Cited order (${cited}) belongs to a different compensation channel`,
+      detail: `"${cited}" is issued under ${expectedChannel} (${matchedOrderSource.authority}), whereas this draft is tracking ${selectedChannel}. Keep government relief orders and insurance schemes strictly separate.`,
+      newOrderRef: activeOrder?.schemeOrderRef || '',
+      oldOrderRef: cited,
+      effectiveDate: matchedOrderSource.effectiveDate,
+      lastVerified: matchedOrderSource.lastVerified,
+      authority: matchedOrderSource.authority,
+      addedDocs: [],
+    });
+  } else if (activeOrder) {
+    const knownSuperseded = cited
+      ? getSupersededOrderReferences(rows).find(
+          (item) => item.oldOrderRef.toUpperCase() === cited.toUpperCase(),
+        )
+      : null;
+
+    if (
+      cited &&
+      activeOrder.supersedesOrderRef &&
+      cited.toUpperCase() === activeOrder.supersedesOrderRef.toUpperCase()
+    ) {
       alerts.push({
         id: 'superseded-order',
         severity: 'high',
@@ -596,6 +674,19 @@ export function checkRevisedSchemeOrder(draft, rows = SOURCE_RECORDS, asOfDate =
         lastVerified: activeOrder.lastVerified,
         authority: activeOrder.authority,
         addedDocs: activeOrder.revisedAddedDocs || [],
+      });
+    } else if (knownSuperseded) {
+      alerts.push({
+        id: 'superseded-order',
+        severity: 'high',
+        title: `Draft cites superseded order (${cited})`,
+        detail: `${knownSuperseded.oldOrderRef} was replaced by ${knownSuperseded.newOrderRef} (${knownSuperseded.authority}, effective ${knownSuperseded.effectiveDate}, last verified ${knownSuperseded.lastVerified}). ${knownSuperseded.changeSummary || 'Confirm the active order for your district.'}`,
+        newOrderRef: knownSuperseded.newOrderRef,
+        oldOrderRef: cited,
+        effectiveDate: knownSuperseded.effectiveDate,
+        lastVerified: knownSuperseded.lastVerified,
+        authority: knownSuperseded.authority,
+        addedDocs: knownSuperseded.addedDocs || [],
       });
     } else if (cited && cited.toUpperCase() !== activeOrder.schemeOrderRef.toUpperCase()) {
       alerts.push({
@@ -611,7 +702,10 @@ export function checkRevisedSchemeOrder(draft, rows = SOURCE_RECORDS, asOfDate =
         addedDocs: activeOrder.revisedAddedDocs || [],
       });
     }
+  }
 
+  if (activeOrder) {
+    const freshness = getSourceFreshness(activeOrder, asOfDate);
     if (freshness.code !== 'verified') {
       alerts.push({
         id: 'stale-authority-source',
@@ -634,24 +728,141 @@ export function checkRevisedSchemeOrder(draft, rows = SOURCE_RECORDS, asOfDate =
   };
 }
 
+export function detectRecordInconsistencies(draft, checklist = []) {
+  const issues = [];
+  if (!draft) return issues;
+
+  const docMap = draft.documents || {};
+  const hasAppRef = Boolean((draft.applicationRef || '').trim());
+  const hasSurveyRef = Boolean((draft.surveyRef || '').trim());
+
+  if (draft.applicationStatus !== 'draft' && !hasAppRef) {
+    issues.push({
+      id: 'status-without-app-ref',
+      severity: 'medium',
+      title: 'Application status is active without an application reference',
+      detail: 'Record the official acknowledgement token from your receipt (never enter passwords or OTPs) so follow-ups can be matched.',
+    });
+  }
+
+  if (draft.applicationStatus !== 'draft' && hasAppRef && docMap.application_acknowledgement === 'missing') {
+    issues.push({
+      id: 'ack-doc-contradiction',
+      severity: 'medium',
+      title: 'Application reference entered while acknowledgement receipt is marked Missing',
+      detail: 'Update the application acknowledgement checklist item to "Have copy" or "Submitted", or verify whether your written slip is missing.',
+    });
+  }
+
+  if (draft.surveyStage === 'not_requested' && (Boolean(draft.surveyDate) || hasSurveyRef)) {
+    issues.push({
+      id: 'survey-date-when-not-requested',
+      severity: 'high',
+      title: 'Survey date or reference entered while survey stage is "Not yet requested"',
+      detail: 'Update the survey/inspection stage or remove an unrelated reference before sharing your follow-up summary.',
+    });
+  }
+
+  if (
+    draft.surveyStage === 'completed' &&
+    draft.channelType !== 'immediate_relief' &&
+    docMap.survey_acknowledgement === 'missing'
+  ) {
+    issues.push({
+      id: 'survey-doc-contradiction',
+      severity: 'medium',
+      title: 'Survey marked completed while spot survey acknowledgement is marked Missing',
+      detail: 'Obtain a dated copy or acknowledgement reference of the panchnama/spot inspection from the inspecting office.',
+    });
+  }
+
+  if (draft.applicationStatus === 'deficiency_notice' && (draft.correctionNotices || []).length === 0) {
+    issues.push({
+      id: 'deficiency-status-without-notice',
+      severity: 'medium',
+      title: 'Status is "Correction / deficiency notice issued" with no notice logged',
+      detail: 'Log the notice reference, date, due date, and exact deficiency summary in Section 4 so required reply items stay tracked.',
+    });
+  }
+
+  if (draft.surveyStage === 'disputed' && (draft.inspectionRequests || []).length === 0) {
+    issues.push({
+      id: 'disputed-survey-without-request',
+      severity: 'medium',
+      title: 'Survey marked disputed without a logged re-inspection request',
+      detail: 'Log your written re-inspection request office and acknowledgement reference in Section 4.',
+    });
+  }
+
+  if (
+    draft.applicationStatus === 'approved_pending_order' &&
+    checklist.some((doc) => doc.required && (doc.status === 'missing' || doc.status === 'inconsistent'))
+  ) {
+    issues.push({
+      id: 'approved-with-missing-docs',
+      severity: 'medium',
+      title: 'Application marked approved while required checklist records remain missing or inconsistent',
+      detail: 'Confirm whether remaining checklist items were already submitted and update their status to match your written order.',
+    });
+  }
+
+  if (
+    draft.channelType === 'insurance' &&
+    draft.applicationStatus !== 'draft' &&
+    docMap.insurance_policy_copy === 'missing'
+  ) {
+    issues.push({
+      id: 'insurance-policy-missing-on-active',
+      severity: 'high',
+      title: 'Active insurance claim is missing the redacted policy / enrolment record',
+      detail: 'Confirm your policy/PMFBY enrolment copy separately from any government relief application.',
+    });
+  }
+
+  if (
+    draft.applicantMode === 'joint' &&
+    draft.jointConsentStatus === 'all_confirmed' &&
+    (docMap.joint_applicant_consent === 'inconsistent' || docMap.joint_applicant_consent === 'needs_correction')
+  ) {
+    issues.push({
+      id: 'joint-doc-contradiction',
+      severity: 'high',
+      title: 'Joint consent marked confirmed while consent document needs correction or is inconsistent',
+      detail: 'Reconcile co-applicant consent status with the signed joint authorization document.',
+    });
+  }
+
+  return issues;
+}
+
 export function getGrievanceAndAppealPlan(draft, rows = SOURCE_RECORDS) {
   const channel = COMPENSATION_CHANNELS.find((c) => c.id === draft?.channelType) || COMPENSATION_CHANNELS[1];
   const isInsurance = channel.id === 'insurance';
   const primary = getPrimaryAuthorityOrder(draft?.districtId, draft?.pathway, draft?.channelType, rows);
 
-  const steps = isInsurance
-    ? [
-        'Keep your policy/enrolment reference and written surveyor report separate from government relief records.',
-        'Submit a written representation to the Insurer Grievance Redressal Officer with your claim intimation reference.',
-        'If unresolved within the policy grievance window, escalate via IRDAI Bima Bharosa (irdai.gov.in) or the Insurance Ombudsman.',
-        'Note: District relief offices cannot overturn a private insurance contract decision.',
-      ]
-    : [
-        'Confirm your written acknowledgement, inspection/panchnama reference, and any deficiency notice number.',
-        `Submit a written clarification or re-inspection request to the responsible office listed under ${primary?.authority || 'your District Administration'}.`,
-        `Follow the official escalation route: ${primary?.grievanceRoute || channel.grievanceChannel}.`,
-        'If administrative delay persists without written response, keep a record of dates and escalate through the State portal or CPGRAMS (pgportal.gov.in).',
-      ];
+  let steps;
+  if (isInsurance) {
+    steps = [
+      'Keep your policy/enrolment reference and written surveyor report separate from government relief records.',
+      'Submit a written representation to the Insurer Grievance Redressal Officer with your claim intimation reference.',
+      'If unresolved within the policy grievance window, escalate via IRDAI Bima Bharosa (irdai.gov.in) or the Insurance Ombudsman.',
+      'Note: District relief offices cannot overturn a private insurance contract decision.',
+    ];
+  } else if (channel.id === 'immediate_relief') {
+    steps = [
+      'Keep your camp/ward relief slip or emergency helpline acknowledgement reference ready.',
+      `Contact the District Control Room / SDM office or ${primary?.authority || 'NDMA guidance desk'} if immediate shelter, rations, or safety relief were missed.`,
+      `Follow the immediate relief contact channel: ${primary?.grievanceRoute || channel.grievanceChannel}.`,
+      'For longer-term housing or crop damage assistance after emergency relief, track a separate Ex-Gratia or Insurance record.',
+    ];
+  } else {
+    steps = [
+      'Confirm your written acknowledgement, inspection/panchnama reference, and any deficiency notice number.',
+      `Submit a written clarification or re-inspection request to the responsible office listed under ${primary?.authority || 'your District Administration'}.`,
+      `Follow the official escalation route: ${primary?.grievanceRoute || channel.grievanceChannel}.`,
+      'If administrative delay persists without written response, keep a record of dates and escalate through the State portal or CPGRAMS (pgportal.gov.in).',
+    ];
+  }
 
   return {
     channelId: channel.id,
@@ -660,7 +871,9 @@ export function getGrievanceAndAppealPlan(draft, rows = SOURCE_RECORDS) {
     isInsurance,
     distinctionWarning: isInsurance
       ? 'This is a regulated insurance claim pathway — NOT a government ex-gratia relief application.'
-      : 'This is a government/statutory relief pathway — separate from any private or crop insurance claim.',
+      : channel.id === 'immediate_relief'
+        ? 'This is immediate emergency relief — separate from ex-gratia damage compensation and private insurance.'
+        : 'This is a government/statutory relief pathway — separate from any private or crop insurance claim.',
     primaryAuthority: primary?.authority || 'District Administration / Competent Authority',
     routeSummary: primary?.grievanceRoute || channel.grievanceChannel,
     officialUrl: primary?.grievanceUrl || primary?.url || 'https://pgportal.gov.in/',
@@ -676,6 +889,9 @@ export function validateDraft(draft, asOfDate = todayIso()) {
   if (draft.schemaVersion !== DRAFT_SCHEMA_VERSION) {
     errors.push('Unsupported draft version.');
   }
+  if (draft.districtId && !DISTRICT_OPTIONS.some((d) => d.id === draft.districtId)) {
+    errors.push('Choose a valid district / jurisdiction option.');
+  }
   if (!INCIDENT_PATHWAYS.some((p) => p.id === draft.pathway)) {
     errors.push('Choose a valid incident category.');
   }
@@ -687,6 +903,15 @@ export function validateDraft(draft, asOfDate = todayIso()) {
   }
   if (!APPLICATION_STATUS_OPTIONS.some((s) => s.id === draft.applicationStatus)) {
     errors.push('Choose a valid application status.');
+  }
+  if (draft.applicantMode && draft.applicantMode !== 'single' && draft.applicantMode !== 'joint') {
+    errors.push('Choose a valid applicant mode.');
+  }
+  if (draft.reportedSeverity && !DAMAGE_SEVERITY_OPTIONS.some((s) => s.id === draft.reportedSeverity)) {
+    errors.push('Choose a valid reported severity.');
+  }
+  if (draft.surveySeverity && !DAMAGE_SEVERITY_OPTIONS.some((s) => s.id === draft.surveySeverity)) {
+    errors.push('Choose a valid survey severity.');
   }
 
   for (const [label, dateVal] of [
@@ -736,8 +961,12 @@ export function validateDraft(draft, asOfDate = todayIso()) {
       continue;
     }
     entries.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') {
+        errors.push(`${listLabel} item #${idx + 1} is invalid.`);
+        return;
+      }
       for (const key of fieldKeys) {
-        const val = entry?.[key];
+        const val = entry[key];
         if (typeof val === 'string' && val.trim()) {
           const check = inspectSensitiveText(val);
           if (!check.clean) {
@@ -745,10 +974,14 @@ export function validateDraft(draft, asOfDate = todayIso()) {
           }
         }
       }
-      if (entry?.date && !isValidIsoDate(entry.date)) {
-        errors.push(`${listLabel} item #${idx + 1} has an invalid date.`);
+      if (entry.date) {
+        if (!isValidIsoDate(entry.date)) {
+          errors.push(`${listLabel} item #${idx + 1} has an invalid date.`);
+        } else if (entry.date > asOfDate) {
+          errors.push(`${listLabel} item #${idx + 1} date cannot be in the future.`);
+        }
       }
-      if (entry?.dueDate && !isValidIsoDate(entry.dueDate)) {
+      if (entry.dueDate && !isValidIsoDate(entry.dueDate)) {
         errors.push(`${listLabel} item #${idx + 1} has an invalid due date.`);
       }
     });
@@ -765,6 +998,7 @@ export function evaluateDraft(draft, rows = SOURCE_RECORDS, asOfDate = todayIso(
   const inconsistentDocuments = checklist.filter((doc) => doc.status === 'inconsistent');
   const surveyMismatches = detectSurveyMismatches(draft);
   const jointIssues = detectJointApplicantIssues(draft);
+  const recordInconsistencies = detectRecordInconsistencies(draft, checklist);
   const schemeOrder = checkRevisedSchemeOrder(draft, rows, asOfDate);
   const validationErrors = validateDraft(draft, asOfDate);
   const grievancePlan = getGrievanceAndAppealPlan(draft, rows);
@@ -775,12 +1009,15 @@ export function evaluateDraft(draft, rows = SOURCE_RECORDS, asOfDate = todayIso(
 
   return {
     allowsCompensationCalculation: ALLOW_COMPENSATION_CALCULATION,
+    eligibilityDetermined: ALLOW_ELIGIBILITY_DETERMINATION,
+    payoutPromised: ALLOW_PAYOUT_PROMISE,
     district: getDistrictMeta(draft?.districtId),
     checklist,
     missingDocuments,
     inconsistentDocuments,
     surveyMismatches,
     jointIssues,
+    recordInconsistencies,
     schemeOrder,
     openCorrectionNotices,
     openInspectionRequests,
@@ -793,6 +1030,7 @@ export function evaluateDraft(draft, rows = SOURCE_RECORDS, asOfDate = todayIso(
       inconsistentDocuments.length +
       surveyMismatches.length +
       jointIssues.length +
+      recordInconsistencies.length +
       schemeOrder.alerts.length +
       openCorrectionNotices.length,
   };
@@ -816,12 +1054,12 @@ export function buildRedactedSummary(draft, evaluation, asOfDate = todayIso()) {
     `District / Jurisdiction: ${evaluation.district.districtName}, ${evaluation.district.stateName}`,
     `Incident Category: ${pathwayLabel}`,
     `Channel: ${channelLabel} (${evaluation.grievancePlan.isInsurance ? 'Private / Regulated Insurance — NOT government relief' : 'Government / Statutory Pathway'})`,
-    `Application Ref: ${draft.applicationRef || 'Not recorded'}`,
+    `Application Ref: ${sanitizePlainText(draft.applicationRef || '', { max: 60, multiline: false }) || 'Not recorded'}`,
     `Application Status: ${statusLabel}`,
     `Incident Date: ${draft.incidentDate || 'Not recorded'} | Application Date: ${draft.applicationDate || 'Not recorded'}`,
-    `Cited Scheme Order: ${draft.citedSchemeOrderRef || 'Not recorded'}`,
+    `Cited Scheme Order: ${sanitizePlainText(draft.citedSchemeOrderRef || '', { max: 80, multiline: false }) || 'Not recorded'}`,
     `Applicant Type: ${draft.applicantMode === 'joint' ? `Joint (${draft.jointApplicantCount} applicants)` : 'Single'}`,
-    `Survey Stage: ${surveyLabel} | Date: ${draft.surveyDate || 'Not recorded'} | Ref: ${draft.surveyRef || 'Not recorded'}`,
+    `Survey Stage: ${surveyLabel} | Date: ${draft.surveyDate || 'Not recorded'} | Ref: ${sanitizePlainText(draft.surveyRef || '', { max: 60, multiline: false }) || 'Not recorded'}`,
     '',
     'DOCUMENT CHECKLIST',
     ...evaluation.checklist.map(
@@ -837,6 +1075,13 @@ export function buildRedactedSummary(draft, evaluation, asOfDate = todayIso()) {
   if (evaluation.jointIssues.length > 0) {
     lines.push('', 'JOINT APPLICANT CHECKS');
     evaluation.jointIssues.forEach((j) => lines.push(`- [${j.severity.toUpperCase()}] ${j.title}: ${j.detail}`));
+  }
+
+  if ((evaluation.recordInconsistencies || []).length > 0) {
+    lines.push('', 'RECORD INCONSISTENCIES');
+    evaluation.recordInconsistencies.forEach((r) =>
+      lines.push(`- [${r.severity.toUpperCase()}] ${r.title}: ${r.detail}`),
+    );
   }
 
   if (evaluation.schemeOrder.alerts.length > 0) {
@@ -879,8 +1124,9 @@ export function buildRedactedSummary(draft, evaluation, asOfDate = todayIso()) {
     ),
   );
 
-  if (draft.privateNotes.trim()) {
-    lines.push('', 'PRIVATE NOTES (check for redaction before sharing)', draft.privateNotes.trim());
+  const safeNotes = sanitizePlainText(draft.privateNotes || '', { max: 1000, multiline: true });
+  if (safeNotes) {
+    lines.push('', 'PRIVATE NOTES (check for redaction before sharing)', safeNotes);
   }
 
   return lines.join('\n');

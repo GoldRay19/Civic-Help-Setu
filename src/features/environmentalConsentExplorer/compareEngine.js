@@ -1,31 +1,68 @@
-// Pure comparison, linking, OCR-uncertainty, annexure/link verification, and summary engine
-// for the Public Environmental Consent Hearing Document Version and Compliance Comparison Explorer (#5485).
+// Pure comparison, linking, OCR-uncertainty, annexure/link verification, privacy-guard,
+// and accessible summary engine for the Public Environmental Consent Hearing Document
+// Version and Compliance Comparison Explorer (#5505).
 //
 // IMPORTANT: Automated text differences NEVER prove legal compliance or non-compliance.
+
+import { safeHttpUrl, sanitizePlainText } from '../../utils/safeContent.js';
 
 export const LEGAL_NEUTRALITY_DISCLAIMER =
   'Automated text differences, OCR flags, and missing annexure or link alerts are informational comparison aids only. They never prove legal compliance or non-compliance. Verify every finding against signed original records and seek qualified guidance where needed.';
 
 export const MAX_CUSTOM_TEXT_LENGTH = 30000;
+export const DEFAULT_LINK_STALE_DAYS = 90;
 
-const ANNEXURE_REF_REGEX = /\b((?:Annexure|Appendix|Schedule|Exhibit)\s+(?:[IVXLCDM]+|\d+|[A-Z])\b)/gi;
+const ANNEXURE_REF_REGEX =
+  /\b((?:[Aa]nnexure|[Aa]nnex\.?|[Aa]ppendix|[Ss]chedule|[Ee]xhibit)(?:\s+[Nn][Oo]\.?)?(?:\s+|[-–—]+)(?:[IVXLCDM]+(?:[-–—][A-Z0-9]+)?|\d+[A-Z]?(?:[-–—][A-Z0-9]+)?|[A-Z](?:-\d+)?))\b/g;
+
+const PII_PATTERNS = [
+  { key: 'email', label: 'email address', regex: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i },
+  { key: 'phone', label: 'phone number', regex: /(?:\+91[\s-]?)?[6-9]\d{9}\b/ },
+  { key: 'aadhaar', label: '12- or 16-digit Aadhaar/VID pattern', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}(?:[\s-]?\d{4})?\b/ },
+  { key: 'pan', label: 'PAN identifier', regex: /\b[A-Z]{5}\d{4}[A-Z]\b/i },
+];
+
+const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !ISO_DATE_ONLY.test(value.trim())) return false;
+  const parsed = new Date(`${value.trim()}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value.trim();
+}
+
+export function formatUtcTimestamp(iso) {
+  if (!iso || iso === 'Not provided') return 'Not provided';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return 'Invalid / unverified timestamp';
+  return `${parsed.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+}
 
 /**
- * Only permit http(s) URLs. Returns null for javascript:, data:, relative garbage, or invalid URLs.
+ * Only permit safe http(s) URLs with no embedded credentials or control characters.
+ * Returns null for javascript:, data:, ftp:, credential-embedded, or invalid URLs.
  */
 export function sanitizeOfficialUrl(rawUrl) {
-  if (typeof rawUrl !== 'string') return null;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.href;
+  const safe = safeHttpUrl(rawUrl);
+  return safe || null;
+}
+
+/**
+ * Inspect local text inputs so citizens do not accidentally paste personal contact details
+ * or statutory ID numbers into an in-memory public-hearing note.
+ */
+export function detectSensitivePii(text) {
+  const value = String(text || '');
+  const matches = [];
+  for (const pattern of PII_PATTERNS) {
+    if (pattern.regex.test(value)) {
+      matches.push({ key: pattern.key, label: pattern.label });
     }
-    return null;
-  } catch {
-    return null;
   }
+  return matches;
+}
+
+export function sanitizeTextField(value, options = {}) {
+  return sanitizePlainText(value, options);
 }
 
 export function normalizeText(value) {
@@ -48,10 +85,33 @@ function normalizeHeading(heading) {
   return normalizeText(heading || '');
 }
 
+function stripHeadingPrefix(heading) {
+  return normalizeText(
+    String(heading || '').replace(
+      /^(?:(?:condition|section|clause|article|para|paragraph)\s+[a-z0-9.-]+|\d+(?:\.\d+)*)\s*[:.)–—-]?\s*/i,
+      '',
+    ),
+  );
+}
+
 function tokenizeWords(text) {
   return String(text || '')
     .split(/\s+/)
     .filter(Boolean);
+}
+
+function computeNormalizedSimilarity(textA, textB) {
+  const wordsA = normalizeText(textA).split(' ').filter(Boolean);
+  const wordsB = normalizeText(textB).split(' ').filter(Boolean);
+  if (!wordsA.length || !wordsB.length) return { score: 0, shared: 0 };
+  const setA = new Set(wordsA);
+  const setB = new Set(wordsB);
+  let shared = 0;
+  for (const w of setA) {
+    if (setB.has(w)) shared += 1;
+  }
+  const unionSize = setA.size + setB.size - shared;
+  return { score: unionSize ? shared / unionSize : 0, shared };
 }
 
 /**
@@ -103,7 +163,6 @@ export function computeWordDiff(beforeText, afterText) {
     raw.push({ type: 'added', value: b[j] });
     j += 1;
   }
-  // Merge consecutive tokens of the same type for readable rendering.
   const merged = [];
   for (const token of raw) {
     const prev = merged[merged.length - 1];
@@ -125,18 +184,54 @@ function extractNumericTokens(text) {
 }
 
 /**
- * Detect OCR-like character ambiguity inside text spans (e.g., "4O", "3O", "7.l", "l20").
+ * Detect OCR-like character ambiguity inside text spans (e.g., "4O", "3O", "7.l", "l20", "1,O00", "O.5", U+FFFD).
  */
 export function detectOcrAmbiguities(text) {
+  const raw = String(text || '');
   const hits = [];
-  const pattern = /\b(?:\d+[OlI]\d*|[OlI]\d+|\d+\.[lI])\b/g;
-  for (const match of String(text || '').matchAll(pattern)) {
-    hits.push({
-      token: match[0],
-      reason: 'Mixed digit and look-alike letter ("O"/"0" or "l"/"I"/"1") — verify against scanned page.',
-    });
+  const seen = new Set();
+  const addHit = (token, reason) => {
+    const key = `${token}::${reason}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      hits.push({ token, reason });
+    }
+  };
+
+  const pattern = /\b(?:\d+(?:,\d{3})*[OlI]\d*|\d+[,.][OlI]\d*|[OlI]\d+(?:\.\d+)?|[OlI]\.\d+|\d+\.[lI]\d*)\b/g;
+  for (const match of raw.matchAll(pattern)) {
+    addHit(
+      match[0],
+      'Mixed digit and look-alike letter ("O"/"0" or "l"/"I"/"1") — verify against scanned page.',
+    );
+  }
+  if (raw.includes('\uFFFD')) {
+    addHit(
+      '\uFFFD',
+      'Unreadable OCR replacement character detected — confirm wording directly on the scanned PDF.',
+    );
+  }
+  const markerPattern = /\[(?:illegible|unclear|\?)\]/gi;
+  for (const match of raw.matchAll(markerPattern)) {
+    addHit(
+      match[0],
+      'Explicit OCR uncertainty marker in transcript — check original scan page.',
+    );
   }
   return hits;
+}
+
+/**
+ * Fold OCR lookalike tokens (0/O, 1/l/I inside numeric/unit tokens) to detect when a diff
+ * could be solely an OCR character substitution rather than an actual text edit.
+ */
+function normalizeOcrLookalikes(text) {
+  const raw = String(text || '');
+  const tokenReplaced = raw.replace(
+    /\b(?:\d+(?:,\d{3})*[OlI]\d*|\d+[,.][OlI]\d*|[OlI]\d+(?:\.\d+)?|[OlI]\.\d+|\d+\.[lI]\d*)\b/g,
+    (tok) => tok.replace(/O/g, '0').replace(/[lI]/g, '1'),
+  );
+  return normalizeText(tokenReplaced);
 }
 
 function shareSignificantPrefix(nameA, nameB) {
@@ -154,37 +249,117 @@ function shareSignificantPrefix(nameA, nameB) {
 }
 
 /**
- * Link documents strictly by canonical projectId + authority + location.
- * Never auto-merge similarly named projects! Instead emit namesakeWarnings for human disambiguation.
+ * Collect distinct authority and location values across registered projects and documents.
+ */
+export function getAvailableFilterOptions(projects = [], documents = []) {
+  const authorities = new Set();
+  const locations = new Set();
+  for (const p of projects) {
+    if (p?.authority) authorities.add(p.authority);
+    if (p?.location) locations.add(p.location);
+  }
+  for (const d of documents) {
+    if (d?.authority) authorities.add(d.authority);
+    if (d?.location) locations.add(d.location);
+  }
+  return {
+    authorities: [...authorities].sort((a, b) => a.localeCompare(b)),
+    locations: [...locations].sort((a, b) => a.localeCompare(b)),
+  };
+}
+
+function comparePublicationDates(dateA, dateB, sortOrder = 'asc') {
+  const aValid = isValidIsoDate(dateA);
+  const bValid = isValidIsoDate(dateB);
+  if (!aValid && !bValid) return String(dateA || '').localeCompare(String(dateB || ''));
+  if (!aValid) return 1;
+  if (!bValid) return -1;
+  const cmp = dateA.localeCompare(dateB);
+  return sortOrder === 'desc' ? -cmp : cmp;
+}
+
+/**
+ * Link documents strictly by canonical projectId + authority + location (+ docketNumber when present).
+ * Never auto-merge similarly named projects! Instead emit namesakeWarnings and mismatchedProjectDocs.
  */
 export function linkProjectDocuments(projects, documents, options = {}) {
-  const { filterAuthority = '', filterLocation = '', filterType = '', filterLifecycle = '' } = options;
+  const {
+    filterAuthority = '',
+    filterLocation = '',
+    filterType = '',
+    filterLifecycle = '',
+    filterDateFrom = '',
+    filterDateTo = '',
+    sortOrder = 'asc',
+  } = options;
   const projectMap = new Map(projects.map((p) => [p.id, p]));
+  const dateFromValid = isValidIsoDate(filterDateFrom);
+  const dateToValid = isValidIsoDate(filterDateTo);
+
   const groups = projects.map((project) => {
-    const linked = documents
-      .filter(
-        (doc) =>
-          doc.projectId === project.id &&
-          normalizeText(doc.authority) === normalizeText(project.authority) &&
-          normalizeText(doc.location) === normalizeText(project.location),
-      )
-      .filter((doc) => (!filterAuthority ? true : doc.authority === filterAuthority))
-      .filter((doc) => (!filterLocation ? true : doc.location === filterLocation))
+    const projectMatched = [];
+    const mismatchedProjectDocs = [];
+
+    for (const doc of documents) {
+      if (doc.projectId !== project.id) continue;
+      const mismatchReasons = [];
+      if (normalizeText(doc.authority) !== normalizeText(project.authority)) {
+        mismatchReasons.push('authority mismatch');
+      }
+      if (normalizeText(doc.location) !== normalizeText(project.location)) {
+        mismatchReasons.push('location mismatch');
+      }
+      if (
+        project.docketNumber &&
+        doc.provenance?.docketNumber &&
+        normalizeText(doc.provenance.docketNumber) !== normalizeText(project.docketNumber)
+      ) {
+        mismatchReasons.push('docket number mismatch');
+      }
+      if (mismatchReasons.length > 0) {
+        mismatchedProjectDocs.push({ ...doc, mismatchReasons });
+      } else {
+        projectMatched.push(doc);
+      }
+    }
+
+    const filtered = projectMatched
+      .filter((doc) => (!filterAuthority ? true : normalizeText(doc.authority) === normalizeText(filterAuthority)))
+      .filter((doc) => (!filterLocation ? true : normalizeText(doc.location) === normalizeText(filterLocation)))
       .filter((doc) => (!filterType ? true : doc.documentType === filterType))
       .filter((doc) => (!filterLifecycle ? true : doc.lifecycleStatus === filterLifecycle))
-      .sort((a, b) => a.publicationDate.localeCompare(b.publicationDate));
+      .filter((doc) => {
+        if (!dateFromValid) return true;
+        return isValidIsoDate(doc.publicationDate) && doc.publicationDate >= filterDateFrom;
+      })
+      .filter((doc) => {
+        if (!dateToValid) return true;
+        return isValidIsoDate(doc.publicationDate) && doc.publicationDate <= filterDateTo;
+      })
+      .sort((a, b) => comparePublicationDates(a.publicationDate, b.publicationDate, sortOrder));
 
-    const mismatchedProjectDocs = documents.filter(
-      (doc) =>
-        doc.projectId === project.id &&
-        (normalizeText(doc.authority) !== normalizeText(project.authority) ||
-          normalizeText(doc.location) !== normalizeText(project.location)),
-    );
+    // Audit version lineage integrity within the canonical project bundle.
+    const matchedIds = new Set(projectMatched.map((d) => d.id));
+    const lineageWarnings = [];
+    for (const doc of projectMatched) {
+      if (doc.supersedes && !matchedIds.has(doc.supersedes)) {
+        lineageWarnings.push(
+          `${doc.title} (${doc.version}) lists predecessor ${doc.supersedes}, which is not in the linked project bundle.`,
+        );
+      }
+      if (doc.supersededBy && !matchedIds.has(doc.supersededBy)) {
+        lineageWarnings.push(
+          `${doc.title} (${doc.version}) lists successor ${doc.supersededBy}, which is not in the linked project bundle.`,
+        );
+      }
+    }
 
     return {
       project,
-      documents: linked,
+      documents: filtered,
+      totalLinkedCount: projectMatched.length,
       mismatchedProjectDocs,
+      lineageWarnings,
     };
   });
 
@@ -197,6 +372,7 @@ export function linkProjectDocuments(projects, documents, options = {}) {
       if (a.id !== b.id && shareSignificantPrefix(a.name, b.name)) {
         const reasons = [];
         if (normalizeText(a.location) === normalizeText(b.location)) reasons.push('same location');
+        else reasons.push('different location');
         if (normalizeText(a.authority) !== normalizeText(b.authority)) reasons.push('different authority');
         if (a.docketNumber !== b.docketNumber) reasons.push('different docket number');
         namesakeWarnings.push({
@@ -215,29 +391,39 @@ export function linkProjectDocuments(projects, documents, options = {}) {
   return { groups, namesakeWarnings, orphanDocuments };
 }
 
+function canonicalizeAnnexureCode(rawCode) {
+  return String(rawCode || '')
+    .replace(/\bAnnex\.?(?=\s|$|[-–—])/i, 'Annexure')
+    .replace(/\bNo\.?\s*/i, '')
+    .replace(/[-–—]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
  * Extract annexure citations from both explicit metadata and inline section text.
  */
 export function extractAnnexureReferences(doc) {
   const seen = new Map();
-  for (const ref of doc.referencedAnnexures || []) {
-    const key = normalizeText(ref.code);
-    if (!seen.has(key)) {
+  for (const ref of doc?.referencedAnnexures || []) {
+    const code = canonicalizeAnnexureCode(ref.code);
+    const key = normalizeText(code);
+    if (key && !seen.has(key)) {
       seen.set(key, {
-        code: ref.code,
-        label: ref.label || ref.code,
+        code,
+        label: ref.label || code,
         page: ref.page ?? null,
         sectionId: ref.sectionId || null,
         source: 'metadata',
       });
     }
   }
-  for (const section of doc.sections || []) {
+  for (const section of doc?.sections || []) {
     const matches = String(section.text || '').matchAll(ANNEXURE_REF_REGEX);
     for (const match of matches) {
-      const code = match[1].replace(/\s+/g, ' ').trim();
+      const code = canonicalizeAnnexureCode(match[1]);
       const key = normalizeText(code);
-      if (!seen.has(key)) {
+      if (key && !seen.has(key)) {
         seen.set(key, {
           code,
           label: `Referenced in ${section.heading || section.id}`,
@@ -252,16 +438,104 @@ export function extractAnnexureReferences(doc) {
 }
 
 /**
+ * Evaluate URL syntax, protocol safety, and HTTPS status locally without network calls.
+ */
+export function auditSingleUrl(rawUrl, options = {}) {
+  const {
+    recordedStatus = 'unverified',
+    httpStatus = null,
+    lastChecked = null,
+    note = '',
+    referenceDate = new Date().toISOString().slice(0, 10),
+  } = options;
+
+  const safeUrl = sanitizeOfficialUrl(rawUrl);
+  let status = recordedStatus || 'unverified';
+  let detail = note || '';
+
+  if (!safeUrl) {
+    status = 'invalid_url';
+    detail =
+      detail ||
+      'Link uses an unsupported protocol, embedded credentials, control characters, or malformed syntax and is blocked for safety.';
+  } else if (safeUrl.startsWith('http://') && (status === 'verified' || status === 'unverified')) {
+    status = 'insecure_http';
+    detail = detail || 'Link uses unencrypted HTTP instead of HTTPS.';
+  }
+
+  let staleCheck = false;
+  if (lastChecked) {
+    const checkedMs = new Date(lastChecked).getTime();
+    const refMs = new Date(`${referenceDate}T23:59:59Z`).getTime();
+    if (Number.isNaN(checkedMs)) {
+      staleCheck = true;
+    } else if (!Number.isNaN(refMs)) {
+      const ageDays = Math.floor((refMs - checkedMs) / 86400000);
+      staleCheck = ageDays > DEFAULT_LINK_STALE_DAYS;
+    }
+  }
+
+  return {
+    rawUrl,
+    safeUrl,
+    status,
+    httpStatus: httpStatus ?? null,
+    lastChecked: lastChecked || null,
+    staleCheck,
+    note: detail,
+  };
+}
+
+/**
  * Flag missing referenced annexures and broken/unreachable/insecure/invalid official links.
  */
-export function auditAnnexuresAndLinks(project, documents) {
+export function auditAnnexuresAndLinks(project, documents, options = {}) {
   const availableKeys = new Set(
-    (project?.availableAnnexures || []).map((a) => normalizeText(a.code)),
+    (project?.availableAnnexures || []).map((a) => normalizeText(canonicalizeAnnexureCode(a.code))),
   );
   const missingAnnexures = [];
   const verifiedAnnexures = [];
   const linkIssues = [];
   const checkedLinks = [];
+
+  const recordLinkCheck = (docMeta, linkMeta) => {
+    const audited = auditSingleUrl(linkMeta.url, {
+      recordedStatus: linkMeta.status,
+      httpStatus: linkMeta.httpStatus,
+      lastChecked: linkMeta.lastChecked,
+      note: linkMeta.note,
+      referenceDate: options.referenceDate,
+    });
+    const record = {
+      ...docMeta,
+      label: linkMeta.label || 'Official link',
+      ...audited,
+    };
+    checkedLinks.push(record);
+    if (audited.status !== 'verified') {
+      linkIssues.push(record);
+    }
+  };
+
+  for (const annex of project?.availableAnnexures || []) {
+    if (annex.sourceUrl) {
+      recordLinkCheck(
+        {
+          documentId: annex.fileId || annex.code,
+          documentTitle: `${annex.code}: ${annex.title}`,
+          version: 'project-bundle',
+          lifecycleStatus: 'final',
+        },
+        {
+          label: `${annex.code} attachment`,
+          url: annex.sourceUrl,
+          status: annex.status || 'verified',
+          lastChecked: annex.lastChecked || null,
+          note: annex.note || '',
+        },
+      );
+    }
+  }
 
   for (const doc of documents) {
     const refs = extractAnnexureReferences(doc);
@@ -286,36 +560,36 @@ export function auditAnnexuresAndLinks(project, documents) {
       }
     }
 
+    const seenUrls = new Set();
     for (const link of doc.officialLinks || []) {
-      const safeUrl = sanitizeOfficialUrl(link.url);
-      let effectiveStatus = link.status || 'unverified';
-      let note = link.note || '';
+      seenUrls.add(String(link.url || '').trim());
+      recordLinkCheck(
+        {
+          documentId: doc.id,
+          documentTitle: doc.title,
+          version: doc.version,
+          lifecycleStatus: doc.lifecycleStatus,
+        },
+        link,
+      );
+    }
 
-      if (!safeUrl) {
-        effectiveStatus = 'invalid_url';
-        note = note || 'Link uses an unsupported or malformed protocol and is blocked for safety.';
-      } else if (safeUrl.startsWith('http://') && effectiveStatus === 'verified') {
-        effectiveStatus = 'insecure_http';
-        note = note || 'Link uses unencrypted HTTP instead of HTTPS.';
-      }
-
-      const record = {
-        documentId: doc.id,
-        documentTitle: doc.title,
-        version: doc.version,
-        lifecycleStatus: doc.lifecycleStatus,
-        label: link.label || 'Official link',
-        rawUrl: link.url,
-        safeUrl,
-        status: effectiveStatus,
-        httpStatus: link.httpStatus ?? null,
-        lastChecked: link.lastChecked || null,
-        note,
-      };
-      checkedLinks.push(record);
-      if (effectiveStatus !== 'verified') {
-        linkIssues.push(record);
-      }
+    const provUrl = String(doc.provenance?.officialUrl || '').trim();
+    if (provUrl && !seenUrls.has(provUrl)) {
+      recordLinkCheck(
+        {
+          documentId: doc.id,
+          documentTitle: doc.title,
+          version: doc.version,
+          lifecycleStatus: doc.lifecycleStatus,
+        },
+        {
+          label: 'Document provenance official URL',
+          url: provUrl,
+          status: 'unverified',
+          note: 'Provenance URL has no independent link-check record.',
+        },
+      );
     }
   }
 
@@ -335,24 +609,48 @@ function sectionHasOcrUncertainty(doc, section) {
 function collectOcrNotes(doc, section) {
   if (!doc || !section) return [];
   const notes = [];
-  if (doc.sourceFormat === 'scanned_pdf' || doc.ocr?.applied) {
+  const isOcr = doc.sourceFormat === 'scanned_pdf' || doc.ocr?.applied;
+  if (isOcr) {
     for (const span of doc.ocr?.uncertainSpans || []) {
       if (span.sectionId === section.id || span.page === section.page) {
         notes.push(`${span.text}: ${span.reason}`);
       }
     }
-    for (const amb of detectOcrAmbiguities(section.text)) {
-      if (!notes.some((n) => n.startsWith(amb.token))) {
-        notes.push(`${amb.token}: ${amb.reason}`);
-      }
+  }
+  for (const amb of detectOcrAmbiguities(section.text)) {
+    if (!notes.some((n) => n.startsWith(amb.token))) {
+      notes.push(`${amb.token}: ${amb.reason}`);
     }
   }
   return notes;
 }
 
+function buildSectionProvenanceRef(doc, section) {
+  if (!doc || !section) return null;
+  return {
+    documentId: doc.id,
+    title: doc.title,
+    version: doc.version,
+    page: section.page,
+    sectionId: section.id,
+    heading: section.heading,
+    lifecycleStatus: doc.lifecycleStatus,
+    publicationDate: doc.publicationDate || 'Not provided',
+    retrievalTimestamp: doc.retrievalTimestamp || 'Not provided',
+    docketNumber: doc.provenance?.docketNumber || null,
+    recordId: doc.provenance?.recordId || null,
+    officialUrl: sanitizeOfficialUrl(doc.provenance?.officialUrl),
+  };
+}
+
 /**
- * Compare two document versions, preserving original section IDs and page numbers.
- * Correctly detects reordered pages as `moved` or `moved_modified` instead of removed + added!
+ * Compare two document versions, preserving original section IDs, page numbers, and provenance.
+ * Aligns by:
+ *   1. Exact normalized section key (1-to-1 queue for duplicate keys)
+ *   2. Exact normalized heading
+ *   3. Stripped-prefix heading (handles renumbered conditions like C-3 -> C-2)
+ *   4. High word-overlap similarity >= 0.70 (handles reordered + retitled sections)
+ * Detects reordered pages as `moved` or `moved_modified` instead of false removed + added.
  */
 export function compareDocuments(baseDoc, targetDoc) {
   const baseSections = baseDoc?.sections || [];
@@ -360,12 +658,29 @@ export function compareDocuments(baseDoc, targetDoc) {
 
   const targetByKey = new Map();
   const targetByHeading = new Map();
+  const targetByStrippedHeading = new Map();
+
+  const pushMap = (map, key, sec) => {
+    if (!key) return;
+    const list = map.get(key);
+    if (list) list.push(sec);
+    else map.set(key, [sec]);
+  };
+
   for (const sec of targetSections) {
-    const key = normalizeSectionKey(sec);
-    if (!targetByKey.has(key)) targetByKey.set(key, sec);
-    const hKey = normalizeHeading(sec.heading);
-    if (hKey && !targetByHeading.has(hKey)) targetByHeading.set(hKey, sec);
+    pushMap(targetByKey, normalizeSectionKey(sec), sec);
+    pushMap(targetByHeading, normalizeHeading(sec.heading), sec);
+    pushMap(targetByStrippedHeading, stripHeadingPrefix(sec.heading), sec);
   }
+
+  const takeUnmatched = (map, key, matchedSet) => {
+    const list = map.get(key);
+    if (!list) return null;
+    for (const candidate of list) {
+      if (!matchedSet.has(candidate)) return candidate;
+    }
+    return null;
+  };
 
   const matchedTargetRefs = new Set();
   const comparisons = [];
@@ -373,11 +688,31 @@ export function compareDocuments(baseDoc, targetDoc) {
   for (const bSec of baseSections) {
     const key = normalizeSectionKey(bSec);
     const hKey = normalizeHeading(bSec.heading);
-    let tSec = targetByKey.get(key);
+    const sKey = stripHeadingPrefix(bSec.heading);
+
+    let renumbered = false;
+    let tSec = takeUnmatched(targetByKey, key, matchedTargetRefs);
     if (!tSec && hKey) {
-      const candidate = targetByHeading.get(hKey);
-      if (candidate && !matchedTargetRefs.has(candidate)) {
-        tSec = candidate;
+      tSec = takeUnmatched(targetByHeading, hKey, matchedTargetRefs);
+    }
+    if (!tSec && sKey && sKey.split(' ').length >= 2) {
+      tSec = takeUnmatched(targetByStrippedHeading, sKey, matchedTargetRefs);
+      if (tSec) renumbered = true;
+    }
+    if (!tSec) {
+      let bestCandidate = null;
+      let bestScore = 0;
+      for (const candidate of targetSections) {
+        if (matchedTargetRefs.has(candidate)) continue;
+        const { score, shared } = computeNormalizedSimilarity(bSec.text, candidate.text);
+        if (score >= 0.7 && shared >= 5 && score > bestScore) {
+          bestScore = score;
+          bestCandidate = candidate;
+        }
+      }
+      if (bestCandidate) {
+        tSec = bestCandidate;
+        renumbered = normalizeSectionKey(bSec) !== normalizeSectionKey(bestCandidate);
       }
     }
 
@@ -390,31 +725,32 @@ export function compareDocuments(baseDoc, targetDoc) {
         status: 'removed',
         textChanged: true,
         reordered: false,
-        baseRef: {
-          documentId: baseDoc.id,
-          version: baseDoc.version,
-          page: bSec.page,
-          sectionId: bSec.id,
-          heading: bSec.heading,
-          lifecycleStatus: baseDoc.lifecycleStatus,
-        },
+        renumbered: false,
+        baseRef: buildSectionProvenanceRef(baseDoc, bSec),
         targetRef: null,
         beforeText: bSec.text,
         afterText: '',
         wordDiff: computeWordDiff(bSec.text, ''),
         numericChanged: false,
         ocrUncertain: ocrBase,
+        ocrOnlySuspected: false,
         ocrNotes: collectOcrNotes(baseDoc, bSec),
-        reviewPrompt: 'Section absent from compared version. Verify whether intentionally omitted, moved to an annexure, or missing from upload.',
+        reviewPrompt:
+          'Section absent from compared version. Verify whether intentionally omitted, moved to an annexure, or missing from upload.',
       });
       continue;
     }
 
     matchedTargetRefs.add(tSec);
     const pageChanged = bSec.page !== tSec.page;
-    const textChanged = normalizeText(bSec.text) !== normalizeText(tSec.text) || bSec.text.trim() !== tSec.text.trim();
+    const textChanged =
+      normalizeText(bSec.text) !== normalizeText(tSec.text) || bSec.text.trim() !== tSec.text.trim();
     const ocrTarget = sectionHasOcrUncertainty(targetDoc, tSec);
     const ocrUncertain = ocrBase || ocrTarget;
+    const ocrOnlySuspected =
+      ocrUncertain &&
+      textChanged &&
+      normalizeOcrLookalikes(bSec.text) === normalizeOcrLookalikes(tSec.text);
 
     let status = 'unchanged';
     if (pageChanged && textChanged) status = 'moved_modified';
@@ -427,8 +763,13 @@ export function compareDocuments(baseDoc, targetDoc) {
     const ocrNotes = [...collectOcrNotes(baseDoc, bSec), ...collectOcrNotes(targetDoc, tSec)];
 
     let reviewPrompt = 'No text difference detected in extracted copy.';
-    if (status === 'moved') {
-      reviewPrompt = `Moved from p. ${bSec.page} to p. ${tSec.page} with identical wording.`;
+    if (ocrOnlySuspected) {
+      reviewPrompt =
+        'Difference matches common OCR character confusion (e.g. 0/O or 1/l/I) on a scanned PDF. Treat as an OCR artifact to verify visually against signed originals — never as proof of non-compliance.';
+    } else if (status === 'moved') {
+      reviewPrompt = renumbered
+        ? `Renumbered (${bSec.id} -> ${tSec.id}) and moved from p. ${bSec.page} to p. ${tSec.page} with identical wording.`
+        : `Moved from p. ${bSec.page} to p. ${tSec.page} with identical wording.`;
     } else if (status === 'moved_modified') {
       reviewPrompt = ocrUncertain
         ? `Moved from p. ${bSec.page} to p. ${tSec.page} with text differences — OCR uncertainty applies; verify against signed originals.`
@@ -445,27 +786,15 @@ export function compareDocuments(baseDoc, targetDoc) {
       status,
       textChanged,
       reordered: pageChanged,
-      baseRef: {
-        documentId: baseDoc.id,
-        version: baseDoc.version,
-        page: bSec.page,
-        sectionId: bSec.id,
-        heading: bSec.heading,
-        lifecycleStatus: baseDoc.lifecycleStatus,
-      },
-      targetRef: {
-        documentId: targetDoc.id,
-        version: targetDoc.version,
-        page: tSec.page,
-        sectionId: tSec.id,
-        heading: tSec.heading,
-        lifecycleStatus: targetDoc.lifecycleStatus,
-      },
+      renumbered,
+      baseRef: buildSectionProvenanceRef(baseDoc, bSec),
+      targetRef: buildSectionProvenanceRef(targetDoc, tSec),
       beforeText: bSec.text,
       afterText: tSec.text,
       wordDiff: textChanged ? computeWordDiff(bSec.text, tSec.text) : [{ type: 'equal', value: tSec.text }],
       numericChanged,
       ocrUncertain,
+      ocrOnlySuspected,
       ocrNotes,
       reviewPrompt,
     });
@@ -481,20 +810,15 @@ export function compareDocuments(baseDoc, targetDoc) {
       status: 'added',
       textChanged: true,
       reordered: false,
+      renumbered: false,
       baseRef: null,
-      targetRef: {
-        documentId: targetDoc.id,
-        version: targetDoc.version,
-        page: tSec.page,
-        sectionId: tSec.id,
-        heading: tSec.heading,
-        lifecycleStatus: targetDoc.lifecycleStatus,
-      },
+      targetRef: buildSectionProvenanceRef(targetDoc, tSec),
       beforeText: '',
       afterText: tSec.text,
       wordDiff: computeWordDiff('', tSec.text),
       numericChanged: false,
       ocrUncertain: ocrTarget,
+      ocrOnlySuspected: false,
       ocrNotes: collectOcrNotes(targetDoc, tSec),
       reviewPrompt: ocrTarget
         ? 'Section appears only in compared OCR text — confirm against scanned original.'
@@ -510,7 +834,9 @@ export function compareDocuments(baseDoc, targetDoc) {
     moved_modified: comparisons.filter((c) => c.status === 'moved_modified').length,
     added: comparisons.filter((c) => c.status === 'added').length,
     removed: comparisons.filter((c) => c.status === 'removed').length,
+    renumbered: comparisons.filter((c) => c.renumbered).length,
     ocrFlagged: comparisons.filter((c) => c.ocrUncertain).length,
+    ocrOnlySuspected: comparisons.filter((c) => c.ocrOnlySuspected).length,
     numericChanges: comparisons.filter((c) => c.numericChanged).length,
   };
 
@@ -534,6 +860,13 @@ export function compareDocuments(baseDoc, targetDoc) {
     warnings.push(
       'Warning: Comparing documents from DIFFERENT project IDs. Verify authority, location, and docket numbers before interpreting changes.',
     );
+  } else if (
+    (baseDoc?.authority && targetDoc?.authority && normalizeText(baseDoc.authority) !== normalizeText(targetDoc.authority)) ||
+    (baseDoc?.location && targetDoc?.location && normalizeText(baseDoc.location) !== normalizeText(targetDoc.location))
+  ) {
+    warnings.push(
+      'Warning: Compared records list differing issuing authorities or locations. Verify canonical docket before relying on alignment.',
+    );
   }
 
   const plainLanguageSummary = buildPlainLanguageSummary(baseDoc, targetDoc, counts, warnings);
@@ -555,7 +888,7 @@ export function compareDocuments(baseDoc, targetDoc) {
 export function buildPlainLanguageSummary(baseDoc, targetDoc, counts) {
   const parts = [];
   parts.push(
-    `Comparing "${baseDoc.title}" (${baseDoc.version}, ${baseDoc.lifecycleStatus}, published ${baseDoc.publicationDate}) with "${targetDoc.title}" (${targetDoc.version}, ${targetDoc.lifecycleStatus}, published ${targetDoc.publicationDate}).`,
+    `Comparing "${baseDoc.title}" (${baseDoc.version}, ${baseDoc.lifecycleStatus}, published ${baseDoc.publicationDate || 'Not provided'}) with "${targetDoc.title}" (${targetDoc.version}, ${targetDoc.lifecycleStatus}, published ${targetDoc.publicationDate || 'Not provided'}).`,
   );
 
   const changeBits = [];
@@ -571,6 +904,9 @@ export function buildPlainLanguageSummary(baseDoc, targetDoc, counts) {
     parts.push(`All ${counts.total} sections match word-for-word.`);
   }
 
+  if (counts.renumbered > 0) {
+    parts.push(`${counts.renumbered} section(s) matched across renumbered IDs.`);
+  }
   if (counts.numericChanges > 0) {
     parts.push(
       `${counts.numericChanges} section(s) contain changed numbers or units; confirm whether these reflect amended limits or scan errors.`,
@@ -587,6 +923,71 @@ export function buildPlainLanguageSummary(baseDoc, targetDoc, counts) {
 }
 
 /**
+ * Build a plain-text accessible comparison & provenance summary preserving original links.
+ */
+export function buildAccessibleComparisonReport({ project, comparison, audit, issues = [] }) {
+  const lines = [
+    'ENVIRONMENTAL CONSENT HEARING DOCUMENT COMPARISON SUMMARY',
+    '=======================================================',
+    `Important Notice: ${LEGAL_NEUTRALITY_DISCLAIMER}`,
+    '',
+  ];
+
+  if (project) {
+    lines.push(`Project: ${project.name} (${project.id})`);
+    lines.push(`Docket: ${project.docketNumber} | Authority: ${project.authority} | Location: ${project.location}`);
+    lines.push('');
+  }
+
+  if (comparison) {
+    const { baseDoc, targetDoc } = comparison;
+    lines.push('PROVENANCE');
+    lines.push(
+      `- Base (A): ${baseDoc.title} | Version: ${baseDoc.version} | Status: ${baseDoc.lifecycleStatus} | Published: ${baseDoc.publicationDate || 'Not provided'} | Retrieved: ${formatUtcTimestamp(baseDoc.retrievalTimestamp)} | Source: ${sanitizeOfficialUrl(baseDoc.provenance?.officialUrl) || 'Local / Not listed'}`,
+    );
+    lines.push(
+      `- Target (B): ${targetDoc.title} | Version: ${targetDoc.version} | Status: ${targetDoc.lifecycleStatus} | Published: ${targetDoc.publicationDate || 'Not provided'} | Retrieved: ${formatUtcTimestamp(targetDoc.retrievalTimestamp)} | Source: ${sanitizeOfficialUrl(targetDoc.provenance?.officialUrl) || 'Local / Not listed'}`,
+    );
+    lines.push('');
+    lines.push('PLAIN-LANGUAGE SUMMARY');
+    lines.push(comparison.plainLanguageSummary);
+    lines.push('');
+    lines.push('SECTION FINDINGS');
+    for (const c of comparison.comparisons) {
+      const bStr = c.baseRef ? `p.${c.baseRef.page} ${c.baseRef.sectionId}` : 'absent';
+      const tStr = c.targetRef ? `p.${c.targetRef.page} ${c.targetRef.sectionId}` : 'absent';
+      lines.push(
+        `- [${c.status.toUpperCase()}${c.ocrUncertain ? ' | OCR UNCERTAIN' : ''}] ${c.heading} (${bStr} -> ${tStr}): ${c.reviewPrompt}`,
+      );
+    }
+    lines.push('');
+  }
+
+  if (audit) {
+    lines.push(`MISSING ANNEXURES (${audit.missingAnnexures.length})`);
+    for (const m of audit.missingAnnexures) {
+      lines.push(`- ${m.code} (${m.label}) cited in ${m.documentTitle} (${m.version}, p. ${m.page ?? '?'})`);
+    }
+    lines.push(`FLAGGED OFFICIAL LINKS (${audit.linkIssues.length})`);
+    for (const l of audit.linkIssues) {
+      lines.push(`- [${l.status}] ${l.label}: ${l.safeUrl || '(blocked unsafe URL)'} — ${l.note}`);
+    }
+    lines.push('');
+  }
+
+  if (issues.length > 0) {
+    lines.push(`TRACEABLE ISSUE REGISTER (${issues.length})`);
+    for (const iss of issues) {
+      lines.push(
+        `- ${iss.id} [${iss.category} | ${iss.status}] ${iss.topic}: ${iss.summary} (Raised: ${iss.raisedRef.documentId} p.${iss.raisedRef.page} ${iss.raisedRef.sectionId})`,
+      );
+    }
+  }
+
+  return lines.join('\n');
+}
+
+/**
  * Parse pasted redacted text into page- and section-aware structure so users can compare
  * reordered pages, amended conditions, and OCR-flagged extracts locally in memory.
  */
@@ -597,8 +998,9 @@ export function parseCustomExtract(rawText, meta = {}) {
   let currentPage = 1;
   let currentSection = null;
 
-  const pageMarker = /^[-=\s]*page\s+(\d+)\b[-=\s]*$/i;
-  const headingMarker = /^(?:(?:Condition\s+[A-Z0-9-]+|Section\s+[A-Z0-9-]+|Clause\s+[A-Z0-9-]+)\s*[:–—-]\s*.+|#+\s+.+)$/i;
+  const pageMarker = /^[-=[\s]*page\s+(\d+)\b[-=\]\s]*$/i;
+  const headingMarker =
+    /^(?:(?:[Cc]ondition|[Ss]ection|[Cc]lause|[Aa]rticle|[Pp]ara)\s+[A-Za-z0-9.-]+\s*[:–—-]\s*.+|#+\s+.+|\d+(?:\.\d+)*\.\s+[A-Z][^\n]{2,80}[^.\n])$/;
 
   const flush = () => {
     if (currentSection) {
@@ -632,8 +1034,14 @@ export function parseCustomExtract(rawText, meta = {}) {
     if (headingMarker.test(line)) {
       flush();
       const cleaned = line.replace(/^#+\s*/, '').trim();
-      const idMatch = cleaned.match(/^(Condition|Section|Clause)\s+([A-Z0-9-]+)/i);
-      const id = idMatch ? `${idMatch[1].toUpperCase()}-${idMatch[2].toUpperCase()}` : `SEC-${autoIndex++}`;
+      const idMatch = cleaned.match(/^(Condition|Section|Clause|Article|Para)\s+([A-Z0-9.-]+)/i);
+      let id;
+      if (idMatch) {
+        id = `${idMatch[1].toUpperCase()}-${idMatch[2].toUpperCase()}`;
+      } else {
+        const slug = normalizeText(cleaned).replace(/\s+/g, '-').slice(0, 36);
+        id = slug ? `HEADING-${slug}` : `SEC-${autoIndex++}`;
+      }
       currentSection = {
         id,
         heading: cleaned,
@@ -654,25 +1062,30 @@ export function parseCustomExtract(rawText, meta = {}) {
   }
   flush();
 
+  const rawConf = meta.ocrConfidence;
+  const clampedConf =
+    rawConf === null || rawConf === undefined || Number.isNaN(Number(rawConf))
+      ? 0.72
+      : Math.min(1, Math.max(0, Number(rawConf)));
   const isScanned = Boolean(meta.isScanned);
-  const confidence = isScanned ? Number(meta.ocrConfidence ?? 0.72) : null;
+  const confidence = isScanned ? clampedConf : null;
 
   return {
-    id: meta.id || 'custom-doc',
+    id: sanitizeTextField(meta.id || 'custom-doc', { max: 80, multiline: false }) || 'custom-doc',
     projectId: meta.projectId || 'custom-local',
-    projectName: meta.projectName || 'Local redacted extract',
-    authority: meta.authority || 'Not specified',
-    location: meta.location || 'Not specified',
+    projectName: sanitizeTextField(meta.projectName || 'Local redacted extract', { max: 140, multiline: false }),
+    authority: sanitizeTextField(meta.authority || 'Not specified', { max: 140, multiline: false }),
+    location: sanitizeTextField(meta.location || 'Not specified', { max: 140, multiline: false }),
     documentType: meta.documentType || 'consent_order',
-    title: meta.title || 'Pasted redacted extract',
+    title: sanitizeTextField(meta.title || 'Pasted redacted extract', { max: 160, multiline: false }),
     lifecycleStatus: meta.lifecycleStatus || 'draft',
-    version: meta.version || 'v1.0-local',
-    publicationDate: meta.publicationDate || 'Not provided',
+    version: sanitizeTextField(meta.version || 'v1.0-local', { max: 60, multiline: false }),
+    publicationDate: isValidIsoDate(meta.publicationDate) ? meta.publicationDate.trim() : 'Not provided',
     retrievalTimestamp: new Date().toISOString(),
     provenance: {
       portal: 'Local in-memory input (not uploaded)',
-      docketNumber: meta.docketNumber || 'Unspecified',
-      recordId: meta.id || 'LOCAL',
+      docketNumber: sanitizeTextField(meta.docketNumber || 'Unspecified', { max: 80, multiline: false }),
+      recordId: sanitizeTextField(meta.id || 'LOCAL', { max: 60, multiline: false }),
       officialUrl: sanitizeOfficialUrl(meta.officialUrl) || '',
     },
     sourceFormat: isScanned ? 'scanned_pdf' : 'plain_text',

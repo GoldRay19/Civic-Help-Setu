@@ -1,0 +1,1 @@
+export default [{path:'road-pothole-complaint-evidence',title:'Road pothole complaint evidence checklist',summary:'Safety-first public works reporting preparation workspace.',load:()=>import('../../features/road-pothole-complaint-evidence/Workspace.jsx')}];

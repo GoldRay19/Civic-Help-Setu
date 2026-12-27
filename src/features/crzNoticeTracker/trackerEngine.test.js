@@ -20,6 +20,11 @@ describe('crzNoticeTracker engine (#5476)', () => {
   const mirkarwada2 = SAMPLE_CRZ_NOTICES.find((n) => n.id === 'crz-ratnagiri-jetty-p2');
   const vypeen = SAMPLE_CRZ_NOTICES.find((n) => n.id === 'crz-ernakulam-mangrove-walkway');
 
+  it('labels every built-in docket as synthetic fixture data', () => {
+    expect(SAMPLE_CRZ_NOTICES.length).toBeGreaterThan(0);
+    expect(SAMPLE_CRZ_NOTICES.every((notice) => notice.recordStatus === 'synthetic_fixture')).toBe(true);
+  });
+
   it('tracks amended notices, corrigenda, and stale draft detection after notice changes', () => {
     const resolved = resolveNoticeState(mirkarwada1, '2026-12-20');
     expect(resolved.amendmentSummary.hasAmendments).toBe(true);
@@ -196,6 +201,8 @@ describe('crzNoticeTracker engine (#5476)', () => {
       includeCollectiveLabel: false,
     });
     expect(packet.jsonPayload.contributor).toBe('Anonymous / Identity Protected');
+    expect(packet.jsonPayload.notice.recordStatus).toBe('synthetic_fixture');
+    expect(packet.textOutput).toContain('SYNTHETIC FIXTURE DATA — NOT AN ACTUAL PUBLIC NOTICE OR HEARING RECORD');
     expect(packet.jsonPayload.privateNotesExcluded).toBe(true);
     expect(packet.textOutput).not.toContain('Secret personal phone');
     expect(packet.textOutput).not.toContain('citizen@example.org');
@@ -234,6 +241,9 @@ describe('crzNoticeTracker engine (#5476)', () => {
     for (const lang of CRZ_LANGUAGES) {
       const copy = getCrzCopy(lang.code);
       expect(copy.title).toBeTruthy();
+      expect(copy.fixtureNoticeTitle).toBeTruthy();
+      expect(copy.fixtureNoticeBody).toMatch(/example|उदाहरण|নমুনা|மாதிரி/i);
+      expect(copy.storageNotice).toBeTruthy();
       expect(copy.nonInferenceBody).toBeTruthy();
       expect(mirkarwada1.plainSummary[lang.code]).toBeTruthy();
     }

@@ -1,0 +1,1 @@
+export default [{path:'consumer-complaint-evidence-preparation',title:'Consumer complaint evidence preparation checklist',summary:'Document readiness checklist and preparation workspace.',load:()=>import('../../features/consumer-complaint-evidence-preparation/Workspace.jsx')}];

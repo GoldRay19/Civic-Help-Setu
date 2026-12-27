@@ -1,3 +1,5 @@
+import { safeHttpUrl } from '../../utils/safeContent';
+
 export const CATALOG_SCHEMA_VERSION = 1;
 
 export const ALLOWED_CHANNEL_TYPES = [
@@ -24,7 +26,7 @@ export const COMPENSATION_CHANNELS = [
     description:
       'Emergency shelter, dry rations, drinking water, clothing, utensils, and urgent safety assistance notified during or right after a disaster.',
     keyDistinction:
-      'Short-term humanitarian relief managed by district administration or disaster response authorities. It does not replace damage compensation or private insurance claims.',
+      'Short-term humanitarian relief managed by district administration or disaster response authorities. It does not calculate or replace long-term damage compensation or private insurance claims.',
     officialVerification:
       'Confirm camp lists, supply schedules, and temporary assistance notices directly with your district control room or tehsil office.',
     grievanceChannel: 'District Control Room / SDM / District Magistrate Grievance Cell',
@@ -375,14 +377,14 @@ export function indexSources(rows = SOURCE_RECORDS) {
       throw new Error(`Invalid disaster relief source record: ${row?.id || 'unknown'}`);
     }
 
-    const parsedUrl = new URL(row.url);
-    if (parsedUrl.protocol !== 'https:' || parsedUrl.username || parsedUrl.password) {
+    const safeUrl = safeHttpUrl(row.url);
+    if (!safeUrl || !safeUrl.startsWith('https://')) {
       throw new Error(`Unsafe URL in source record: ${row.id}`);
     }
 
     if (row.grievanceUrl) {
-      const grievanceParsed = new URL(row.grievanceUrl);
-      if (grievanceParsed.protocol !== 'https:' || grievanceParsed.username || grievanceParsed.password) {
+      const safeGrievanceUrl = safeHttpUrl(row.grievanceUrl);
+      if (!safeGrievanceUrl || !safeGrievanceUrl.startsWith('https://')) {
         throw new Error(`Unsafe grievance URL in source record: ${row.id}`);
       }
     }
@@ -426,15 +428,44 @@ export function getApplicableSources(districtId, pathway, channelType = '', rows
 }
 
 export function getPrimaryAuthorityOrder(districtId, pathway, channelType = 'ex_gratia', rows = SOURCE_RECORDS) {
-  const applicable = getApplicableSources(districtId, pathway, '', rows);
-  const districtSpecific = applicable.find(
-    (src) => !src.districtScope.includes('*') && src.channelType === channelType,
+  const rankCandidates = (list) =>
+    [...list].sort((a, b) => {
+      const aDistrict = a.districtScope.includes('*') ? 1 : 0;
+      const bDistrict = b.districtScope.includes('*') ? 1 : 0;
+      if (aDistrict !== bDistrict) return aDistrict - bDistrict;
+      if (a.pathways.length !== b.pathways.length) return a.pathways.length - b.pathways.length;
+      return a.id.localeCompare(b.id, 'en');
+    });
+
+  const applicable = getApplicableSources(districtId, pathway, channelType, rows);
+  if (applicable.length > 0) {
+    return rankCandidates(applicable)[0];
+  }
+
+  // Fall back strictly within the selected channel so government relief and insurance never bleed into each other.
+  const sameChannel = getApplicableSources(districtId, '', channelType, rows);
+  return sameChannel.length > 0 ? rankCandidates(sameChannel)[0] : null;
+}
+
+export function isCuratedDistrict(districtId) {
+  return Boolean(
+    districtId &&
+      districtId !== 'OTHER' &&
+      DISTRICT_OPTIONS.some((d) => d.id === districtId),
   );
-  if (districtSpecific) return districtSpecific;
-  const anyDistrictSpecific = applicable.find((src) => !src.districtScope.includes('*'));
-  if (anyDistrictSpecific) return anyDistrictSpecific;
-  const channelMatch = applicable.find((src) => src.channelType === channelType);
-  return channelMatch || applicable[0] || null;
+}
+
+export function findSourceByOrderRef(orderRef, rows = SOURCE_RECORDS) {
+  const needle = typeof orderRef === 'string' ? orderRef.trim().toUpperCase() : '';
+  if (!needle) return null;
+  const indexed = indexSources(rows);
+  return (
+    indexed.find(
+      (s) =>
+        s.schemeOrderRef.toUpperCase() === needle ||
+        (s.supersedesOrderRef && s.supersedesOrderRef.toUpperCase() === needle),
+    ) || null
+  );
 }
 
 export function getDistrictMeta(districtId) {

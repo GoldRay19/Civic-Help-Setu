@@ -1,0 +1,1 @@
+export default [{path:"domicile-certificate-eligibility-explainer",title:"Domicile certificate eligibility explainer",summary:'Source-first preparation workspace.',load:()=>import('../../features/domicile-certificate-eligibility-explainer/Workspace.jsx')}];

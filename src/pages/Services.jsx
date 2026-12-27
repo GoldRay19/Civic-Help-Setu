@@ -43,6 +43,84 @@ import { PERSONAL_DETAILS_NOTICE } from '../services/directoryShareLinkService';
 import { parseServiceComparisonUrl } from '../utils/serviceComparisonShare';
 import { getFilterAnnouncement, sanitizeServiceFilterParams } from '../utils/serviceFilterUrlState';
 
+const CHIP_LINK_STYLE = {
+  padding: '0.55rem 1.25rem',
+  borderRadius: '99px',
+  border: '1px solid var(--border-main)',
+  background: 'var(--bg-surface)',
+  color: 'var(--text-primary)',
+  fontWeight: 700,
+  fontSize: '0.85rem',
+  display: 'inline-flex',
+  alignItems: 'center',
+};
+
+const UTILITY_LINKS = [
+  { to: '/accessible-shelters', label: 'Accessible emergency shelters', variant: 'button' },
+  { to: '/policy-comments', label: 'Public consultation comments', variant: 'button' },
+  { to: '/device-support', label: 'Assistive device repair and support', variant: 'button' },
+  { to: '/childcare-explorer', label: 'Public childcare and inspections', variant: 'button' },
+  { to: '/facility-standards', label: 'Compare cremation and burial services', variant: 'button' },
+  { to: '/workplace-accommodation', label: 'Workplace accommodation and grievances', variant: 'button' },
+  { to: '/bereavement-planner', label: 'Funeral and bereavement checklist', variant: 'button' },
+  { to: '/public-consultation-workspace', label: 'Public consultation evidence workspace', variant: 'button' },
+  { to: '/assistive-device-lifecycle', label: 'Assistive device support', variant: 'button' },
+  { to: '/accessible-shelter-readiness', label: 'Accessible shelter readiness', variant: 'button' },
+  { to: '/interstate-welfare-handover', label: 'Family service handoff', variant: 'button' },
+  { to: '/transit-concessions', label: 'Public transport concessions' },
+  { to: '/bus-pass-navigator', label: 'Bus pass eligibility, renewal & dispute navigator' },
+  { to: '/community-hall-dispute-assistant', label: 'Community hall booking, fee & cancellation dispute assistant' },
+  { to: '/fare-revision-explainer', label: 'Public transport fare revisions' },
+  { to: '/early-intervention-directory', label: 'Early intervention & disability support' },
+  { to: '/ddrs-directory', label: 'DDRS rehabilitation providers' },
+  { to: '/product-recalls', label: 'Consumer product recalls & alerts' },
+  { to: '/veterinary-services', label: 'Public veterinary services', variant: 'button' },
+  { to: '/inclusive-education-locator', label: 'Inclusive Education Locator' },
+  { to: '/unclaimed-property-guide', label: 'Unclaimed Property Notice Guide' },
+  { to: '/school-transfer-guide', label: 'School Transfer & Equivalence Guide' },
+  { to: '/exam-accommodation-planner', label: 'Exam Accommodation Planner' },
+  { to: '/caregiver-benefits', label: 'Caregiver & high-support benefits' },
+  { to: '/samarth-navigator', label: 'Samarth residential & respite care' },
+  { to: '/gharaunda-guide', label: 'Gharaunda adult group-home guide' },
+  { to: '/legal-guardianship-planner', label: 'National Trust legal guardianship (LLC)' },
+  { to: '/women-disability-support', label: 'Girls & women with disabilities support' },
+  { to: '/workplace-accommodation', label: 'Workplace accommodation requests', variant: 'button' },
+  { to: '/disability-grievance-navigator', label: 'Disability grievance & commissioner navigator' },
+  { to: '/niramaya-guide', label: 'Niramaya Health Insurance Guide' },
+  { to: '/pwd-disaster-support', label: 'PwD Disaster & Assistive-Device Support' },
+  { to: '/public-health-insurance-guide', label: 'Disability Public Health & Insurance Guide' },
+  { to: '/disability-tax-deduction', label: 'Disability Tax Deduction Assistant' },
+  { to: '/public-works-tracker', label: 'Public Works Milestone Tracker' },
+  { to: '/scholarship-reconciliation', label: 'Scholarship reconciliation & verification' },
+  { to: '/cooperative-housing', label: 'Cooperative Housing, Audit Guide & Registrar Prep' },
+  { to: '/lpg-delivery-subsidy-guide', label: 'LPG Delivery & Subsidy Troubleshooting' },
+  { to: '/public-housing-allotment', label: 'Public Housing Draw & Waitlist Explorer' },
+  { to: '/tenant-deposit-dispute', label: 'Tenant Deposit Dispute & Legal Aid Guide' },
+  { to: '/irrigation-canal', label: 'Irrigation Canal Rotation & Water Access Grievance' },
+  { to: '/inland-waterways', label: 'Inland Waterway Terminals & Cargo Notices' },
+  { to: '/drainage-catchment-audit', label: 'Drainage Catchment & Desilting Audit' },
+  { to: '/public-childcare-explorer', label: 'Public Childcare & Inspection Explorer' },
+  { to: '/cemetery-navigator', label: 'Cemetery Land Record & Grievance Navigator' },
+  { to: '/data-quality-lineage', label: 'Data Quality & Version Lineage' },
+  { to: '/product-safety-workspace', label: 'Product Safety & Regulator Routing' },
+  { to: '/consumer-facilitation-directory', label: 'Consumer Facilitation Directory' },
+  { to: '/mediation-directory', label: 'Mediation Directory & Suitability Guide' },
+  { to: '/crematorium-environmental-compliance', label: 'Crematorium Environmental Information' },
+  { to: '/weighbridge-calibration-guide', label: 'Weighbridge calibration & measurement guide' },
+  { to: '/street-vendor-hygiene-directory', label: 'Street food vendor hygiene training & municipal support directory' },
+  { to: '/pds-weighing-scale-tracker', label: 'PDS weighing scale verification & complaint tracker' },
+  { to: '/packaged-goods-evidence-guide', label: 'Packaged goods overcharge & short-weight guide' },
+  { to: '/market-auction-transparency', label: 'Agricultural market auction & trader licence transparency' },
+  { to: '/university-affiliation-monitor', label: 'University affiliation & course intake monitor' },
+  { to: '/inland-port-customs-directory', label: 'Inland port customs facilitation directory & notice tracker' },
+  { to: '/agricultural-procurement-dispute', label: 'Agricultural procurement dispute preparation' },
+  { to: '/utility-meter-evidence', label: 'Meter reading & bill correction evidence' },
+  { to: '/planned-shutdown-monitor', label: 'Planned shutdown & restoration monitor' },
+  { to: '/benefit-payment-reversal', label: 'Benefit payment reversal & failed credit assistant' },
+  { to: '/waterbody-safety-directory', label: 'Waterbody Safety & Access Notices' },
+  { to: '/apprenticeship-compliance-explorer', label: 'Apprenticeship Compliance & Evidence Explorer' },
+];
+
 const Services = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [comparedServices, setComparedServices] = useState(() => comparisonService.getComparedServices());
@@ -423,8 +501,9 @@ const Services = () => {
             >
               <Building2 size={15} />
               <span>Civic Grievance &amp; Department Router</span>
-            </button>
-            <Link className="btn btn-secondary" to="/accessible-shelters">Accessible emergency shelters</Link>
+          
+  </button>
+           <Link className="btn btn-secondary" to="/accessible-shelters">Accessible emergency shelters</Link>
             <Link className="btn btn-secondary" to="/policy-comments">
               Public consultation comments
             </Link>
@@ -1165,6 +1244,20 @@ const Services = () => {
             >
               Apprenticeship Compliance &amp; Evidence Explorer
             </Link>
+
+
+            {UTILITY_LINKS.map(({ to, label, variant }) => (
+              <Link
+                key={`${to}-${label}`}
+                to={to}
+                className={variant === 'button' ? 'btn btn-secondary' : undefined}
+                style={variant === 'button' ? undefined : CHIP_LINK_STYLE}
+              >
+                {label}
+              </Link>
+            ))}
+
+
             <DirectoryKeyboardHelp />
             <SelectedServicesCsvExportControl services={filteredServices} />
           </div>

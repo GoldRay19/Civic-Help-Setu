@@ -62,7 +62,7 @@ function setControlValue(el, value) {
 }
 
 describe('LifeCertificateRecoveryGuide UI and scenarios', () => {
-  it('mounts from the learn route registry with accessible landmarks, large text toggle, and print support', async () => {
+  it('mounts from the learn route registry with accessible landmarks, large text persistence, and print support', async () => {
     const printSpy = vi.fn();
     vi.stubGlobal('print', printSpy);
 
@@ -74,6 +74,9 @@ describe('LifeCertificateRecoveryGuide UI and scenarios', () => {
     );
     expect(container.textContent).toContain('cannot guarantee uninterrupted pension payment');
     expect(container.textContent).toContain('Zero Biometrics / Zero Credentials Policy');
+    expect(container.querySelector('progress').getAttribute('aria-valuetext')).toContain(
+      '0 of 7 steps completed',
+    );
 
     const rootWrap = container.querySelector('.plcr-guide');
     expect(rootWrap.getAttribute('data-large-text')).toBe('false');
@@ -85,30 +88,38 @@ describe('LifeCertificateRecoveryGuide UI and scenarios', () => {
     expect(printSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('distinguishes central, state, and employer-administered pensions with provenance metadata', async () => {
+  it('distinguishes central, state, and employer-administered pensions with comparison matrix and provenance metadata', async () => {
     const container = await mountGuide();
     expect(container.textContent).toContain('Central-Administered Pension');
     expect(container.textContent).toContain('State / UT-Administered Pension');
     expect(container.textContent).toContain('Employer / Statutory Fund-Administered Pension');
+    expect(container.textContent).toContain('Process Differences: Central vs. State/UT vs. Employer');
+    expect(container.textContent).toContain('Cross-Channel Submission Comparison Matrix');
+    expect(container.textContent).toContain('PSB Alliance Doorstep Banking');
     expect(container.textContent).toContain('Last verified:');
     expect(container.textContent).toContain('https://cpao.nic.in');
 
     clickButton(container, 'Employer / Fund');
     expect(container.textContent).toContain('EPFO Employees’ Pension Scheme (EPS-95)');
     expect(container.textContent).toContain('Employer / PSU / Superannuation Trust Pension');
+    expect(container.textContent).toContain('https://epfigms.gov.in/');
 
     clickButton(container, 'State / UT');
     expect(container.textContent).toContain('State / UT Government Civil & Police Pension');
   });
 
-  it('blocks biometric data, Aadhaar numbers, OTPs, PINs, and bank login details in the form', async () => {
+  it('blocks biometric data, Aadhaar numbers, OTPs, PINs, and bank login details in the form with aria-invalid feedback', async () => {
     const container = await mountGuide();
     const ack = container.querySelector('#plcr-ack-ref');
     const msg = container.querySelector('#plcr-failure-msg');
     setControlValue(ack, 'REF-100');
     setControlValue(msg, 'Entered my Aadhaar 1234 5678 9012 and OTP 123456 with bank login');
 
-    expect(container.querySelector('[role="alert"]').textContent).toMatch(/Blocked for your safety/i);
+    expect(ack.getAttribute('aria-invalid')).toBe('true');
+    expect(msg.getAttribute('aria-invalid')).toBe('true');
+    expect(container.querySelector('#plcr-privacy-alert').textContent).toMatch(
+      /Blocked for your safety/i,
+    );
 
     act(() => {
       container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -121,6 +132,7 @@ describe('LifeCertificateRecoveryGuide UI and scenarios', () => {
     clickButton(container, 'Authentication failure');
     expect(container.textContent).toContain('Failed authentication');
     expect(container.textContent).toContain('IPPB / India Post Doorstep Digital Life Certificate');
+    expect(container.textContent).toContain('PSB Alliance Doorstep Banking');
 
     setControlValue(container.querySelector('#plcr-ack-ref'), 'DLC-FAIL-21');
     setControlValue(container.querySelector('#plcr-failure-msg'), 'Face scan lighting timeout');
@@ -156,6 +168,7 @@ describe('LifeCertificateRecoveryGuide UI and scenarios', () => {
     const container = await mountGuide();
     clickButton(container, 'Delayed status sync');
     expect(container.textContent).toContain('Do not immediately submit multiple duplicate certificates');
+    expect(container.textContent).toContain('Escalation Route for Non-Updated Status');
 
     clickButton(container, 'Authority change / migration');
     const prevInput = container.querySelector('#plcr-prev-auth');

@@ -1,0 +1,1 @@
+export default [{path:'public-park-maintenance-accessibility-request',title:'Public park maintenance and accessibility request guide',summary:'Public facility preparation and request workspace.',load:()=>import('../../features/public-park-maintenance-accessibility-request/Workspace.jsx')}];

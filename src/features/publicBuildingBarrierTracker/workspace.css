@@ -1,0 +1,61 @@
+.bpt {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--surface-card, #fff);
+  color: var(--text-primary, #172033);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.bpt h2, .bpt h3, .bpt p { margin: 0; }
+.bpt h2 { font-size: 1.3rem; }
+.bpt h3 { font-size: 1.1rem; }
+.bpt ul, .bpt ol { margin: 0; padding-inline-start: 1.5rem; }
+.bpt li { margin-block: .35rem; }
+.bpt small { display: block; }
+.bpt-notice, .bpt-record, .bpt details {
+  border: 1px solid var(--border-main, #b9c6d2);
+  border-radius: 8px;
+  padding: .85rem;
+}
+.bpt-notice { border-inline-start: 4px solid #a66b16; }
+.bpt-form, .bpt-record { display: grid; gap: .75rem; }
+.bpt-form fieldset { min-width: 0; border: 1px solid var(--border-main, #b9c6d2); border-radius: 8px; padding: 1rem; }
+.bpt legend { padding-inline: .35rem; font-weight: 700; }
+.bpt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .8rem; }
+.bpt-field { display: grid; gap: .3rem; font-weight: 600; min-width: 0; }
+.bpt input:not([type=checkbox]), .bpt select, .bpt textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--border-main, #a6b4c3);
+  border-radius: 6px;
+  background: var(--surface-card, #fff);
+  color: inherit;
+  font: inherit;
+  padding: .55rem;
+}
+.bpt textarea { min-height: 5rem; resize: vertical; }
+.bpt button {
+  justify-self: start;
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border: 1px solid var(--accent, #17658c);
+  border-radius: 7px;
+  background: var(--surface-card, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.bpt button:disabled { opacity: .65; cursor: not-allowed; }
+.bpt-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.bpt-check { display: flex; align-items: flex-start; gap: .6rem; }
+.bpt-check input { flex: none; width: 1.15rem; height: 1.15rem; margin-top: .2rem; }
+.bpt-preview { white-space: pre-wrap; overflow-wrap: anywhere; padding: .85rem; border: 1px solid var(--border-main, #b9c6d2); border-radius: 8px; }
+.bpt :focus-visible { outline: 3px solid #b87916; outline-offset: 3px; }
+.bpt summary { cursor: pointer; font-weight: 650; }
+@media print {
+  .bpt form, .bpt button, .bpt-actions { display: none; }
+}

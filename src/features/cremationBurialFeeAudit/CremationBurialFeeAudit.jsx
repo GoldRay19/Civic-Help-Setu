@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   CHARGE_CATEGORIES,
   CHARGE_CATEGORY_META,
+  CATALOG_DATA_DISCLOSURE,
   COMPLAINT_STATUSES,
   DISPUTE_CATEGORIES,
   FACILITY_CLASS_META,
@@ -296,10 +297,15 @@ export default function CremationBurialFeeAudit({
         <p className="cba-kicker">Municipal fee transparency &amp; family receipt organizer</p>
         <h1>Public Cremation and Burial Fee Receipt Audit &amp; Refund Organizer</h1>
         <p className="cba-subtitle">
-          Review published municipal cemetery and cremation-ground tariffs by authority, facility
-          class, and effective dates, compare receipt line items respectfully, and prepare
-          privacy-redacted clarification or refund requests offline.
+          Organize a receipt comparison by authority, facility class, and service date, then prepare
+          a privacy-redacted clarification or refund request offline. Confirm real charges against a
+          current official schedule; the built-in fee examples are not verified tariffs.
         </p>
+
+        <div className="cba-callout cba-callout--warn" role="note" aria-label="Catalog verification notice">
+          <strong>Demonstration catalog — fee and contact details are unverified.</strong>{' '}
+          {CATALOG_DATA_DISCLOSURE}
+        </div>
 
         <div className="cba-callout" role="note">
           <strong>Important fairness &amp; accuracy notice:</strong> Published rate schedules vary
@@ -328,7 +334,7 @@ export default function CremationBurialFeeAudit({
       </header>
 
       <section className="cba-panel" aria-labelledby="cba-schedule-heading">
-        <h2 id="cba-schedule-heading">1. Official Fee Schedule &amp; Source Provenance</h2>
+        <h2 id="cba-schedule-heading">1. Example Fee Schedule and Source Fields</h2>
 
         <div className="cba-grid-3">
           <div className="cba-field">
@@ -374,7 +380,7 @@ export default function CremationBurialFeeAudit({
 
         {activeSchedule ? (
           <div className="cba-provenance-box" data-testid="source-provenance-card">
-            <strong>Source Provenance &amp; Validity Period</strong>
+            <strong>Example Source Fields — Not Verified</strong>
             {scheduleResolution.revisionNote && (
               <p className="cba-callout cba-callout--warn" data-testid="schedule-revision-note">
                 {scheduleResolution.revisionNote}
@@ -399,7 +405,7 @@ export default function CremationBurialFeeAudit({
                 <strong>Circular / Ref:</strong> {activeSchedule.provenance.sourceRef}
               </div>
               <div>
-                <strong>Published / Verified:</strong> {activeSchedule.provenance.publishedDate} /{' '}
+                <strong>Example dates (unverified):</strong> {activeSchedule.provenance.publishedDate} /{' '}
                 {activeSchedule.provenance.verifiedDate}
               </div>
               <div>
@@ -409,17 +415,17 @@ export default function CremationBurialFeeAudit({
                   : 'Partial / incomplete schedule'}
               </div>
               <div>
-                <strong>Official source:</strong>{' '}
+                <strong>Example authority page (not a schedule citation):</strong>{' '}
                 {isSafeHttpUrl(activeSchedule.provenance.sourceUrl) ? (
                   <a
                     href={activeSchedule.provenance.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    {activeSchedule.provenance.sourceTitle}
+                    Open authority homepage (not the cited schedule)
                   </a>
                 ) : (
-                  activeSchedule.provenance.sourceTitle
+                  <>Authority homepage unavailable; {activeSchedule.provenance.sourceTitle} is an example label.</>
                 )}
               </div>
             </div>
@@ -433,7 +439,7 @@ export default function CremationBurialFeeAudit({
                   <tr>
                     <th>Service</th>
                     <th>Charge Category</th>
-                    <th>Published Rate (INR)</th>
+                    <th>Example Rate (INR)</th>
                     <th>Unit</th>
                   </tr>
                 </thead>
@@ -602,7 +608,7 @@ export default function CremationBurialFeeAudit({
 
                 <div className="cba-field">
                   <label htmlFor={`cba-item-match-${item.id}`}>
-                    Match to published schedule item (optional)
+                    Match to example schedule item (optional)
                   </label>
                   <select
                     id={`cba-item-match-${item.id}`}
@@ -744,7 +750,7 @@ export default function CremationBurialFeeAudit({
             <strong data-testid="metric-unverified">INR {auditResult.summary.unverifiedBilledInr}</strong>
           </div>
           <div className="cba-metric-card">
-            <span>Verifiable Schedule Diff</span>
+            <span>Example Schedule Difference</span>
             <strong data-testid="metric-overcharge">
               INR {auditResult.summary.verifiableOverchargeInr}
             </strong>
@@ -758,7 +764,7 @@ export default function CremationBurialFeeAudit({
                 <th>Item</th>
                 <th>Category</th>
                 <th>Billed</th>
-                <th>Published Rate</th>
+                <th>Example Rate</th>
                 <th>Audit Finding</th>
               </tr>
             </thead>
@@ -901,7 +907,7 @@ export default function CremationBurialFeeAudit({
       <section className="cba-panel" aria-labelledby="cba-channels-heading">
         <h2 id="cba-channels-heading">4. Municipal Grievance &amp; Audit / Oversight Channels</h2>
         <div className="cba-table-wrap">
-          <table className="cba-table" aria-label="Verified municipal grievance and audit channels">
+          <table className="cba-table" aria-label="Municipal grievance and audit channel references">
             <thead>
               <tr>
                 <th>Office / Channel</th>
