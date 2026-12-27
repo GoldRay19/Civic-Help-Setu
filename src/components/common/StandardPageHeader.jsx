@@ -1,4 +1,6 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import './StandardPageHeader.breadcrumbs.css';
 
 /**
  * StandardPageHeader Component (#590)
@@ -14,6 +16,7 @@ import React from 'react';
 const StandardPageHeader = ({
   eyebrow,
   eyebrowIcon,
+  breadcrumbs = [],
   title,
   subtitle,
   children,
@@ -47,6 +50,17 @@ const StandardPageHeader = ({
         ...style,
       }}
     >
+      {breadcrumbs.length > 0 && (
+        <nav className="standard-page-header__breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            {breadcrumbs.map((crumb, index) => (
+              <li key={`${crumb.label}-${index}`}>
+                {crumb.to && index < breadcrumbs.length - 1 ? <Link to={crumb.to}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       {/* Eyebrow / Category Badge */}
       {(eyebrow || badgeText) && (
         <div
