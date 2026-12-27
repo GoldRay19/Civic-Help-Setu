@@ -9,8 +9,7 @@ import { isChunkLoadError } from './RouteErrorBoundary';
  * It renders outside the app providers (the error replaces them), so it uses plain English
  * text and plain links, and the home link does a full page load to start from a clean state.
  */
-const RouteErrorFallback = () => {
-  const error = useRouteError();
+export const RouteErrorFallbackView = ({ error = null }) => {
   const chunkError = isChunkLoadError(error);
   return (
   <div className="section flex-center" style={{ minHeight: '85vh', textAlign: 'center' }}>
@@ -37,5 +36,7 @@ const RouteErrorFallback = () => {
   </div>
   );
 };
+
+const RouteErrorFallback = () => <RouteErrorFallbackView error={useRouteError()} />;
 
 export default RouteErrorFallback;
