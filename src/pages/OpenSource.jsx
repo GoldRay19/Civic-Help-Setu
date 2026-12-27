@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import ContributorWelcomeJourney from '../components/community/ContributorWelcomeJourney';
 import LiveContributorsSection from '../components/community/LiveContributorsSection';
 import './OpenSource.css';
 
@@ -236,6 +237,9 @@ const OpenSource = () => {
           <ArrowUpRight size={15} />
         </a>
       </section>
+
+      {/* PERSONALIZED CONTRIBUTOR WELCOME JOURNEY */}
+      <ContributorWelcomeJourney />
 
       {/* PRINCIPLES */}
       <section className="os-section">
