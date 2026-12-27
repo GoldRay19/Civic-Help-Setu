@@ -187,6 +187,10 @@ export default function RoadworkNoticeboard({ fetchImpl } = {}) {
           <a className="font-semibold underline" href="/learn/road-excavation-tracker">
             Compare a road excavation permit and restoration evidence
           </a>
+          <span aria-hidden="true"> · </span>
+          <a className="font-semibold underline" href="/learn/road-excavation-utility-restoration-explorer">
+            Explore multi-tier permits, utility owners &amp; restoration obligations
+          </a>
           <p className="rwn-synthetic">Demonstration data. The notices listed here are synthetic.</p>
         </header>
 

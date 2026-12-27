@@ -189,7 +189,10 @@ function Workspace({ auth }) {
         <p>
           Compare a published permit with what you saw. Track excavation and road restoration
           separately. Nothing is submitted here.{' '}
-          <Link to="/roadworks">Roadwork noticeboard (demo schedules)</Link>.
+          <Link to="/roadworks">Roadwork noticeboard (demo schedules)</Link> ·{' '}
+          <Link to="/learn/road-excavation-utility-restoration-explorer">
+            Multi-tier coordination explorer (national/state/district/municipal/agency)
+          </Link>.
         </p>
         <p>
           Use city channels only for municipal roads. Confirm other roads with the owning authority.
