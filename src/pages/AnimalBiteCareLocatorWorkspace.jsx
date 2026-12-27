@@ -1,226 +1,37 @@
-import React, { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  AUTHORITY_QUESTIONS,
+  COMMON_SCENARIOS,
+  INITIAL_SOURCE_RECORDS,
+  UI_COPY,
+  WORKSPACE_FIELDS,
+} from '../data/animalBiteReferralData.js';
+import {
+  buildEnquiryDraft,
+  buildPrintableSummary,
+  calculateChecklistProgress,
+  createAnimalBiteReferralGovernanceEngine,
+  createChronologyEntry,
+  validateCitizenForm,
+} from '../services/animalBiteReferralService.js';
+import {
+  clearWorkspaceDraft,
+  createEmptyWorkspaceState,
+  loadWorkspaceDraft,
+  saveWorkspaceDraft,
+} from '../services/animalBiteReferralStorage.js';
+import { can } from '../services/accessControl.js';
+import FirstResponseBanner from '../components/animalBite/FirstResponseBanner.jsx';
+import OfficialSourcePanel from '../components/animalBite/OfficialSourcePanel.jsx';
+import IncidentChronologyPanel from '../components/animalBite/IncidentChronologyPanel.jsx';
+import ReviewControlsPanel from '../components/animalBite/ReviewControlsPanel.jsx';
+import GlossaryPanel from '../components/animalBite/GlossaryPanel.jsx';
+import './AnimalBiteCareLocatorWorkspace.css';
 
-const WORKSPACE = {
-  "title": "Animal Bite First-Response and Care Locator",
-  "subtitle": "Prioritise prompt professional medical assessment and identify an official public health facility for care.",
-  "category": "Animal bite care",
-  "fields": [
-    "State or UT",
-    "City or district",
-    "Locality or landmark",
-    "Public health facility known (optional)",
-    "Facility contact checked",
-    "Care-seeking date",
-    "Transport or access question",
-    "Follow-up contact"
-  ],
-  "steps": [
-    "After an animal bite or scratch, seek prompt professional medical evaluation at an appropriate health facility.",
-    "For severe bleeding, major injury or other emergency symptoms, use the local emergency medical service immediately.",
-    "Identify the nearest appropriate public health facility through official State health or hospital directories.",
-    "Call the facility using its published contact to confirm service availability and where to report.",
-    "Do not rely on this guide for diagnosis or treatment decisions; follow the treating clinician's advice."
-  ],
-  "checks": [
-    "Prompt medical evaluation prioritised",
-    "Emergency symptoms routed to emergency care",
-    "District and locality identified",
-    "Official health facility directory checked",
-    "Facility contact verified",
-    "Transport or access needs considered",
-    "Clinical advice left to professionals",
-    "Follow-up instructions recorded"
-  ],
-  "scenarios": [
-    "Bite or scratch requires assessment",
-    "Facility contact details are outdated",
-    "Public clinic availability is unclear",
-    "Immediate emergency assistance is needed"
-  ],
-  "sources": [
-    "https://mohfw.gov.in/",
-    "https://nhm.gov.in/",
-    "https://ors.gov.in/"
-  ],
-  "questions": [
-    "Which official facility provides the appropriate bite-care service in this district?",
-    "Does the facility confirm that the relevant service is available?",
-    "If the injury is urgent, which local emergency service should be contacted now?"
-  ]
-};
+const TAB_ORDER = ['overview', 'sources', 'chronology', 'followup', 'glossary', 'review'];
 
-const EMPTY_FORM = Object.freeze(
-  Object.fromEntries(WORKSPACE.fields.map((field) => [field, '']))
-);
-
-const PRIVACY_NOTICE =
-  'Do not enter Aadhaar numbers, OTPs, passwords, bank credentials, full account numbers, or copies of identity documents.';
-
-function cleanText(value) {
-  return String(value ?? '').replace(/[<>]/g, '').trim();
-}
-
-function isValidDate(value) {
-  if (!value) return true;
-  const parsed = new Date(value + 'T00:00:00');
-  return !Number.isNaN(parsed.getTime());
-}
-
-function safeFileName(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-function createLocalDate() {
-  const now = new Date();
-  const offset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
-}
-
-function buildExport(form, checked, notes, timeline) {
-  const lines = [
-    WORKSPACE.title,
-    '='.repeat(WORKSPACE.title.length),
-    '',
-    'Prepared on: ' + createLocalDate(),
-    'Category: ' + WORKSPACE.category,
-    '',
-    'DETAILS',
-    ...WORKSPACE.fields.map((field) => field + ': ' + (form[field] || 'Not provided')),
-    '',
-    'CHECKLIST',
-    ...WORKSPACE.checks.map((item, index) =>
-      (checked[index] ? '[x] ' : '[ ] ') + item
-    ),
-    '',
-    'FOLLOW-UP LOG',
-    ...timeline.map((entry) => entry.date + ' — ' + entry.text),
-    '',
-    'PRIVATE NOTES',
-    notes || 'None',
-    '',
-    'This preparation document is not an official application, approval, or status confirmation.',
-    PRIVACY_NOTICE
-  ];
-  return lines.join('\n');
-}
-
-function SectionHeading({ eyebrow, title, description }) {
-  return (
-    <div className="civic-section-heading">
-      {eyebrow ? <span className="civic-eyebrow">{eyebrow}</span> : null}
-      <h2>{title}</h2>
-      {description ? <p>{description}</p> : null}
-    </div>
-  );
-}
-
-function ProgressBar({ value, label }) {
-  return (
-    <div className="civic-progress-wrap">
-      <div className="civic-progress-copy">
-        <span>{label}</span>
-        <strong>{value}%</strong>
-      </div>
-      <div
-        className="civic-progress-track"
-        role="progressbar"
-        aria-label={label}
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow={value}
-      >
-        <span style={{ width: value + '%' }} />
-      </div>
-    </div>
-  );
-}
-
-function ChecklistItem({ item, index, checked, onToggle }) {
-  return (
-    <label className={checked ? 'civic-check is-complete' : 'civic-check'}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={() => onToggle(index)}
-      />
-      <span className="civic-check-mark" aria-hidden="true">
-        {checked ? '✓' : ''}
-      </span>
-      <span className="civic-check-copy">
-        <strong>{item}</strong>
-        <small>{checked ? 'Marked as complete' : 'Select when you have verified this item'}</small>
-      </span>
-    </label>
-  );
-}
-
-function StepCard({ step, index }) {
-  return (
-    <article className="civic-step-card">
-      <span className="civic-step-index">{String(index + 1).padStart(2, '0')}</span>
-      <div>
-        <h3>{step}</h3>
-        <p>
-          Confirm the current requirement with the responsible authority before
-          moving to the next stage. Keep the acknowledgement for this step.
-        </p>
-      </div>
-    </article>
-  );
-}
-
-function FieldControl({ field, value, onChange, index }) {
-  const isDate = /date|due|appointment|follow-up/i.test(field);
-  const isLong = /requested|impact|reason|status|authority|provider|organisation|institution|category|type/i.test(field);
-  const inputId = 'civic-field-' + index;
-  return (
-    <label className="civic-field" htmlFor={inputId}>
-      <span>{field}</span>
-      {isLong ? (
-        <textarea
-          id={inputId}
-          rows="2"
-          value={value}
-          maxLength="240"
-          onChange={(event) => onChange(field, event.target.value)}
-          placeholder={'Enter ' + field.toLowerCase()}
-        />
-      ) : (
-        <input
-          id={inputId}
-          type={isDate ? 'date' : 'text'}
-          value={value}
-          maxLength="120"
-          onChange={(event) => onChange(field, event.target.value)}
-          placeholder={'Enter ' + field.toLowerCase()}
-        />
-      )}
-    </label>
-  );
-}
-
-function SourceLink({ url, index }) {
-  let host = url;
-  try {
-    host = new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    host = 'Official source';
-  }
-  return (
-    <li className="civic-source-item">
-      <span className="civic-source-index">{index + 1}</span>
-      <div>
-        <a href={url} target="_blank" rel="noreferrer noopener">
-          {host}
-        </a>
-        <p>Use this as a starting point and confirm the current department or service page.</p>
-      </div>
-    </li>
-  );
-}
-
-function downloadDocument(filename, content) {
+function downloadTextFile(filename, content) {
   const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -232,497 +43,592 @@ function downloadDocument(filename, content) {
   URL.revokeObjectURL(objectUrl);
 }
 
-function validateForm(form) {
-  const errors = {};
-  WORKSPACE.fields.forEach((field) => {
-    const value = form[field] || '';
-    if (value.length > 240) errors[field] = 'Keep this entry under 240 characters.';
-    if (/date|due|appointment|follow-up/i.test(field) && !isValidDate(value)) {
-      errors[field] = 'Enter a valid calendar date.';
-    }
-  });
-  return errors;
-}
-
-function buildFollowUpMessage(form) {
-  const selected = WORKSPACE.fields
-    .filter((field) => form[field])
-    .map((field) => field + ': ' + form[field]);
-  return [
-    'Subject: Request for information about ' + WORKSPACE.category.toLowerCase(),
-    '',
-    'Hello,',
-    '',
-    'I am seeking an update about the following matter.',
-    ...selected,
-    '',
-    'Please confirm the applicable procedure, any missing requirement, and the expected next step.',
-    'Kindly provide an acknowledgement or reference for this enquiry.',
-    '',
-    'Thank you.'
-  ].join('\n');
-}
-
-function createTimelineEntry(text) {
-  return {
-    id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-    date: createLocalDate(),
-    text
-  };
-}
-
-function WorkspaceStyles() {
-  return (
-    <style>{`
-      .civic-workspace{--cw-border:var(--border-main,#d9e1e8);--cw-muted:var(--text-secondary,#596777);--cw-card:var(--surface-card,#fff);max-width:1120px;margin:0 auto;padding:clamp(16px,3vw,34px);color:var(--text-primary,#172033);line-height:1.55}
-      .civic-workspace *{box-sizing:border-box}
-      .civic-workspace button,.civic-workspace input,.civic-workspace textarea{font:inherit}
-      .civic-hero{padding:clamp(22px,4vw,38px);border:1px solid var(--cw-border);border-radius:20px;background:var(--surface-elevated,#eff5f8);margin:12px 0 20px}
-      .civic-hero h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.15;max-width:820px;margin:10px 0}
-      .civic-hero p{max-width:760px;color:var(--cw-muted);margin:8px 0}
-      .civic-eyebrow{font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-main,#17658c)}
-      .civic-section-heading{margin-bottom:16px}
-      .civic-section-heading h2{font-size:1.25rem;margin:4px 0}
-      .civic-section-heading p{margin:4px 0;color:var(--cw-muted);font-size:.94rem}
-      .civic-panel{padding:clamp(16px,2.5vw,24px);margin:16px 0;background:var(--cw-card);border:1px solid var(--cw-border);border-radius:15px}
-      .civic-notice{padding:14px 16px;border-left:4px solid #c18a2b;background:var(--surface-muted,#f4f5f6);border-radius:9px;margin:18px 0}
-      .civic-notice p{margin:4px 0}
-      .civic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-      .civic-field{display:grid;gap:6px;font-size:.9rem;font-weight:700}
-      .civic-field input,.civic-field textarea,.civic-notes textarea,.civic-timeline-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--cw-border);border-radius:9px;background:var(--cw-card);color:inherit}
-      .civic-field textarea,.civic-notes textarea{resize:vertical;min-height:78px}
-      .civic-field input:focus,.civic-field textarea:focus,.civic-notes textarea:focus{outline:3px solid color-mix(in srgb,var(--accent-main,#17658c) 25%,transparent);outline-offset:1px}
-      .civic-error{color:#b42318;font-size:.82rem;font-weight:600}
-      .civic-progress-wrap{margin:14px 0}
-      .civic-progress-copy{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;margin-bottom:7px}
-      .civic-progress-track{height:10px;border-radius:99px;background:var(--surface-muted,#e8edf1);overflow:hidden}
-      .civic-progress-track span{display:block;height:100%;border-radius:99px;background:var(--accent-main,#17658c);transition:width .2s ease}
-      .civic-check-list{display:grid;gap:9px}
-      .civic-check{display:flex;align-items:flex-start;gap:11px;padding:12px;border:1px solid var(--cw-border);border-radius:10px;cursor:pointer}
-      .civic-check input{position:absolute;opacity:0;width:1px;height:1px}
-      .civic-check-mark{width:22px;height:22px;flex:none;border:2px solid var(--cw-muted);border-radius:6px;display:grid;place-items:center;font-weight:900}
-      .civic-check input:focus-visible+.civic-check-mark{outline:3px solid #d89a27;outline-offset:3px}
-      .civic-check.is-complete .civic-check-mark{background:var(--accent-main,#17658c);border-color:var(--accent-main,#17658c);color:#fff}
-      .civic-check-copy{display:grid;gap:2px}
-      .civic-check-copy small{font-size:.82rem;color:var(--cw-muted)}
-      .civic-step-list{display:grid;gap:12px}
-      .civic-step-card{display:grid;grid-template-columns:44px 1fr;gap:13px;padding:13px;border:1px solid var(--cw-border);border-radius:11px}
-      .civic-step-index{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface-muted,#e8edf1);font-weight:800}
-      .civic-step-card h3{font-size:1rem;margin:0 0 4px}
-      .civic-step-card p{margin:0;color:var(--cw-muted);font-size:.9rem}
-      .civic-scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-      .civic-scenario{padding:14px;border:1px solid var(--cw-border);border-radius:10px}
-      .civic-scenario h3{font-size:.98rem;margin:0 0 6px}
-      .civic-scenario p{font-size:.88rem;color:var(--cw-muted);margin:0}
-      .civic-source-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-      .civic-source-item{display:flex;gap:12px;padding:12px;border:1px solid var(--cw-border);border-radius:10px}
-      .civic-source-index{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--surface-muted,#e8edf1);font-weight:800}
-      .civic-source-item a{font-weight:750;color:var(--link,#17658c);overflow-wrap:anywhere}
-      .civic-source-item p{font-size:.84rem;color:var(--cw-muted);margin:3px 0}
-      .civic-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-      .civic-button{min-height:44px;padding:10px 15px;border:1px solid var(--accent-main,#17658c);border-radius:9px;background:var(--accent-main,#17658c);color:#fff;font-weight:750;cursor:pointer}
-      .civic-button.secondary{background:transparent;color:var(--text-primary,#172033)}
-      .civic-button:disabled{opacity:.5;cursor:not-allowed}
-      .civic-notes{display:grid;gap:7px;font-weight:700;font-size:.9rem}
-      .civic-notes textarea{min-height:112px}
-      .civic-timeline{display:grid;gap:10px}
-      .civic-timeline-entry{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px;border:1px solid var(--cw-border);border-radius:9px}
-      .civic-timeline-entry p{margin:2px 0}
-      .civic-timeline-entry small{color:var(--cw-muted)}
-      .civic-empty{padding:18px;text-align:center;color:var(--cw-muted);border:1px dashed var(--cw-border);border-radius:10px}
-      .civic-status{min-height:24px;color:var(--cw-muted);font-size:.88rem}
-      .civic-footer-note{font-size:.83rem;color:var(--cw-muted);margin-top:14px}
-      .civic-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.civic-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.civic-summary-grid>div{display:grid;gap:3px;padding:12px;border:1px solid var(--cw-border);border-radius:10px}.civic-summary-grid strong{font-size:1.4rem}.civic-summary-grid span{font-size:.82rem;color:var(--cw-muted)}.civic-message-preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border:1px solid var(--cw-border);border-radius:9px;background:var(--surface-muted,#f4f6f8);font: .88rem/1.5 ui-monospace,monospace}.civic-question-list{padding-left:22px}.civic-question-list li{margin:9px 0}.civic-timeline-controls{display:grid;gap:8px;margin-bottom:14px}.civic-workspace a:focus-visible,.civic-workspace button:focus-visible{outline:3px solid #d89a27;outline-offset:3px}
-      @media(max-width:680px){.civic-grid,.civic-scenario-grid{grid-template-columns:1fr}.civic-summary-grid{grid-template-columns:1fr}.civic-hero{padding:20px}.civic-panel{padding:15px}.civic-actions{display:grid}.civic-button{width:100%}}
-      @media print{.civic-workspace{max-width:none;padding:0}.civic-actions,.civic-no-print,.civic-back-link{display:none!important}.civic-panel,.civic-hero{break-inside:avoid;box-shadow:none}}
-    `}</style>
-  );
-}
-
 export default function AnimalBiteCareLocatorWorkspace() {
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM }));
-  const [checked, setChecked] = useState({});
-  const [notes, setNotes] = useState('');
-  const [timelineText, setTimelineText] = useState('');
-  const [timeline, setTimeline] = useState([]);
+  const [workspaceState, setWorkspaceState] = useState(() => createEmptyWorkspaceState());
   const [activeTab, setActiveTab] = useState('overview');
-  const [status, setStatus] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [draftRestored, setDraftRestored] = useState(false);
+  const [storageConsent, setStorageConsent] = useState(true);
+  const [isOffline, setIsOffline] = useState(() =>
+    typeof navigator !== 'undefined' && navigator.onLine === false
+  );
+  const [statusMessage, setStatusMessage] = useState('');
   const [showErrors, setShowErrors] = useState(false);
 
-  const errors = useMemo(() => validateForm(form), [form]);
-  const completedCount = WORKSPACE.checks.filter((_, index) => checked[index]).length;
-  const progress = Math.round((completedCount / WORKSPACE.checks.length) * 100);
-  const populatedCount = WORKSPACE.fields.filter((field) => cleanText(form[field])).length;
-  const messageDraft = useMemo(() => buildFollowUpMessage(form), [form]);
-  const exportText = useMemo(
-    () => buildExport(form, checked, notes, timeline),
-    [form, checked, notes, timeline]
+  const engineRef = useRef(null);
+  const [records, setRecords] = useState(() => [...INITIAL_SOURCE_RECORDS]);
+  const [flags, setFlags] = useState([]);
+  const [auditLog, setAuditLog] = useState([]);
+  const tabRefs = useRef({});
+
+  const lang = workspaceState.language === 'hi' ? 'hi' : 'en';
+  const copy = UI_COPY[lang];
+
+  function hydrateFromDraft() {
+    setIsLoading(true);
+    setLoadError('');
+    const result = loadWorkspaceDraft({ consentGranted: storageConsent });
+    if (!result.ok) {
+      setLoadError(result.error || copy.errorLabel);
+    }
+    setWorkspaceState(result.state);
+    setDraftRestored(Boolean(result.restored));
+
+    const overlay = result.state.reviewOverlay;
+    engineRef.current = createAnimalBiteReferralGovernanceEngine({
+      initialRecords: overlay?.records?.length ? overlay.records : INITIAL_SOURCE_RECORDS,
+      initialFlags: overlay?.flags || [],
+      initialAuditLog: overlay?.auditLog || [],
+      enforceClientPermission: true,
+    });
+    setRecords(engineRef.current.getRecords());
+    setFlags(engineRef.current.getFlags());
+    setAuditLog(can('animalBiteReferral.audit') ? engineRef.current.getAuditLog() : []);
+    setIsLoading(false);
+  }
+
+  useEffect(() => {
+    hydrateFromDraft();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  function persistState(nextState, overlayOverride = null) {
+    const payload = overlayOverride
+      ? { ...nextState, reviewOverlay: overlayOverride }
+      : nextState;
+    setWorkspaceState(payload);
+    if (storageConsent) {
+      saveWorkspaceDraft(payload, { consentGranted: true });
+    }
+  }
+
+  const formValidation = useMemo(
+    () => validateCitizenForm(workspaceState.form),
+    [workspaceState.form]
+  );
+  const progress = useMemo(
+    () => calculateChecklistProgress(workspaceState.checked),
+    [workspaceState.checked]
+  );
+  const populatedCount = useMemo(
+    () =>
+      WORKSPACE_FIELDS.filter((field) => String(workspaceState.form[field.key] || '').trim()).length,
+    [workspaceState.form]
+  );
+  const enquiryDraft = useMemo(
+    () => buildEnquiryDraft(workspaceState.form),
+    [workspaceState.form]
+  );
+  const summaryText = useMemo(
+    () =>
+      buildPrintableSummary({
+        form: workspaceState.form,
+        checked: workspaceState.checked,
+        notes: workspaceState.notes,
+        chronology: workspaceState.chronology,
+        sources: records,
+      }),
+    [workspaceState.form, workspaceState.checked, workspaceState.notes, workspaceState.chronology, records]
   );
 
-  function updateField(field, value) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setStatus('');
+  function updateField(key, value) {
+    const next = {
+      ...workspaceState,
+      form: { ...workspaceState.form, [key]: value },
+    };
+    persistState(next);
+    setStatusMessage('');
   }
 
-  function toggleChecklist(index) {
-    setChecked((current) => ({ ...current, [index]: !current[index] }));
+  function handleToggleCheck(itemId, index) {
+    const currentValue = Boolean(workspaceState.checked[itemId] ?? workspaceState.checked[index]);
+    const next = {
+      ...workspaceState,
+      checked: {
+        ...workspaceState.checked,
+        [itemId]: !currentValue,
+      },
+    };
+    persistState(next);
   }
 
-  function addTimelineEntry() {
-    const text = cleanText(timelineText);
-    if (!text) {
-      setStatus('Write a short follow-up note before adding it.');
-      return;
+  function handleAddChronologyEntry({ text, date, category }) {
+    const entry = createChronologyEntry({ text, date, category });
+    const next = {
+      ...workspaceState,
+      chronology: [entry, ...workspaceState.chronology],
+    };
+    persistState(next);
+    return entry;
+  }
+
+  function handleRemoveChronologyEntry(id) {
+    const next = {
+      ...workspaceState,
+      chronology: workspaceState.chronology.filter((item) => item.id !== id),
+    };
+    persistState(next);
+    setStatusMessage('Chronology entry removed.');
+  }
+
+  function handleNotesChange(value) {
+    persistState({ ...workspaceState, notes: value });
+  }
+
+  function handleLanguageChange(nextLang) {
+    persistState({ ...workspaceState, language: nextLang });
+  }
+
+  function syncEngineToState() {
+    if (!engineRef.current) return;
+    const nextRecords = engineRef.current.getRecords();
+    const nextFlags = engineRef.current.getFlags();
+    const nextAudit = can('animalBiteReferral.audit') ? engineRef.current.getAuditLog() : auditLog;
+    setRecords(nextRecords);
+    setFlags(nextFlags);
+    setAuditLog(nextAudit);
+    persistState(workspaceState, {
+      records: nextRecords,
+      flags: nextFlags,
+      auditLog: nextAudit,
+    });
+  }
+
+  function handleFlagSubmit(payload) {
+    if (!engineRef.current) return { ok: false, error: 'Review engine unavailable.' };
+    const result = engineRef.current.submitFlag(payload);
+    if (result.ok) syncEngineToState();
+    return result;
+  }
+
+  function handleAddRecord(candidate, note) {
+    if (!engineRef.current) return { ok: false, error: 'Review engine unavailable.' };
+    try {
+      const result = engineRef.current.addRecord(candidate, note);
+      if (result.ok) syncEngineToState();
+      return result;
+    } catch (error) {
+      return { ok: false, error: error.message || 'Not allowed.' };
     }
-    if (text.length > 180) {
-      setStatus('Keep each follow-up note under 180 characters.');
-      return;
+  }
+
+  function handleReviewRecord(payload) {
+    if (!engineRef.current) return { ok: false, error: 'Review engine unavailable.' };
+    try {
+      const result = engineRef.current.reviewRecord(payload);
+      if (result.ok) syncEngineToState();
+      return result;
+    } catch (error) {
+      return { ok: false, error: error.message || 'Not allowed.' };
     }
-    setTimeline((current) => [createTimelineEntry(text), ...current]);
-    setTimelineText('');
-    setStatus('Follow-up entry added to this page session.');
   }
 
-  function removeTimelineEntry(id) {
-    setTimeline((current) => current.filter((entry) => entry.id !== id));
-    setStatus('Follow-up entry removed.');
-  }
-
-  function resetWorkspace() {
-    setForm({ ...EMPTY_FORM });
-    setChecked({});
-    setNotes('');
-    setTimeline([]);
-    setTimelineText('');
+  function handleResetWorkspace() {
+    clearWorkspaceDraft();
+    const empty = createEmptyWorkspaceState();
+    empty.language = lang;
+    setWorkspaceState(empty);
+    setDraftRestored(false);
     setShowErrors(false);
-    setStatus('Workspace cleared from this page session.');
+    setStatusMessage('Workspace cleared from this device.');
   }
 
-  function copyText(value, successMessage) {
+  function handleConsentToggle(checked) {
+    setStorageConsent(checked);
+    if (!checked) {
+      clearWorkspaceDraft();
+      setStatusMessage('Local draft storage turned off and saved draft removed.');
+    } else {
+      saveWorkspaceDraft(workspaceState, { consentGranted: true });
+      setStatusMessage('Local draft saving enabled on this device.');
+    }
+  }
+
+  function copyText(value, successMsg) {
     if (!navigator.clipboard?.writeText) {
-      setStatus('Clipboard access is unavailable. Use the download or print option.');
+      setStatusMessage('Clipboard access is unavailable. Use the download or print option.');
       return;
     }
-    navigator.clipboard.writeText(value)
-      .then(() => setStatus(successMessage))
-      .catch(() => setStatus('Copy failed. Use the download option instead.'));
+    navigator.clipboard
+      .writeText(value)
+      .then(() => setStatusMessage(successMsg))
+      .catch(() => setStatusMessage('Copy failed. Use the download option instead.'));
   }
 
-  function handleSaveDraft() {
+  function handlePrepareDraft() {
     setShowErrors(true);
-    if (Object.keys(errors).length) {
-      setStatus('Review the highlighted fields before preparing the draft.');
+    if (!formValidation.valid) {
+      setStatusMessage('Review the highlighted fields before preparing the draft.');
       return;
     }
-    copyText(messageDraft, 'Follow-up draft copied. Review it before sending.');
+    copyText(enquiryDraft, 'Redacted enquiry draft copied. Review it before sending.');
   }
 
   function handleDownload() {
-    downloadDocument(safeFileName(WORKSPACE.title) + '-notes.txt', exportText);
-    setStatus('A local text file has been prepared.');
+    downloadTextFile('animal-bite-first-response-and-care-locator-notes.txt', summaryText);
+    setStatusMessage('A privacy-safe local summary file has been downloaded.');
   }
 
-  function handlePrint() {
-    window.print();
-  }
-
-  function handleTabChange(tab) {
-    setActiveTab(tab);
-    setStatus('');
-  }
-
-  function getScenarioAdvice(scenario) {
-    return 'For ' + scenario.toLowerCase() + ', confirm the exact requirement with the responsible authority. Record the response, date and acknowledgement, and avoid relying on an unverified third-party claim.';
-  }
-
-  function handleScenarioCopy(scenario) {
-    copyText(
-      'Question to ask about: ' + scenario + '\n' + getScenarioAdvice(scenario),
-      'Suggested question copied.'
-    );
+  function handleTabKeyDown(event, currentIndex) {
+    let nextIndex = null;
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TAB_ORDER.length;
+    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = TAB_ORDER.length - 1;
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const targetTab = TAB_ORDER[nextIndex];
+      setActiveTab(targetTab);
+      tabRefs.current[targetTab]?.focus();
+    }
   }
 
   return (
-    <main className="civic-workspace">
-      <WorkspaceStyles />
-      <div className="civic-back-link civic-no-print">
-        <Link to="/services">← Return to services</Link>
+    <main className="abr-workspace">
+      <div className="abr-top-bar abr-no-print">
+        <Link to="/services" className="abr-link">← Return to services</Link>
+        <div className="abr-lang-toggle" role="group" aria-label="Language selector">
+          <button
+            type="button"
+            className={lang === 'en' ? 'abr-btn small' : 'abr-btn secondary small'}
+            aria-pressed={lang === 'en'}
+            onClick={() => handleLanguageChange('en')}
+          >
+            English
+          </button>
+          <button
+            type="button"
+            className={lang === 'hi' ? 'abr-btn small' : 'abr-btn secondary small'}
+            aria-pressed={lang === 'hi'}
+            onClick={() => handleLanguageChange('hi')}
+          >
+            हिन्दी
+          </button>
+        </div>
       </div>
 
-      <header className="civic-hero">
-        <span className="civic-eyebrow">{WORKSPACE.category} · Citizen workspace</span>
-        <h1>{WORKSPACE.title}</h1>
-        <p>{WORKSPACE.subtitle}</p>
-        <p>
-          Organise the information you need, confirm the current process with
-          the responsible public authority, and keep a private record of follow-up.
-        </p>
+      <header className="abr-hero">
+        <span className="abr-eyebrow">{copy.eyebrow}</span>
+        <h1>{copy.title}</h1>
+        <p>{copy.subtitle}</p>
+        {draftRestored ? (
+          <p className="abr-muted-note" role="status">
+            Saved local draft restored from this device.
+          </p>
+        ) : null}
       </header>
 
-      <aside className="civic-notice" role="note">
-        <strong>Privacy and accuracy reminder</strong>
-        <p>{PRIVACY_NOTICE}</p>
-        <p>
-          This workspace does not submit an application, contact an authority,
-          verify a live claim, or guarantee eligibility, payment or service availability.
-          Requirements can vary by State, provider and date.
-        </p>
+      <aside className="abr-notice" role="note">
+        <strong>{copy.disclaimerTitle}</strong>
+        <p>{copy.disclaimerBody}</p>
+        <p><strong>Privacy reminder:</strong> {copy.privacyNotice}</p>
       </aside>
 
-      <nav className="civic-tabs civic-no-print" aria-label="Workspace sections">
-        {[
-          ['overview', 'Overview'],
-          ['details', 'Details'],
-          ['checklist', 'Checklist'],
-          ['followup', 'Follow-up']
-        ].map(([tab, label]) => (
+      {isOffline ? (
+        <div className="abr-offline-banner" role="alert">
+          <span>{copy.offlineBanner}</span>
           <button
-            key={tab}
             type="button"
-            className={activeTab === tab ? 'civic-button' : 'civic-button secondary'}
-            aria-pressed={activeTab === tab}
-            onClick={() => handleTabChange(tab)}
+            className="abr-btn secondary small"
+            onClick={() =>
+              setIsOffline(typeof navigator !== 'undefined' && navigator.onLine === false)
+            }
           >
-            {label}
+            {copy.retryLabel}
+          </button>
+        </div>
+      ) : null}
+
+      {isLoading ? (
+        <section className="abr-panel" role="status" aria-live="polite">
+          {copy.loadingLabel}
+        </section>
+      ) : null}
+
+      {loadError ? (
+        <div className="abr-offline-banner" role="alert">
+          <span>{copy.errorLabel}</span>
+          <button type="button" className="abr-btn secondary small" onClick={hydrateFromDraft}>
+            Retry loading draft
+          </button>
+        </div>
+      ) : null}
+
+      <nav className="abr-tabs abr-no-print" role="tablist" aria-label="Workspace sections">
+        {TAB_ORDER.map((tabId, index) => (
+          <button
+            key={tabId}
+            ref={(el) => {
+              tabRefs.current[tabId] = el;
+            }}
+            id={`abr-tab-${tabId}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tabId}
+            aria-controls={`abr-panel-${tabId}`}
+            tabIndex={activeTab === tabId ? 0 : -1}
+            className={activeTab === tabId ? 'abr-btn' : 'abr-btn secondary'}
+            onClick={() => {
+              setActiveTab(tabId);
+              setStatusMessage('');
+            }}
+            onKeyDown={(e) => handleTabKeyDown(e, index)}
+          >
+            {copy.tabs[tabId]}
           </button>
         ))}
       </nav>
 
-      <section className="civic-panel">
-        <div className="civic-section-heading">
-          <span className="civic-eyebrow">Your progress</span>
-          <h2>Preparation status</h2>
-          <p>Progress is calculated from the checklist items you mark complete.</p>
+      <section className="abr-panel" aria-label="Preparation progress">
+        <div className="abr-progress-wrap">
+          <div className="abr-progress-copy">
+            <span>Checklist completion</span>
+            <strong>{progress.percent}%</strong>
+          </div>
+          <div
+            className="abr-progress-track"
+            role="progressbar"
+            aria-label="Checklist completion"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={progress.percent}
+          >
+            <span style={{ width: `${progress.percent}%` }} />
+          </div>
         </div>
-        <ProgressBar value={progress} label="Checklist completion" />
-        <div className="civic-summary-grid">
-          <div><strong>{completedCount}</strong><span>Checklist items complete</span></div>
-          <div><strong>{WORKSPACE.checks.length - completedCount}</strong><span>Items remaining</span></div>
-          <div><strong>{populatedCount}</strong><span>Details entered</span></div>
+        <div className="abr-summary-grid">
+          <div><strong>{progress.completedCount}</strong><span>Checklist items complete</span></div>
+          <div><strong>{progress.requiredCompleted}/{progress.requiredTotal}</strong><span>Required items done</span></div>
+          <div><strong>{populatedCount}</strong><span>Non-sensitive details entered</span></div>
         </div>
       </section>
 
-      {(activeTab === 'overview' || activeTab === 'details') && (
-        <section className="civic-panel">
-          <SectionHeading
-            eyebrow="Step one"
-            title="Record the non-sensitive details"
-            description="Only enter information needed to plan your enquiry. Keep identity and account numbers outside this workspace."
-          />
-          <div className="civic-grid">
-            {WORKSPACE.fields.map((field, index) => (
-              <div key={field}>
-                <FieldControl
-                  field={field}
-                  index={index}
-                  value={form[field]}
-                  onChange={updateField}
-                />
-                {showErrors && errors[field] ? (
-                  <span className="civic-error" role="alert">{errors[field]}</span>
-                ) : null}
+      <div id={`abr-panel-${activeTab}`} role="tabpanel" aria-labelledby={`abr-tab-${activeTab}`}>
+        {activeTab === 'overview' && (
+          <>
+            <FirstResponseBanner
+              copy={copy}
+              lang={lang}
+              onOpenSources={() => setActiveTab('sources')}
+            />
+
+            <section className="abr-panel" aria-labelledby="abr-details-heading">
+              <div className="abr-section-head">
+                <span className="abr-eyebrow">Step one · Minimum necessary data</span>
+                <h2 id="abr-details-heading">Record non-sensitive location &amp; referral details</h2>
+                <p>Only enter jurisdiction and facility details needed to prepare an enquiry.</p>
               </div>
-            ))}
-          </div>
-          <div className="civic-actions civic-no-print">
-            <button type="button" className="civic-button" onClick={handleSaveDraft}>
-              Prepare follow-up message
-            </button>
-            <button type="button" className="civic-button secondary" onClick={() => copyText(exportText, 'Workspace summary copied.')}>
-              Copy summary
-            </button>
-          </div>
-        </section>
-      )}
 
-      {(activeTab === 'overview' || activeTab === 'checklist') && (
-        <section className="civic-panel">
-          <SectionHeading
-            eyebrow="Step two"
-            title="Action checklist"
-            description="Tick an item only after checking it with a current, reliable source or the responsible office."
-          />
-          <div className="civic-check-list">
-            {WORKSPACE.checks.map((item, index) => (
-              <ChecklistItem
-                key={item}
-                item={item}
-                index={index}
-                checked={Boolean(checked[index])}
-                onToggle={toggleChecklist}
-              />
-            ))}
-          </div>
-          <ProgressBar value={progress} label="Completed actions" />
-        </section>
-      )}
+              <div className="abr-grid">
+                {WORKSPACE_FIELDS.map((fieldDef) => (
+                  <label key={fieldDef.key} className="abr-field" htmlFor={`abr-field-${fieldDef.key}`}>
+                    <span>
+                      {fieldDef.label}{' '}
+                      <span className={fieldDef.required ? 'abr-badge is-required' : 'abr-badge is-optional'}>
+                        {fieldDef.required ? 'Required' : 'Optional'}
+                      </span>
+                    </span>
+                    <input
+                      id={`abr-field-${fieldDef.key}`}
+                      type={fieldDef.type}
+                      value={workspaceState.form[fieldDef.key]}
+                      maxLength={fieldDef.maxLength}
+                      onChange={(e) => updateField(fieldDef.key, e.target.value)}
+                      placeholder={`Enter ${fieldDef.label.toLowerCase()}`}
+                    />
+                    <small>{fieldDef.help}</small>
+                    {showErrors && formValidation.errors[fieldDef.key] ? (
+                      <span className="abr-error" role="alert">{formValidation.errors[fieldDef.key]}</span>
+                    ) : null}
+                    {formValidation.privacyWarnings[fieldDef.key] ? (
+                      <span className="abr-error" role="alert">{formValidation.privacyWarnings[fieldDef.key]}</span>
+                    ) : null}
+                  </label>
+                ))}
+              </div>
 
-      {activeTab === 'overview' && (
-        <section className="civic-panel">
-          <SectionHeading
-            eyebrow="Service journey"
-            title="Recommended sequence"
-            description="The sequence is a preparation framework. Follow the current instructions published by the authority for your jurisdiction."
-          />
-          <div className="civic-step-list">
-            {WORKSPACE.steps.map((step, index) => (
-              <StepCard key={step} step={step} index={index} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {activeTab === 'overview' && (
-        <section className="civic-panel">
-          <SectionHeading
-            eyebrow="Common situations"
-            title="Choose the situation closest to yours"
-            description="Use these prompts to prepare a specific question; they are not a decision about your eligibility or outcome."
-          />
-          <div className="civic-scenario-grid">
-            {WORKSPACE.scenarios.map((scenario) => (
-              <article className="civic-scenario" key={scenario}>
-                <h3>{scenario}</h3>
-                <p>{getScenarioAdvice(scenario)}</p>
+              <div className="abr-actions abr-no-print">
+                <button type="button" className="abr-btn" onClick={handlePrepareDraft}>
+                  Prepare redacted enquiry draft
+                </button>
                 <button
                   type="button"
-                  className="civic-button secondary"
-                  onClick={() => handleScenarioCopy(scenario)}
+                  className="abr-btn secondary"
+                  onClick={() => setActiveTab('chronology')}
                 >
-                  Copy question prompt
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {activeTab === 'overview' && (
-        <section className="civic-panel">
-          <SectionHeading
-            eyebrow="Official information"
-            title="Start with authoritative sources"
-            description="These links help locate government information. Confirm the exact scheme, department and local process before acting."
-          />
-          <ul className="civic-source-list">
-            {WORKSPACE.sources.map((url, index) => (
-              <SourceLink key={url} url={url} index={index} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {activeTab === 'followup' && (
-        <>
-          <section className="civic-panel">
-            <SectionHeading
-              eyebrow="Follow-up record"
-              title="Keep a dated activity log"
-              description="Record enquiry dates and non-sensitive responses. Do not store confidential reference numbers here."
-            />
-            <div className="civic-timeline-controls">
-              <label htmlFor="civic-timeline-entry">New follow-up note</label>
-              <textarea
-                id="civic-timeline-entry"
-                className="civic-timeline-input"
-                rows="3"
-                maxLength="180"
-                value={timelineText}
-                onChange={(event) => setTimelineText(event.target.value)}
-                placeholder="Example: Called the published helpdesk; asked which form applies."
-              />
-              <div className="civic-actions civic-no-print">
-                <button type="button" className="civic-button" onClick={addTimelineEntry}>
-                  Add follow-up
+                  Open checklist &amp; chronology
                 </button>
               </div>
-            </div>
-            <div className="civic-timeline" aria-live="polite">
-              {timeline.length ? timeline.map((entry) => (
-                <article className="civic-timeline-entry" key={entry.id}>
-                  <div>
-                    <small>{entry.date}</small>
-                    <p>{entry.text}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="civic-button secondary civic-no-print"
-                    onClick={() => removeTimelineEntry(entry.id)}
-                    aria-label="Remove follow-up entry"
-                  >
-                    Remove
-                  </button>
-                </article>
-              )) : (
-                <div className="civic-empty">No follow-up entries yet. Add the date and a short summary after contacting the authority.</div>
-              )}
-            </div>
-          </section>
+            </section>
 
-          <section className="civic-panel">
-            <SectionHeading
-              eyebrow="Message preparation"
-              title="Review a neutral enquiry draft"
-              description="The draft includes only fields you entered. Remove anything unnecessary before sending."
+            <section className="abr-panel">
+              <div className="abr-section-head">
+                <span className="abr-eyebrow">Common situations</span>
+                <h2>Choose the situation closest to yours</h2>
+                <p>Prompts help you prepare a specific question; they are not official decisions.</p>
+              </div>
+              <div className="abr-scenario-grid">
+                {COMMON_SCENARIOS.map((scenario) => (
+                  <article className="abr-scenario" key={scenario.id}>
+                    <h3>{scenario.title}</h3>
+                    <p>{scenario.advice}</p>
+                    <button
+                      type="button"
+                      className="abr-btn secondary small abr-no-print"
+                      onClick={() =>
+                        copyText(
+                          `${scenario.title}\n${scenario.advice}`,
+                          'Suggested question prompt copied.'
+                        )
+                      }
+                    >
+                      Copy prompt
+                    </button>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <IncidentChronologyPanel
+              checked={workspaceState.checked}
+              onToggleCheck={handleToggleCheck}
+              chronology={workspaceState.chronology}
+              onAddEntry={handleAddChronologyEntry}
+              onRemoveEntry={handleRemoveChronologyEntry}
+              copy={copy}
+              lang={lang}
             />
-            <pre className="civic-message-preview">{messageDraft}</pre>
-            <div className="civic-actions civic-no-print">
-              <button type="button" className="civic-button" onClick={() => copyText(messageDraft, 'Enquiry draft copied.')}>
-                Copy enquiry draft
-              </button>
-              <button type="button" className="civic-button secondary" onClick={handleDownload}>
-                Download workspace notes
-              </button>
-              <button type="button" className="civic-button secondary" onClick={handlePrint}>
-                Print workspace
-              </button>
-            </div>
-          </section>
-        </>
-      )}
+          </>
+        )}
 
-      <section className="civic-panel">
-        <SectionHeading
-          eyebrow="Before you submit"
-          title="Questions to confirm with the authority"
-          description="Ask the office to confirm the current rule and provide a written acknowledgement."
-        />
-        <ol className="civic-question-list">
-          {WORKSPACE.questions.map((question) => <li key={question}>{question}</li>)}
-        </ol>
-      </section>
+        {activeTab === 'sources' && (
+          <OfficialSourcePanel
+            records={records}
+            lang={lang}
+            onFlagSubmit={handleFlagSubmit}
+            isOffline={isOffline}
+          />
+        )}
 
-      <section className="civic-panel civic-final-actions">
-        <SectionHeading
-          eyebrow="Finish"
-          title="Export or clear your preparation"
-          description="This page does not save your entries to a server. Download only to a device you control."
-        />
-        <label className="civic-notes">
-          Private notes (non-sensitive only)
+        {activeTab === 'chronology' && (
+          <IncidentChronologyPanel
+            checked={workspaceState.checked}
+            onToggleCheck={handleToggleCheck}
+            chronology={workspaceState.chronology}
+            onAddEntry={handleAddChronologyEntry}
+            onRemoveEntry={handleRemoveChronologyEntry}
+            copy={copy}
+            lang={lang}
+          />
+        )}
+
+        {activeTab === 'followup' && (
+          <>
+            <section className="abr-panel">
+              <div className="abr-section-head">
+                <span className="abr-eyebrow">Message preparation</span>
+                <h2>Neutral, redacted enquiry draft</h2>
+                <p>Sensitive patterns are automatically redacted before export or copy.</p>
+              </div>
+              <pre className="abr-message-preview">{enquiryDraft}</pre>
+              <div className="abr-actions abr-no-print">
+                <button
+                  type="button"
+                  className="abr-btn"
+                  onClick={() => copyText(enquiryDraft, 'Enquiry draft copied.')}
+                >
+                  Copy enquiry draft
+                </button>
+                <button type="button" className="abr-btn secondary" onClick={handleDownload}>
+                  Download printable summary
+                </button>
+                <button type="button" className="abr-btn secondary" onClick={() => window.print()}>
+                  Print summary
+                </button>
+              </div>
+            </section>
+
+            <section className="abr-panel">
+              <div className="abr-section-head">
+                <span className="abr-eyebrow">Before you submit</span>
+                <h2>Questions to confirm with the authority</h2>
+              </div>
+              <ol className="abr-question-list">
+                {AUTHORITY_QUESTIONS.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ol>
+            </section>
+          </>
+        )}
+
+        {activeTab === 'glossary' && <GlossaryPanel lang={lang} copy={copy} />}
+
+        {activeTab === 'review' && (
+          <ReviewControlsPanel
+            records={records}
+            flags={flags}
+            auditLog={auditLog}
+            onAddRecord={handleAddRecord}
+            onReviewRecord={handleReviewRecord}
+          />
+        )}
+      </div>
+
+      <section className="abr-panel">
+        <div className="abr-section-head">
+          <span className="abr-eyebrow">Finish &amp; local storage control</span>
+          <h2>Export, print, or clear your session</h2>
+          <p>Nothing on this page is submitted to a government server or stored without your control.</p>
+        </div>
+
+        <label className="abr-checkbox-inline abr-no-print" htmlFor="abr-storage-consent">
+          <input
+            id="abr-storage-consent"
+            type="checkbox"
+            checked={storageConsent}
+            onChange={(e) => handleConsentToggle(e.target.checked)}
+          />
+          <span>Save draft locally on this device for recovery (redacted before save)</span>
+        </label>
+
+        <label className="abr-field" htmlFor="abr-private-notes">
+          <span>Private notes (non-sensitive only — NOT official status)</span>
           <textarea
-            value={notes}
-            maxLength="1000"
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder="Record questions, office responses or a reminder for yourself."
+            id="abr-private-notes"
+            rows={3}
+            maxLength={1000}
+            value={workspaceState.notes}
+            onChange={(e) => handleNotesChange(e.target.value)}
+            placeholder="Record follow-up reminders or non-sensitive questions."
           />
         </label>
-        <div className="civic-actions civic-no-print">
-          <button type="button" className="civic-button" onClick={handleDownload}>
-            Download preparation notes
+
+        <div className="abr-actions abr-no-print">
+          <button type="button" className="abr-btn" onClick={handleDownload}>
+            Download privacy-safe summary
           </button>
-          <button type="button" className="civic-button secondary" onClick={handlePrint}>
+          <button type="button" className="abr-btn secondary" onClick={() => window.print()}>
             Print
           </button>
-          <button type="button" className="civic-button secondary" onClick={resetWorkspace}>
+          <button type="button" className="abr-btn secondary" onClick={handleResetWorkspace}>
             Clear this workspace
           </button>
         </div>
-        <p className="civic-status" role="status" aria-live="polite">{status}</p>
-        <p className="civic-footer-note">
-          Information can change. Always confirm forms, fees, deadlines, eligibility,
-          office jurisdiction and available facilities through the official authority.
-        </p>
+        <p className="abr-status-line" role="status" aria-live="polite">{statusMessage}</p>
       </section>
     </main>
   );

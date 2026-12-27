@@ -108,6 +108,7 @@ const UTILITY_LINKS = [
   { to: '/crematorium-environmental-compliance', label: 'Crematorium Environmental Information' },
   { to: '/weighbridge-calibration-guide', label: 'Weighbridge calibration & measurement guide' },
   { to: '/street-vendor-hygiene-directory', label: 'Street food vendor hygiene training & municipal support directory' },
+  { to: '/animal-bite-official-care-locator', label: 'Stray animal bite incident referral & municipal coordination' },
   { to: '/pds-weighing-scale-tracker', label: 'PDS weighing scale verification & complaint tracker' },
   { to: '/packaged-goods-evidence-guide', label: 'Packaged goods overcharge & short-weight guide' },
   { to: '/market-auction-transparency', label: 'Agricultural market auction & trader licence transparency' },

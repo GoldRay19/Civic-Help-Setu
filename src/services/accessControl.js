@@ -120,6 +120,8 @@ export const PERMISSIONS = {
   'weighbridgeCalibration.audit': { roles: ['admin'], resource: 'chs_weighbridge_calibration_v1', description: 'Read weighbridge calibration source moderation audit logs' },
   'streetFoodHygiene.review': { roles: ['admin'], resource: 'chs_street_food_hygiene_v1', description: 'Validate, add, flag conflicting/stale, supersede, or review street food vendor hygiene public records' },
   'streetFoodHygiene.audit': { roles: ['admin'], resource: 'chs_street_food_hygiene_v1', description: 'Read street food vendor hygiene directory hash-chained public record audit logs' },
+  'animalBiteReferral.review': { roles: ['admin'], resource: 'chs_animal_bite_referral_v1', description: 'Validate, add, flag, supersede, or review stray animal bite referral public source records' },
+  'animalBiteReferral.audit': { roles: ['admin'], resource: 'chs_animal_bite_referral_v1', description: 'Read auditable change history for stray animal bite referral public source records' },
   'pdsWeighingScale.review': { roles: ['admin'], resource: 'chs_pds_weighing_scale_v1', description: 'Approve, flag conflicting/stale, supersede, or review PDS weighing scale public source records' },
   'pdsWeighingScale.audit': { roles: ['admin'], resource: 'chs_pds_weighing_scale_v1', description: 'Read PDS weighing scale public record change history audit log' },
   'packagedGoodsGuide.review': { roles: ['admin'], resource: 'chs_packaged_goods_evidence_v1', description: 'Approve, request correction, reject, supersede, or ingest Legal Metrology packaged goods sources and flags' },

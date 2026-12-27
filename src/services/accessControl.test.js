@@ -77,6 +77,7 @@ import { createPlannedShutdownGovernanceEngine } from './plannedShutdownMonitorS
 import { createWaterbodySafetyGovernanceEngine } from './waterbodySafetyService';
 import { createMediationGovernanceEngine } from './mediationDirectoryService';
 import { createStreetFoodHygieneGovernanceEngine } from './streetFoodHygieneService';
+import { createAnimalBiteReferralGovernanceEngine } from './animalBiteReferralService';
 
 const memoryStorage = () => {
   const data = new Map();
@@ -289,6 +290,14 @@ const CALLS = {
     }),
   'streetFoodHygiene.audit': () =>
     createStreetFoodHygieneGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
+  'animalBiteReferral.review': () =>
+    createAnimalBiteReferralGovernanceEngine({ enforceClientPermission: true }).reviewRecord({
+      recordId: 'abr-nat-nhm-portal',
+      nextStatus: 'stale',
+      reason: 'Scheduled link freshness re-check requested',
+    }),
+  'animalBiteReferral.audit': () =>
+    createAnimalBiteReferralGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
 };
 
 // Some permissions are UI/API gates rather than service methods with a dedicated fixture.
