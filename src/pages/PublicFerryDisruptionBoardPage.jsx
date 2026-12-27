@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 
 const tasks = [
   "Identify the ferry operator and route from its official timetable or service notice.",
@@ -101,6 +102,24 @@ export default function PublicFerryDisruptionBoardPage() {
         follow official advisories and do not board a service marked suspended
         by its operator.
       </div>
+
+      <section className="fd-card" aria-label="Related ferry verification workspace">
+        <h2>Verify safety notices &amp; seasonal timetables</h2>
+        <p className="fd-muted">
+          Check official ferry authority links, national-to-agency jurisdiction
+          rules, superseded/conflicting notice history, accessibility details,
+          and a printable travel checklist.
+        </p>
+        <p>
+          <Link
+            className="fd-button"
+            style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}
+            to="/learn/ferry-timetable-seasonal-suspension"
+          >
+            Open Safety Notice &amp; Seasonal Timetable Verification
+          </Link>
+        </p>
+      </section>
 
       <div className="fd-grid">
         <section className="fd-card">
