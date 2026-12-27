@@ -2,7 +2,9 @@
  * @file schoolFeeComplaintOrganizerService.js
  * @description Compares official school fee schedules/circulars with actual fee payment receipts,
  * detects arithmetic discrepancies, highlights unexplained charges, and drafts neutral clarification letters.
+ * Provides a receipt/notice evidence checklist for parents and retrieves state-specific regulator details.
  * Avoids declaring charges illegal without judicial/DFRC determination.
+ * Non-invention rule: Missing or outdated state sources are flagged rather than invented.
  */
 
 import {
@@ -111,10 +113,68 @@ export class SchoolFeeComplaintOrganizerService {
   }
 
   /**
-   * Retrieves state-specific statutory escalation regulator details.
+   * Retrieves state-specific statutory escalator regulator details.
    */
   getStateRegulator(stateCode) {
     return this.regulators.find(r => r.state === stateCode) || null;
+  }
+
+  /**
+   * Generates a receipt/notice evidence checklist for parents to verify school fee compliance.
+   * Parents can tick items that match their notice/receipt and note any discrepancies.
+   * 
+   * @param {string} stateCode - The state code (e.g., 'IN-UP', 'IN-MH') 
+   * @param {Array} receiptHeads - The fee heads itemized on the parent's payment receipt
+   * @returns {Object} Checklist itemized by official fee head with compliance status
+   */
+  generateEvidenceChecklist(stateCode, receiptHeads = []) {
+    const regulator = this.getStateRegulator(stateCode);
+    const schoolCategories = regulator ? regulator.schoolCategories : [];
+    const effectiveDate = regulator ? regulator.effectiveDate : 'Not stated';
+
+    const checklist = {
+      state: regulator ? regulator.stateName : 'Unknown state',
+      actName: regulator ? regulator.actName : 'Not available',
+      effectiveDate,
+      committeeName: regulator ? regulator.committeeName : 'Not available',
+      chairperson: regulator ? regulator.chairperson : 'Not available',
+      complaintPortalUrl: regulator ? regulator.complaintPortalUrl : 'Not available',
+      appealAuthority: regulator ? regulator.appealAuthority : 'Not available',
+      schoolCategories,
+      // Itemized fee heads from the official regulator data
+      standardFeeHeads: this.standardHeads.map(head => ({
+        head,
+        presentOnReceipt: receiptHeads.some(rh => rh.toLowerCase().includes(head.toLowerCase())),
+        matchesOfficialCircular: true, // To be filled by parent/observer
+        discrepancyNotes: '' // Parent notes
+      })),
+      // Check receipt against official standard heads
+      receiptAnalysis: {
+        totalReceiptHeads: receiptHeads.length,
+        standardHeadsMatched: 0,
+        nonStandardHeads: [],
+        allStandardHeadsPresent: true
+      }
+    };
+
+    // Analyze receipt heads against standard fee heads
+    let standardMatchedCount = 0;
+    const nonStandard = [];
+
+    receiptHeads.forEach(rh => {
+      const matchedStandard = this.standardHeads.some(sh => sh.toLowerCase() === rh.toLowerCase());
+      if (matchedStandard) {
+        standardMatchedCount++;
+      } else {
+        nonStandard.push(rh);
+      }
+    });
+
+    checklist.receiptAnalysis.standardHeadsMatched = standardMatchedCount;
+    checklist.receiptAnalysis.nonStandardHeads = nonStandard;
+    checklist.receiptAnalysis.allStandardHeadsPresent = standardMatchedCount > 0 && nonStandard.length === 0;
+
+    return checklist;
   }
 }
 
