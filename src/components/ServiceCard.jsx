@@ -35,11 +35,13 @@ const ServiceCard = ({
   const diffStyle = getDifficultyBadge(service.difficulty);
   // The visual QA workspace measures the real card without offering a link to a
   // synthetic fixture that has no service-details page. Production use is unchanged.
-  const CardElement = previewMode ? 'div' : Link;
-  const cardProps = previewMode
+  const hasValidServiceRoute = typeof service.id === 'string' && service.id.trim().length > 0;
+  const CardElement = previewMode || !hasValidServiceRoute ? 'div' : Link;
+  const cardProps = previewMode || !hasValidServiceRoute
     ? {
         role: 'group',
-        'aria-label': `${service.name || 'Synthetic service'} card preview`,
+        'aria-label': `${service.name || 'Service'} card preview`,
+        'aria-disabled': !hasValidServiceRoute || undefined,
         className: 'card service-card service-card--preview service-card-responsive',
       }
     : {
