@@ -20,7 +20,7 @@ const RouteErrorFallback = () => {
       style={{ padding: '2.5rem', maxWidth: '440px', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}
     >
       <AlertTriangle size={36} color="var(--accent-main)" aria-hidden="true" />
-      <h1 style={{ fontSize: '1.5rem', fontWeight: '800' }}>Something went wrong</h1>
+      <h1 style={{ fontSize: '1.5rem', fontWeight: '800' }}>{chunkError ? 'A page update needs to be reloaded' : 'Something went wrong'}</h1>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.5' }}>
         {chunkError
           ? 'This page bundle may be out of date. Reload the latest version to continue.'
