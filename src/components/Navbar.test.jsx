@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
@@ -78,9 +79,11 @@ describe('Navbar active navigation and current-page cues (#575)', () => {
       '/login',
     ];
 
+    const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
     publicRoutes.forEach((route) => {
       const link = getLinkByHref(html, route);
       expect(link, `expected link for ${route} to be present`).not.toBeNull();
+      expect(appSource, `expected App.jsx to register ${route}`).toContain(`path=\"${route}\"`);
     });
   });
 
