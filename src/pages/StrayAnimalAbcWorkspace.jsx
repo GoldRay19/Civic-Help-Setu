@@ -22,10 +22,19 @@ import {
   verifyRecordIntegrity,
 } from '../services/strayAnimalStorage.js';
 
+const readStrayRecordsSafely = () => {
+  try {
+    const records = getStoredRecords();
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function StrayAnimalAbcWorkspace() {
   const [activeTab, setActiveTab] = useState('rabies_pep');
   const [pepData, setPepData] = useState(null);
-  const [savedRecords, setSavedRecords] = useState(() => getStoredRecords());
+  const [savedRecords, setSavedRecords] = useState(readStrayRecordsSafely);
   const [integrityStatus, setIntegrityStatus] = useState({});
 
   const refreshVault = useCallback(async () => {
