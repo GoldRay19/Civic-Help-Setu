@@ -1,0 +1,186 @@
+/**
+ * Multilingual-ready copy catalog for the Pedestrian Crossing Signal Fault &
+ * Accessible Detour Reporting Hub (#6110).
+ * Supports English (en), Hindi (hi), and Marathi (mr) with plain language.
+ */
+
+export const SUPPORTED_LANGUAGES = Object.freeze([
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिन्दी (Hindi)' },
+  { code: 'mr', label: 'मराठी (Marathi)' },
+]);
+
+const COPY = {
+  en: {
+    eyebrow: 'Independent Civic Information Hub',
+    title: 'Pedestrian Crossing Signal Fault & Accessible Detour Hub',
+    subtitle:
+      'Find verified road authority contacts, separate national-to-municipal rules, inspect accessible detour notices, and prepare privacy-safe evidence without sharing personal credentials.',
+    disclaimerHeading: 'Not a government authority — guidance & evidence only',
+    disclaimerBody:
+      'Civic Help Setu is an independent civic-information platform. It does not operate traffic signals, submit official complaints directly, make legal decisions, or guarantee repair deadlines. User-entered notes are never official case status.',
+    sampleBanner:
+      'Illustrative demonstration dataset: Sample crossing notices below are clearly marked and link only to verified top-level government portals. No live fault feed or real personal data is used.',
+    crossLinkIntro: 'Related existing Civic Help Setu workspaces (avoiding duplication):',
+    tabNotices: 'Notices & Detours',
+    tabRules: 'Authorities & Rules',
+    tabGuide: 'Guided Report Prep',
+    tabAudit: 'Reviewer Notes & Audit',
+    tabGlossary: 'Plain-Language Terms',
+    lowBandwidthLabel: 'Low-bandwidth compact view',
+    offlineNotice: 'You appear to be offline. Cached guidance and local draft recovery remain available.',
+    loadingTitle: 'Loading crossing notices…',
+    errorTitle: 'Could not retrieve crossing notices',
+    retryButton: 'Retry loading notices',
+    emptyTitle: 'No crossing notices match these filters',
+    resetFilters: 'Reset filters',
+    metricVerified: 'Verified sample notices',
+    metricDetours: 'Approved accessible detours',
+    metricFlagged: 'Records flagged for review',
+    metricStale: 'Stale or unavailable',
+    emergencyCta: 'Immediate danger? Call 112 (ERSS)',
+    printButton: 'Print summary',
+    previewButton: 'Show text preview',
+    hidePreviewButton: 'Hide text preview',
+    copyButton: 'Copy summary text',
+    faultLabels: {
+      signal_dark: 'Signal completely dark',
+      push_button_fault: 'Push-button unresponsive',
+      audible_signal_silent: 'Audible cue silent',
+      countdown_blank: 'Countdown timer blank',
+      stuck_phase: 'Signal stuck on one phase',
+      walk_lamp_out: 'Walk lamp out',
+    },
+    jurisdictionLabels: {
+      national: 'National',
+      state: 'State',
+      district: 'District',
+      municipal: 'Municipal',
+      agency: 'Agency-specific',
+    },
+    statusLabels: {
+      verified: 'Verified',
+      under_review: 'Under review',
+      unverified: 'Unverified',
+      superseded: 'Superseded',
+      conflicting: 'Conflicting',
+      unavailable: 'Unavailable',
+    },
+  },
+  hi: {
+    eyebrow: 'स्वतंत्र नागरिक सूचना केंद्र',
+    title: 'पैदल क्रॉसिंग सिग्नल खराबी और सुलभ डायवर्ज़न हब',
+    subtitle:
+      'सत्यापित सड़क प्राधिकरण संपर्क देखें, राष्ट्रीय से नगरपालिका नियम अलग-अलग समझें, सुलभ वैकल्पिक मार्ग जाँचें और गोपनीय जानकारी दिए बिना साक्ष्य तैयार करें।',
+    disclaimerHeading: 'सरकारी प्राधिकरण नहीं — केवल मार्गदर्शन और साक्ष्य तैयारी',
+    disclaimerBody:
+      'सिविक हेल्प सेतु एक स्वतंत्र सूचना मंच है। यह ट्रैफिक सिग्नल नहीं चलाता, सीधे सरकारी शिकायत दर्ज नहीं करता, और मरम्मत की समय-सीमा की गारंटी नहीं देता। उपयोगकर्ता के नोट्स कभी भी आधिकारिक केस स्थिति नहीं हैं।',
+    sampleBanner:
+      'उदाहरण प्रदर्शन डेटा: नीचे दिए गए नमूना नोटिस केवल सत्यापित शीर्ष सरकारी पोर्टल से जुड़े हैं। कोई लाइव फीड या वास्तविक व्यक्तिगत डेटा नहीं है।',
+    crossLinkIntro: 'संबंधित मौजूदा कार्यक्षेत्र (दोहराव से बचने हेतु):',
+    tabNotices: 'नोटिस और डायवर्ज़न',
+    tabRules: 'प्राधिकरण और नियम',
+    tabGuide: 'मार्गदर्शित रिपोर्ट तैयारी',
+    tabAudit: 'समीक्षक नोट्स और ऑडिट',
+    tabGlossary: 'सरल शब्दावली',
+    lowBandwidthLabel: 'कम-बैंडविड्थ संक्षिप्त दृश्य',
+    offlineNotice: 'आप ऑफ़लाइन दिखाई दे रहे हैं। सहेजा गया मार्गदर्शन और स्थानीय ड्राफ्ट उपलब्ध है।',
+    loadingTitle: 'क्रॉसिंग नोटिस लोड हो रहे हैं…',
+    errorTitle: 'क्रॉसिंग नोटिस प्राप्त नहीं हो सके',
+    retryButton: 'दोबारा प्रयास करें',
+    emptyTitle: 'इन फ़िल्टर से कोई नोटिस नहीं मिला',
+    resetFilters: 'फ़िल्टर रीसेट करें',
+    metricVerified: 'सत्यापित नमूना नोटिस',
+    metricDetours: 'स्वीकृत सुलभ डायवर्ज़न',
+    metricFlagged: 'समीक्षा हेतु चिह्नित',
+    metricStale: 'पुराने या अनुपलब्ध',
+    emergencyCta: 'तत्काल खतरा? 112 (ERSS) पर कॉल करें',
+    printButton: 'सारांश प्रिंट करें',
+    previewButton: 'टेक्स्ट पूर्वावलोकन दिखाएँ',
+    hidePreviewButton: 'पूर्वावलोकन छिपाएँ',
+    copyButton: 'सारांश कॉपी करें',
+    faultLabels: {
+      signal_dark: 'सिग्नल पूरी तरह बंद',
+      push_button_fault: 'पुश-बटन काम नहीं कर रहा',
+      audible_signal_silent: 'ऑडियो संकेत बंद',
+      countdown_blank: 'काउंटडाउन टाइमर खाली',
+      stuck_phase: 'सिग्नल एक ही चरण में अटका',
+      walk_lamp_out: 'वॉक लैंप खराब',
+    },
+    jurisdictionLabels: {
+      national: 'राष्ट्रीय',
+      state: 'राज्य',
+      district: 'ज़िला',
+      municipal: 'नगरपालिका',
+      agency: 'एजेंसी-विशिष्ट',
+    },
+    statusLabels: {
+      verified: 'सत्यापित',
+      under_review: 'समीक्षाधीन',
+      unverified: 'असत्यापित',
+      superseded: 'प्रतिस्थापित (पुराना)',
+      conflicting: 'परस्पर विरोधी',
+      unavailable: 'अनुपलब्ध',
+    },
+  },
+  mr: {
+    eyebrow: 'स्वतंत्र नागरी माहिती केंद्र',
+    title: 'पादचारी क्रॉसिंग सिग्नल बिघाड आणि सुलभ पर्यायी मार्ग हब',
+    subtitle:
+      'सत्यापित रस्ता प्राधिकरण संपर्क पहा, राष्ट्रीय ते महापालिका नियम वेगळे समजावून घ्या, सुलभ पर्यायी मार्ग तपासा आणि वैयक्तिक माहिती न देता पुरावे तयार करा.',
+    disclaimerHeading: 'शासकीय प्राधिकरण नाही — फक्त मार्गदर्शन व पुरावा तयारी',
+    disclaimerBody:
+      'सिव्हिक हेल्प सेतू हे स्वतंत्र नागरी माहिती व्यासपीठ आहे. ते सिग्नल चालवत नाही, थेट तक्रार दाखल करत नाही, किंवा दुरुस्तीच्या वेळेची हमी देत नाही. वापरकर्त्याने लिहिलेल्या नोंदी अधिकृत स्थिती नाहीत.',
+    sampleBanner:
+      'प्रात्यक्षिक नमुना डेटा: खालील नमुना सूचना केवळ सत्यापित शासकीय पोर्टलशी जोडलेल्या आहेत. येथे कोणताही खरा वैयक्तिक डेटा नाही.',
+    crossLinkIntro: 'संबंधित विद्यमान कार्यक्षेत्रे (दुबारपणा टाळण्यासाठी):',
+    tabNotices: 'सूचना व पर्यायी मार्ग',
+    tabRules: 'प्राधिकरणे व नियम',
+    tabGuide: 'मार्गदर्शित तक्रार तयारी',
+    tabAudit: 'समीक्षक नोंदी व ऑडिट',
+    tabGlossary: 'सोपे शब्दार्थ',
+    lowBandwidthLabel: 'कमी-बँडविड्थ संक्षिप्त दृश्य',
+    offlineNotice: 'तुम्ही ऑफलाइन आहात. जतन केलेले मार्गदर्शन व स्थानिक मसुदा उपलब्ध आहे.',
+    loadingTitle: 'सूचना लोड होत आहेत…',
+    errorTitle: 'सूचना लोड करता आल्या नाहीत',
+    retryButton: 'पुन्हा प्रयत्न करा',
+    emptyTitle: 'या फिल्टरसाठी कोणतीही सूचना आढळली नाही',
+    resetFilters: 'फिल्टर रीसेट करा',
+    metricVerified: 'सत्यापित नमुना सूचना',
+    metricDetours: 'मंजूर सुलभ मार्ग',
+    metricFlagged: 'तपासणीसाठी चिन्हांकित',
+    metricStale: 'जुने किंवा अनुपलब्ध',
+    emergencyCta: 'तातडीचा धोका? 112 (ERSS) वर कॉल करा',
+    printButton: 'सारांश प्रिंट करा',
+    previewButton: 'मजकूर पूर्वावलोकन पहा',
+    hidePreviewButton: 'पूर्वावलोकन लपवा',
+    copyButton: 'सारांश कॉपी करा',
+    faultLabels: {
+      signal_dark: 'सिग्नल पूर्णपणे बंद',
+      push_button_fault: 'पुश-बटण प्रतिसाद देत नाही',
+      audible_signal_silent: 'आवाजाचा संकेत बंद',
+      countdown_blank: 'काउंटडाउन टायमर बंद',
+      stuck_phase: 'सिग्नल एकाच टप्प्यावर अडकला',
+      walk_lamp_out: 'वॉक दिवा बंद',
+    },
+    jurisdictionLabels: {
+      national: 'राष्ट्रीय',
+      state: 'राज्य',
+      district: 'जिल्हा',
+      municipal: 'महापालिका',
+      agency: 'एजन्सी-विशिष्ट',
+    },
+    statusLabels: {
+      verified: 'सत्यापित',
+      under_review: 'तपासणीत',
+      unverified: 'असत्यापित',
+      superseded: 'बदललेले (जुने)',
+      conflicting: 'परस्परविरोधी',
+      unavailable: 'अनुपलब्ध',
+    },
+  },
+};
+
+export function getCopy(language = 'en') {
+  return COPY[language] || COPY.en;
+}
