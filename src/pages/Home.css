@@ -684,3 +684,16 @@
     margin-bottom: 0.85rem;
   }
 }
+/* Keep hero hierarchy and primary actions clear on compact screens. */
+.home-hero-section .container{gap:clamp(.75rem,2vw,1.25rem)}
+.home-hero-section :where(h1,h2){text-wrap:balance}
+.home-hero-section .btn-primary{min-height:3.25rem;min-width:min(100%,13rem);font-size:1rem}
+.home-hero-section :where(a,button):focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:4px}
+.home-hero-section .home-hero-title{max-width:14ch;text-wrap:balance}
+.home-hero-section .home-hero-subtitle{max-width:64ch;text-wrap:pretty}
+@media(max-width:520px){
+ .home-hero-section .container{padding-inline:1rem!important}
+ .home-hero-section .btn-primary{width:100%;max-width:26rem}
+ .home-hero-section .home-hero-title{max-width:12ch}
+}
+@media(prefers-reduced-motion:reduce){.home-hero-section *{scroll-behavior:auto!important;transition:none!important}}
