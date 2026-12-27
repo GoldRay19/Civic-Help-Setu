@@ -161,6 +161,7 @@ const InternshipWorkHoursSafetyPage = lazy(() => import('./pages/InternshipWorkH
 const InternshipCertificateLetterPage = lazy(() => import('./pages/InternshipCertificateLetterPage'));
 const StudentCareerFairRegistrationGuidePage = lazy(() => import('./pages/StudentCareerFairRegistrationGuidePage'));
 const Home = lazy(() => import('./pages/Home'));
+const FAQPage = lazy(() => import('./pages/FAQPage'));
 const PublicExamAccessSupportWorkspace = lazy(() => import('./pages/PublicExamAccessSupportWorkspace'));
 const StudentInnovationGrantGuidePage = lazy(() => import('./pages/StudentInnovationGrantGuidePage'));
 const Login = lazy(() => import('./pages/Login'));
@@ -1836,6 +1837,7 @@ function AppRoot() {
                             <Route path="/public-crematorium-booking" element={<PublicCrematoriumBooking />} />
                             <Route path="/public-cemetery-burial-record-maintenance-guide" element={<PublicCemeteryRecordsGuide />} />
                             <Route path="/birth-registration-correction" element={<BirthRegistrationCorrectionGuide />} />
+                            <Route path="/faq" element={<FAQPage />} />
                             <Route path="*" element={<NotFound />} />
                           </Routes>
                         </Suspense>
