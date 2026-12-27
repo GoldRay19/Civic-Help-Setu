@@ -1,3 +1,4 @@
+import HawkerExplorer from '../features/hawkerExplorer/HawkerExplorer';
 import { useState } from 'react';
 
 const GUIDE = {
@@ -40,6 +41,7 @@ export default function HawkerStallAllocationGuide() {
           <strong>Jurisdiction note: </strong>{GUIDE.jurisdictionNote}
         </p>
       </header>
+      <HawkerExplorer />
 
       <section aria-labelledby="authority-title" className="rounded-xl border border-slate-200 p-5">
         <h2 id="authority-title" className="text-xl font-semibold">Who makes the decision?</h2>

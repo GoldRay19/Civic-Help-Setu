@@ -1,0 +1,86 @@
+.hawker-guide.card {
+  display: block;
+  background: white;
+  color: #192f41;
+  border: 1px solid #9babb9;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  min-width: 0;
+}
+.hawker-guide :is(h2, h3, h4, p, label, li, strong, span) {
+  color: #192f41;
+  margin-block: 0.65rem;
+}
+.hawker-guide h2 {
+  font-size: 1.3rem;
+}
+.hawker-guide h3 {
+  font-size: 1.15rem;
+}
+.hawker-guide article {
+  padding: 0.8rem;
+  border-left: 4px solid #146056;
+  background: #eff7f6;
+  margin-block: 0.75rem;
+}
+.hawker-guide a {
+  color: #144c87;
+  text-decoration: underline;
+}
+.hawker-guide label {
+  display: block;
+}
+.hawker-guide :is(button.btn, select, input:not([type='checkbox'])) {
+  padding: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  border: 1px solid #29536a;
+  background: white;
+  color: #163b50;
+  font: inherit;
+  white-space: normal;
+}
+.hawker-guide button.btn {
+  background: #164c61;
+  color: white;
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.hawker-guide :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+}
+.hawker-guide input[type='checkbox'] {
+  margin-right: 0.6rem;
+}
+.hawker-guide :focus-visible {
+  outline: 3px solid #a54000;
+  outline-offset: 3px;
+}
+.hawker-guide .paper {
+  display: none;
+}
+@media print {
+  body.print-hawker:has(.hawker-guide)
+    > :not(.hawker-guide):not(:has(.hawker-guide)),
+  body.print-hawker
+    *:has(.hawker-guide)
+    > :not(.hawker-guide):not(:has(.hawker-guide)),
+  body.print-hawker .hawker-guide :is(button, form, input, .hawker-controls) {
+    display: none !important;
+  }
+  body.print-hawker .hawker-guide .paper {
+    display: inline;
+  }
+  body.print-hawker .hawker-guide a::after {
+    content: ' (' attr(href) ')';
+  }
+  body.print-hawker .hawker-guide article {
+    break-inside: avoid;
+  }
+}
