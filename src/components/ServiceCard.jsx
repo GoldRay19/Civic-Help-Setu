@@ -11,7 +11,7 @@ import './ServiceCardResponsive.css';
 import { SERVICE_ACTION_LABELS } from '../utils/serviceActionLabels';
 
 const getDifficultyBadge = (diff = '') => {
-  const d = diff.toLowerCase();
+  const d = typeof diff === 'string' ? diff.toLowerCase() : '';
   if (d === 'easy') {
     return { bg: 'rgba(16, 185, 129, 0.15)', text: 'var(--success, #10b981)', border: 'rgba(16, 185, 129, 0.3)' };
   }
