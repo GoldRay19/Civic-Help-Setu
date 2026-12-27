@@ -1,0 +1,9 @@
+.civic-form-practice form{display:grid;gap:1rem;min-width:0}
+.civic-form-practice form label{display:grid;gap:.4rem;line-height:1.45;font-weight:650;color:var(--text-primary)}
+.civic-form-practice form :where(input,select,textarea){width:100%;min-width:0;max-width:100%;border:1px solid var(--border-main);border-radius:.65rem;padding:.7rem .85rem;background:var(--bg-surface);color:var(--text-primary)}
+.civic-form-practice form :where(input,select,textarea):focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:2px}
+.civic-form-practice form :where(.hint,.field-hint,[aria-describedby]){color:var(--text-secondary);font-size:.875rem;line-height:1.5}
+.civic-form-practice form [aria-invalid="true"]{border-color:#dc2626}
+.civic-form-practice form [role="alert"]{color:#b91c1c;font-size:.875rem;line-height:1.5}
+.civic-form-practice form .required-indicator{font-size:.75rem;font-weight:700;color:var(--text-secondary)}
+@media(max-width:600px){.civic-form-practice form{gap:.85rem}.civic-form-practice form :where(input,select,textarea){font-size:1rem;min-height:2.75rem}}
