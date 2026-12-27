@@ -38,7 +38,7 @@ export default function NoisePollutionWorkspace() {
   const [integrityMap, setIntegrityMap] = useState({});
 
   const refreshVault = useCallback(async () => {
-    const logs = getStoredNoiseLogs();
+    const logs = readNoiseLogsSafely();
     setSavedLogs(logs);
 
     const statusMap = {};
@@ -51,7 +51,7 @@ export default function NoisePollutionWorkspace() {
   useEffect(() => {
     let isMounted = true;
     const verifyInitial = async () => {
-      const logs = getStoredNoiseLogs();
+      const logs = readNoiseLogsSafely();
       const statusMap = {};
       for (const log of logs) {
         statusMap[log.id] = await verifyNoiseLogIntegrity(log);
