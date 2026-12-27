@@ -466,6 +466,14 @@ export default function InternshipStipendFollowupWorkspace() {
           verify a live claim, or guarantee eligibility, payment or service availability.
           Requirements can vary by State, provider and date.
         </p>
+        <p>
+          Need a structured stipend milestone ledger, acknowledgement chronology, and
+          jurisdiction-separated grievance source checks? Open the{' '}
+          <Link to="/learn/internship-stipend-evidence-tracker">
+            Student Internship Stipend Delay &amp; Grievance Evidence Tracker
+          </Link>
+          .
+        </p>
       </aside>
 
       <nav className="civic-tabs civic-no-print" aria-label="Workspace sections">
