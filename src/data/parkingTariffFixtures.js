@@ -159,3 +159,99 @@ export const PARKING_FIXTURE_DUPLICATE_BATCH = Object.freeze([
   { ...PARKING_FIXTURE_STALE_SOURCE, id: 'PRK-DEL-DUP-001', recordVersion: 2 },
   { ...PARKING_FIXTURE_STALE_SOURCE, id: 'PRK-DEL-DUP-002', recordVersion: 1 },
 ]);
+
+export const PARKING_FIXTURE_SUPERSEDED = Object.freeze({
+  ...PARKING_FIXTURE_STALE_SOURCE,
+  id: 'PRK-FIX-SUPERSEDED-001',
+  recordVersion: 1,
+  title: 'Superseded Tariff Circular Fixture',
+  verificationStatus: 'superseded',
+  supersededBy: 'PRK-DEL-NDMC-001',
+  source: {
+    ...PARKING_FIXTURE_STALE_SOURCE.source,
+    effectiveDate: '2024-01-15',
+    lastVerifiedDate: '2026-12-20',
+  },
+  sourceVersions: [
+    {
+      version: 1,
+      effectiveDate: '2024-01-15',
+      publicationDate: '2024-01-10',
+      lastVerifiedDate: '2026-12-20',
+      status: 'superseded',
+      changeSummary: 'Marked superseded by fixture replacement record PRK-DEL-NDMC-001.',
+      sourceUrl: 'https://ndmc.gov.in',
+    },
+  ],
+  amendmentHistory: [
+    {
+      version: 1,
+      date: '2026-12-20',
+      type: 'superseded',
+      summary: 'Older sample circular replaced; retained for historical audit only.',
+      origin: 'maintainer_note',
+    },
+  ],
+});
+
+export const PARKING_FIXTURE_INCOMPLETE_RECORD = Object.freeze({
+  id: 'PRK-FIX-INCOMPLETE-001',
+  schemaVersion: '1.0.0',
+  recordVersion: 1,
+  title: 'Incomplete Schedule Fixture',
+  authorityLevel: 'municipal',
+  issuingAuthority: 'Sample Civic Authority',
+  jurisdiction: { scope: 'municipality', state: 'Delhi', district: 'West', municipality: 'SampleWestULB' },
+  category: 'tariff_schedule',
+  verificationStatus: 'incomplete',
+  tariffDataStatus: 'missing',
+  freshnessTier: 'municipal_circular',
+  freshnessIntervalDays: 90,
+  source: {
+    title: 'Partial Notice Without Effective Date or Fee Table',
+    issuingAuthority: 'Sample Civic Authority',
+    jurisdiction: 'SampleWestULB, Delhi',
+    url: 'https://mcdonline.nic.in',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerifiedDate: '2026-12-20',
+  },
+  tariffs: [],
+  conflicts: [],
+  officialRequirements: [],
+  explanatoryTips: [],
+  maintainerNotes: ['Missing effective date and fee slabs — flagged for review.'],
+  grievanceDestinations: [],
+});
+
+export const PARKING_FIXTURE_UNAVAILABLE_RECORD = Object.freeze({
+  ...PARKING_FIXTURE_UNAVAILABLE_AUTHORITY,
+  id: 'PRK-FIX-UNAVAILABLE-002',
+  verificationStatus: 'unavailable',
+  title: 'Unavailable Official Portal Fixture',
+});
+
+export const PARKING_FIXTURE_SENSITIVE_TEXT =
+  'Sample user note: phone 9876543210, email citizen@example.com, Aadhaar 2345 6789 0123, PAN ABCDE1234F, card 4111 2222 3333 4444, OTP: 654321, UPI PIN 1234, Flat 12B, car DL01AB1234.';
+
+export const PARKING_FIXTURE_RECEIPT_DUPLICATES = Object.freeze([
+  {
+    id: 'chr-1',
+    eventDate: '2026-12-20',
+    eventType: 'receipt_recorded',
+    amountInr: 80,
+    lotLandmark: 'Outer Circle Block B',
+    receiptRef: 'RCP-001',
+    summary: 'Paid ₹80 for 2 hours parking.',
+    origin: 'user_entered',
+  },
+  {
+    eventDate: '2026-12-20',
+    eventType: 'receipt_recorded',
+    amountInr: 80,
+    lotLandmark: 'outer circle block b',
+    receiptRef: 'rcp-001',
+    summary: 'Duplicate entry for same parking slip.',
+    origin: 'user_entered',
+  },
+]);

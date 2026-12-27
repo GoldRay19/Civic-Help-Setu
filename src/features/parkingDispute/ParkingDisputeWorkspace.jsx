@@ -30,11 +30,14 @@ import {
   DISPUTE_ISSUE_LABELS,
   DISPUTE_ISSUE_TYPES,
   EVIDENCE_POLICY,
+  JOURNEY_STEPS,
+  ORIGIN_LABELS,
   PRIVACY_AND_BOUNDARY_NOTICES,
   RECEIPT_MODES,
   RECEIPT_MODE_LABELS,
   RECORD_CATEGORIES,
   RECORD_CATEGORY_LABELS,
+  RULE_TIER_LABELS,
   SORT_OPTIONS,
   VEHICLE_TYPES,
   VEHICLE_TYPE_LABELS,
@@ -42,10 +45,13 @@ import {
   VERIFICATION_STATUS_LABELS,
 } from '../../constants/parkingDispute';
 import {
+  classifyRecordHealth,
   evaluateParkingReceiptDiscrepancy,
   generateDisputeSummary,
   getParkingCatalog,
   mapIssueToAuthorities,
+  reconcileReceiptAgainstSchedule,
+  resolveRuleTier,
   scanForSensitiveInput,
   searchParkingRecords,
 } from '../../services/parkingDisputeEngine';
@@ -63,11 +69,13 @@ import {
 } from '../../services/parkingDisputeClient';
 import { safeHttpUrl } from '../../utils/safeContent';
 import ParkingSourceReviewQueue from './ParkingSourceReviewQueue';
+import ParkingReconciliationPanel from './ParkingReconciliationPanel';
 import './parkingDispute.css';
 
 const TABS = [
   { id: 'sources', labelKey: 'parkingDispute.tabSources', fallback: 'Tariffs & Authorities' },
   { id: 'receipt', labelKey: 'parkingDispute.tabReceipt', fallback: 'Receipt & Evidence Check' },
+  { id: 'reconcile', labelKey: 'parkingDispute.tabReconcile', fallback: 'Schedule Reconciliation' },
   { id: 'summary', labelKey: 'parkingDispute.tabSummary', fallback: 'Draft Summary & Checklist' },
   { id: 'correction', labelKey: 'parkingDispute.tabCorrection', fallback: 'Report Record Issue' },
   { id: 'review', labelKey: 'parkingDispute.tabReview', fallback: 'Maintainer Review' },
@@ -75,7 +83,9 @@ const TABS = [
 
 const statusBadgeClass = (status) => {
   if (status === 'verified') return 'parking-badge parking-badge--verified';
-  if (status === 'retired' || status === 'conflicting') return 'parking-badge parking-badge--danger';
+  if (status === 'retired' || status === 'conflicting' || status === 'superseded' || status === 'unavailable') {
+    return 'parking-badge parking-badge--danger';
+  }
   return 'parking-badge parking-badge--warning';
 };
 
@@ -129,6 +139,11 @@ export default function ParkingDisputeWorkspace({
   const [comparison, setComparison] = useState(null);
   const [piiWarnings, setPiiWarnings] = useState([]);
   const [piiErrors, setPiiErrors] = useState([]);
+
+  // Reconciliation, required-vs-optional checklist & chronology state (#6107)
+  const [checklistChecked, setChecklistChecked] = useState({});
+  const [receiptFieldChecks, setReceiptFieldChecks] = useState({});
+  const [chronologyItems, setChronologyItems] = useState([]);
 
   // Editable summary & draft state
   const [editedSummary, setEditedSummary] = useState('');
@@ -248,6 +263,67 @@ export default function ParkingDisputeWorkspace({
     [issueType, stateName, municipality]
   );
 
+  const reconciliation = useMemo(
+    () =>
+      reconcileReceiptAgainstSchedule(
+        {
+          incidentDate,
+          state: stateName,
+          municipality,
+          locationLabel,
+          vehicleType,
+          receiptMode,
+          durationHours,
+          amountPaidInr,
+          postedHourlyRateInr,
+          grapActiveConfirmed,
+          commercialFirst30Min,
+          receiptFieldChecks,
+        },
+        selectedRecord
+      ),
+    [
+      incidentDate,
+      stateName,
+      municipality,
+      locationLabel,
+      vehicleType,
+      receiptMode,
+      durationHours,
+      amountPaidInr,
+      postedHourlyRateInr,
+      grapActiveConfirmed,
+      commercialFirst30Min,
+      receiptFieldChecks,
+      selectedRecord,
+    ]
+  );
+
+  const handleToggleChecklist = (itemId, checked) => {
+    setChecklistChecked((prev) => ({ ...prev, [itemId]: checked }));
+  };
+
+  const handleToggleReceiptField = (fieldKey, checked) => {
+    setReceiptFieldChecks((prev) => ({ ...prev, [fieldKey]: checked }));
+  };
+
+  const handleAddChronology = (entry) => {
+    setChronologyItems((prev) => [...prev, entry]);
+  };
+
+  const handleRemoveChronology = (entryId) => {
+    setChronologyItems((prev) => prev.filter((item) => item.id !== entryId));
+    announce('Removed timeline entry from personal chronology.');
+  };
+
+  const handleSelectRuleTier = (tier) => {
+    if (tier === 'national') setAuthorityFilter('central');
+    else if (tier === 'agency') setAuthorityFilter('central');
+    else if (['state', 'district', 'municipal'].includes(tier)) setAuthorityFilter(tier);
+    setActiveTab('sources');
+    announce(`Filtered tariff and authority list for ${RULE_TIER_LABELS[tier] || tier}.`);
+  };
+
   const handleTabKeyDown = (event, currentIndex) => {
     let nextIndex;
     if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TABS.length;
@@ -332,6 +408,9 @@ export default function ParkingDisputeWorkspace({
       durationHours,
       amountPaidInr,
       comparison: result,
+      reconciliation,
+      checklistChecked,
+      chronologyItems,
       evidenceItems,
       authorities,
       catalogRecords,
@@ -355,6 +434,9 @@ export default function ParkingDisputeWorkspace({
       durationHours,
       amountPaidInr,
       comparison,
+      reconciliation,
+      checklistChecked,
+      chronologyItems,
       evidenceItems,
       authorities,
       catalogRecords,
@@ -382,6 +464,9 @@ export default function ParkingDisputeWorkspace({
       commercialFirst30Min,
       notes,
       editedSummary,
+      checklistChecked,
+      receiptFieldChecks,
+      chronologyItems,
       evidenceItems,
     });
     if (result.ok) {
@@ -417,6 +502,9 @@ export default function ParkingDisputeWorkspace({
     setCommercialFirst30Min(Boolean(d.commercialFirst30Min));
     setNotes(d.notes || '');
     setEditedSummary(d.editedSummary || '');
+    setChecklistChecked(d.checklistChecked && typeof d.checklistChecked === 'object' ? d.checklistChecked : {});
+    setReceiptFieldChecks(d.receiptFieldChecks && typeof d.receiptFieldChecks === 'object' ? d.receiptFieldChecks : {});
+    setChronologyItems(Array.isArray(d.chronologyItems) ? d.chronologyItems : []);
     setEvidenceItems(Array.isArray(d.evidenceItems) ? d.evidenceItems : []);
     setSummaryReviewed(false);
     setDraftNotice(`Loaded private draft saved on ${result.draft.savedAt?.slice(0, 10) || 'unknown date'}.`);
@@ -458,6 +546,9 @@ export default function ParkingDisputeWorkspace({
       summaryMeta,
       authorities,
       comparison,
+      reconciliation,
+      checklistChecked,
+      chronologyItems,
       evidenceItems,
     });
     const res = triggerSafeDownload(payload, 'parking-dispute-checklist.json', 'application/json');
@@ -534,6 +625,29 @@ export default function ParkingDisputeWorkspace({
           {PRIVACY_AND_BOUNDARY_NOTICES.noCredentials}
         </div>
       </div>
+
+      {/* Guided Citizen Journey Progress Stepper (#6107) */}
+      <nav aria-label="Guided parking dispute journey">
+        <ol className="parking-stepper">
+          {JOURNEY_STEPS.map((item) => {
+            const isCurrent = activeTab === item.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="parking-step-btn"
+                  aria-current={isCurrent ? 'step' : undefined}
+                  onClick={() => setActiveTab(item.id)}
+                >
+                  <span className="parking-step-kicker">Step {item.step} of {JOURNEY_STEPS.length}</span>
+                  <span className="parking-step-title">{item.title}</span>
+                  <span className="parking-step-hint">{item.plainHint}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       <div role="tablist" aria-label="Parking fee dispute assistant sections" className="parking-tablist">
         {TABS.map((tab, index) => (
@@ -745,18 +859,31 @@ export default function ParkingDisputeWorkspace({
           <div className="parking-grid-cards">
             {searchResults.map(({ record, matchExplanation }) => {
               const safeUrl = safeHttpUrl(record.source?.url);
-              const isStale = Boolean(record.freshness?.isStale);
+              const health = classifyRecordHealth(record);
+              const isStale = Boolean(health.isStale);
+              const ruleTier = resolveRuleTier(record);
               return (
                 <article key={record.id} className="parking-card" aria-labelledby={`rec-title-${record.id}`}>
                   <div className="parking-card-meta">
                     <span className="parking-badge">{record.id}</span>
-                    <span className="parking-badge">{AUTHORITY_LEVEL_LABELS[record.authorityLevel]}</span>
+                    <span className="parking-badge">v{record.recordVersion || 1}</span>
+                    <span className="parking-badge">{RULE_TIER_LABELS[ruleTier] || AUTHORITY_LEVEL_LABELS[record.authorityLevel]}</span>
+                    <span className="parking-origin-badge parking-origin-badge--official_reference">
+                      {ORIGIN_LABELS.official_reference}
+                    </span>
                     <span className={statusBadgeClass(record.verificationStatus)}>
                       {isStale
                         ? 'Stale — needs re-verification'
                         : VERIFICATION_STATUS_LABELS[record.verificationStatus] || record.verificationStatus}
                     </span>
                   </div>
+
+                  {health.healthFlags.length > 0 && (
+                    <div className="parking-banner parking-banner--warning" style={{ marginBottom: 0 }}>
+                      <AlertTriangle size={16} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+                      <span>{health.summary}</span>
+                    </div>
+                  )}
 
                   <h3 id={`rec-title-${record.id}`}>{record.title}</h3>
                   <p className="parking-muted">
@@ -822,9 +949,11 @@ export default function ParkingDisputeWorkspace({
 
                   <div className="parking-muted" style={{ fontSize: '0.8rem' }}>
                     <strong>Source:</strong> {record.source?.title} · Pub date:{' '}
-                    {record.source?.publicationDate || 'Not verified'} · Last verified:{' '}
+                    {record.source?.publicationDate || 'Not verified'} · Effective date:{' '}
+                    {record.source?.effectiveDate || 'Not verified'} · Last verified:{' '}
                     {record.source?.lastVerifiedDate || 'Missing'} · {record.freshness?.label}
                     {record.contacts?.helpline ? ` · Helpline: ${record.contacts.helpline}` : ''}
+                    {record.agencyScopeNote ? ` · Scope: ${record.agencyScopeNote}` : ''}
                   </div>
 
                   <p className="parking-muted" style={{ fontSize: '0.78rem' }}>
@@ -1226,7 +1355,32 @@ export default function ParkingDisputeWorkspace({
         </section>
       </div>
 
-      {/* TAB 3: DRAFT SUMMARY & CHECKLIST */}
+      {/* TAB 3: SCHEDULE RECONCILIATION, CHECKLIST & CHRONOLOGY (#6107) */}
+      <div
+        id="parking-panel-reconcile"
+        role="tabpanel"
+        aria-labelledby="parking-tab-reconcile"
+        hidden={activeTab !== 'reconcile'}
+      >
+        <ParkingReconciliationPanel
+          catalogRecords={catalogRecords}
+          selectedRecord={selectedRecord}
+          reconciliation={reconciliation}
+          receiptFieldChecks={receiptFieldChecks}
+          onToggleReceiptField={handleToggleReceiptField}
+          checklistChecked={checklistChecked}
+          onToggleChecklist={handleToggleChecklist}
+          chronologyItems={chronologyItems}
+          onAddChronology={handleAddChronology}
+          onRemoveChronology={handleRemoveChronology}
+          onSelectRuleTier={handleSelectRuleTier}
+          onOpenReceiptTab={() => setActiveTab('receipt')}
+          onOpenSummaryTab={() => setActiveTab('summary')}
+          onAnnounce={announce}
+        />
+      </div>
+
+      {/* TAB 4: DRAFT SUMMARY & CHECKLIST */}
       <div
         id="parking-panel-summary"
         role="tabpanel"

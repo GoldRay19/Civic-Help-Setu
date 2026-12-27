@@ -123,4 +123,52 @@ describe('parkingEvidenceService — scoped private draft isolation & export', (
     expect(parsed.requiresUserReviewBeforeSharing).toBe(true);
     expect(parsed.officialSources[0].id).toBe('PRK-DEL-NDMC-001');
   });
+
+  it('persists redacted chronology items and checklist state in user-scoped drafts', () => {
+    const storage = createMemoryStorage();
+    savePrivateDraft(
+      'user_c',
+      {
+        notes: 'Call 9876543210',
+        checklistChecked: { 'ev-receipt-copy': true },
+        receiptFieldChecks: { lotName: true, receiptIdentifier: false },
+        chronologyItems: [
+          {
+            id: 'chr-1',
+            eventDate: '2026-12-20',
+            eventType: 'receipt_recorded',
+            amountInr: 80,
+            lotLandmark: 'Block B',
+            receiptRef: 'SLIP-1',
+            summary: 'Paid ₹80; email test@example.com',
+          },
+        ],
+      },
+      storage
+    );
+
+    const loaded = loadPrivateDraft('user_c', storage);
+    expect(loaded.ok).toBe(true);
+    expect(loaded.draft.data.notes).toContain('[REDACTED_PHONE]');
+    expect(loaded.draft.data.checklistChecked['ev-receipt-copy']).toBe(true);
+    expect(loaded.draft.data.receiptFieldChecks.lotName).toBe(true);
+    expect(loaded.draft.data.chronologyItems[0].origin).toBe('user_entered');
+    expect(loaded.draft.data.chronologyItems[0].verifiedByAuthority).toBe(false);
+    expect(loaded.draft.data.chronologyItems[0].summary).toContain('[REDACTED_EMAIL]');
+
+    const json = buildJsonChecklistExport({
+      summaryText: 'Draft',
+      summaryMeta: { schemaVersion: '1.0.0', catalogVersion: '2026.12.27-1', sourceRefs: [] },
+      authorities: { steps: [] },
+      comparison: null,
+      reconciliation: { overallStatus: 'aligned_with_notes', rows: [], requiredPresent: 4, requiredTotal: 4 },
+      checklistChecked: { 'ev-receipt-copy': true },
+      chronologyItems: loaded.draft.data.chronologyItems,
+      evidenceItems: [],
+    });
+    const parsed = JSON.parse(json);
+    expect(parsed.reconciliation.overallStatus).toBe('aligned_with_notes');
+    expect(parsed.chronology[0].origin).toBe('user_entered');
+    expect(parsed.chronology[0].verifiedByAuthority).toBe(false);
+  });
 });

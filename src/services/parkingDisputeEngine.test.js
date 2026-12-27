@@ -1,14 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import {
+  classifyRecordHealth,
+  createChronologyEntry,
+  detectDuplicateEvidenceEntry,
   detectDuplicateRecords,
   evaluateParkingReceiptDiscrepancy,
   evaluateSourceFreshness,
   generateDisputeSummary,
   getParkingCatalog,
+  groupRecordsByRuleTier,
   importTariffBatch,
   isValidHttpsUrl,
   isValidIsoDate,
   mapIssueToAuthorities,
+  reconcileReceiptAgainstSchedule,
+  redactSensitiveText,
+  resolveRuleTier,
   scanForSensitiveInput,
   searchParkingRecords,
   validateCorrectionPayload,
@@ -20,10 +27,15 @@ import { PARKING_TARIFF_CATALOG } from '../data/parkingTariffCatalog.js';
 import {
   PARKING_FIXTURE_CONFLICTING,
   PARKING_FIXTURE_DUPLICATE_BATCH,
+  PARKING_FIXTURE_INCOMPLETE_RECORD,
   PARKING_FIXTURE_INVALID_DATES_AND_URL,
   PARKING_FIXTURE_MISSING_FIELDS,
+  PARKING_FIXTURE_RECEIPT_DUPLICATES,
+  PARKING_FIXTURE_SENSITIVE_TEXT,
   PARKING_FIXTURE_STALE_SOURCE,
+  PARKING_FIXTURE_SUPERSEDED,
   PARKING_FIXTURE_UNAVAILABLE_AUTHORITY,
+  PARKING_FIXTURE_UNAVAILABLE_RECORD,
 } from '../data/parkingTariffFixtures.js';
 
 describe('parkingDisputeEngine — catalog & validation', () => {
@@ -309,5 +321,202 @@ describe('parkingDisputeEngine — search, PII scanning, summary & payloads', ()
     expect(validateEvidenceMetadata({ name: 'slip.jpg', type: 'image/jpeg', size: 2048 }).valid).toBe(true);
     expect(validateEvidenceMetadata({ name: 'script.svg', type: 'image/svg+xml', size: 512 }).valid).toBe(false);
     expect(validateEvidenceMetadata({ name: 'huge.pdf', type: 'application/pdf', size: 6 * 1024 * 1024 }).valid).toBe(false);
+  });
+});
+
+describe('parkingDisputeEngine — #6107 reconciliation, provenance health, redaction & chronology', () => {
+  it('validates sourceVersions and effectiveDate fields and preserves baseline history', () => {
+    const ndmc = PARKING_TARIFF_CATALOG.find((r) => r.id === 'PRK-DEL-NDMC-001');
+    expect(Array.isArray(ndmc.sourceVersions)).toBe(true);
+    expect(ndmc.sourceVersions.length).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(ndmc.amendmentHistory)).toBe(true);
+    expect(ndmc.source.effectiveDate).toBeNull();
+
+    const bad = {
+      ...ndmc,
+      source: { ...ndmc.source, effectiveDate: '2026-02-30' },
+      sourceVersions: [{ version: 0, sourceUrl: 'http://insecure.example' }],
+    };
+    const res = validateParkingRecord(bad);
+    expect(res.valid).toBe(false);
+    expect(res.errors.some((e) => e.includes('source.effectiveDate'))).toBe(true);
+    expect(res.errors.some((e) => e.includes('sourceVersions[0].version'))).toBe(true);
+    expect(res.errors.some((e) => e.includes('sourceVersions[0].sourceUrl'))).toBe(true);
+  });
+
+  it('flags superseded, conflicting, incomplete, unavailable, and stale records for review', () => {
+    const ref = new Date('2026-12-25T00:00:00Z');
+    const sup = classifyRecordHealth(PARKING_FIXTURE_SUPERSEDED, { referenceDate: ref });
+    expect(sup.isSuperseded).toBe(true);
+    expect(sup.healthFlags).toContain('superseded');
+    expect(sup.requiresReview).toBe(true);
+
+    const inc = classifyRecordHealth(PARKING_FIXTURE_INCOMPLETE_RECORD, { referenceDate: ref });
+    expect(inc.isIncomplete).toBe(true);
+    expect(inc.healthFlags).toContain('incomplete');
+
+    const unav = classifyRecordHealth(PARKING_FIXTURE_UNAVAILABLE_RECORD, { referenceDate: ref });
+    expect(unav.isUnavailable).toBe(true);
+    expect(unav.healthFlags).toContain('unavailable');
+
+    const conf = classifyRecordHealth(PARKING_FIXTURE_CONFLICTING, { referenceDate: ref });
+    expect(conf.isConflicting).toBe(true);
+
+    const stale = classifyRecordHealth(PARKING_FIXTURE_STALE_SOURCE, { referenceDate: ref });
+    expect(stale.isStale).toBe(true);
+  });
+
+  it('separates National, State, District, Municipal, and Agency-specific rules clearly', () => {
+    const groups = groupRecordsByRuleTier(PARKING_TARIFF_CATALOG);
+    expect(groups.map((g) => g.tier)).toEqual(['national', 'state', 'district', 'municipal', 'agency']);
+    const caqm = PARKING_TARIFF_CATALOG.find((r) => r.id === 'PRK-NCR-CAQM-001');
+    expect(resolveRuleTier(caqm)).toBe('agency');
+    const byTier = Object.fromEntries(groups.map((g) => [g.tier, g.count]));
+    expect(byTier.national).toBeGreaterThanOrEqual(1);
+    expect(byTier.state).toBeGreaterThanOrEqual(1);
+    expect(byTier.district).toBeGreaterThanOrEqual(1);
+    expect(byTier.municipal).toBeGreaterThanOrEqual(1);
+    expect(byTier.agency).toBeGreaterThanOrEqual(1);
+  });
+
+  it('redacts sensitive personal identifiers and credentials cleanly', () => {
+    const redacted = redactSensitiveText(PARKING_FIXTURE_SENSITIVE_TEXT);
+    expect(redacted).not.toContain('9876543210');
+    expect(redacted).not.toContain('citizen@example.com');
+    expect(redacted).not.toContain('2345 6789 0123');
+    expect(redacted).not.toContain('ABCDE1234F');
+    expect(redacted).not.toContain('4111 2222 3333 4444');
+    expect(redacted).not.toContain('654321');
+    expect(redacted).not.toContain('DL01AB1234');
+    expect(redacted).toContain('[REDACTED_PHONE]');
+    expect(redacted).toContain('[REDACTED_EMAIL]');
+    expect(redacted).toContain('[REDACTED_ID]');
+    expect(redacted).toContain('[REDACTED_PAN]');
+    expect(redacted).toContain('[REDACTED_CARD]');
+    expect(redacted).toContain('[REDACTED_CREDENTIAL]');
+    expect(redacted).toContain('[REDACTED_VEHICLE_PLATE]');
+  });
+
+  it('detects duplicate evidence chronology entries and stamps user-entered origin', () => {
+    const dupCheck = detectDuplicateEvidenceEntry(
+      PARKING_FIXTURE_RECEIPT_DUPLICATES[1],
+      [PARKING_FIXTURE_RECEIPT_DUPLICATES[0]]
+    );
+    expect(dupCheck.isDuplicate).toBe(true);
+    expect(dupCheck.duplicateOfId).toBe('chr-1');
+
+    const added = createChronologyEntry(
+      {
+        eventDate: '2026-12-20',
+        eventType: 'receipt_recorded',
+        amountInr: 80,
+        lotLandmark: 'Outer Circle Block B',
+        receiptRef: 'RCP-001',
+        summary: 'Paid ₹80, contact 9876543210 if needed.',
+      },
+      []
+    );
+    expect(added.ok).toBe(true);
+    expect(added.redacted).toBe(true);
+    expect(added.entry.origin).toBe('user_entered');
+    expect(added.entry.verifiedByAuthority).toBe(false);
+    expect(added.entry.summary).not.toContain('9876543210');
+
+    const rejectedDup = createChronologyEntry(
+      {
+        eventDate: '2026-12-20',
+        eventType: 'receipt_recorded',
+        amountInr: 80,
+        lotLandmark: 'outer circle block b',
+        receiptRef: 'rcp-001',
+        summary: 'Duplicate slip entry attempt.',
+      },
+      [added.entry]
+    );
+    expect(rejectedDup.ok).toBe(false);
+    expect(rejectedDup.isDuplicate).toBe(true);
+  });
+
+  it('reconciles receipt against schedule with jurisdiction boundary and health checks', () => {
+    const ndmc = PARKING_TARIFF_CATALOG.find((r) => r.id === 'PRK-DEL-NDMC-001');
+    const ref = new Date('2026-12-25T00:00:00Z');
+
+    const matched = reconcileReceiptAgainstSchedule(
+      {
+        incidentDate: '2026-12-20',
+        state: 'Delhi',
+        municipality: 'NDMC',
+        locationLabel: 'Outer Circle Block B',
+        vehicleType: 'four_wheeler',
+        receiptMode: 'digital_qr_or_app',
+        durationHours: 2,
+        amountPaidInr: 80,
+      },
+      ndmc,
+      { referenceDate: ref }
+    );
+    expect(matched.overallStatus).toBe('discrepancy_observed');
+    expect(matched.rows.find((r) => r.id === 'jurisdiction').status).toBe('matched');
+    expect(matched.rows.find((r) => r.id === 'fee-comparison').status).toBe('mismatch');
+    expect(matched.requiredPresent).toBe(4);
+
+    const wrongJurisdiction = reconcileReceiptAgainstSchedule(
+      {
+        incidentDate: '2026-12-20',
+        state: 'Maharashtra',
+        municipality: 'BMC',
+        vehicleType: 'four_wheeler',
+        durationHours: 2,
+        amountPaidInr: 40,
+      },
+      ndmc,
+      { referenceDate: ref }
+    );
+    expect(wrongJurisdiction.rows.find((r) => r.id === 'jurisdiction').status).toBe('mismatch');
+
+    const supersededCheck = reconcileReceiptAgainstSchedule(
+      {
+        incidentDate: '2026-12-20',
+        state: 'Delhi',
+        municipality: 'SampleULB',
+        vehicleType: 'four_wheeler',
+        durationHours: 2,
+        amountPaidInr: 80,
+      },
+      PARKING_FIXTURE_SUPERSEDED,
+      { referenceDate: ref }
+    );
+    expect(supersededCheck.rows.find((r) => r.id === 'source-health').status).toBe('needs_review');
+    expect(supersededCheck.comparison.status).toBe('unverified_no_rate');
+  });
+
+  it('includes checklist, reconciliation, and redacted user-entered chronology in summary', () => {
+    const catalog = getParkingCatalog({ referenceDate: new Date('2026-12-25T00:00:00Z') });
+    const ndmc = catalog.find((r) => r.id === 'PRK-DEL-NDMC-001');
+    const reconciliation = reconcileReceiptAgainstSchedule(
+      { state: 'Delhi', municipality: 'NDMC', incidentDate: '2026-12-20', locationLabel: 'Block B', durationHours: 2, amountPaidInr: 80, vehicleType: 'four_wheeler' },
+      ndmc,
+      { referenceDate: new Date('2026-12-25T00:00:00Z') }
+    );
+    const summary = generateDisputeSummary({
+      issueType: 'overcharge_above_posted',
+      incidentDate: '2026-12-20',
+      locationLabel: 'Block B',
+      municipality: 'NDMC',
+      state: 'Delhi',
+      durationHours: '2',
+      amountPaidInr: '80',
+      comparison: reconciliation.comparison,
+      reconciliation,
+      checklistChecked: { 'ev-receipt-copy': true },
+      chronologyItems: [{ eventDate: '2026-12-20', summary: 'Receipt taken, phone 9876543210', amountInr: 80 }],
+      catalogRecords: catalog,
+    });
+    expect(summary.text).toContain('Line-by-Line Schedule Reconciliation');
+    expect(summary.text).toContain('Required vs Optional Evidence Checklist');
+    expect(summary.text).toContain('[x] (REQUIRED) Receipt copy');
+    expect(summary.text).toContain('[USER-ENTERED — NOT OFFICIAL STATUS]');
+    expect(summary.text).not.toContain('9876543210');
+    expect(summary.text).toContain('[REDACTED_PHONE]');
   });
 });

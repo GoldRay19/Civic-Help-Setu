@@ -41,15 +41,35 @@ describe('ParkingDisputeWorkspace — integration & accessibility', () => {
     expect(html).toContain('Match does not establish eligibility');
   });
 
-  it('renders accessible keyboard-ready tablist, panels, and polite live status region', () => {
+  it('renders accessible keyboard-ready tablist, panels, journey stepper, and polite live status region', () => {
     const html = renderWorkspace();
+    expect(html).toContain('aria-label="Guided parking dispute journey"');
+    expect(html).toContain('Step 1 of 4');
+    expect(html).toContain('aria-current="step"');
     expect(html).toContain('role="tablist"');
-    expect((html.match(/role="tab"/g) || []).length).toBe(5);
-    expect((html.match(/role="tabpanel"/g) || []).length).toBe(5);
+    expect((html.match(/role="tab"/g) || []).length).toBe(6);
+    expect((html.match(/role="tabpanel"/g) || []).length).toBe(6);
     expect(html).toContain('aria-selected="true"');
     expect(html).toContain('aria-controls="parking-panel-sources"');
+    expect(html).toContain('aria-controls="parking-panel-reconcile"');
     expect(html).toContain('aria-labelledby="parking-tab-receipt"');
     expect(html).toContain('aria-live="polite"');
+  });
+
+  it('renders separated rule tiers, required-vs-optional checklist, chronology, amendment history, and glossary', () => {
+    const html = renderWorkspace();
+    expect(html).toContain('Rules Separated by Authority Tier');
+    expect(html).toContain('National / Central rules');
+    expect(html).toContain('Agency / operator-specific rules');
+    expect(html).toContain('Required vs. Optional Evidence Checklist');
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('Personal Evidence Chronology');
+    expect(html).toContain('User-entered (unverified)');
+    expect(html).toContain('Official published reference');
+    expect(html).toContain('Source Version &amp; Amendment History');
+    expect(html).toContain('Plain-Language Guide to Official Terms');
+    expect(html).toContain('MLCP');
+    expect(html).toContain('Superseded Record');
   });
 
   it('pairs form controls with explicit labels and keeps copy/download/print gated before review', () => {
@@ -74,6 +94,12 @@ describe('ParkingDisputeWorkspace — integration & accessibility', () => {
       'posted-rate',
       'observation-notes',
       'evidence-upload',
+      'chrono-date',
+      'chrono-type',
+      'chrono-amount',
+      'chrono-lot',
+      'chrono-ref',
+      'chrono-summary',
       'editable-summary',
       'corr-record-id',
       'corr-reason',

@@ -11,9 +11,9 @@
 
 import { PARKING_SCHEMA_VERSION } from '../constants/parkingDispute.js';
 
-export const PARKING_CATALOG_VERSION = '2026.12.24-1';
+export const PARKING_CATALOG_VERSION = '2026.12.27-1';
 
-export const PARKING_TARIFF_CATALOG = Object.freeze([
+const RAW_PARKING_TARIFF_CATALOG = [
   {
     id: 'PRK-DEL-NDMC-001',
     schemaVersion: PARKING_SCHEMA_VERSION,
@@ -750,4 +750,129 @@ export const PARKING_TARIFF_CATALOG = Object.freeze([
     },
     keywords: ['rti', 'rtionline', 'tender', 'area parking plan', 'certified copy', 'public authority', 'contract'],
   },
-]);
+];
+
+const RECORD_RECONCILIATION_META = Object.freeze({
+  'PRK-DEL-NDMC-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'Base surface rate effective date not verified from a dated circular PDF; confirm active notice on ndmc.gov.in.',
+    agencyScopeNote: 'NDMC sites only — does not apply to adjacent MCD, DDA, Cantonment, or private commercial lots.',
+  },
+  'PRK-DEL-MCD-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'Effective dates vary per Area Parking Plan / tender cycle.',
+    agencyScopeNote: 'MCD Remunerative Project Cell sites only (call 155305 / MCD 311).',
+  },
+  'PRK-DEL-TRN-001': {
+    ruleTier: 'state',
+    effectiveDate: null,
+    effectiveDateNote: 'Rules adopted in 2019; exact gazette commencement date not yet verified in this record.',
+    agencyScopeNote: 'GNCTD statutory framework governing parking agencies across NCT of Delhi.',
+  },
+  'PRK-NCR-CAQM-001': {
+    ruleTier: 'agency',
+    effectiveDate: null,
+    effectiveDateNote: 'Dynamic GRAP orders activate and revoke by press note; verify the active date on caqm.nic.in.',
+    agencyScopeNote: 'Statutory agency-specific air-quality directives implemented by NCR municipal bodies during active GRAP stages.',
+  },
+  'PRK-MH-BMC-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'Circular effective dates vary by ward and pay-and-park tender.',
+    agencyScopeNote: 'BMC / MCGM designated public parking lots within Mumbai municipal limits.',
+  },
+  'PRK-MH-PMC-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'Facility tender effective dates differ by zone; verify on pmc.gov.in.',
+    agencyScopeNote: 'PMC public pay-and-park and multi-level facilities in Pune.',
+  },
+  'PRK-TS-GHMC-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'G.O. Ms. No. 63 effective date not independently verified from the gazette PDF here.',
+    agencyScopeNote: 'GHMC / EV&DM commercial parking compliance rules within GHMC limits.',
+  },
+  'PRK-KA-BBMP-001': {
+    ruleTier: 'municipal',
+    effectiveDate: null,
+    effectiveDateNote: 'Portal transition and active tariff effective date require verification.',
+    agencyScopeNote: 'BBMP civic issues only; illegal no-parking enforcement belongs to Bengaluru Traffic Police.',
+  },
+  'PRK-IN-NCH-001': {
+    ruleTier: 'national',
+    effectiveDate: null,
+    effectiveDateNote: 'Ongoing national consumer pre-litigation helpline; no single tariff effective date applies.',
+    agencyScopeNote: 'Commercial paid-service overcharge or service deficiency disputes across India.',
+  },
+  'PRK-IN-EDK-001': {
+    ruleTier: 'district',
+    effectiveDate: null,
+    effectiveDateNote: 'Portal transition to e-Jagriti ongoing; verify live filing rules before submitting.',
+    agencyScopeNote: 'Jurisdictional District / State / National Consumer Commissions for formal complaints.',
+  },
+  'PRK-IN-CPG-001': {
+    ruleTier: 'national',
+    effectiveDate: null,
+    effectiveDateNote: 'Ongoing central public grievance portal; authority onboarding varies by state.',
+    agencyScopeNote: 'Participating public authorities only — excludes RTI requests, court matters, and private disputes.',
+  },
+  'PRK-IN-RTI-001': {
+    ruleTier: 'national',
+    effectiveDate: null,
+    effectiveDateNote: 'Ongoing statutory RTI portal for central and listed public authorities.',
+    agencyScopeNote: 'Central public authorities and listed GNCTD bodies only; other states use their own RTI portals.',
+  },
+});
+
+export const PARKING_TARIFF_CATALOG = Object.freeze(
+  RAW_PARKING_TARIFF_CATALOG.map((record) => {
+    const meta = RECORD_RECONCILIATION_META[record.id] || {};
+    const effectiveDate = meta.effectiveDate ?? record.source?.effectiveDate ?? null;
+    const versionStatus =
+      record.verificationStatus === 'conflicting'
+        ? 'conflicting'
+        : record.tariffDataStatus === 'missing'
+          ? 'incomplete'
+          : record.verificationStatus;
+    return Object.freeze({
+      ...record,
+      ruleTier: meta.ruleTier || (record.authorityLevel === 'institutional' ? 'agency' : record.authorityLevel === 'central' ? 'national' : record.authorityLevel),
+      agencyScopeNote: meta.agencyScopeNote || null,
+      supersededBy: null,
+      supersedes: null,
+      source: Object.freeze({
+        ...record.source,
+        effectiveDate,
+        effectiveDateNote: meta.effectiveDateNote || 'Effective date not verified; confirm active notice on the official portal.',
+      }),
+      sourceVersions: Object.freeze([
+        Object.freeze({
+          version: record.recordVersion || 1,
+          publicationDate: record.source?.publicationDate ?? null,
+          effectiveDate,
+          lastVerifiedDate: record.source?.lastVerifiedDate ?? null,
+          status: versionStatus,
+          sourceUrl: record.source?.url || '',
+          changeSummary:
+            record.verificationStatus === 'conflicting'
+              ? 'Initial catalog baseline flagged for portal/order conflict review.'
+              : record.tariffDataStatus === 'missing'
+                ? 'Initial catalog baseline — official tariff slab schedule not yet verified.'
+                : 'Initial catalog baseline captured from inspected authoritative portal.',
+        }),
+      ]),
+      amendmentHistory: Object.freeze([
+        Object.freeze({
+          version: record.recordVersion || 1,
+          date: record.source?.lastVerifiedDate ?? null,
+          type: 'catalog_baseline',
+          summary: 'Verified portal metadata recorded without guessing unverified gazette dates or lot-specific slabs.',
+          origin: 'official_reference',
+        }),
+      ]),
+    });
+  })
+);

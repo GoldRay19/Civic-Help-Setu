@@ -52,6 +52,9 @@ export const VERIFICATION_STATUSES = Object.freeze([
   'verified',
   'partial',
   'conflicting',
+  'superseded',
+  'incomplete',
+  'unavailable',
   'unverified',
   'unsupported',
   'missing',
@@ -62,10 +65,160 @@ export const VERIFICATION_STATUS_LABELS = Object.freeze({
   verified: 'Verified public reference',
   partial: 'Partial data — check portal',
   conflicting: 'Conflicting / transition notice',
+  superseded: 'Superseded by newer notice',
+  incomplete: 'Incomplete — review needed',
+  unavailable: 'Source unavailable',
   unverified: 'Unverified — needs review',
   unsupported: 'Not supported by this record',
   missing: 'Tariff data missing',
   retired: 'Retired record',
+});
+
+export const RULE_TIERS = Object.freeze([
+  'national',
+  'state',
+  'district',
+  'municipal',
+  'agency',
+]);
+
+export const RULE_TIER_LABELS = Object.freeze({
+  national: 'National / Central rules',
+  state: 'State / UT rules',
+  district: 'District / Consumer forum rules',
+  municipal: 'Municipal / ULB rules',
+  agency: 'Agency / operator-specific rules',
+});
+
+export const JOURNEY_STEPS = Object.freeze([
+  {
+    id: 'sources',
+    step: 1,
+    title: 'Find Schedule',
+    plainHint: 'Match your city, authority level, and check if the source is fresh.',
+  },
+  {
+    id: 'receipt',
+    step: 2,
+    title: 'Check Receipt',
+    plainHint: 'Enter your receipt details and add any local photos safely.',
+  },
+  {
+    id: 'reconcile',
+    step: 3,
+    title: 'Reconcile & Timeline',
+    plainHint: 'Compare line by line, check required evidence, and log a timeline.',
+  },
+  {
+    id: 'summary',
+    step: 4,
+    title: 'Review & Print',
+    plainHint: 'Verify dates and print or save your private preparation summary.',
+  },
+]);
+
+export const RECEIPT_REQUIRED_FIELDS = Object.freeze([
+  { key: 'lotName', label: 'Parking lot name or landmark', required: true, hint: 'Identifies which site or zone issued the receipt.' },
+  { key: 'entryDate', label: 'Date and entry/exit time', required: true, hint: 'Needed to verify hourly rounding and active surge dates.' },
+  { key: 'vehicleType', label: 'Vehicle category (2W/4W/EV)', required: true, hint: 'Published slabs differ by vehicle class.' },
+  { key: 'amountCharged', label: 'Amount charged (₹)', required: true, hint: 'Printed or digital fee paid or demanded.' },
+  { key: 'receiptIdentifier', label: 'Receipt / slip / transaction ref', required: false, hint: 'Helps reference the payment without sharing card/UPI credentials.' },
+  { key: 'operatorName', label: 'Authorized contractor / agency name', required: false, hint: 'Helps verify whether the collector matches the municipal tender.' },
+  { key: 'postedRateVisible', label: 'Displayed tariff board matches slip', required: false, hint: 'Optional check comparing the site board with the amount charged.' },
+]);
+
+export const EVIDENCE_CHECKLIST_ITEMS = Object.freeze([
+  {
+    id: 'ev-receipt-copy',
+    label: 'Receipt copy or payment observation note',
+    requirement: 'required',
+    plainExplanation: 'Printed slip, digital QR receipt, or neutral note if no receipt was issued (mask card/UPI digits first).',
+  },
+  {
+    id: 'ev-date-duration',
+    label: 'Parking date, entry time, and exit time',
+    requirement: 'required',
+    plainExplanation: 'Confirms duration billed and whether a time-bound air-quality/surge order applied.',
+  },
+  {
+    id: 'ev-location-landmark',
+    label: 'Lot landmark, zone, and municipal body',
+    requirement: 'required',
+    plainExplanation: 'Separates municipal lots (e.g. NDMC vs MCD) from private or commercial sites without sharing your home address.',
+  },
+  {
+    id: 'ev-tariff-board',
+    label: 'Photo of the posted parking rate board',
+    requirement: 'optional',
+    plainExplanation: 'Shows the displayed rate and contractor name at the entrance (EXIF metadata is stripped locally for images).',
+  },
+  {
+    id: 'ev-pass-or-bill',
+    label: 'Monthly pass, EV proof, or mall/movie bill (if relevant)',
+    requirement: 'optional',
+    plainExplanation: 'Supports checks for surge exemptions or commercial free-parking windows (redact payment details).',
+  },
+  {
+    id: 'ev-active-order',
+    label: 'Reference to active GRAP or revised circular notice',
+    requirement: 'optional',
+    plainExplanation: 'Useful when an operator cites a temporary surge or amended municipal fee order.',
+  },
+  {
+    id: 'ev-written-request',
+    label: 'Copy of prior note sent to site operator or helpline docket',
+    requirement: 'optional',
+    plainExplanation: 'Helpful when escalating to municipal portals, NCH, or a Consumer Commission.',
+  },
+]);
+
+export const PARKING_TERMINOLOGY_GLOSSARY = Object.freeze([
+  {
+    term: 'Tariff Schedule',
+    plainMeaning: 'The official fee chart approved by a municipality or agency showing maximum charges per hour, day, or pass.',
+  },
+  {
+    term: 'MLCP',
+    plainMeaning: 'Multi-Level Car Parking — an enclosed or stacked parking building whose rates are often higher than open surface lots.',
+  },
+  {
+    term: 'GRAP',
+    plainMeaning: 'Graded Response Action Plan — emergency air-pollution rules in Delhi-NCR that can temporarily raise parking fees during high pollution stages.',
+  },
+  {
+    term: 'Area Parking Plan',
+    plainMeaning: 'A local map and rule sheet notified by a city authority listing which streets or lots are authorized for paid parking.',
+  },
+  {
+    term: 'Remunerative Project Cell',
+    plainMeaning: 'The municipal wing (for example in MCD) that awards parking contracts and monitors authorized contractors.',
+  },
+  {
+    term: 'Superseded Record',
+    plainMeaning: 'An older circular or fee notice that has been replaced by a newer official notice and should no longer be used as current proof.',
+  },
+  {
+    term: 'Stale Source',
+    plainMeaning: 'A reference whose last-verified date is older than its allowed review window; confirm the live official portal before relying on it.',
+  },
+  {
+    term: 'EV&DM',
+    plainMeaning: 'Enforcement, Vigilance & Disaster Management wing (used by GHMC in Hyderabad for civic compliance and commercial parking orders).',
+  },
+  {
+    term: 'NCH / e-Jagriti',
+    plainMeaning: 'National Consumer Helpline (pre-litigation phone/portal support for paid commercial services) and the formal Consumer Commission filing platform (transitioning from e-Daakhil).',
+  },
+  {
+    term: 'RTI',
+    plainMeaning: 'Right to Information — a legal way to ask a public authority for certified copies of existing parking tenders, contractor lists, or fee orders.',
+  },
+]);
+
+export const ORIGIN_LABELS = Object.freeze({
+  user_entered: 'User-entered (unverified)',
+  official_reference: 'Official published reference',
+  reconciliation_check: 'Reconciliation check (observation only)',
 });
 
 export const TARIFF_DATA_STATUSES = Object.freeze([

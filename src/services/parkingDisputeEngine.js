@@ -10,13 +10,18 @@ import {
   AUTHORITY_LEVEL_LABELS,
   CORRECTION_REASONS,
   DISPUTE_ISSUE_TYPES,
+  EVIDENCE_CHECKLIST_ITEMS,
   EVIDENCE_POLICY,
   FRESHNESS_MAX_AGE_DAYS,
   FRESHNESS_TIERS,
+  ORIGIN_LABELS,
   PARKING_SCHEMA_VERSION,
   PRIVACY_AND_BOUNDARY_NOTICES,
+  RECEIPT_REQUIRED_FIELDS,
   RECORD_CATEGORIES,
   REVIEW_ACTIONS,
+  RULE_TIERS,
+  RULE_TIER_LABELS,
   TARIFF_DATA_STATUSES,
   VERIFICATION_STATUSES,
 } from '../constants/parkingDispute.js';
@@ -187,6 +192,11 @@ export function validateParkingRecord(record) {
         errors.push('source.publicationDate: Must be null or a valid ISO date (YYYY-MM-DD).');
       }
     }
+    if (src.effectiveDate !== null && src.effectiveDate !== undefined && src.effectiveDate !== '') {
+      if (!isValidIsoDate(src.effectiveDate)) {
+        errors.push('source.effectiveDate: Must be null or a valid ISO date (YYYY-MM-DD).');
+      }
+    }
     if (!isValidIsoDate(src.lastVerifiedDate)) {
       errors.push('source.lastVerifiedDate: Must be a valid ISO date (YYYY-MM-DD).');
     }
@@ -198,6 +208,34 @@ export function validateParkingRecord(record) {
     ) {
       errors.push('source.publicationDate: Cannot be later than lastVerifiedDate.');
     }
+  }
+
+  // Optional provenance version & amendment history checks
+  if (record.sourceVersions !== undefined) {
+    if (!Array.isArray(record.sourceVersions)) {
+      errors.push('sourceVersions: Must be an array when provided.');
+    } else {
+      record.sourceVersions.forEach((ver, idx) => {
+        if (!ver || !Number.isInteger(ver.version) || ver.version < 1) {
+          errors.push(`sourceVersions[${idx}].version: Must be a positive integer.`);
+        }
+        if (ver?.effectiveDate && !isValidIsoDate(ver.effectiveDate)) {
+          errors.push(`sourceVersions[${idx}].effectiveDate: Must be null or a valid ISO date.`);
+        }
+        if (ver?.publicationDate && !isValidIsoDate(ver.publicationDate)) {
+          errors.push(`sourceVersions[${idx}].publicationDate: Must be null or a valid ISO date.`);
+        }
+        if (ver?.sourceUrl && !isValidHttpsUrl(ver.sourceUrl)) {
+          errors.push(`sourceVersions[${idx}].sourceUrl: Must be a valid https:// URL.`);
+        }
+      });
+    }
+  }
+  if (record.amendmentHistory !== undefined && !Array.isArray(record.amendmentHistory)) {
+    errors.push('amendmentHistory: Must be an array when provided.');
+  }
+  if (record.supersededBy !== undefined && record.supersededBy !== null && typeof record.supersededBy !== 'string') {
+    errors.push('supersededBy: Must be null or a record identifier string.');
   }
 
   // Tariff entry checks
@@ -698,17 +736,26 @@ export function evaluateParkingReceiptDiscrepancy(input, record = null, { refere
   let recordTariff = null;
   if (record) {
     const freshness = evaluateSourceFreshness(record, { referenceDate });
+    const health = classifyRecordHealth(record, { referenceDate });
     officialReferences.push({
       id: record.id,
       title: record.source?.title || record.title,
       url: record.source?.url || '',
       lastVerifiedDate: record.source?.lastVerifiedDate || null,
+      effectiveDate: record.source?.effectiveDate || null,
       verificationStatus: record.verificationStatus,
       freshnessLabel: freshness.label,
+      healthFlags: health.healthFlags,
     });
 
     if (record.verificationStatus === 'retired') {
       warnings.push('Selected reference record is retired and cannot be used for fee comparison.');
+    } else if (health.isSuperseded) {
+      warnings.push(`Selected reference record is superseded${record.supersededBy ? ` by ${record.supersededBy}` : ''} and cannot be used as a current tariff.`);
+    } else if (health.isUnavailable) {
+      warnings.push('Selected reference source is currently unavailable — confirm the official portal directly.');
+    } else if (health.isIncomplete) {
+      warnings.push('Selected reference record is incomplete and flagged for review; Civic Help Setu will not guess missing rate rules.');
     } else if (record.verificationStatus === 'conflicting') {
       warnings.push('Selected reference record has conflicting or transition notices; automatic comparison against published rates is paused.');
     } else if (freshness.isStale) {
@@ -806,13 +853,16 @@ export function generateDisputeSummary({
   durationHours = '',
   amountPaidInr = '',
   comparison = null,
+  reconciliation = null,
+  checklistChecked = {},
+  chronologyItems = [],
   evidenceItems = [],
   authorities = null,
   catalogRecords = [],
   notes = '',
 } = {}) {
-  const cleanLocation = sanitizePlainText(locationLabel || '', { max: 160, multiline: false });
-  const cleanNotes = sanitizePlainText(notes || '', { max: 800, multiline: true });
+  const cleanLocation = redactSensitiveText(sanitizePlainText(locationLabel || '', { max: 160, multiline: false }));
+  const cleanNotes = redactSensitiveText(sanitizePlainText(notes || '', { max: 800, multiline: true }));
   const safeDate = isValidIsoDate(incidentDate) ? incidentDate : '(date not specified)';
 
   const referencedIds = new Set(
@@ -827,10 +877,13 @@ export function generateDisputeSummary({
       id: rec.id,
       title: rec.source?.title || rec.title,
       issuingAuthority: rec.source?.issuingAuthority || rec.issuingAuthority,
+      ruleTier: resolveRuleTier(rec),
       jurisdiction: rec.source?.jurisdiction || '',
       url: safeHttpUrl(rec.source?.url || ''),
       publicationDate: rec.source?.publicationDate || 'Not verified',
+      effectiveDate: rec.source?.effectiveDate || 'Not verified',
       lastVerifiedDate: rec.source?.lastVerifiedDate || 'Not verified',
+      recordVersion: rec.recordVersion || 1,
       freshnessStatus: rec.freshness?.label || 'Check live portal',
     }));
 
@@ -838,20 +891,38 @@ export function generateDisputeSummary({
     ? evidenceItems.map((item, idx) => `  ${idx + 1}. ${sanitizePlainText(item.name || 'Evidence file', { max: 100, multiline: false })} (${item.mimeType}, ${item.sizeLabel}, metadata stripped: ${item.metadataStripped ? 'yes' : 'no — review before sharing'})`).join('\n')
     : '  (No files attached yet — consider keeping receipt photo, tariff board photo, and lot landmark note)';
 
+  const checklistLines = EVIDENCE_CHECKLIST_ITEMS.map((item) => {
+    const done = Boolean(checklistChecked?.[item.id]);
+    return `  [${done ? 'x' : ' '}] (${item.requirement.toUpperCase()}) ${item.label}`;
+  });
+
+  const chronologyLines = Array.isArray(chronologyItems) && chronologyItems.length > 0
+    ? chronologyItems.map((entry, idx) => {
+        const amt = Number.isFinite(Number(entry.amountInr)) && entry.amountInr !== '' && entry.amountInr !== null
+          ? ` | ₹${entry.amountInr}`
+          : '';
+        return `  ${idx + 1}. [${entry.eventDate || 'undated'}] [USER-ENTERED — NOT OFFICIAL STATUS] ${redactSensitiveText(entry.summary || '')}${amt}`;
+      })
+    : ['  (No timeline entries recorded yet)'];
+
+  const reconciliationLines = Array.isArray(reconciliation?.rows) && reconciliation.rows.length > 0
+    ? reconciliation.rows.map((row) => `  - ${row.label}: ${row.status.replace(/_/g, ' ')} — ${row.note}`)
+    : ['  (Run receipt reconciliation to populate line-by-line schedule checks)'];
+
   const refLines = sourceRefs.length > 0
-    ? sourceRefs.map((ref) => `  - [${ref.id}] ${ref.title} — ${ref.issuingAuthority} (${ref.jurisdiction}) | Last verified: ${ref.lastVerifiedDate} | ${ref.url}`).join('\n')
+    ? sourceRefs.map((ref) => `  - [${ref.id} v${ref.recordVersion} | ${RULE_TIER_LABELS[ref.ruleTier] || ref.ruleTier}] ${ref.title} — ${ref.issuingAuthority} (${ref.jurisdiction}) | Effective: ${ref.effectiveDate} | Last verified: ${ref.lastVerifiedDate} | ${ref.url}`).join('\n')
     : '  - Confirm your local municipal parking circular and grievance portal directly.';
 
   const text = [
-    'MUNICIPAL PARKING FEE OBSERVATION SUMMARY (DRAFT — NOT SUBMITTED)',
+    'MUNICIPAL PARKING FEE RECONCILIATION SUMMARY (DRAFT — NOT SUBMITTED)',
     `Generated: ${new Date().toISOString().slice(0, 10)} | Schema: ${PARKING_SCHEMA_VERSION} | Catalog: ${PARKING_CATALOG_VERSION}`,
     '',
-    '1. Reported Issue Category',
+    '1. Reported Issue Category (User-entered)',
     `  Category: ${issueType.replace(/_/g, ' ')}`,
     `  Incident Date: ${safeDate}`,
     `  Jurisdiction / Location (no residential address): ${[cleanLocation, municipality, state].filter(Boolean).join(', ') || '(not specified)'}`,
     '',
-    '2. Reported Parking & Receipt Details (User Observation)',
+    '2. Reported Parking & Receipt Details (User-entered — NOT official case status)',
     `  Vehicle Type: ${vehicleType.replace(/_/g, ' ')}`,
     `  Receipt Mode: ${receiptMode.replace(/_/g, ' ')}`,
     `  Duration (hours): ${durationHours || '(not specified)'}`,
@@ -859,15 +930,24 @@ export function generateDisputeSummary({
     comparison
       ? `  Comparison Note: ${comparison.label} [Basis: ${comparison.comparisonBasis.replace(/_/g, ' ')}]`
       : '  Comparison Note: Not yet calculated.',
-    cleanNotes ? `  User Notes: ${cleanNotes}` : '  User Notes: (none)',
+    cleanNotes ? `  User Notes (redacted where sensitive): ${cleanNotes}` : '  User Notes: (none)',
     '',
-    '3. Evidence Inventory (kept private by user)',
+    '3. Line-by-Line Schedule Reconciliation (Observation Only)',
+    ...reconciliationLines,
+    '',
+    '4. Required vs Optional Evidence Checklist',
+    ...checklistLines,
+    '',
+    '5. Evidence Inventory (kept private by user)',
     evidenceLines,
     '',
-    '4. Official Source References (Civic Help Setu context — confirm live status)',
+    '6. Evidence Chronology (User-entered — NOT official status)',
+    ...chronologyLines,
+    '',
+    '7. Official Source References & Versions (confirm live status)',
     refLines,
     '',
-    '5. Important Notices',
+    '8. Important Notices',
     `  - ${PRIVACY_AND_BOUNDARY_NOTICES.neutralObservation}`,
     `  - ${PRIVACY_AND_BOUNDARY_NOTICES.noSubmission}`,
     '  - Before sharing or submitting externally, review and remove any unnecessary personal details, faces, phone numbers, or vehicle identifiers.',
@@ -976,4 +1056,369 @@ export function validateEvidenceMetadata(file) {
     errors.push('Selected file exceeds the 5 MB safety limit.');
   }
   return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Redacts sensitive personal identifiers and credentials from logs, notes, chronology items,
+ * and exports without altering ordinary parking observations.
+ */
+export function redactSensitiveText(text) {
+  if (typeof text !== 'string' || !text) return '';
+  return text
+    .replace(/\b(?:password|passcode|cvv|upi\s*pin|atm\s*pin|otp|bank\s*account|ifsc|account\s*no\.?)\s*[:=#-]?\s*\S+/gi, '[REDACTED_CREDENTIAL]')
+    .replace(/\b(?:\d{4}[\s-]?){3}\d{4}\b/g, '[REDACTED_CARD]')
+    .replace(/\b\d{4}\s?\d{4}\s?\d{4}\b/g, '[REDACTED_ID]')
+    .replace(/\b[A-Z]{5}[0-9]{4}[A-Z]\b/gi, '[REDACTED_PAN]')
+    .replace(/(?<!\d)(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g, '[REDACTED_PHONE]')
+    .replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, '[REDACTED_EMAIL]')
+    .replace(/\b(?:flat\s*(?:no\.?|#)?\s*[a-z0-9-]+|door\s*(?:no\.?|#)?\s*[a-z0-9/-]+|house\s*(?:no\.?|#)?\s*[a-z0-9/-]+)\b/gi, '[REDACTED_ADDRESS]')
+    .replace(/\b[A-Z]{2}[\s-]?\d{2}[\s-]?[A-Z]{1,3}[\s-]?\d{4}\b/gi, '[REDACTED_VEHICLE_PLATE]');
+}
+
+/**
+ * Resolves a record's display rule tier so national, state, district, municipal, and
+ * agency-specific rules stay clearly separated and labelled.
+ */
+export function resolveRuleTier(record) {
+  if (record?.ruleTier && RULE_TIERS.includes(record.ruleTier)) {
+    return record.ruleTier;
+  }
+  if (record?.authorityLevel === 'institutional') return 'agency';
+  if (record?.authorityLevel === 'central') return 'national';
+  if (record?.authorityLevel === 'district' || record?.jurisdiction?.scope === 'district') return 'district';
+  if (record?.authorityLevel === 'state' || record?.jurisdiction?.scope === 'state') return 'state';
+  return 'municipal';
+}
+
+/**
+ * Groups records strictly by rule tier (National, State, District, Municipal, Agency-specific).
+ */
+export function groupRecordsByRuleTier(records = []) {
+  const buckets = Object.fromEntries(RULE_TIERS.map((tier) => [tier, []]));
+  records.forEach((rec) => {
+    const tier = resolveRuleTier(rec);
+    buckets[tier].push(rec);
+  });
+  return RULE_TIERS.map((tier) => ({
+    tier,
+    label: RULE_TIER_LABELS[tier],
+    records: buckets[tier],
+    count: buckets[tier].length,
+  }));
+}
+
+/**
+ * Evaluates source provenance health and flags superseded, conflicting, incomplete,
+ * unavailable, retired, and stale records for review.
+ */
+export function classifyRecordHealth(record, { referenceDate = new Date() } = {}) {
+  const freshness = evaluateSourceFreshness(record, { referenceDate });
+  const status = record?.verificationStatus || 'unverified';
+  const isRetired = status === 'retired';
+  const isSuperseded = status === 'superseded' || Boolean(record?.supersededBy);
+  const isConflicting = status === 'conflicting';
+  const isUnavailable = status === 'unavailable';
+  const isMissingCritical =
+    !record?.source?.url ||
+    !isValidHttpsUrl(record?.source?.url) ||
+    !isValidIsoDate(record?.source?.lastVerifiedDate) ||
+    !record?.issuingAuthority ||
+    (record?.category === 'tariff_schedule' &&
+      record?.tariffDataStatus === 'published_base_rates' &&
+      (!Array.isArray(record?.tariffs) || record.tariffs.length === 0));
+  const isIncomplete =
+    status === 'incomplete' ||
+    status === 'missing' ||
+    (record?.tariffDataStatus === 'missing' && !isUnavailable) ||
+    isMissingCritical;
+  const isStale = freshness.isStale;
+
+  const healthFlags = [];
+  if (isRetired) healthFlags.push('retired');
+  if (isSuperseded) healthFlags.push('superseded');
+  if (isConflicting) healthFlags.push('conflicting');
+  if (isUnavailable) healthFlags.push('unavailable');
+  if (isIncomplete) healthFlags.push('incomplete');
+  if (isStale) healthFlags.push('stale');
+
+  const requiresReview = healthFlags.length > 0 || status === 'unverified';
+
+  let summary = 'Current published reference within review window.';
+  if (healthFlags.length > 0) {
+    summary = `Flagged for review: ${healthFlags.join(', ')}. Verify live official notice before relying on this record.`;
+  } else if (status === 'partial') {
+    summary = 'Partial reference — confirm site-specific circulars on the official portal.';
+  } else if (status === 'unverified') {
+    summary = 'Unverified reference — needs maintainer verification.';
+  }
+
+  return {
+    isRetired,
+    isSuperseded,
+    isConflicting,
+    isUnavailable,
+    isIncomplete,
+    isStale,
+    requiresReview,
+    freshness,
+    healthFlags,
+    summary,
+  };
+}
+
+function buildEvidenceFingerprint(entry = {}) {
+  const date = String(entry.eventDate || '').trim();
+  const type = String(entry.eventType || 'observation').trim().toLowerCase();
+  const lot = String(entry.lotLandmark || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const ref = String(entry.receiptRef || '').trim().toLowerCase().replace(/\s+/g, '');
+  const amount =
+    entry.amountInr === '' || entry.amountInr === null || entry.amountInr === undefined
+      ? ''
+      : Number(entry.amountInr).toFixed(2);
+  return `${date}|${type}|${lot}|${ref}|${amount}`;
+}
+
+/**
+ * Detects duplicate user-entered evidence / receipt chronology items so the same
+ * receipt is not logged twice.
+ */
+export function detectDuplicateEvidenceEntry(candidate, existingEntries = []) {
+  const candidateKey = buildEvidenceFingerprint(candidate);
+  const match = existingEntries.find((item) => buildEvidenceFingerprint(item) === candidateKey) || null;
+  return {
+    isDuplicate: Boolean(match),
+    duplicateOfId: match?.id || null,
+    fingerprint: candidateKey,
+  };
+}
+
+/**
+ * Creates a sanitized, redacted, user-entered evidence chronology entry.
+ * Always stamped `origin: 'user_entered'` and `verifiedByAuthority: false` so user notes
+ * can never be mistaken for official case status.
+ */
+export function createChronologyEntry(input = {}, existingEntries = []) {
+  const errors = [];
+  const eventDate = String(input.eventDate || '').trim();
+  if (!isValidIsoDate(eventDate)) {
+    errors.push('Enter a valid date (YYYY-MM-DD) for this timeline entry.');
+  }
+  const rawSummary = String(input.summary || '').trim();
+  if (rawSummary.length < 5 || rawSummary.length > 400) {
+    errors.push('Enter a brief description (5 to 400 characters).');
+  }
+  const rawAmount = input.amountInr;
+  let normalizedAmount = '';
+  if (rawAmount !== '' && rawAmount !== null && rawAmount !== undefined) {
+    const num = Number(rawAmount);
+    if (!Number.isFinite(num) || num < 0) {
+      errors.push('Amount must be a non-negative number.');
+    } else {
+      normalizedAmount = Number(num.toFixed(2));
+    }
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors, isDuplicate: false };
+  }
+
+  const piiScan = scanForSensitiveInput(`${rawSummary} ${input.lotLandmark || ''} ${input.receiptRef || ''}`);
+  const cleanSummary = redactSensitiveText(sanitizePlainText(rawSummary, { max: 400, multiline: false }));
+  const cleanLot = redactSensitiveText(sanitizePlainText(input.lotLandmark || '', { max: 120, multiline: false }));
+  const cleanRef = redactSensitiveText(sanitizePlainText(input.receiptRef || '', { max: 60, multiline: false }));
+  const eventType = sanitizePlainText(input.eventType || 'receipt_recorded', { max: 40, multiline: false });
+
+  const candidate = {
+    eventDate,
+    eventType,
+    amountInr: normalizedAmount,
+    lotLandmark: cleanLot,
+    receiptRef: cleanRef,
+    summary: cleanSummary,
+  };
+
+  const dup = detectDuplicateEvidenceEntry(candidate, existingEntries);
+  if (dup.isDuplicate) {
+    return {
+      ok: false,
+      isDuplicate: true,
+      duplicateOfId: dup.duplicateOfId,
+      errors: ['A matching timeline entry for this date, lot, receipt ref, and amount already exists.'],
+    };
+  }
+
+  return {
+    ok: true,
+    isDuplicate: false,
+    redacted: !piiScan.ok || piiScan.warnings.length > 0,
+    entry: {
+      id: `chr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...candidate,
+      origin: 'user_entered',
+      originLabel: ORIGIN_LABELS.user_entered,
+      verifiedByAuthority: false,
+      fingerprint: dup.fingerprint,
+      recordedAt: new Date().toISOString(),
+    },
+  };
+}
+
+/**
+ * Performs a line-by-line reconciliation comparing user-entered receipt details against
+ * a selected published schedule record, keeping origin, rule tier, source health, and
+ * receipt completeness strictly transparent.
+ */
+export function reconcileReceiptAgainstSchedule(
+  input = {},
+  record = null,
+  { referenceDate = new Date() } = {}
+) {
+  const comparison = evaluateParkingReceiptDiscrepancy(input, record, { referenceDate });
+  const fieldChecks = input?.receiptFieldChecks || {};
+  const userState = String(input?.state || '').trim().toLowerCase();
+  const userMuni = String(input?.municipality || '').trim().toLowerCase();
+  const rows = [];
+
+  // 1. Jurisdiction & rule tier boundary check
+  if (record) {
+    const recState = String(record.jurisdiction?.state || '').trim().toLowerCase();
+    const recMuni = String(record.jurisdiction?.municipality || '').trim().toLowerCase();
+    const isNational = recState.includes('all india');
+    const stateMismatch = Boolean(userState && !isNational && recState && !recState.includes(userState) && !userState.includes(recState));
+    const muniMismatch = Boolean(userMuni && recMuni && !recMuni.includes(userMuni) && !userMuni.includes(recMuni));
+
+    rows.push({
+      id: 'jurisdiction',
+      label: 'Jurisdiction & rule tier',
+      origin: 'reconciliation_check',
+      userValue: [input?.municipality, input?.state].filter(Boolean).join(', ') || '(not entered)',
+      officialValue: `${RULE_TIER_LABELS[resolveRuleTier(record)]} — ${record.jurisdiction?.municipality ? `${record.jurisdiction.municipality}, ` : ''}${record.jurisdiction?.state || ''}`,
+      status: stateMismatch || muniMismatch ? 'mismatch' : 'matched',
+      note:
+        stateMismatch || muniMismatch
+          ? 'Your entered location does not match the selected reference record. Select the matching municipal/state record before comparing fees.'
+          : 'Jurisdiction scope aligns with the selected reference record (confirm the lot itself is managed by this authority).',
+    });
+
+    // 2. Source health, effective date & freshness
+    const health = classifyRecordHealth(record, { referenceDate });
+    const effectiveNote = record.source?.effectiveDate
+      ? `Effective: ${record.source.effectiveDate}`
+      : 'Effective date not verified on catalog baseline';
+    const incidentBeforeEffective = Boolean(
+      isValidIsoDate(input?.incidentDate) &&
+        isValidIsoDate(record.source?.effectiveDate) &&
+        input.incidentDate < record.source.effectiveDate
+    );
+
+    rows.push({
+      id: 'source-health',
+      label: 'Source freshness & amendment status',
+      origin: 'official_reference',
+      userValue: isValidIsoDate(input?.incidentDate) ? `Parked on ${input.incidentDate}` : 'Date not entered',
+      officialValue: `${effectiveNote} · Last verified: ${record.source?.lastVerifiedDate || 'missing'} (v${record.recordVersion || 1})`,
+      status:
+        health.isUnavailable
+          ? 'unavailable'
+          : health.isSuperseded || health.isConflicting || health.isIncomplete || health.isStale || health.isRetired || incidentBeforeEffective
+            ? 'needs_review'
+            : 'matched',
+      note: incidentBeforeEffective
+        ? `Incident date (${input.incidentDate}) is earlier than this record's effective date (${record.source.effectiveDate}); check the prior archived schedule.`
+        : health.summary,
+    });
+  } else {
+    rows.push({
+      id: 'jurisdiction',
+      label: 'Jurisdiction & rule tier',
+      origin: 'user_entered',
+      userValue: [input?.municipality, input?.state].filter(Boolean).join(', ') || '(not entered)',
+      officialValue: 'No schedule record selected',
+      status: 'unavailable',
+      note: 'Using user-entered posted board rate only (not matched to a verified public schedule).',
+    });
+  }
+
+  // 3. Fee comparison row
+  rows.push({
+    id: 'fee-comparison',
+    label: 'Fee charged vs comparison baseline',
+    origin: comparison.comparisonBasis === 'verified_published_base_rate' ? 'reconciliation_check' : 'user_entered',
+    userValue: input?.amountPaidInr !== '' && input?.amountPaidInr !== undefined ? `₹${input.amountPaidInr} (${input?.durationHours || '?'} hr)` : '(not entered)',
+    officialValue:
+      comparison.expectedAmountInr !== null
+        ? `₹${comparison.expectedAmountInr} (${comparison.comparisonBasis.replace(/_/g, ' ')})`
+        : 'No verified current rate available',
+    status:
+      comparison.status === 'matches_reference'
+        ? 'matched'
+        : comparison.status === 'reported_above_reference'
+          ? 'mismatch'
+          : comparison.status === 'invalid_input'
+            ? 'missing_info'
+            : 'needs_review',
+    note: comparison.label,
+  });
+
+  // 4. Special conditional flags
+  const conditionalNotes = [];
+  if (input?.grapActiveConfirmed) conditionalNotes.push('GRAP air-quality surge marked active — verify CAQM order date.');
+  if (input?.commercialFirst30Min) conditionalNotes.push('Commercial ≤30 min stay marked — verify local free-window rule.');
+  if (input?.receiptMode === 'no_receipt' || input?.receiptMode === 'handwritten_slip') {
+    conditionalNotes.push(`Receipt mode reported as "${String(input.receiptMode).replace(/_/g, ' ')}".`);
+  }
+  rows.push({
+    id: 'conditional-rules',
+    label: 'Conditional rules & receipt mode',
+    origin: 'user_entered',
+    userValue: String(input?.receiptMode || 'digital_qr_or_app').replace(/_/g, ' '),
+    officialValue: conditionalNotes.length > 0 ? 'Requires manual verification' : 'No extra flags marked',
+    status: conditionalNotes.length > 0 ? 'needs_review' : 'matched',
+    note: conditionalNotes.length > 0 ? conditionalNotes.join(' ') : 'Standard receipt check selected.',
+  });
+
+  // 5. Receipt completeness check (required vs optional printed fields)
+  const inferredChecks = {
+    lotName: fieldChecks.lotName ?? Boolean(String(input?.locationLabel || '').trim()),
+    entryDate: fieldChecks.entryDate ?? isValidIsoDate(input?.incidentDate),
+    vehicleType: fieldChecks.vehicleType ?? Boolean(input?.vehicleType),
+    amountCharged: fieldChecks.amountCharged ?? (input?.amountPaidInr !== '' && input?.amountPaidInr !== undefined && Number(input.amountPaidInr) >= 0),
+    receiptIdentifier: Boolean(fieldChecks.receiptIdentifier),
+    operatorName: Boolean(fieldChecks.operatorName),
+    postedRateVisible: Boolean(fieldChecks.postedRateVisible ?? (input?.postedHourlyRateInr !== '' && input?.postedHourlyRateInr !== undefined)),
+  };
+
+  const completeness = RECEIPT_REQUIRED_FIELDS.map((field) => ({
+    ...field,
+    present: Boolean(inferredChecks[field.key]),
+  }));
+  const requiredFields = completeness.filter((f) => f.required);
+  const requiredPresent = requiredFields.filter((f) => f.present).length;
+
+  rows.push({
+    id: 'receipt-completeness',
+    label: 'Receipt detail completeness',
+    origin: 'user_entered',
+    userValue: `${requiredPresent}/${requiredFields.length} required details confirmed`,
+    officialValue: `${completeness.filter((f) => f.present).length}/${completeness.length} total fields noted`,
+    status: requiredPresent === requiredFields.length ? 'matched' : 'missing_info',
+    note:
+      requiredPresent === requiredFields.length
+        ? 'All required receipt details are noted for your personal dispute summary.'
+        : 'Add missing required details (lot landmark, date, vehicle type, amount) to strengthen your summary.',
+  });
+
+  const hasMismatch = rows.some((r) => r.status === 'mismatch');
+  const needsReview = rows.some((r) => r.status === 'needs_review' || r.status === 'unavailable');
+
+  return {
+    overallStatus: hasMismatch ? 'discrepancy_observed' : needsReview ? 'review_required' : 'aligned_with_notes',
+    comparison,
+    rows,
+    completeness,
+    requiredPresent,
+    requiredTotal: requiredFields.length,
+    disclaimer: PRIVACY_AND_BOUNDARY_NOTICES.neutralObservation,
+    recordHealth: record ? classifyRecordHealth(record, { referenceDate }) : null,
+  };
 }

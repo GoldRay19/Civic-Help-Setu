@@ -17,7 +17,7 @@ import {
   PARKING_DRAFT_STORAGE_PREFIX,
   PRIVACY_AND_BOUNDARY_NOTICES,
 } from '../constants/parkingDispute.js';
-import { validateEvidenceMetadata } from './parkingDisputeEngine.js';
+import { redactSensitiveText, validateEvidenceMetadata } from './parkingDisputeEngine.js';
 import { sanitizePlainText } from '../utils/safeContent.js';
 
 export function formatFileSize(bytes) {
@@ -262,6 +262,22 @@ export function savePrivateDraft(userId, draft, storage = typeof localStorage !=
         }))
       : [];
 
+    const sanitizedChronology = Array.isArray(draft?.chronologyItems)
+      ? draft.chronologyItems.slice(0, 30).map((entry) => ({
+          id: sanitizePlainText(entry.id || '', { max: 60, multiline: false }),
+          eventDate: sanitizePlainText(entry.eventDate || '', { max: 20, multiline: false }),
+          eventType: sanitizePlainText(entry.eventType || 'receipt_recorded', { max: 40, multiline: false }),
+          amountInr: entry.amountInr === '' || entry.amountInr === null || entry.amountInr === undefined ? '' : Number(entry.amountInr),
+          lotLandmark: redactSensitiveText(sanitizePlainText(entry.lotLandmark || '', { max: 120, multiline: false })),
+          receiptRef: redactSensitiveText(sanitizePlainText(entry.receiptRef || '', { max: 60, multiline: false })),
+          summary: redactSensitiveText(sanitizePlainText(entry.summary || '', { max: 400, multiline: false })),
+          origin: 'user_entered',
+          verifiedByAuthority: false,
+          fingerprint: sanitizePlainText(entry.fingerprint || '', { max: 240, multiline: false }),
+          recordedAt: sanitizePlainText(entry.recordedAt || '', { max: 40, multiline: false }),
+        }))
+      : [];
+
     const payload = {
       schemaVersion: PARKING_DRAFT_SCHEMA_VERSION,
       ownerScope,
@@ -271,7 +287,7 @@ export function savePrivateDraft(userId, draft, storage = typeof localStorage !=
         incidentDate: sanitizePlainText(draft?.incidentDate || '', { max: 20, multiline: false }),
         state: sanitizePlainText(draft?.state || '', { max: 80, multiline: false }),
         municipality: sanitizePlainText(draft?.municipality || '', { max: 80, multiline: false }),
-        locationLabel: sanitizePlainText(draft?.locationLabel || '', { max: 160, multiline: false }),
+        locationLabel: redactSensitiveText(sanitizePlainText(draft?.locationLabel || '', { max: 160, multiline: false })),
         vehicleType: sanitizePlainText(draft?.vehicleType || 'four_wheeler', { max: 40, multiline: false }),
         receiptMode: sanitizePlainText(draft?.receiptMode || 'digital_qr_or_app', { max: 40, multiline: false }),
         durationHours: sanitizePlainText(String(draft?.durationHours ?? ''), { max: 20, multiline: false }),
@@ -279,8 +295,25 @@ export function savePrivateDraft(userId, draft, storage = typeof localStorage !=
         postedHourlyRateInr: sanitizePlainText(String(draft?.postedHourlyRateInr ?? ''), { max: 20, multiline: false }),
         grapActiveConfirmed: Boolean(draft?.grapActiveConfirmed),
         commercialFirst30Min: Boolean(draft?.commercialFirst30Min),
-        notes: sanitizePlainText(draft?.notes || '', { max: 800, multiline: true }),
+        notes: redactSensitiveText(sanitizePlainText(draft?.notes || '', { max: 800, multiline: true })),
         editedSummary: sanitizePlainText(draft?.editedSummary || '', { max: 6000, multiline: true }),
+        checklistChecked:
+          draft?.checklistChecked && typeof draft.checklistChecked === 'object'
+            ? Object.fromEntries(
+                Object.entries(draft.checklistChecked)
+                  .slice(0, 20)
+                  .map(([k, v]) => [sanitizePlainText(k, { max: 50, multiline: false }), Boolean(v)])
+              )
+            : {},
+        receiptFieldChecks:
+          draft?.receiptFieldChecks && typeof draft.receiptFieldChecks === 'object'
+            ? Object.fromEntries(
+                Object.entries(draft.receiptFieldChecks)
+                  .slice(0, 20)
+                  .map(([k, v]) => [sanitizePlainText(k, { max: 50, multiline: false }), Boolean(v)])
+              )
+            : {},
+        chronologyItems: sanitizedChronology,
         evidenceItems: sanitizedEvidence,
       },
     };
@@ -337,7 +370,16 @@ export function triggerSafeDownload(content, filename, mimeType = 'text/plain;ch
   return { ok: true, filename: safeName };
 }
 
-export function buildJsonChecklistExport({ summaryText, summaryMeta, authorities, comparison, evidenceItems }) {
+export function buildJsonChecklistExport({
+  summaryText,
+  summaryMeta,
+  authorities,
+  comparison,
+  reconciliation = null,
+  checklistChecked = null,
+  chronologyItems = [],
+  evidenceItems,
+}) {
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
@@ -353,6 +395,24 @@ export function buildJsonChecklistExport({ summaryText, summaryMeta, authorities
       editedSummary: summaryText,
       authorities: authorities?.steps || [],
       comparison: comparison || null,
+      reconciliation: reconciliation
+        ? {
+            overallStatus: reconciliation.overallStatus,
+            rows: reconciliation.rows,
+            requiredPresent: reconciliation.requiredPresent,
+            requiredTotal: reconciliation.requiredTotal,
+          }
+        : null,
+      checklistChecked: checklistChecked || null,
+      chronology: (chronologyItems || []).map((entry) => ({
+        eventDate: entry.eventDate,
+        eventType: entry.eventType,
+        amountInr: entry.amountInr,
+        lotLandmark: redactSensitiveText(entry.lotLandmark || ''),
+        summary: redactSensitiveText(entry.summary || ''),
+        origin: 'user_entered',
+        verifiedByAuthority: false,
+      })),
       evidenceInventory: (evidenceItems || []).map((e) => ({
         name: e.name,
         mimeType: e.mimeType,
