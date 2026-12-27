@@ -282,6 +282,8 @@ const HospitalMedicalRecordRequestWorkspace = lazy(() => import('./pages/Hospita
 const Vault = lazy(() => import('./pages/Vault'));
 const Profile = lazy(() => import('./pages/Profile'));
 const OpenSource = lazy(() => import('./pages/OpenSource'));
+const ContributorCertificatesPage = lazy(() => import('./pages/ContributorCertificatesPage'));
+const CertificateVerificationPage = lazy(() => import('./pages/CertificateVerificationPage'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Admin = lazy(() => import('./pages/Admin'));
 const StudentServiceFeeExemptionGuidePage = lazy(() => import('./pages/StudentServiceFeeExemptionGuidePage'));
@@ -1574,6 +1576,10 @@ function AppRoot() {
                             } />
 
                             <Route path="/open-source" element={<OpenSource />} />
+                            <Route path="/contributor-certificates" element={<ContributorCertificatesPage />} />
+                            <Route path="/certificates" element={<ContributorCertificatesPage />} />
+                            <Route path="/verify-certificate" element={<CertificateVerificationPage />} />
+                            <Route path="/verify-certificate/:certificateId" element={<CertificateVerificationPage />} />
                             <Route path="/privacy" element={<Privacy />} />
                             <Route path="/document-expiry-calendar" element={<DocumentExpiryCalendarPage />} />
                             <Route path="/recommendation-fairness-audit" element={<RecommendationFairnessAuditWorkspace />} />

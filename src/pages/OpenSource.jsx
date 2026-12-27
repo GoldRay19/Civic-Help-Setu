@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Code2,
   GitPullRequest,
@@ -371,6 +372,17 @@ const OpenSource = () => {
         </div>
 
         <LiveContributorsSection />
+
+        <div className="os-hero-actions" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>
+          <Link to="/contributor-certificates" className="os-btn os-btn-primary">
+            <FileCheck2 size={18} />
+            Contributor Certificates
+          </Link>
+          <Link to="/verify-certificate" className="os-btn os-btn-outline">
+            <Shield size={18} />
+            Verify a Certificate
+          </Link>
+        </div>
       </section>
 
       {/* LOCAL SETUP */}
