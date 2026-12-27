@@ -395,7 +395,7 @@ const UniversalEligibilityWizard = ({
 
   return (
     <div
-      className="card animate-fade-in"
+      className="card animate-fade-in eligibility-wizard"
       style={{
         padding: '2rem',
         borderRadius: '1.25rem',
