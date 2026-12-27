@@ -635,6 +635,22 @@ const Services = () => {
               Exam Accommodation Planner
             </Link>
             <Link
+              to="/guides/student-exam-revaluation"
+              style={{
+                padding: '0.55rem 1.25rem',
+                borderRadius: '99px',
+                border: '1px solid var(--border-main)',
+                background: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                fontWeight: 700,
+                fontSize: '0.85rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              Exam Revaluation &amp; Answer Script Planner
+            </Link>
+            <Link
               to="/caregiver-benefits"
               style={{
                 padding: '0.55rem 1.25rem',

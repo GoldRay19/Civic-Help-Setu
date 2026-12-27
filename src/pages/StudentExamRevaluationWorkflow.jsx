@@ -1,4 +1,5 @@
 import GuideWorkspace from '../components/issue-guides/GuideWorkspace';
+import ExamRevaluationPlannerSection from '../features/examRevaluationPlanner/ExamRevaluationPlannerSection';
 const CONFIG={
   "issue": 4796,
   "title": "Student Examination Revaluation and Answer-Script Inspection Workflow",
@@ -20,4 +21,11 @@ const CONFIG={
     "Result and grievance route"
   ]
 };
-export default function StudentExamRevaluationWorkflow(){return <GuideWorkspace config={CONFIG} storageKey="civic-guide-4796-v1"/>;}
+export default function StudentExamRevaluationWorkflow(){return (
+  <>
+    <GuideWorkspace config={CONFIG} storageKey="civic-guide-4796-v1"/>
+    <div className="container mx-auto max-w-5xl px-4 pb-10">
+      <ExamRevaluationPlannerSection />
+    </div>
+  </>
+);}
