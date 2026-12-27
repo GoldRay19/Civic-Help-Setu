@@ -159,7 +159,9 @@ const Services = () => {
 
   const [directoryState, setDirectoryState] = useState(loadDirectoryServices);
   const [directoryAnnouncement, setDirectoryAnnouncement] = useState('');
-  const allServices = directoryState.services;
+  const allServices = Array.isArray(directoryState?.services)
+    ? directoryState.services.filter((service) => service && typeof service === 'object' && typeof service.id === 'string' && service.id.trim())
+    : [];
 
   const resultsRef = useRef(null);
   const failedRetries = useRef(0);
