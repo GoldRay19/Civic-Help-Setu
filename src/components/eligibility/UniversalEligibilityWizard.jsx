@@ -35,6 +35,7 @@ import { isFormDirty } from '../../utils/formDraft';
 import UnsavedChangesDialog from '../common/UnsavedChangesDialog';
 import { logDiagnostic } from '../../utils/diagnostics';
 import WizardStepProgress from './WizardStepProgress';
+import './UniversalEligibilityWizard.progress.css';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
