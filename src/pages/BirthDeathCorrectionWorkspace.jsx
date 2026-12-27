@@ -1,3 +1,4 @@
+import RegistrationGuide from '../features/registrationGuide/RegistrationGuide';
 import Preparation from '../components/civilCorrection/Preparation';
 import DecisionGuide from '../components/civilCorrection/DecisionGuide';
 import { useEffect, useState } from 'react';
@@ -115,6 +116,7 @@ export default function BirthDeathCorrectionWorkspace() {
         </p>
       </header>
 
+      <RegistrationGuide offline={isOffline} />
       <DecisionGuide />
 
       <div role="note" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -230,20 +232,20 @@ export default function BirthDeathCorrectionWorkspace() {
           </div>
           <p className="mt-2 text-xs text-slate-600">
             Statutory Basis: {packet.classification.statutoryBasis}
-            {packet.classification.delayTier ? ` • Delay Tier: ${packet.classification.delayTier} (Statutory Fee: Rs ${packet.classification.statutoryFeeINR})` : ''}
+            {packet.classification.delayTier && <a className="underline" href="#registration-guide"> Check the delayed-entry guide above for local fee and evidence instructions.</a>}
           </p>
           <div className="mt-3 rounded bg-slate-50 p-3 text-xs text-slate-800">
             <p className="font-semibold">Application Draft:</p>
             <p className="mt-1">{packet.printableApplicationDraft}</p>
           </div>
-          <div className="mt-3">
+          {!packet.classification.delayTier && <div className="mt-3">
             <p className="text-xs font-semibold text-slate-900">Required Evidence Checklist:</p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-slate-700">
               {packet.evidenceChecklist.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </div>
+          </div>}
           <p className="mt-3 text-xs font-semibold text-amber-800">{packet.legalReviewDisclaimer}</p>
         </section>
       )}
