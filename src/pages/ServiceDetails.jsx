@@ -136,7 +136,15 @@ const ServiceDetails = ({ previewService = null }) => {
   const [showDedicatedFireGuide, setShowDedicatedFireGuide] = useState(false);
   const [showDedicatedTreeGuide, setShowDedicatedTreeGuide] = useState(false);
   const [showDedicatedTransgenderGuide, setShowDedicatedTransgenderGuide] = useState(false);
-  const service = previewService ?? getServiceById(id);
+  const [serviceLookupAttempt, setServiceLookupAttempt] = useState(0);
+  let service = previewService;
+  if (!previewService) {
+    try {
+      service = getServiceById(id);
+    } catch {
+      service = null;
+    }
+  }
   const [, setSavedTick] = useState(0);
   const [customChecklistState, setCustomChecklistState] = useState(null);
   const customChecklist = customChecklistState === false
@@ -228,6 +236,7 @@ const ServiceDetails = ({ previewService = null }) => {
     return (
       <div
         className="section container"
+        data-service-retry-attempt={serviceLookupAttempt}
         style={{ textAlign: 'center' }}
       >
         <h2
@@ -245,13 +254,15 @@ const ServiceDetails = ({ previewService = null }) => {
             marginBottom: '1.5rem',
           }}
         >
-          The requested service may have been removed or the link may be
-          incorrect.
+          The service details are temporarily unavailable, or this link may be incorrect. You can retry the lookup or return to the directory.
         </p>
 
-        <Link to="/services" className="btn btn-secondary">
-          Return to directory
-        </Link>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-primary" onClick={() => setServiceLookupAttempt((attempt) => attempt + 1)}>
+            Retry service lookup
+          </button>
+          <Link to="/services" className="btn btn-secondary">Return to directory</Link>
+        </div>
       </div>
     );
   }
