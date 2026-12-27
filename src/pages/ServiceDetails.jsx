@@ -5,6 +5,7 @@ import ExternalPortalLinkNotice from '../components/services/ExternalPortalLinkN
 import ServiceUpdateHistoryPanel from '../components/services/ServiceUpdateHistoryPanel';
 import ServiceUsefulnessPrompt from '../components/services/ServiceUsefulnessPrompt';
 import './ServiceDetails.responsive-tables.css';
+import './ServiceDetails.typography.css';
 import { useEffect, useState } from 'react';
 import ServiceSourceCitationDrawer from '../components/services/ServiceSourceCitationDrawer';
 import ServiceProcessTimeline from '../components/services/ServiceProcessTimeline';
