@@ -26,6 +26,15 @@ import {
   exportAuditTextSlip,
 } from '../services/solidWasteStorage.js';
 
+const readSolidWasteAuditsSafely = () => {
+  try {
+    const records = listSolidWasteAudits();
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function SolidWasteAuditWorkspace() {
   const [activeTab, setActiveTab] = useState('bwg-audit');
   const [notification, setNotification] = useState(null);
@@ -48,7 +57,7 @@ export default function SolidWasteAuditWorkspace() {
     rwa_resolution_copy: false,
   });
 
-  const [savedAudits, setSavedAudits] = useState(() => listSolidWasteAudits());
+  const [savedAudits, setSavedAudits] = useState(readSolidWasteAuditsSafely);
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
@@ -68,7 +77,7 @@ export default function SolidWasteAuditWorkspace() {
         ...auditPayload,
         evidenceChecklist: checklistState,
       });
-      setSavedAudits(listSolidWasteAudits());
+      setSavedAudits(readSolidWasteAuditsSafely());
       showNotification(`Audit dossier sealed with SHA-256 and saved (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save audit: ${err.message}`, 'error');
