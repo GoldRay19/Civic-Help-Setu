@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 const ROUTE_METADATA = [
   { test: /^\/$/, title: 'Civic Help Setu | Clear Civic Service Guidance', description: 'Find plain-language civic service guides, practical steps, and links to official sources.' },
   { test: /^\/services\/?$/, title: 'Service Directory | Civic Help Setu', description: 'Browse civic service guides by category and find the next steps and official destinations.' },
+  { test: /^\/(?:school-midday-meal-oversight|school-meal-oversight|services\/school-midday-meal-oversight|learn\/school-meal-oversight)\/?$/, title: 'School Midday Meal Quality and Delivery Oversight Portal | Civic Help Setu', description: 'Compare school meal availability, dated menus, and hygiene observations privately; verify Central, State, District, Municipal, and School responsibilities; and prepare reviewed follow-up summaries.' },
   { test: /^\/services\/[^/]+/, title: 'Service Guide | Civic Help Setu', description: 'Review a civic service guide, requirements, preparation steps, and recorded official sources.' },
   { test: /^\/eligibility\/?$/, title: 'Eligibility Checker | Civic Help Setu', description: 'Explore indicative eligibility guidance and verify current rules with the responsible authority.' },
   { test: /^\/acronyms\/?$/, title: 'Civic Dictionary | Civic Help Setu', description: 'Look up civic abbreviations and plain-language explanations used in public services.' },

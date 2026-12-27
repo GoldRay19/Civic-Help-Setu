@@ -181,6 +181,12 @@ const PATH_ALIASES = {
     '/childcare-facility-explorer',
     '/services/public-childcare-explorer',
   ],
+  '/school-midday-meal-oversight': [
+    '/school-midday-meal-oversight',
+    '/school-meal-oversight',
+    '/services/school-midday-meal-oversight',
+    '/learn/school-meal-oversight',
+  ],
   '/patient-rights-workflow': [
     '/patient-rights-workflow',
     '/medical-record-access-workflow',
@@ -549,6 +555,7 @@ const EXPLORE_LINKS = [
   { to: '/clinical-establishment-explorer', label: 'Clinical Establishment & Facility Explorer', icon: HeartPulse },
   { to: '/apprenticeship-compliance-explorer', label: 'Apprenticeship Compliance & Training Quality Explorer', icon: School },
   { to: '/public-childcare-explorer', activeTarget: '/public-childcare-explorer', label: 'Public Childcare & Inspection Explorer', icon: HeartHandshake },
+  { to: '/school-midday-meal-oversight', labelKey: 'nav.schoolMealOversight', fallback: 'School Midday Meal Oversight', icon: School },
   { to: '/patient-rights-workflow', label: 'Patient Rights & Medical Record Access', icon: HeartPulse },
   { to: '/medicine-price-control', label: 'Medicine Price-Control & Essential Drugs', icon: HeartPulse },
   { to: '/construction-worker-benefit-tracker', label: 'Construction Worker Benefit Tracker', icon: BookOpen },
@@ -1695,6 +1702,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/school-disability-accommodation-planner',
                 label: 'School Disability Accommodation Planner',
                 icon: BookOpen,
+              })}
+
+              {renderNavLink({
+                to: '/school-midday-meal-oversight',
+                activeTarget: '/school-midday-meal-oversight',
+                label: t('nav.schoolMealOversight', 'School Midday Meal Oversight'),
+                icon: School,
               })}
 
               {renderNavLink({
