@@ -109,8 +109,8 @@ RouteErrorBoundaryCore.defaultProps = {
 
 /** Resets itself whenever the address changes. Use inside the router, around the page routes. */
 const RouteErrorBoundary = ({ children }) => {
-  const { pathname, search } = useLocation();
-  return <RouteErrorBoundaryCore resetKey={`${pathname}${search}`}>{children}</RouteErrorBoundaryCore>;
+  const { pathname, search, hash, key } = useLocation();
+  return <RouteErrorBoundaryCore resetKey={`${key}:${pathname}${search}${hash}`}>{children}</RouteErrorBoundaryCore>;
 };
 
 export default RouteErrorBoundary;
