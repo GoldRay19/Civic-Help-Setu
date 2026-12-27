@@ -1,0 +1,6 @@
+.plain-language-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.plain-language-controls button{min-height:2.75rem;padding-inline:.85rem!important;border-radius:.75rem!important;line-height:1.35}
+.plain-language-controls button[aria-pressed="true"]{background:var(--accent-light)!important;border:2px solid var(--accent-main)!important;color:var(--text-primary)!important}
+.plain-language-controls button:focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:3px}
+@media(max-width:520px){.plain-language-controls{align-items:stretch}.plain-language-controls button{justify-content:center;flex:1 1 12rem}}
+@media(prefers-reduced-motion:reduce){.plain-language-controls button{transition:none!important}}
