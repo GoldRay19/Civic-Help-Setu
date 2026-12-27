@@ -50,6 +50,9 @@ export const RouteErrorNotice = ({ chunkError = false, onRetry, onHome }) => {
           <button type="button" className="btn btn-primary" onClick={onRetry}>
             {chunkError ? 'Reload page' : 'Try again'}
           </button>
+          <Link to="/services" className="btn btn-secondary" onClick={onHome}>
+            Back to Services
+          </Link>
           <Link to="/" className="btn btn-secondary" onClick={onHome}>
             Go to home
           </Link>
