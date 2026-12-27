@@ -21,3 +21,8 @@
 @media (prefers-reduced-motion: reduce) {
   [role="region"][aria-label="Notifications"] { scroll-behavior: auto; }
 }
+
+/* Override the legacy inline bottom/right offsets with the safe-area-aware layout. */
+[role="region"][aria-label="Notifications"]{bottom:calc(1rem + env(safe-area-inset-bottom) + 4.5rem)!important;right:max(1rem,env(safe-area-inset-right))!important;left:auto!important}
+@media(min-width:900px){[role="region"][aria-label="Notifications"]{bottom:max(1.5rem,env(safe-area-inset-bottom))!important}}
+@media(max-width:600px){[role="region"][aria-label="Notifications"]{left:max(.75rem,env(safe-area-inset-left))!important;right:max(.75rem,env(safe-area-inset-right))!important}}
