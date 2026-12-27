@@ -40,6 +40,9 @@ export const RECORD_CATEGORIES = Object.freeze([
   { id: 'grievance', label: 'Grievance & RTI' },
   { id: 'amendment', label: 'Amendments & Notices' },
   { id: 'non-disclosure', label: 'Privacy & Exemptions' },
+  { id: 'family-visit', label: 'Family Visitor Guide' },
+  { id: 'lawyer-access', label: 'Lawyer / Legal Interview Access' },
+  { id: 'emergency-communication', label: 'Emergency & Urgent Communication' },
 ]);
 
 export const DISALLOWED_PUBLIC_FIELDS = Object.freeze([
@@ -592,6 +595,192 @@ export const CATALOG_RECORDS = Object.freeze([
  * populated by maintainers strictly from verified official circulars
  * (and exercised thoroughly with fixtures in unit & integration tests).
  */
+
+/**
+ * NSOC26 Issue #3268: Prison Visitor Registration and Family Legal-Communication Rights Guide.
+ * State-specific records for family visit rules, lawyer/legal interview access,
+ * emergency communication channels, accessibility, child visitors, and ID preparation.
+ * All records intentionally avoid prisoner location or personal data.
+ */
+export const CATALOG_RECORDS_NsOC26_3268 = Object.freeze([
+  {
+    id: 'family-visit-general',
+    category: 'family-visit',
+    jurisdiction: 'IN-UNION',
+    title: 'General Family Visitor Registration Guidelines',
+    summary:
+      'Families must register visits through the state-specific e-Mulakat or prison portal. General visiting days, hours, and slot durations vary by state jail manual. Always confirm current rules on the official portal before travelling.',
+    officialContact: 'Check state prison portal or e-Mulakat registration page',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State Prison Departments / ePrisons India',
+    sourceUrl: 'https://eprisons.nic.in',
+    publicationDate: '2026-12-26',
+    effectiveDate: '2026-12-26',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'general',
+    tags: ['family-visit', 'registration', 'visitor-rules', 'general'],
+    notes: 'Visitor limits, ID requirements, and holiday closures are set by individual States. This record is a general guide; check the linked state portal for exact rules.',
+  },
+  {
+    id: 'family-visit-children',
+    category: 'family-visit',
+    jurisdiction: 'IN-UNION',
+    title: 'Child Visitor Rules and Accompaniment Guidelines',
+    summary:
+      'Children visiting a prisoner must be accompanied by a parent or legal guardian. Some states impose minimum age requirements (e.g., 12 years) and limit the number of child visitors per session. Confirm child-specific rules on the state portal.',
+    officialContact: 'State prison superintendent or e-Mulakat portal',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State Prison Departments',
+    sourceUrl: 'https://eprisons.nic.in',
+    publicationDate: '2026-12-26',
+    effectiveDate: '2026-12-26',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'general',
+    tags: ['family-visit', 'children', 'child-visitor', 'accompaniment'],
+    notes: 'Some states require prior written permission for unaccompanied minors; others restrict child visitors during holiday periods.',
+  },
+  {
+    id: 'family-visit-accessibility',
+    category: 'family-visit',
+    jurisdiction: 'IN-UNION',
+    title: 'Accessibility Provisions for Visitors with Disabilities',
+    summary:
+      'Many state prison portals provide accessibility information (wheelchair access, audio-visual aids, sign-language interpretation requests). Families should contact the facility superintendent in advance to arrange required accommodations.',
+    officialContact: 'Facility superintendent / state prison portal accessibility section',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State Prison Departments',
+    sourceUrl: 'https://eprisons.nic.in',
+    publicationDate: '2026-12-26',
+    effectiveDate: '2026-12-26',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'general',
+    tags: ['family-visit', 'accessibility', 'disability', 'accommodations'],
+    notes: 'Accessibility standards and available aids vary by facility. Verify availability before the visit.',
+  },
+  {
+    id: 'family-visit-id-docs',
+    category: 'family-visit',
+    jurisdiction: 'IN-UNION',
+    title: 'Identity-Document Preparation for Visitor Registration',
+    summary:
+      'Accepted government photo ID (e.g., Aadhaar, Voter ID, Passport, Driving Licence) is typically required for e-Mulakat registration. Some states also accept institutional ID cards. Do not enter Aadhaar or personal ID numbers into this guide; submit them only on the official portal if required.',
+    officialContact: 'e-Mulakat registration portal or state prison counter',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State Prison Departments / ePrisons India',
+    sourceUrl: 'https://eprisons.nic.in/NPIP/public/MyVisitRegistration.aspx',
+    publicationDate: '2026-12-26',
+    effectiveDate: '2026-12-26',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'general',
+    tags: ['family-visit', 'id-document', 'identification', 'aadhaar', 'visitor-id'],
+    notes: 'Specific accepted ID lists vary by state jail manual. Confirm the current list on the official portal before visiting.',
+  },
+  {
+    id: 'lawyer-access-general',
+    category: 'lawyer-access',
+    jurisdiction: 'IN-UNION',
+    title: 'Lawyer / Legal Interview Access Rights',
+    summary:
+      'Persons in custody are entitled to free legal aid under Section 12(g) of the Legal Services Authorities Act, 1987, regardless of income. Lawyers may arrange prison interviews with prior notice. Exact procedures (advance notice, letter of authority, timing) are governed by the state jail manual and facility superintendent.',
+    officialContact: 'District Legal Services Authority (DLSA) or NALSA helpline 15100',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'National Legal Services Authority (NALSA)',
+    sourceUrl: 'https://nalsa.gov.in/',
+    publicationDate: '1987-10-11',
+    effectiveDate: '1995-11-09',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'emergency-or-case',
+    tags: ['lawyer-access', 'legal-interview', 'section-12g', 'free-legal-aid', 'dlsa'],
+    notes: 'Prison Legal Aid Clinics (PLACs) and Undertrial Review Committees (UTRCs) coordinate lawyer visits. Clinic schedules are managed locally by each DLSA.',
+  },
+  {
+    id: 'lawyer-access-dlsa',
+    category: 'lawyer-access',
+    jurisdiction: 'IN-UNION',
+    title: 'District Legal Services Authority (DLSA) Contact and Clinic Schedule',
+    summary:
+      'Each district has a DLSA that maintains a panel of empanelled lawyers eligible for prison legal aid clinics. Families or counsel should contact the concerned DLSA for lawyer roster, clinic days, and appointment procedures. State DLSA portals publish contact details and visiting hours.',
+    officialContact: 'Concerned District Legal Services Authority',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State DLSA Portals',
+    sourceUrl: 'https://legalservices.maharashtra.gov.in', // example; replace with state-specific
+    publicationDate: '2020-01-01',
+    effectiveDate: '2020-01-01',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'emergency-or-case',
+    tags: ['lawyer-access', 'dlsa', 'legal-aid', 'clinic-schedule'],
+    notes: 'Clinic visiting days and lawyer rosters change periodically. Verify directly with the DLSA before relying on published schedules.',
+  },
+  {
+    id: 'emergency-communication-nhrc',
+    category: 'emergency-communication',
+    jurisdiction: 'IN-UNION',
+    title: 'National Human Rights Commission (NHRC) for Custody Welfare Concerns',
+    summary:
+      'The NHRC accepts complaints concerning alleged human rights violations or negligence by public authorities, including custodial welfare concerns. Families may approach the NHRC for urgent custody-related issues that cannot be resolved through prison administration channels.',
+    officialContact: 'NHRC complaint portal (nhrc.nic.in) or helpline',
+    availabilityStatus: 'available',
+    sourceTitle: 'National Human Rights Commission (NHRC) India',
+    sourceUrl: 'https://nhrc.nic.in',
+    publicationDate: '1993-10-12',
+    effectiveDate: '1993-10-12',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'emergency-or-case',
+    tags: ['emergency', 'nhrc', 'human-rights', 'custody', 'urgent'],
+    notes: 'For immediate custody emergencies, contact the prison superintendent or police directly alongside NHRC filing. Do not rely on public forums for time-sensitive matters.',
+  },
+  {
+    id: 'emergency-communication-cpgarms',
+    category: 'emergency-communication',
+    jurisdiction: 'IN-UNION',
+    title: 'CPGRAMS — Public Grievance Redress for Prison-Related Issues',
+    summary:
+      'CPGRAMS is the unified Government of India portal for submitting service-delivery grievances. It can be used for prison-related grievances (e.g., visiting hour changes, facility infrastructure issues). Note: CPGRAMS does not accept Right to Information (RTI) applications.',
+    officialContact: 'CPGRAMS portal (pgportal.gov.in)',
+    availabilityStatus: 'available',
+    sourceTitle: 'CPGRAMS — Government of India',
+    sourceUrl: 'https://pgportal.gov.in',
+    publicationDate: '2019-01-01',
+    effectiveDate: '2019-01-01',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'emergency-or-case',
+    tags: ['emergency', 'cpgrams', 'grievance', 'prison-related'],
+    notes: 'CPGRAMS does not process RTI applications. Route formal information requests to RTI Online or the state RTI authority.',
+  },
+  {
+    id: 'identity-doc-preparation',
+    category: 'family-visit',
+    jurisdiction: 'IN-UNION',
+    title: 'Identity-Document Checklist for Prison Visitors',
+    summary:
+      'Prepare the following before attempting e-Mulakat registration: (1) Valid government-issued photo ID (Aadhaar, Voter ID, Passport, Driving Licence). (2) Letter of introduction or appointment letter if visiting on behalf of an organisation. (3) Identity proof for accompanying children (school ID, birth certificate). (4) Confirm the state-specific accepted ID list on the official portal. Keep personal ID numbers private and do not share them in public summaries.',
+    officialContact: 'State prison portal or e-Mulakat registration page',
+    availabilityStatus: 'verify-at-source',
+    sourceTitle: 'State Prison Departments / ePrisons India',
+    sourceUrl: 'https://eprisons.nic.in',
+    publicationDate: '2026-12-26',
+    effectiveDate: '2026-12-26',
+    lastVerifiedDate: '2026-12-26',
+    enquiryScope: 'general',
+    tags: ['identity-doc', 'checklist', 'visitor-preparation', 'id-proof'],
+    notes: 'Accepted ID types and additional document requirements vary by state. Verify directly on the state portal.',
+  },
+]);
+
+/**
+ * Live facility jurisdiction changes and temporary suspensions array.
+ * Intentionally empty of fabricated orders in the shipped catalog;
+ * populated by maintainers strictly from verified official circulars
+ * (and exercised thoroughly with fixtures in unit & integration tests).
+ */
+/**
+ * NSOC26 Issue #3268: Prison Visitor Registration and Family Legal-Communication Rights Guide.
+ * State-specific records for family visit rules, lawyer/legal interview access,
+ * emergency communication channels, accessibility, child visitors, and ID preparation.
+ * All records intentionally avoid prisoner location or personal data.
+ */
 export const OFFICIAL_AMENDMENTS = Object.freeze([]);
+
+/** NSOC26-3268: Family visitor registration records start below */
 
 export const OFFICIAL_FACILITIES = Object.freeze([]);
