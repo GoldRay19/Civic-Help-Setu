@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import RationPortabilityExceptionGuide from '../features/rationPortabilityException/RationPortabilityExceptionGuide';
 
 const WORKSPACE = {
   "title": "One Nation One Ration Card Portability Troubleshooter",
@@ -468,6 +469,8 @@ export default function OneNationOneRationCardPortabilityWorkspace() {
           Requirements can vary by State, provider and date.
         </p>
       </aside>
+
+      <RationPortabilityExceptionGuide />
 
       <nav className="civic-tabs civic-no-print" aria-label="Workspace sections">
         {[

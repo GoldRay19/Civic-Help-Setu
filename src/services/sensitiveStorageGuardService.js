@@ -530,6 +530,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Consent-gated local portability checklist, district context, document readiness, masked handover tracker, and source-review drafts with submission status (zero Aadhaar, bank/IFSC, or credentials)'
   },
+  'chs_ration_portability_exception_v1': {
+    owner: 'Civic/RationPortabilityExceptionGuide',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored with explicit user consent; supports clearing and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Consent-gated local migrant worker ration portability exception checklist, non-sensitive context, and user-entered chronology (zero Aadhaar, ration card numbers, OTPs, passwords, bank/IFSC, or document uploads)'
+  },
   'chs_gig_worker_journey_v1': {
     owner: 'Civic/GigWorkerJourney',
     storageType: 'localStorage',
