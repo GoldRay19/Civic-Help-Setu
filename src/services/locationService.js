@@ -145,7 +145,7 @@ export const requestUserCoordinates = () => {
         err.kind = kind;
         reject(err);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
     );
   });
 };
