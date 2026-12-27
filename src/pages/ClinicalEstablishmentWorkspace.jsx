@@ -25,12 +25,21 @@ import {
   exportGrievanceTextSlip,
 } from '../services/clinicalEstablishmentStorage.js';
 
+const readClinicalRecordsSafely = () => {
+  try {
+    const records = listGrievanceRecords();
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function ClinicalEstablishmentWorkspace() {
   const [activeTab, setActiveTab] = useState('emergency');
   const [complianceData, setComplianceData] = useState(null);
   const [billingData, setBillingData] = useState(null);
   const [rightsViolations, setRightsViolations] = useState(null);
-  const [vaultRecords, setVaultRecords] = useState(() => listGrievanceRecords());
+  const [vaultRecords, setVaultRecords] = useState(readClinicalRecordsSafely);
   const [integrityStatus, setIntegrityStatus] = useState({});
   const [notification, setNotification] = useState(null);
 
@@ -48,7 +57,7 @@ export default function ClinicalEstablishmentWorkspace() {
   }, [vaultRecords]);
 
   const refreshVault = () => {
-    const list = listGrievanceRecords();
+    const list = readClinicalRecordsSafely();
     setVaultRecords(list);
   };
 
