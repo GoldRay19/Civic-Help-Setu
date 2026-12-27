@@ -1,5 +1,6 @@
 import { ArrowRight, CarFront, IdCard, Layers, MapPinned, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import './HomeCategoryCard.css';
 
 const CATEGORY_ICONS = {
   identity: IdCard,
