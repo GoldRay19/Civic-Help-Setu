@@ -132,13 +132,14 @@ export function filterAcronyms({
   category = ACRONYM_CATEGORIES.ALL,
   letter = '',
   sortBy = 'acronym-asc',
-  entries = CIVIC_ACRONYMS,
+  entries = ACRONYM_ENTRIES,
 } = {}) {
+  const safeEntries = Array.isArray(entries) ? entries.filter((entry) => entry && typeof entry === 'object') : [];
   const q = normalize(query);
   const selectedLetter = normalize(letter).charAt(0);
   const selectedCategory = normalize(category);
 
-  const filtered = entries.filter((entry) => {
+  const filtered = safeEntries.filter((entry) => {
     // 1. Text search
     if (q) {
       const acronym = normalize(entry.acronym);
