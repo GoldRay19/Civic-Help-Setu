@@ -36,6 +36,15 @@ import {
   DollarSign,
 } from 'lucide-react';
 
+const readReraComplaintsSafely = () => {
+  try {
+    const complaints = listReraComplaints();
+    return Array.isArray(complaints) ? complaints : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function ReraDisputeWorkspace() {
   const inRouter = useInRouterContext();
   const [activeTab, setActiveTab] = useState('calculator');
