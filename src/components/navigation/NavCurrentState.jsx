@@ -1,3 +1,5 @@
+import './NavCurrentState.css';
+
 const NavCurrentState = () => (
   <span className="nav-current-state" style={{
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
