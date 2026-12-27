@@ -124,6 +124,13 @@ describe('ServiceCard component (#568)', () => {
     expect(html).not.toContain('href="/services/pan-card"');
   });
 
+  it('does not link a service card when its route ID is missing', () => {
+    const html = renderCard({ service: { ...sampleService, id: '' } });
+    expect(html).toContain('role="group"');
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain('href="/services/"');
+  });
+
   it('returns null safely when service is null or undefined', () => {
     const htmlNull = renderToStaticMarkup(
       <MemoryRouter>
