@@ -11,6 +11,10 @@ import {
   Award,
   Filter
 } from 'lucide-react';
+import ContributorBadgeShowcase, {
+  ContributorBadgeRow,
+  ContributorBadgeDetailModal
+} from './ContributorBadgeShowcase';
 import './ContributorRecognitionDirectory.css';
 
 export const CONTRIBUTION_CATEGORIES = [
@@ -25,9 +29,13 @@ export const CONTRIBUTION_CATEGORIES = [
 
 export default function ContributorRecognitionDirectory({
   contributors = [],
-  repoUrl = 'https://github.com/GoldRay19/Civic-Help-Setu'
+  repoUrl = 'https://github.com/GoldRay19/Civic-Help-Setu',
+  showBadgeGallery = false,
+  galleryEarnedMilestones = [],
+  galleryCurrentRank = null
 }) {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedBadgeState, setSelectedBadgeState] = useState(null);
 
   const filteredContributors = useMemo(() => {
     if (selectedCategory === 'all') return contributors;
@@ -35,6 +43,10 @@ export default function ContributorRecognitionDirectory({
       (c) => Array.isArray(c.areas) && c.areas.includes(selectedCategory)
     );
   }, [contributors, selectedCategory]);
+
+  const handleSelectBadge = (badgeItem, username) => {
+    setSelectedBadgeState({ item: badgeItem, username });
+  };
 
   return (
     <section className="crd-section" aria-label="Contributor recognition directory">
@@ -142,8 +154,27 @@ export default function ContributorRecognitionDirectory({
                   ))}
                 </div>
               )}
+
+              {(c.rank || (Array.isArray(c.milestones) && c.milestones.length > 0) || (Array.isArray(c.badges) && c.badges.length > 0)) && (
+                <ContributorBadgeRow
+                  rank={c.rank || null}
+                  milestones={Array.isArray(c.milestones) ? c.milestones : (Array.isArray(c.badges) ? c.badges : [])}
+                  username={c.login}
+                  onSelectBadge={handleSelectBadge}
+                />
+              )}
             </article>
           ))}
+        </div>
+      )}
+
+      {showBadgeGallery && (
+        <div className="crd-gallery-wrapper">
+          <ContributorBadgeShowcase
+            earnedMilestones={galleryEarnedMilestones}
+            currentRank={galleryCurrentRank}
+            repoUrl={repoUrl}
+          />
         </div>
       )}
 
@@ -158,6 +189,15 @@ export default function ContributorRecognitionDirectory({
           <ExternalLink size={16} aria-hidden="true" />
         </a>
       </div>
+
+      {selectedBadgeState && (
+        <ContributorBadgeDetailModal
+          item={selectedBadgeState.item}
+          username={selectedBadgeState.username}
+          repoUrl={repoUrl}
+          onClose={() => setSelectedBadgeState(null)}
+        />
+      )}
     </section>
   );
 }
