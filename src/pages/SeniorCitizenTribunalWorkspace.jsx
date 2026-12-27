@@ -25,13 +25,22 @@ import {
   downloadPetitionJsonDossier,
 } from '../services/seniorCitizenTribunalStorage.js';
 
+const readTribunalPetitionsSafely = () => {
+  try {
+    const petitions = getPetitions();
+    return Array.isArray(petitions) ? petitions : [];
+  } catch {
+    return [];
+  }
+};
+
 const SeniorCitizenTribunalWorkspace = () => {
   const [activeTab, setActiveTab] = useState('drafter');
-  const [savedPetitions, setSavedPetitions] = useState(() => getPetitions());
+  const [savedPetitions, setSavedPetitions] = useState(readTribunalPetitionsSafely);
   const [builderInitialData, setBuilderInitialData] = useState(null);
 
   const loadSaved = () => {
-    const list = getPetitions();
+    const list = readTribunalPetitionsSafely();
     setSavedPetitions(list);
   };
 
