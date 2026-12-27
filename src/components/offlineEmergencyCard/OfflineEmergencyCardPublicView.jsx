@@ -102,6 +102,11 @@ export default function OfflineEmergencyCardPublicView({
         
         @media print {
           @page { margin: 12mm; }
+          body { font-family: Arial, sans-serif !important; line-height: 1.4 !important; }
+          #offline-card-public-heading { font-size: 20pt !important; margin-bottom: 6pt !important; }
+          .offline-card-contact, .offline-card-contact-card, [data-offline-card-contact] { font-size: 10pt !important; line-height: 1.4 !important; padding: 8pt !important; border: 1px solid #bbb !important; }
+          .offline-card-contact :where(h2,h3,h4), .offline-card-contact-card :where(h2,h3,h4) { font-size: 12pt !important; line-height: 1.25 !important; }
+          .offline-card-contact :where(p,li), .offline-card-contact-card :where(p,li) { font-size: 9.5pt !important; line-height: 1.4 !important; }
           body { background: #fff !important; color: #111 !important; }
           .offline-card-print-toolbar, .offline-card-install-feedback, button, input, select { display: none !important; }
           #offline-card-public-heading { font-size: 18pt !important; line-height: 1.2 !important; }
