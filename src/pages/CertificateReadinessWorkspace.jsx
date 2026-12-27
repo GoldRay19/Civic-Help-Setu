@@ -1,3 +1,4 @@
+import HeirGuide from '../features/heirGuide/HeirGuide';
 import { useEffect, useState } from 'react';
 import {
   CERTIFICATE_JURISDICTIONS,
@@ -75,6 +76,7 @@ export default function CertificateReadinessWorkspace() {
           Print Checklist
         </button>
       </header>
+      <HeirGuide offline={isOffline} />
 
       {isOffline && (
         <div role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
