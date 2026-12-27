@@ -1,3 +1,4 @@
+import PassportRevisit from '../features/passportRevisit/PassportRevisit';
 import ServiceShortlistControls from '../components/services/ServiceShortlistControls';
 import GuideBackToTop from '../components/services/GuideBackToTop';
 import CopyGuideLinkButton from '../components/services/CopyGuideLinkButton';
@@ -932,6 +933,8 @@ const ServiceDetails = ({ previewService = null }) => {
             serviceName={service.name}
           />
           <PublicContactCopyCard service={service} />
+
+          {service.id === 'passport' && <PassportRevisit />}
 
           {/* Civic Payment-Receipt Organizer (#647) */}
           <PaymentReceipt
