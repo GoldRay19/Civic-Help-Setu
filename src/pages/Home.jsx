@@ -28,6 +28,7 @@ import { useAccessibleTypewriter } from '../hooks/useAccessibleTypewriter';
 import { useNetwork } from '../context/NetworkContext';
 import { SUPPORTED_VOICE_LANGUAGES } from '../services/multilingualVoiceNavigationService';
 import './Home.css';
+import './HomeFaq.css';
 import HomeCategoryCard from '../components/HomeCategoryCard';
 import { HOME_CATEGORY_GUIDANCE } from '../data/homeCategoryGuidance';
 import { MOCK_SERVICES } from '../data/services';
