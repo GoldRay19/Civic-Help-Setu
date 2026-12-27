@@ -14,7 +14,7 @@ const PlainLanguageToggle = () => {
         <button
           type="button"
           aria-pressed={isPlainLanguage}
-          onClick={togglePlainLanguage
+          onClick={togglePlainLanguage}
           title={isPlainLanguage ? 'Disable plain language simplified summaries' : 'Enable plain language citizen simplified explanations'}
           style={{
             display: 'inline-flex',
