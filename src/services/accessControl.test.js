@@ -46,6 +46,7 @@ import { addNotice, updateNotice, changeNoticeStatus, resetNoticesToDefault } fr
 import { moderateBarrierReport } from './barrierReportService';
 import { recordServiceReview } from './dataFreshnessTrustService';
 import { createSourceGovernanceEngine } from './weighbridgeCalibrationService';
+import { createPackagedGoodsGovernanceEngine } from './packagedGoodsEvidenceService';
 import { createSourceGovernanceEngine as createBusPassGovernanceEngine } from './busPassNavigatorService';
 import { saveLinkCheck } from './linkHealthService';
 import {
@@ -64,15 +65,18 @@ import { createDraftSource, reviewAndPublishSource } from './legalSourceService'
 import { createSourceGovernanceEngine as createCooperativeHousingGovernanceEngine } from './cooperativeHousingService';
 import { createAllotmentGovernanceEngine } from './publicHousingAllotmentService';
 import { createCanalGovernanceEngine } from './irrigationCanalService';
+import { createWaterwayGovernanceEngine } from './inlandWaterwayService';
 import { createCemeteryGovernanceEngine } from './cemeteryNavigatorService';
 import { createDataQualityGovernanceEngine } from './dataQualityPortalService';
 import { createSourceGovernanceEngine as createProductSafetyGovernanceEngine } from './productSafetyService';
+import { createConsumerFacilitationGovernanceEngine } from './consumerFacilitationService';
 import { executeGenerationJob, migrateSyntheticStores, runSyntheticValidation, listProfiles } from './syntheticDatasetService';
 import { moderateCommunityHallSource, readCommunityHallAuditLog } from './communityHallDisputeService';
 import { createSourceGovernanceEngine as createUtilityMeterGovernanceEngine } from './utilityMeterEvidenceService';
 import { createPlannedShutdownGovernanceEngine } from './plannedShutdownMonitorService';
 import { createWaterbodySafetyGovernanceEngine } from './waterbodySafetyService';
 import { createMediationGovernanceEngine } from './mediationDirectoryService';
+import { createStreetFoodHygieneGovernanceEngine } from './streetFoodHygieneService';
 
 const memoryStorage = () => {
   const data = new Map();
@@ -188,6 +192,15 @@ const CALLS = {
     }),
   'irrigationCanal.audit': () =>
     createCanalGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'inlandWaterway.review': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-iwai-portal',
+      decision: 'approved',
+      reason: 'Verified official IWAI portal source',
+    }),
+  'inlandWaterway.audit': () =>
+    createWaterwayGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'cemeteryNavigator.review': () =>
     createCemeteryGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
       targetKind: 'source',
@@ -215,8 +228,19 @@ const CALLS = {
     }),
   'productSafety.audit': () =>
     createProductSafetyGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'consumerFacilitation.review': () =>
+    createConsumerFacilitationGovernanceEngine({ enforceClientPermission: true }).moderateItem(getCurrentActor(), {
+      targetKind: 'source',
+      targetId: 'src-ejagriti-portal',
+      decision: 'verified',
+      reason: 'Verified official e-Jagriti portal reference',
+    }),
+  'consumerFacilitation.audit': () =>
+    createConsumerFacilitationGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
   'weighbridgeCalibration.review': () => createSourceGovernanceEngine().getReviewQueue(),
   'weighbridgeCalibration.audit': () => createSourceGovernanceEngine().getAuditLog(),
+  'packagedGoodsGuide.review': () => createPackagedGoodsGovernanceEngine({ enforceClientPermission: true }).getReviewQueue(getCurrentActor()),
+  'packagedGoodsGuide.audit': () => createPackagedGoodsGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
 
   'busPassNavigator.review': () => createBusPassGovernanceEngine().getReviewQueue(),
   'busPassNavigator.audit': () => createBusPassGovernanceEngine().getAuditLog(),
@@ -257,6 +281,14 @@ const CALLS = {
     }),
   'mediationDirectory.audit': () =>
     createMediationGovernanceEngine({ enforceClientPermission: true }).getAuditLog(getCurrentActor()),
+  'streetFoodHygiene.review': () =>
+    createStreetFoodHygieneGovernanceEngine({ enforceClientPermission: true }).reviewRecord({
+      recordId: 'sfh-nat-fostac-training',
+      nextStatus: 'stale',
+      reason: 'Scheduled link freshness re-check requested',
+    }),
+  'streetFoodHygiene.audit': () =>
+    createStreetFoodHygieneGovernanceEngine({ enforceClientPermission: true }).getAuditLog(),
 };
 
 // Some permissions are UI/API gates rather than service methods with a dedicated fixture.

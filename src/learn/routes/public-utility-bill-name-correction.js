@@ -1,0 +1,1 @@
+export default [{ path: 'public-utility-bill-name-correction', title: 'Public utility bill name correction guide', summary: 'Source-first checklist and preparation workspace.', load: () => import('../../features/public-utility-bill-name-correction/Workspace.jsx') }];

@@ -1,0 +1,6 @@
+import React from 'react';import {describe,it,expect} from 'vitest';import {render,screen,fireEvent} from '@testing-library/react';import SchoolDropoutSupportCoordination from '../SchoolDropoutSupportCoordination.jsx';import guide from '../../../data/civic-workbenches/school-dropout-support-coordination.js';
+describe('SchoolDropoutSupportCoordination',()=>{
+ it('renders the support workspace with child privacy boundary',()=>{render(<SchoolDropoutSupportCoordination guide={guide}/>);expect(screen.getByRole('heading',{name:guide.title})).toBeTruthy();expect(screen.getByText(/no child profiles/i)).toBeTruthy();});
+ it('filters public pathways',()=>{render(<SchoolDropoutSupportCoordination guide={guide}/>);fireEvent.change(screen.getByPlaceholderText('Search support or referral'),{target:{value:'transport'}});expect(screen.getByText(/pathways · page/)).toBeTruthy();});
+ it('keeps directory review separate from citizen view',()=>{render(<SchoolDropoutSupportCoordination guide={guide}/>);expect(screen.queryByText(/Directory review/)).toBeNull();fireEvent.change(screen.getByLabelText('View role'),{target:{value:'reviewer'}});expect(screen.getByText(/Directory review/)).toBeTruthy();});
+});

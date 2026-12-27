@@ -1,0 +1,1 @@
+export default [{path:'driving-licence-address-change-renewal',title:'Driving licence address change and renewal guide',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/driving-licence-address-change-renewal/Workspace.jsx')}];

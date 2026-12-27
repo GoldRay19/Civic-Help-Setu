@@ -1,0 +1,1 @@
+export default [{path:'railway-passenger-refund-status',title:'Railway passenger refund status troubleshooting',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/railway-passenger-refund-status/Workspace.jsx')}];

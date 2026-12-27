@@ -1,0 +1,6 @@
+import React from 'react';import {describe,it,expect} from 'vitest';import {render,screen,fireEvent} from '@testing-library/react';import ApprenticeshipPlacementCompliance from '../ApprenticeshipPlacementCompliance.jsx';import guide from '../../../data/civic-workbenches/apprenticeship-placement-compliance.js';
+describe('ApprenticeshipPlacementCompliance',()=>{
+ it('renders apprenticeship disclosures and source warnings',()=>{render(<ApprenticeshipPlacementCompliance guide={guide}/>);expect(screen.getByRole('heading',{name:guide.title})).toBeTruthy();expect(screen.getByText(/No public source attached/)).toBeTruthy();});
+ it('filters programme and employer prompts',()=>{render(<ApprenticeshipPlacementCompliance guide={guide}/>);fireEvent.change(screen.getByPlaceholderText('Search trade or employer'),{target:{value:'stipend'}});expect(screen.getByText(/records · page/)).toBeTruthy();});
+ it('gates compliance review to reviewer/editor roles',()=>{render(<ApprenticeshipPlacementCompliance guide={guide}/>);expect(screen.queryByText(/Review workflow/)).toBeNull();fireEvent.change(screen.getByLabelText('View role'),{target:{value:'reviewer'}});expect(screen.getByText(/Review workflow/)).toBeTruthy();});
+});

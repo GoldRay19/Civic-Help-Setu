@@ -1,13 +1,13 @@
 /**
  * @file catalog.js
  * @description Structured civic data for the Public Hospital Medical Record Copy Request
- * and Delay Escalation Guide (#5473). Separates general guidance, facility-specific policy,
- * and applicable legal rights, and includes only verified public health-department or
- * statutory procedure links.
+ * and Delay Escalation Guide (#5493). Separates general guidance, unverified local policy,
+ * and official national source text. Facility-specific channels are intentionally absent
+ * until an authority-specific procedure can be reviewed.
  */
 
 export const EMERGENCY_CARE_DISCLAIMER =
-  'Emergency-care disclaimer: This tool is not for urgent clinical decisions. It provides administrative guidance for requesting copies of hospital records and tracking delays. If a patient needs urgent medical care, emergency clinical review, or immediate transfer coordination, contact emergency services (112 / 108) or the treating hospital emergency desk right away.';
+  'Emergency-care disclaimer: This tool is not for urgent clinical decisions. It provides administrative guidance for requesting copies of hospital records and tracking follow-ups. If a patient needs urgent medical care, emergency clinical review, or immediate transfer coordination, contact local emergency services or the treating hospital directly.';
 
 export const PRIVACY_FIRST_NOTICE =
   'Privacy-first workspace: Do not upload complete medical files or share portal passwords, OTPs, or ABHA credentials. All tracking notes stay in your browser only and personal identifiers are redacted from exported summaries by default.';
@@ -25,7 +25,7 @@ export const RECORD_CATEGORIES = Object.freeze([
       'Confirm continuation pages are numbered (e.g. "Page 1 of 3") so no trailing advice page is missing.',
     ],
     partialCopyRisk:
-      'Draft or unauthenticated ward slips may omit continuation pages or final discharge medication advice.',
+      'Check whether all continuation pages and final discharge instructions requested are present.',
   },
   {
     id: 'investigation_reports',
@@ -39,7 +39,7 @@ export const RECORD_CATEGORIES = Object.freeze([
       'Note separately whether radiology written reports vs imaging films/CDs are covered by the facility copy fee.',
     ],
     partialCopyRisk:
-      'Radiology departments and central labs often archive separately from ward indoor files, causing partial MRD copies.',
+      'Ask whether the requested laboratory or imaging reports are held by another unit or supplied separately.',
   },
   {
     id: 'prescriptions',
@@ -53,7 +53,7 @@ export const RECORD_CATEGORIES = Object.freeze([
       'Verify date stamps and prescribing department stamp are legible.',
     ],
     partialCopyRisk:
-      'Double-sided OPD cards and multi-page IPD nurse medication charts frequently lose reverse-side pages during copying.',
+      'Check whether all sides and pages of the requested prescription or medication record are included.',
   },
   {
     id: 'billing_records',
@@ -67,7 +67,7 @@ export const RECORD_CATEGORIES = Object.freeze([
       'For free/subsidized public schemes, ask for the zero-balance or scheme settlement slip if applicable.',
     ],
     partialCopyRisk:
-      'Consolidated cash receipts may omit diagnostic or pharmacy sub-receipts unless explicitly listed in the request.',
+      'Compare the copy received with the itemized bill and any separate receipts you requested.',
   },
   {
     id: 'transfer_referral_notes',
@@ -80,7 +80,49 @@ export const RECORD_CATEGORIES = Object.freeze([
       'Distinguish the immediate clinical handover copy sent with the ambulance from the full archival indoor record requested later from MRD.',
     ],
     partialCopyRisk:
-      'Ambulance referral slips often summarize only vitals and reason for referral while detailed inpatient sheets stay at the sending hospital MRD.',
+      'Ask both facilities which records accompanied the transfer and where any requested copies are held.',
+  },
+]);
+
+export const POLICY_SOURCES = Object.freeze([
+  {
+    id: 'nmc-records-regulation',
+    title: 'Indian Medical Council (Professional Conduct, Etiquette and Ethics) Regulations, 2002, Regulation 1.3.2',
+    issuingAuthority: 'National Medical Commission',
+    jurisdiction: 'India (national professional regulation)',
+    publicationDate: '2002-04-06',
+    effectiveDate: '2002-04-06',
+    lastVerifiedDate: '2026-12-26',
+    canonicalUrl: 'https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/',
+    status: 'verified_with_scope_caveat',
+    scopeNote:
+      'The NMC page says the 2002 regulations were amended through 8 October 2016. NMC notification dated 23 August 2023 held the 2023 professional-conduct regulations in abeyance and adopted the 2002 regulations. Regulation 1.3.2 addresses requests to registered medical practitioners for indoor-patient records; this guide does not decide how it applies to a particular facility or case.',
+  },
+  {
+    id: 'mohfw-patient-rights-charter',
+    title: 'Charter of Patients’ Rights and Responsibilities',
+    issuingAuthority: 'Ministry of Health and Family Welfare, Clinical Establishments Division',
+    jurisdiction: 'India; charter framework, local adoption and applicability may vary',
+    publicationDate: '2021-08-23',
+    effectiveDate: null,
+    lastVerifiedDate: '2026-12-26',
+    canonicalUrl: 'https://clinicalestablishments.mohfw.gov.in/sites/default/files/2023-06/3181.pdf',
+    status: 'guidance_with_scope_caveat',
+    scopeNote:
+      'The charter describes access to copies of case papers, patient records, investigation reports and itemized bills. It is guidance; confirm current applicability and local process with the competent health authority or facility.',
+  },
+  {
+    id: 'nmc-2023-abeyance-notice',
+    title: 'NMC Registered Medical Practitioner (Professional Conduct) (Amendment) Regulations, 2023',
+    issuingAuthority: 'National Medical Commission, Ethics and Medical Registration Board',
+    jurisdiction: 'India (national professional regulation)',
+    publicationDate: '2023-08-23',
+    effectiveDate: '2023-08-23',
+    lastVerifiedDate: '2026-12-26',
+    canonicalUrl: 'https://www.nmc.org.in/ActivitiWebClient/open/getDocument?path=%2FDocuments%2FPublic%2FPortal%2FLatestNews%2F248297.pdf',
+    status: 'verified_context',
+    scopeNote:
+      'This notification says the 2023 professional-conduct regulations were held in abeyance and the 2002 regulations were adopted with immediate effect. It is included to make the cited regulation’s current source context visible.',
   },
 ]);
 
@@ -92,11 +134,11 @@ export const REQUESTER_SCENARIOS = Object.freeze([
     summary:
       'Competent adult patient requesting copies of their own outpatient or inpatient public hospital records.',
     authorityRule:
-      'Identity verification is still required at the Medical Records Department (MRD) or portal desk before releasing confidential health records.',
+      'The facility may verify identity before releasing confidential records. Confirm its current process directly; this guide does not collect identity documents or decide access.',
     requiredEvidence: [
-      'Government-issued photo ID of the patient',
-      'OPD card, discharge slip, or UHID/IPD reference number (entered on official form only, not uploaded here)',
-      'Signed written copy request specifying record categories and date range',
+      'Ask the facility which identity check it uses; do not enter an identity number here',
+      'Ask whether an OPD card, discharge slip, or facility reference is useful on its official form',
+      'Prepare a plain-language list of record categories and approximate dates',
     ],
     cautions: [
       'Keep an acknowledgement slip with date and diary/token number before leaving the MRD counter.',
@@ -107,18 +149,16 @@ export const REQUESTER_SCENARIOS = Object.freeze([
     label: 'Minor Patient (<18) — Parent or Legal Guardian',
     assumesAuthority: false,
     summary:
-      'Request on behalf of a patient under 18 years of age. Authority is never assumed for an accompanying adult without documentary linkage.',
+      'Request on behalf of a patient under 18 years of age. Authority is not assumed for an accompanying adult.',
     authorityRule:
-      'Public hospitals require proof of parental relationship or a valid legal guardianship order; non-guardian relatives or family friends cannot be assumed authorized.',
+      'Rules for a minor’s records and accepted parent or guardian authority vary. Do not assume an accompanying adult is authorized; ask the facility what it accepts before sharing records or documents.',
     requiredEvidence: [
-      'Photo ID of the applying parent or court-appointed legal guardian',
-      'Document linking parent/guardian to the minor (birth certificate, hospital birth record, school/ration linkage, or guardianship order)',
-      'Minor patient hospital registration / OPD / IPD reference on the official facility form',
-      'Signed application stating relationship and specific records requested',
+      'Ask the facility what relationship or guardianship proof, if any, it accepts',
+      'Ask which low-risk reference is needed on the facility’s official request form',
+      'Prepare record categories and approximate dates without entering the child’s identifiers here',
     ],
     cautions: [
-      'Do not assume an uncle, aunt, adult sibling, or caregiver has automatic authority without legal guardianship or written parental/court documentation.',
-      'Sensitive adolescent clinical notes may be subject to additional facility Medical Superintendent review under applicable policy.',
+      'A relative or caregiver’s relationship alone does not establish authority. Confirm custody, consent, privacy, and facility requirements directly.',
     ],
   },
   {
@@ -128,16 +168,14 @@ export const REQUESTER_SCENARIOS = Object.freeze([
     summary:
       'Third party (relative, caregiver, or advocate) requesting copies on behalf of an adult patient. Authority is never assumed.',
     authorityRule:
-      'A representative has zero automatic right to a patient’s medical records without explicit signed patient authorization (or documented incapacity/court/medical board verification under facility policy).',
+      'This guide cannot decide whether a representative is authorized. Ask the facility what consent, representative authority, or incapacity documentation it accepts for this record and situation.',
     requiredEvidence: [
-      'Signed authorization/consent letter from the patient naming the representative, record categories, and date range',
-      'Self-attested photo ID copy of the patient (or facility-verified incapacity attestation if patient cannot sign)',
-      'Original photo ID of the representative for counter verification',
-      'Hospital visit/admission reference details on the official request form',
+      'Ask whether patient consent or another authority document is needed and what form is accepted',
+      'Ask how the facility handles a patient who cannot provide consent',
+      'Ask what identity check is used; do not share IDs or medical records with this guide',
     ],
     cautions: [
-      'If the patient is incapacitated or in ICU, confirm with the Medical Superintendent / MRD officer whether a treating-doctor attestation or legal guardian certificate is required.',
-      'Generic "family member" status alone does not grant authority.',
+      'Do not assume family status, ICU admission, or incapacity establishes authority. Confirm with the facility’s MRD or designated official.',
     ],
   },
   {
@@ -145,18 +183,16 @@ export const REQUESTER_SCENARIOS = Object.freeze([
     label: 'Deceased Patient’s Records — Legal Heir / Next of Kin',
     assumesAuthority: false,
     summary:
-      'Request for records of a deceased patient. Facilities verify death documentation and legal-heir/next-of-kin standing without assuming authority.',
+      'Request concerning a deceased patient. The facility and applicable law determine whether and how records may be released.',
     authorityRule:
-      'Confidentiality obligations continue after death; facilities require death proof and relationship/legal-heir verification, and medico-legal (MLC) or post-mortem records follow separate statutory clearance.',
+      'This guide does not determine who may receive a deceased person’s records. Ask the facility which authority documents and review route apply; medico-legal or post-mortem records may follow different processes.',
     requiredEvidence: [
-      'Copy of official Death Certificate or hospital death summary/intimation',
-      'Photo ID of the applicant',
-      'Proof of relationship / legal heir status or notarized family no-objection / succession document as required by facility policy',
-      'Written application addressed to the Medical Superintendent / MRD Officer stating purpose and record list',
+      'Ask whether the facility requires proof of death and which form it accepts',
+      'Ask how it establishes the requester’s authority, without sending documents through this guide',
+      'Prepare the record categories and reason for the request for the official channel',
     ],
     cautions: [
-      'Medico-legal case (MLC) files and post-mortem reports are often restricted to police/court requisition or specific statutory procedures rather than routine MRD counters.',
-      'Facility policy may require Medical Superintendent countersignature before release.',
+      'Do not assume a next-of-kin relationship is sufficient. Ask the facility about any separate medico-legal or post-mortem process.',
     ],
   },
   {
@@ -166,14 +202,14 @@ export const REQUESTER_SCENARIOS = Object.freeze([
     summary:
       'Tracking records when a patient is transferred or referred from one public health facility to another.',
     authorityRule:
-      'An urgent clinical transfer note is meant for continuity at the receiving hospital, whereas complete indoor records require a separate formal MRD copy request with patient or authorized representative consent.',
+      'Confirm with the sending and receiving facilities which records were transferred and who can request any remaining copy. Urgent clinical decisions belong to the care team.',
     requiredEvidence: [
-      'Referral / transfer slip showing sending and receiving facility names and transfer date',
-      'Patient ID or authorized representative / guardian proof (never assumed automatically for non-patient collectors)',
-      'Separate checklist tracking what arrived with the patient vs what remains at the sending facility MRD',
+      'List which record categories are known to have transferred and which appear missing',
+      'Ask each facility which request route and authority check apply',
+      'Keep any local reference only in the facility’s official form, not in a public note or URL',
     ],
     cautions: [
-      'Receiving hospitals rarely pull old inpatient sheets automatically from the sending hospital; file a formal MRD request at the sending hospital for missing pages or investigation reports.',
+      'Do not assume the receiving hospital has the full prior file. Confirm custody and the request route with both facilities.',
       'For urgent ongoing care decisions, contact the treating clinical team directly—do not rely on this administrative guide.',
     ],
   },
@@ -182,251 +218,165 @@ export const REQUESTER_SCENARIOS = Object.freeze([
 export const PUBLIC_FACILITIES = Object.freeze([
   {
     id: 'central_tertiary_aiims',
-    name: 'Central Government Tertiary Teaching Hospital (e.g., AIIMS / PGIMER / JIPMER pattern)',
-    jurisdictionLevel: 'Central Autonomous / MoHFW',
+    name: 'Central public hospital (jurisdiction hint only)',
+    jurisdictionLevel: 'Central government / autonomous institution',
     generalGuidance: [
-      'Submit a written, itemized request specifying exact admission/OPD dates rather than asking verbally for "the whole file".',
-      'Always collect a stamped counter receipt or diary number before leaving the Medical Records Department (MRD).',
+      'Ask the facility’s current official channel how to request copies and receive an acknowledgement.',
+      'Prepare a list of record categories and approximate dates; keep facility references out of this workspace.',
     ],
     facilitySpecificPolicy: {
-      mrdDeskWindow: 'MRD Counter (typically Monday–Friday working hours, Saturday half-day; verify local hospital notice board).',
-      copyFeeRule: 'Facility-prescribed per-page photocopying or CD/film charges apply; some facilities waive discharge summary first copy.',
-      turnaroundNorm: 'Standard MRD indoor copy processing generally runs 3–7 working days after identity and authorization verification.',
-      specialNotes: 'Medico-legal (MLC) records and ICU/deceased files typically require Medical Superintendent (MS) approval.',
+      mrdDeskWindow: 'Unknown for a selected hospital. Confirm through that hospital’s current official source.',
+      copyFeeRule: 'Unknown. Do not estimate; ask the facility for its current published schedule.',
+      turnaroundNorm: 'Unknown. No local processing time is asserted by this guide.',
+      specialNotes: 'Local procedures, fees, representative authority, and record restrictions are not established by this jurisdiction hint.',
     },
     applicableLegalRights: [
       {
         citation: 'IMC / NMC Code of Medical Ethics, Regulation 1.3.2',
         scope: 'Indoor patient records',
         ruleSummary:
-          'Upon request by the patient or authorized attendant, indoor patient medical records must be provided within 72 hours.',
-        bindingNature: 'Statutory professional conduct regulation (India)',
+          'The regulation text says a request by a patient or authorised attendant for medical records is to be acknowledged and documents issued within 72 hours. Its text concerns registered medical practitioners and indoor-patient records; confirm applicability to the particular record and facility.',
+        bindingNature: 'National professional regulation; scope caveat applies',
+        sourceId: 'nmc-records-regulation',
       },
       {
         citation: 'MoHFW Charter of Patients’ Rights',
         scope: 'Right to information & copies of case papers',
         ruleSummary:
-          'Recognizes patient right to receive copies of case papers, indoor records, investigation reports, and itemised bills.',
-        bindingNature: 'National guidance framework adopted across central/state advisories',
-      },
-      {
-        citation: 'Right to Information (RTI) Act, 2005 (Sections 6 & 7)',
-        scope: 'Public authorities (excluding third-party exempt personal data unless authorized)',
-        ruleSummary:
-          'Public hospitals are public authorities; CPIO must respond within 30 days (48 hours if life or liberty is directly concerned), subject to Section 8(1)(j) privacy exemptions for third parties.',
-        bindingNature: 'Central statute',
+          'The charter lists access to copies of case papers, patient records, investigation reports and itemized bills. Local adoption and applicability may differ.',
+        bindingNature: 'Government-issued patient-rights charter; confirm local applicability',
+        sourceId: 'mohfw-patient-rights-charter',
       },
     ],
-    requestChannels: [
-      {
-        id: 'mrd_counter',
-        name: 'Hospital Medical Records Department (MRD) Counter',
-        channelType: 'In-person / Authorized representative',
-        procedureNote: 'Submit written request with ID & authorization proof; obtain dated diary/acknowledgement slip.',
-        verified: true,
-        verifiedAt: '2026-10-15',
-        authority: 'Hospital Administration / MRD',
-        url: 'https://www.aiims.edu/',
-      },
-      {
-        id: 'abdm_digital',
-        name: 'ABDM Patient-Consented Digital Health Record Framework',
-        channelType: 'Official digital health information ecosystem',
-        procedureNote: 'Where the facility is ABDM-enabled, records can be linked via patient-initiated consent without sharing passwords or OTPs with third parties.',
-        verified: true,
-        verifiedAt: '2026-10-15',
-        authority: 'National Health Authority (ABDM)',
-        url: 'https://abdm.gov.in/',
-      },
-    ],
+    requestChannels: [],
     escalationLadder: [
       {
         step: 1,
-        triggerDays: 3,
-        title: 'Medical Records Officer (MRO) / MRD In-Charge Follow-Up',
-        action: 'Present acknowledgement slip / diary number and cite the 72-hour indoor record norm (NMC Reg 1.3.2) or ask for written reason for delay/partial pages.',
-        verifiedUrl: 'https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/',
-        authority: 'National Medical Commission (Regulation 1.3.2)',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'After submitting a request',
+        title: 'Ask the facility for request status',
+        action: 'Use the facility’s current official contact route to ask whether the request was received and what remains outstanding. Keep the response and acknowledgement in your private records.',
+        authority: 'Selected facility; exact office and channel are not verified here',
       },
       {
         step: 2,
-        triggerDays: 7,
-        title: 'Medical Superintendent (MS) / Hospital Grievance Cell',
-        action: 'Submit written escalation referencing MRD diary number, missing categories/pages, and representative/guardian proof.',
-        verifiedUrl: 'https://mohfw.gov.in/',
-        authority: 'Ministry of Health & Family Welfare',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'If the facility does not resolve the issue',
+        title: 'Check the facility’s published grievance route',
+        action: 'Use only a grievance officer or process listed by the facility or responsible health authority on a current official page. The route and authority vary by institution and jurisdiction.',
+        authority: 'Facility or responsible health authority; verify locally',
       },
       {
         step: 3,
-        triggerDays: 15,
-        title: 'CPGRAMS Public Grievance or RTI Application (CPIO)',
-        action: 'File a central public grievance on CPGRAMS or an RTI application to the hospital CPIO (only for your own or legally authorized records; redact unnecessary sensitive details in public narratives).',
-        verifiedUrl: 'https://pgportal.gov.in/',
-        authority: 'Department of Administrative Reforms & Public Grievances (CPGRAMS)',
-        verifiedAt: '2026-10-15',
-      },
-      {
-        step: 4,
-        triggerDays: 30,
-        title: 'RTI Online First Appeal / Statutory Medical Council Complaint',
-        action: 'If an RTI application receives no response within 30 days or is improperly denied, file First Appeal; for NMC Reg 1.3.2 breach, refer to statutory medical council grievance procedure.',
-        verifiedUrl: 'https://rtionline.gov.in/',
-        authority: 'RTI Online (Government of India)',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'If considering a formal complaint',
+        title: 'Confirm the competent authority and procedure',
+        action: 'Check the current official instructions of the responsible health authority or professional regulator before filing. This guide does not determine jurisdiction, eligibility, or a breach.',
+        authority: 'Confirm with the responsible authority for the selected facility',
       },
     ],
   },
   {
     id: 'state_district_medical_college',
-    name: 'State District Hospital / State Medical College Hospital',
-    jurisdictionLevel: 'State Directorate of Health Services / Medical Education',
+    name: 'State or district public hospital (jurisdiction hint only)',
+    jurisdictionLevel: 'State / district authority; state not selected',
     generalGuidance: [
-      'Separate ward discharge queries from old archive requests: wards handle current admissions, while archived files move to the MRD room.',
-      'Ask for a written defect/missing-page memo if the counter says a lab or radiology sheet has not reached MRD yet.',
+      'Ask the facility which office holds the requested records and how to document a partial copy.',
+      'State-specific procedure, office names, fees and grievance channels are not configured in this guide.',
     ],
     facilitySpecificPolicy: {
-      mrdDeskWindow: 'District Hospital Medical Record Cell / Rogi Kalyan Samiti Helpdesk during OPD hours.',
-      copyFeeRule: 'State health department user-charge notification governs copy/CD rates; BPL/priority exemptions depend on state order.',
-      turnaroundNorm: 'Typically 3–10 working days depending on whether records are in ward custody or central MRD archive.',
-      specialNotes: 'Deceased patient or inter-district transfer files often require Civil Surgeon / Medical Superintendent counter-endorsement.',
+      mrdDeskWindow: 'Unknown. State and facility are not selected.',
+      copyFeeRule: 'Unknown. No fee or exemption is inferred.',
+      turnaroundNorm: 'Unknown. No state-level processing time is asserted.',
+      specialNotes: 'Confirm record custody, authorization, and any special review directly with the facility.',
     },
     applicableLegalRights: [
       {
         citation: 'IMC / NMC Code of Medical Ethics, Regulation 1.3.2',
         scope: 'Indoor patient records',
         ruleSummary:
-          'Medical records of indoor patients should be supplied within 72 hours upon request by the patient or authorized attendant.',
-        bindingNature: 'Statutory professional conduct regulation (India)',
+          'The regulation text states a 72-hour issuance period for a request to a registered medical practitioner by a patient or authorised attendant. Confirm applicability to the particular record, practitioner, and facility.',
+        bindingNature: 'National professional regulation; scope caveat applies',
+        sourceId: 'nmc-records-regulation',
       },
       {
-        citation: 'National Health Mission (NHM) & Rogi Kalyan Samiti Patient Charter',
-        scope: 'District & sub-district public health facilities',
+        citation: 'MoHFW Charter of Patients’ Rights',
+        scope: 'Access to copies of patient records',
         ruleSummary:
-          'Supports transparent grievance desks, discharge documentation, and fee transparency at public health facilities.',
-        bindingNature: 'Programmatic / administrative charter',
-      },
-      {
-        citation: 'Right to Information (RTI) Act, 2005 (State Public Authorities)',
-        scope: 'Public hospitals funded/controlled by State Government',
-        ruleSummary:
-          'State PIO must respond within 30 days (48 hours for life/liberty urgency), observing patient confidentiality rules for third-party applicants.',
-        bindingNature: 'Central statute applicable to State public authorities',
+          'The charter lists access to copies of case papers, patient records, investigation reports and itemized bills. Confirm current state and facility applicability.',
+        bindingNature: 'Government-issued patient-rights charter; confirm local applicability',
+        sourceId: 'mohfw-patient-rights-charter',
       },
     ],
-    requestChannels: [
-      {
-        id: 'state_mrd_helpdesk',
-        name: 'Facility MRD / Rogi Kalyan Samiti Grievance Desk',
-        channelType: 'In-person / Registered post with acknowledgement due',
-        procedureNote: 'Submit written request and retain stamped photocopy or postal receipt.',
-        verified: true,
-        verifiedAt: '2026-10-15',
-        authority: 'National Health Mission / State Health Facility Framework',
-        url: 'https://nhm.gov.in/',
-      },
-      {
-        id: 'state_cpgrams',
-        name: 'CPGRAMS (State-Linked Public Grievance Portal)',
-        channelType: 'Official online grievance route',
-        procedureNote: 'Routes state health department grievances with a trackable registration number; never upload raw clinical files or credentials.',
-        verified: true,
-        verifiedAt: '2026-10-15',
-        authority: 'CPGRAMS (GoI / State Integration)',
-        url: 'https://pgportal.gov.in/',
-      },
-    ],
+    requestChannels: [],
     escalationLadder: [
       {
         step: 1,
-        triggerDays: 3,
-        title: 'MRD Officer / Nursing Superintendent Check',
-        action: 'Verify whether ward files, lab registers, or radiology reports have been collated into MRD; record exact missing items.',
-        verifiedUrl: 'https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/',
-        authority: 'National Medical Commission (Regulation 1.3.2)',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'After submitting a request',
+        title: 'Ask the facility for status and record custody',
+        action: 'Ask the facility which office holds each missing category and how to record an incomplete copy. Keep the response privately.',
+        authority: 'Selected facility; verify local route',
       },
       {
         step: 2,
-        triggerDays: 7,
-        title: 'Medical Superintendent / Chief Medical Officer (CMO) / Civil Surgeon',
-        action: 'Escalate in writing with acknowledgement date, missing page list, and authorization proof.',
-        verifiedUrl: 'https://nhm.gov.in/',
-        authority: 'National Health Mission Public Facility Guidelines',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'If the facility does not resolve the issue',
+        title: 'Use the current state or facility grievance route',
+        action: 'Find the route on the state health department or facility’s official page. This guide has no verified state-specific channel or deadline.',
+        authority: 'State health department / selected facility; verify locally',
       },
       {
         step: 3,
-        triggerDays: 15,
-        title: 'State Health Department / CPGRAMS Escalation',
-        action: 'Log delay or unresolved partial copy on CPGRAMS / State Health Grievance portal using redacted case metadata.',
-        verifiedUrl: 'https://pgportal.gov.in/',
-        authority: 'CPGRAMS Public Grievance Portal',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'If a formal complaint is being considered',
+        title: 'Confirm which authority handles the issue',
+        action: 'Check current official jurisdiction and instructions before filing. A delay or incomplete copy alone does not establish a legal violation.',
+        authority: 'Confirm with the responsible health authority',
       },
     ],
   },
   {
     id: 'municipal_general_hospital',
-    name: 'Municipal Corporation General / Maternity Public Hospital',
-    jurisdictionLevel: 'Urban Local Body / Municipal Health Department',
+    name: 'Municipal public hospital (jurisdiction hint only)',
+    jurisdictionLevel: 'Municipal / local authority; locality not selected',
     generalGuidance: [
-      'For maternity, pediatric, or minor records, bring birth/parentage linkage documents alongside guardian ID.',
-      'For billing or scheme exemption queries, check both the Accounts Cash Counter and Scheme Helpdesk.',
+      'Ask the facility which office handles medical-record and itemized-billing copies.',
+      'Local facility and municipal procedures are not configured in this guide.',
     ],
     facilitySpecificPolicy: {
-      mrdDeskWindow: 'Hospital Medical Record Office / Deputy Medical Superintendent Desk.',
-      copyFeeRule: 'Municipal schedule of charges applies; verify whether certified copy vs plain photocopy fee differs.',
-      turnaroundNorm: '3–7 working days for recent admissions; older archived registers may take 10–15 days.',
-      specialNotes: 'Birth/death record certificates are separate from clinical indoor sheets and go through the municipal registrar desk.',
+      mrdDeskWindow: 'Unknown. Confirm with the selected facility’s current official source.',
+      copyFeeRule: 'Unknown. No fee is estimated.',
+      turnaroundNorm: 'Unknown. No local processing time is asserted.',
+      specialNotes: 'Clinical records and civil registration records may use different processes; confirm which record is requested.',
     },
     applicableLegalRights: [
       {
         citation: 'IMC / NMC Code of Medical Ethics, Regulation 1.3.2',
         scope: 'Indoor patient records',
         ruleSummary:
-          'Mandates provision of indoor patient medical records within 72 hours of request by patient or authorized attendant.',
-        bindingNature: 'Statutory professional conduct regulation (India)',
+          'The regulation text states a 72-hour issuance period for a request to a registered medical practitioner by a patient or authorised attendant. Confirm applicability to the particular record, practitioner, and facility.',
+        bindingNature: 'National professional regulation; scope caveat applies',
+        sourceId: 'nmc-records-regulation',
       },
       {
         citation: 'MoHFW Charter of Patients’ Rights',
         scope: 'Access to clinical records & itemised billing',
         ruleSummary:
-          'Establishes patient entitlement to discharge summaries, investigation reports, prescriptions, and itemised bills.',
-        bindingNature: 'National guidance framework',
+          'The charter lists access to copies of case papers, patient records, investigation reports and itemized bills. Confirm local applicability.',
+        bindingNature: 'Government-issued patient-rights charter; confirm local applicability',
+        sourceId: 'mohfw-patient-rights-charter',
       },
     ],
-    requestChannels: [
-      {
-        id: 'municipal_mrd_desk',
-        name: 'Municipal Hospital MRD / Administrative Counter',
-        channelType: 'In-person written request',
-        procedureNote: 'Obtain diary number with date stamp; note any missing pages immediately upon collection.',
-        verified: true,
-        verifiedAt: '2026-10-15',
-        authority: 'MoHFW Public Health Facility Guidance',
-        url: 'https://mohfw.gov.in/',
-      },
-    ],
+    requestChannels: [],
     escalationLadder: [
       {
         step: 1,
-        triggerDays: 3,
-        title: 'MRD In-Charge Follow-Up',
-        action: 'Follow up with diary receipt and ask for written date of availability.',
-        verifiedUrl: 'https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/',
-        authority: 'National Medical Commission (Regulation 1.3.2)',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'After submitting a request',
+        title: 'Ask the facility to confirm receipt and status',
+        action: 'Use the facility’s current official route. Record any acknowledgement and which pages or record categories are outstanding.',
+        authority: 'Selected facility; verify local route',
       },
       {
         step: 2,
-        triggerDays: 10,
-        title: 'Medical Superintendent & Municipal Health Officer',
-        action: 'Submit written complaint referencing request date, missing record categories, and prior follow-up dates.',
-        verifiedUrl: 'https://pgportal.gov.in/',
-        authority: 'CPGRAMS / Public Health Grievance Channel',
-        verifiedAt: '2026-10-15',
+        triggerLabel: 'If the facility does not resolve the issue',
+        title: 'Check the municipal or health-department grievance route',
+        action: 'Use a channel only when it is listed by the responsible authority on a current official page. No municipal contact or deadline is supplied here.',
+        authority: 'Municipal / health authority; verify locally',
       },
     ],
   },
@@ -437,9 +387,9 @@ export const RESPONSE_STATUSES = Object.freeze([
   { id: 'submitted_pending_ack', label: 'Submitted — awaiting acknowledgement slip' },
   { id: 'acknowledged', label: 'Acknowledged with diary / reference number' },
   { id: 'partial_copy_issued', label: 'Partial copy issued — missing pages or reports' },
-  { id: 'delayed_no_response', label: 'Delayed — no response within expected window' },
+  { id: 'delayed_no_response', label: 'Delay noted by user — no response recorded' },
   { id: 'facility_transfer_pending', label: 'Facility transfer — awaiting sending hospital MRD' },
-  { id: 'escalated', label: 'Escalated to Medical Superintendent / Health Dept / RTI' },
+  { id: 'escalated', label: 'Escalated — user recorded a follow-up through a channel they identified' },
   { id: 'resolved_complete', label: 'Resolved — complete requested copies verified' },
   { id: 'closed_with_written_reason', label: 'Closed with written facility explanation' },
 ]);
@@ -449,13 +399,13 @@ export const REDACTION_GUIDANCE_ITEMS = Object.freeze([
     id: 'redact_ids',
     title: 'Mask full Aadhaar, PAN, ABHA, and phone/email in follow-up summaries',
     detail:
-      'Keep full UHID/IPD numbers only on the official hospital counter form or verified portal. Mask them in printed escalation logs or third-party notes.',
+      'Do not include identity or record-reference numbers in public exports or share links. Provide a number only through an official facility channel when that process asks for it.',
   },
   {
     id: 'no_credentials',
     title: 'Never share passwords, PINs, or OTPs',
     detail:
-      'Hospital MRD counters, ABDM apps, and RTI portals never require you to hand over an account password or OTP to a helper or intermediary.',
+      'Do not share portal passwords, PINs, or OTPs with a helper or enter them here. If an official portal requires authentication, use it directly.',
   },
   {
     id: 'no_full_file_upload',
@@ -467,6 +417,6 @@ export const REDACTION_GUIDANCE_ITEMS = Object.freeze([
     id: 'scope_minimization',
     title: 'Specify exact date range and record types',
     detail:
-      'Listing only the needed admission dates and categories (discharge summary, labs, prescriptions, billing) speeds MRD retrieval and limits unnecessary exposure.',
+      'Listing the record categories and approximate dates can help make a request easier to understand; this guide does not promise faster processing.',
   },
 ]);

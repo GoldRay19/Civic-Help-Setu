@@ -22,6 +22,7 @@ import {
   getResponseStatusLabel,
   getScenarioById,
   getVerifiedProceduresForFacility,
+  getSourceFreshness,
   recordFollowUpEvent,
   todayIsoDate,
 } from './guideEngine.js';
@@ -45,8 +46,8 @@ function createInitialForm(defaultDate) {
     requestDate: defaultDate,
     acknowledgementDate: '',
     acknowledgementNumber: '',
-    submissionChannel: defaultFacility.requestChannels[0]?.name || 'MRD Counter',
-    facilityResponse: 'submitted_pending_ack',
+    submissionChannel: defaultFacility.requestChannels[0]?.name || 'Not yet selected',
+    facilityResponse: 'draft',
     missingPages: '0',
     missingPagesSummary: '',
     patientLabel: '',
@@ -116,7 +117,7 @@ export default function MedicalRecordCopyGuide({
   const [statusMessage, setStatusMessage] = useState('');
   const [followUpDraft, setFollowUpDraft] = useState({
     date: defaultDate,
-    channel: 'MRD Counter',
+    channel: '',
     referenceId: '',
     officialOrDesk: '',
     responseStatus: 'acknowledged',
@@ -343,7 +344,7 @@ export default function MedicalRecordCopyGuide({
       </a>
 
       <header className="mrg-panel mrg-hero">
-        <p className="mrg-kicker">Issue #5473 · Public Health Records &amp; Citizen Escalation</p>
+        <p className="mrg-kicker">Issue #5493 · Public Health Records &amp; Citizen Escalation</p>
         <h1>Public Hospital Medical Record Copy Request &amp; Delay Escalation Guide</h1>
         <p className="mrg-subtitle">
           A privacy-first guide for patients, parents/guardians, authorized representatives, and legal heirs
@@ -393,10 +394,10 @@ export default function MedicalRecordCopyGuide({
       ) : null}
 
       <section className="mrg-panel" data-testid="policy-distinction-panel">
-        <h2>General Guidance vs. Facility-Specific Policy vs. Applicable Legal Rights</h2>
+        <h2>General guidance, local policy status, and official sources</h2>
         <p className="mrg-muted">
-          Always distinguish non-binding citizen tips from local hospital counter rules and enforceable statutory or
-          regulatory rights.
+          The facility categories below are routing hints, not verified hospital listings. National sources are shown
+          with their scope; local procedures and a person’s authority to request records must be confirmed for the case.
         </p>
         <div className="mrg-grid-3">
           <article className="mrg-card" data-testid="distinction-general">
@@ -410,7 +411,7 @@ export default function MedicalRecordCopyGuide({
           </article>
 
           <article className="mrg-card" data-testid="distinction-facility">
-            <span className="mrg-badge mrg-badge--caution">Facility-Specific Policy</span>
+            <span className="mrg-badge mrg-badge--caution">Local policy not verified</span>
             <h3>{policyDistinction.facilitySpecificPolicy.categoryLabel}</h3>
             <ul className="mrg-list">
               <li>
@@ -429,7 +430,7 @@ export default function MedicalRecordCopyGuide({
           </article>
 
           <article className="mrg-card" data-testid="distinction-rights">
-            <span className="mrg-badge mrg-badge--verified">Applicable Legal Rights</span>
+            <span className="mrg-badge mrg-badge--info">Official source text</span>
             <h3>{policyDistinction.applicableLegalRights.categoryLabel}</h3>
             <ul className="mrg-list">
               {policyDistinction.applicableLegalRights.rights.map((right, idx) => (
@@ -439,6 +440,32 @@ export default function MedicalRecordCopyGuide({
               ))}
             </ul>
           </article>
+        </div>
+        <div className="mrg-card" data-testid="source-provenance" style={{ marginTop: '1rem' }}>
+          <h3>Source provenance and review status</h3>
+          <ul className="mrg-list">
+            {policyDistinction.sources.map((source) => {
+              const freshness = getSourceFreshness(source);
+              return (
+                <li key={source.id} data-source-state={freshness.state}>
+                  {freshness.state === 'stale' || freshness.state === 'unknown' ? (
+                    <p className="mrg-callout mrg-callout--warn" role="status">
+                      {freshness.label}. Confirm this source before relying on it.
+                    </p>
+                  ) : null}
+                  <strong>{source.title}</strong>
+                  <div>Issuing authority: {source.issuingAuthority}</div>
+                  <div>Jurisdiction: {source.jurisdiction}</div>
+                  <div>Publication date: {source.publicationDate || 'Not stated'} · Effective date: {source.effectiveDate || 'Not stated'}</div>
+                  <div>Last verified: {source.lastVerifiedDate} · Review state: {freshness.label} · Source status: {source.status}</div>
+                  <p>{source.scopeNote}</p>
+                  <a href={source.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                    Open official source
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
@@ -473,8 +500,8 @@ export default function MedicalRecordCopyGuide({
         >
           <h2>Facility, Scenario &amp; Record Request Checklist</h2>
           <p className="mrg-muted">
-            Select the public hospital type, requester scenario (without assuming authority), and check which record
-            categories you are requesting or verifying for partial copies.
+            Select a broad facility category only to organize your notes. It is not an individual facility listing, and
+            the guide does not decide who is authorized to receive records.
           </p>
 
           <form onSubmit={handleSaveCase}>
@@ -521,7 +548,7 @@ export default function MedicalRecordCopyGuide({
               </div>
 
               <div className="mrg-field">
-                <label htmlFor="mrg-request-date">Request date</label>
+                <label htmlFor="mrg-request-date">Request date (planned while draft)</label>
                 <input
                   id="mrg-request-date"
                   type="date"
@@ -620,12 +647,12 @@ export default function MedicalRecordCopyGuide({
                       onChange={(e) => handleChecklistUpdate(cat.id, { selected: e.target.checked })}
                     />
                     <span>
-                      <strong>{cat.label}</strong> — <span className="mrg-muted">{cat.departmentSource}</span>
+                      <strong>{cat.label}</strong> — <span className="mrg-muted">Possible office to ask (confirm locally): {cat.departmentSource}</span>
                     </span>
                   </label>
                   <p className="mrg-muted">{cat.explanation}</p>
                   <p className="mrg-muted">
-                    <strong>Partial-copy risk:</strong> {cat.partialCopyRisk}
+                    <strong>Review prompt:</strong> {cat.partialCopyRisk}
                   </p>
 
                   {item?.selected ? (
@@ -708,14 +735,15 @@ export default function MedicalRecordCopyGuide({
           hidden={activeTab !== 'authorization'}
           className="mrg-panel"
         >
-          <h2>Authorization Evidence, Request Channels &amp; Verified Procedures</h2>
+          <h2>Authority questions and facility confirmation</h2>
           <div className="mrg-callout mrg-callout--warn" data-testid="no-assumed-authority-notice">
             <strong>Authority is never assumed:</strong> {scenario.authorityRule}
           </div>
 
           <div className="mrg-card" style={{ marginTop: '1rem' }} data-testid="authorization-evaluator">
-            <h3>{scenario.label} — Evidence Readiness Checklist</h3>
+            <h3>{scenario.label} — Preparation questions</h3>
             <p className="mrg-muted">{scenario.summary}</p>
+            <p className="mrg-muted">These prompts help you prepare questions for the facility. They are not document requirements or an authorization decision.</p>
             {authEvaluation.checks.map((chk) => (
               <label key={chk.key} className="mrg-checkbox-row">
                 <input
@@ -747,7 +775,7 @@ export default function MedicalRecordCopyGuide({
                     }))
                   }
                 />
-                <span>Applicant is an accompanying relative without guardianship order (flag authority gap)</span>
+                <span>Applicant is an accompanying adult whose authority the facility has not confirmed</span>
               </label>
             ) : null}
 
@@ -784,7 +812,7 @@ export default function MedicalRecordCopyGuide({
                         }))
                       }
                     />
-                    <span>Treating unit / Medical Superintendent incapacity attestation obtained</span>
+                  <span>Asked the facility what process applies if the patient cannot provide consent</span>
                   </label>
                 ) : null}
               </>
@@ -810,17 +838,17 @@ export default function MedicalRecordCopyGuide({
             ) : null}
 
             <div className="mrg-callout">
-              <strong>Readiness Status:</strong>{' '}
-              {authEvaluation.ready
-                ? 'Documentary evidence checklist satisfied for counter verification.'
-                : `Incomplete (${authEvaluation.missingEvidence.join('; ')})`}
+              <strong>Preparation status:</strong>{' '}
+              {authEvaluation.questionsRecorded
+                ? 'Preparation questions recorded. The facility must confirm authority and accepted evidence.'
+                : `Questions remaining (${authEvaluation.missingEvidence.join('; ')})`}
             </div>
           </div>
 
-          <h3 style={{ marginTop: '1.25rem' }}>Verified Request Channels &amp; Health-Department Procedures</h3>
+          <h3 style={{ marginTop: '1.25rem' }}>Facility-specific request channel</h3>
           <p className="mrg-muted">
-            Every external link below is restricted to verified official government or statutory health-institution
-            procedures ({facility.name}).
+            No request channel for an individual hospital is verified here. Use the selected facility’s own current
+            official page or ask its records/administration office; do not send credentials or complete records to this guide.
           </p>
           <div className="mrg-grid-2" data-testid="verified-channels-list">
             {verifiedProcedures.channels.map((ch) => (
@@ -836,21 +864,20 @@ export default function MedicalRecordCopyGuide({
                 ) : null}
               </article>
             ))}
+            {verifiedProcedures.channels.length === 0 ? (
+              <p className="mrg-muted" role="status">Facility-specific channel unavailable in this guide. Confirm it with the facility or responsible health authority.</p>
+            ) : null}
           </div>
 
-          <h3 style={{ marginTop: '1.25rem' }}>Delay Escalation Ladder</h3>
+          <h3 style={{ marginTop: '1.25rem' }}>Follow-up preparation (no default deadline)</h3>
+          <p className="mrg-muted">Stages are prompts only. This guide does not infer when to escalate or identify a competent local authority without a verified local source.</p>
           <div className="mrg-grid-2" data-testid="escalation-ladder">
-            {verifiedProcedures.escalationSteps.map((step) => (
+            {facility.escalationLadder.map((step) => (
               <article key={step.step} className="mrg-card">
-                <span className="mrg-badge mrg-badge--info">Step {step.step} · Day {step.triggerDays}+</span>
+                <span className="mrg-badge mrg-badge--info">Preparation stage {step.step} · {step.triggerLabel}</span>
                 <h4>{step.title}</h4>
                 <p>{step.action}</p>
-                <p className="mrg-muted">Authority: {step.authority} (Verified {step.verifiedAt})</p>
-                {isVerifiedProcedureUrl(step.verifiedUrl) ? (
-                  <a href={step.verifiedUrl} target="_blank" rel="noopener noreferrer">
-                    Verified official procedure link
-                  </a>
-                ) : null}
+                <p className="mrg-muted">Authority: {step.authority}</p>
               </article>
             ))}
           </div>
@@ -867,11 +894,6 @@ export default function MedicalRecordCopyGuide({
 
           <div className="mrg-callout" data-testid="delay-assessment-box">
             <strong>Delay &amp; Partial-Copy Assessment:</strong> {delayStatus.headline}
-            {delayStatus.recommendedStep ? (
-              <div className="mrg-muted" style={{ marginTop: '0.35rem' }}>
-                Next suggested step: {delayStatus.recommendedStep.title} ({delayStatus.recommendedStep.authority})
-              </div>
-            ) : null}
           </div>
 
           <form onSubmit={handleSaveCase} style={{ marginTop: '1rem' }}>
@@ -972,6 +994,7 @@ export default function MedicalRecordCopyGuide({
                 <input
                   id="mrg-fu-channel"
                   type="text"
+                  placeholder="Enter the channel you used (optional)"
                   value={followUpDraft.channel}
                   onChange={(e) => setFollowUpDraft((prev) => ({ ...prev, channel: e.target.value }))}
                 />

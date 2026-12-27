@@ -119,9 +119,17 @@ export default function FirstAppealIndex({ download }) {
       </div>
       {check('conflict', 'The reply, transfer or directory lists conflicting authorities')}
       <p>
-        {route.reason || route.instruction}{' '}
-        {route.url && <a href={route.url}>Official FAA directory</a>}
+        {route.reason || route.instruction}
       </p>
+      {route.url && (
+        <p>
+          <a href={route.url} target="_blank" rel="noreferrer">Official FAA directory</a>
+          {' · '}{route.sourceAuthority} · {route.jurisdiction}
+          {route.sourceLastUpdated ? ' · source last updated ' + route.sourceLastUpdated : ''}
+          {route.lastVerifiedAt ? ' · last verified (UTC) ' + route.lastVerifiedAt : ''}
+          {route.sourceNote ? ' · ' + route.sourceNote : ''}
+        </p>
+      )}
       <div className="rdp-fields">
         {events(d).map((key) => (
           <label key={key}>
@@ -155,7 +163,10 @@ export default function FirstAppealIndex({ download }) {
         />
       </label>
       <p>
-        <a href={law.url}>{law.title}</a> · {law.version} · Checked {law.checked}
+        <a href={law.url} target="_blank" rel="noreferrer">{law.title}</a> · {law.version}
+        {' · '}{law.issuingAuthority} · {law.jurisdiction}
+        {' · enacted '}{law.enactmentDate} · effective {law.effectiveDate}
+        {' · last verified (UTC) '}{law.lastVerifiedAt}
       </p>
       <p>
         {caution} The ordinary applicant clock runs from expiry of the applicable response period or

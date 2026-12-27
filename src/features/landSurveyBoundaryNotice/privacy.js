@@ -2,7 +2,7 @@
  * @file privacy.js
  * @description Privacy-safe identifier masking, PII/credential detection, deterministic
  * redaction, and official portal URL verification for the Government Land Survey
- * Boundary Notice and Objection Preparation Workspace (#5472).
+ * Boundary Notice and Objection Preparation Workspace (#5492).
  */
 
 const EMAIL_PATTERN = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;

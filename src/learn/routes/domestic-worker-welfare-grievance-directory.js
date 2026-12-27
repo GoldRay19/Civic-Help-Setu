@@ -1,0 +1,1 @@
+export default [{path:'domestic-worker-welfare-grievance-directory',title:'Domestic worker welfare and grievance directory',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/domestic-worker-welfare-grievance-directory/Workspace.jsx')}];

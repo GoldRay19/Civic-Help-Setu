@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CATALOG_REFERENCE_DATE,
   EMERGENCY_CALLOUT,
+  FIRE_JURISDICTIONS,
   MISSING_RECORD_LABEL,
   PORTAL_NON_DECLARATION_RULE,
   RECORD_STAGE_DEFINITIONS,
@@ -24,7 +25,14 @@ import {
   scanRestrictedSecurityContent,
 } from './privacy';
 
-describe('explorerEngine — Fire NOC Transparency Explorer (#5475)', () => {
+describe('explorerEngine — Fire NOC Transparency Explorer (#5495)', () => {
+  it('marks built-in building records as synthetic and jurisdiction examples as unverified', () => {
+    expect(SAMPLE_BUILDING_RECORDS.length).toBeGreaterThan(0);
+    expect(SAMPLE_BUILDING_RECORDS.every((record) => record.dataProvenance === 'synthetic_fixture')).toBe(true);
+    expect(FIRE_JURISDICTIONS.filter((j) => j.id !== 'unlisted_municipality').every((j) => !j.verified)).toBe(true);
+    expect(getJurisdictionTerminology('delhi_dfs', 'renewal').verified).toBe(false);
+  });
+
   it('explains all five required record types distinctly', () => {
     const keys = RECORD_STAGE_DEFINITIONS.map((d) => d.key);
     expect(keys).toEqual([
@@ -223,6 +231,8 @@ describe('explorerEngine — Fire NOC Transparency Explorer (#5475)', () => {
     expect(report.packetText).toContain('112');
     expect(report.packetText).toContain('101');
     expect(report.packetText).toContain(EMERGENCY_CALLOUT.instruction);
+    expect(report.packetText).toContain('DEMONSTRATION WARNING');
+    expect(report.packetText).toContain('not evidence about a real building');
     expect(report.packetText).not.toContain('9811122334');
   });
 

@@ -60,7 +60,15 @@ afterEach(() => {
   container = null;
 });
 
-describe('CremationBurialFeeAudit UI (#5474)', () => {
+describe('CremationBurialFeeAudit UI (#5494)', () => {
+  it('discloses unverified demo fee data and prevents invented contacts from appearing verified', () => {
+    expect(container.textContent).toContain('Demonstration catalog — fee and contact details are unverified.');
+    expect(container.textContent).toContain('Do not use these examples to decide what a real facility may charge');
+    expect(container.textContent).toContain('Example Rate (INR)');
+    expect(container.textContent).toContain('Unverified link');
+    expect(container.textContent).not.toContain('Verified (2026-11-15)');
+  });
+
   it('displays source provenance, validity dates, and incomplete-schedule fairness notice', () => {
     const provenance = find('[data-testid="source-provenance-card"]');
     expect(provenance.textContent).toContain('MCD/PH/CR/2025/042');
@@ -153,6 +161,6 @@ describe('CremationBurialFeeAudit UI (#5474)', () => {
 
     setValue(find('#cba-authority'), 'lmc_lucknow');
     expect(container.textContent).toContain('Unverified link');
-    expect(container.textContent).toContain('Verified (2026-10-30)');
+    expect(container.textContent).not.toContain('Verified (2026-10-30)');
   });
 });

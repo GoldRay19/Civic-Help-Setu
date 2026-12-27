@@ -1,3 +1,7 @@
+.ert-guide {
+  color: var(--text-primary, inherit);
+}
+
 .ert-guide .container {
   max-width: 60rem;
   line-height: 1.65;
@@ -37,6 +41,16 @@
   border-radius: 0.5rem;
 }
 
+.ert-guide select option {
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #ffffff);
+}
+
+[data-theme='light'] .ert-guide select option {
+  background: #ffffff;
+  color: #09090b;
+}
+
 .ert-guide input:not([type='checkbox']),
 .ert-guide select,
 .ert-guide textarea {
@@ -61,13 +75,13 @@
   border: 2px solid #b45309;
   border-inline-start: 6px solid #b45309;
   border-radius: 0.75rem;
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(245, 158, 11, 0.14);
 }
 
 .ert-safety-banner.ert-safety-critical {
   border-color: #b91c1c;
   border-inline-start-color: #b91c1c;
-  background: rgba(220, 38, 38, 0.12);
+  background: rgba(220, 38, 38, 0.16);
 }
 
 .ert-safety-banner h2 {
@@ -75,11 +89,19 @@
   font-size: 1.1rem;
 }
 
-.ert-neutral-banner {
+.ert-neutral-banner,
+.ert-sample-note {
   padding: 0.85rem 1.1rem;
   border-inline-start: 5px solid #0f766e;
   border-radius: 0.5rem;
-  background: rgba(15, 118, 110, 0.1);
+  background: rgba(15, 118, 110, 0.14);
+}
+
+.ert-live-warn {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .ert-scenario-bar {
@@ -100,6 +122,28 @@
   min-width: 0;
 }
 
+.ert-locator-list {
+  padding-inline-start: 1.35rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.ert-channels-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.ert-channel-item {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.65rem;
+}
+
+.ert-channel-item h4 {
+  margin-top: 0;
+}
+
 .ert-checkbox-row {
   display: flex;
   align-items: flex-start;
@@ -113,6 +157,17 @@
   width: 1.1rem;
   height: 1.1rem;
   margin-top: 0.2rem;
+}
+
+.ert-tag {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #11564b;
+  color: #ffffff;
 }
 
 .ert-flags-list {
@@ -145,17 +200,20 @@
   display: inline-block;
   font-size: 0.85rem;
   font-weight: 700;
-  padding: 0.15rem 0.55rem;
+  padding: 0.18rem 0.6rem;
   border-radius: 999px;
-  border: 1px solid currentColor;
+  border: 1px solid transparent;
+  color: #ffffff;
 }
 
 .ert-badge-verified {
-  color: #0f766e;
+  background: #0f766e;
+  border-color: #0f766e;
 }
 
 .ert-badge-pending {
-  color: #b45309;
+  background: #92400e;
+  border-color: #92400e;
 }
 
 .ert-meta-list {

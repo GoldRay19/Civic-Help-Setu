@@ -5,7 +5,7 @@ import routes from '../../learn/routes/land-survey-boundary-notice-workspace.js'
 import LandSurveyNoticeWorkspace from './LandSurveyNoticeWorkspace.jsx';
 import { SAMPLE_SURVEY_NOTICES } from './catalog.js';
 
-describe('LandSurveyNoticeWorkspace SSR & route registry (#5472)', () => {
+describe('LandSurveyNoticeWorkspace SSR & route registry (#5492)', () => {
   it('registers a valid auto-discovered Learn route without a leading slash', () => {
     expect(routes).toHaveLength(1);
     expect(routes[0].path).toBe('land-survey-boundary-notice-workspace');
@@ -32,7 +32,9 @@ describe('LandSurveyNoticeWorkspace SSR & route registry (#5472)', () => {
     expect(html).toContain('Does not determine ownership, boundaries, or legal rights');
     expect(html).toContain('Verify hearing &amp; measurement dates directly');
     expect(html).toContain('State-Specific Terminology &amp; Source Provenance');
-    expect(html).toContain('https://bhulekh.mahabhumi.gov.in/');
+    expect(html).toContain('https://mahabhumi.gov.in/');
+    expect(html).toContain('official portal link reviewed');
+    expect(html).toContain('Synthetic sample:');
     expect(html).toContain('Difference Between Cadastral Maps, Ownership, Possession &amp; Survey Records');
     expect(html).toContain('Gat No. ***/8Z');
     expect(html).toContain('TILR/***/***/***77');

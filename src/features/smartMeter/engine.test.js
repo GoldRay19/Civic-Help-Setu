@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest';
-import { bill, segment, reconcile, history } from './engine';
+import { bill, segment, reconcile, history, sourceState } from './engine';
 import { sources } from './sources';
-const today = '2026-12-25';
+const today = '2026-12-26';
 const m = {
   ...segment(),
   alias: 'Blue',
@@ -70,8 +70,41 @@ it('orders the history, flags overlaps and isolates jurisdiction sources', () =>
   expect(h.text).toContain('overlap');
   expect(h.text).toContain('derc.gov.in');
   expect(h.text).not.toContain('mahadiscom');
-  expect(sources('mh', '2027-03-25').every((s) => s.citation.includes('Stale'))).toBe(true);
+  expect(sources('mh', '2027-03-26').every((s) => s.citation.includes('Stale'))).toBe(true);
   expect(sources('other', today)).toEqual([]);
+});
+it('exports source authority, jurisdiction, rule version and verification metadata per licensee', () => {
+  for (const area of ['mh', 'dl']) {
+    const records = sources(area, today);
+    expect(records.length).toBeGreaterThan(0);
+    for (const source of records) {
+      expect(source.issuingAuthority).toBeTruthy();
+      expect(source.jurisdiction).toContain(area === 'mh' ? 'Maharashtra' : 'Delhi');
+      expect(source.recordType).toBeTruthy();
+      expect(source.version).toBeTruthy();
+      expect(source.lastVerified).toBe('2026-12-26');
+      expect(source.url).toMatch(/^https:\/\//);
+      expect(source.citation).toContain('Last verified: 2026-12-26');
+    }
+  }
+  expect(
+    sources('mh', today).find((s) => s.id === 'merc-ombudsman-jurisdiction-2026').effectiveDate,
+  ).toBe('2026-03-27');
+  const forumDirectory = sources('mh', today).find((s) => s.id === 'msedcl-cgrf-addresses-2026');
+  expect(forumDirectory.publicationDate).toBe('2026-12-04');
+  expect(forumDirectory.sourceAsOf).toBe('2026-12-04');
+  expect(forumDirectory.citation).toContain('Source data as of: 2026-12-04');
+  expect(
+    sourceState({ ...sources('mh', today)[0], issuingAuthority: '' }, today),
+  ).toContain('Unverified');
+  expect(sourceState(sources('mh', today)[0], today, true)).toContain('unavailable');
+  expect(sourceState(sources('mh', today)[0], '2027-03-26')).toContain('Stale');
+  expect(
+    sourceState({ ...sources('mh', today)[0], lastVerified: '2027-01-01' }, today),
+  ).toContain('Unverified');
+  expect(
+    sourceState({ ...sources('mh', today)[0], publicationDate: '2026-02-30' }, today),
+  ).toContain('Unverified');
 });
 it('retains signed line items but never exports arbitrary text from invalid numeric fields', () => {
   const h = history([{ ...b, meters: [{ ...m, opening: 'private detail' }] }], 'mh', today);

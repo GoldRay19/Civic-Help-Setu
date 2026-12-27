@@ -237,6 +237,18 @@ export function getTodayIso() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
+/** Return source date text without presenting an unknown publication date as fact. */
+export function getSourceDateLabel(portal = {}) {
+  if (portal.sourceDate) return portal.sourceDate;
+  return portal.sourceDateNote || 'Publication date not stated by source';
+}
+
+export function getSourceReviewLabel(portal = {}) {
+  return portal.sourceReviewStatus === 'reviewed'
+    ? 'Official source reviewed'
+    : 'Needs manual source review';
+}
+
 /**
  * Validate contract period and optional provider handover dates.
  */
@@ -478,7 +490,11 @@ export function buildExportPayload(rawRecord, checkedIds = [], rawTimeline = [],
       portal: routing.selectedPortal.name,
       portalOwner: routing.selectedPortal.owner,
       portalSourceDate: routing.selectedPortal.sourceDate,
+      portalSourceDateLabel: getSourceDateLabel(routing.selectedPortal),
+      portalSourceUrl: routing.selectedPortal.sourceUrl || routing.selectedPortal.url,
       portalLastReviewed: routing.selectedPortal.lastReviewed,
+      portalSourceReviewStatus: routing.selectedPortal.sourceReviewStatus,
+      portalSourceReviewLabel: getSourceReviewLabel(routing.selectedPortal),
       portalStatus: record.portalStatus,
       discrepancyType: discrepancy.label,
       batchEra: era.label,
@@ -500,9 +516,13 @@ export function buildExportPayload(rawRecord, checkedIds = [], rawTimeline = [],
       name: c.name,
       owner: c.owner,
       url: c.url,
+      sourceUrl: c.sourceUrl || c.url,
       role: c.role,
       sourceDate: c.sourceDate,
+      sourceDateLabel: getSourceDateLabel(c),
       lastReviewed: c.lastReviewed,
+      sourceReviewStatus: c.sourceReviewStatus,
+      sourceReviewLabel: getSourceReviewLabel(c),
     })),
     evidenceChecklist: {
       completionPercent: summary.percent,
@@ -549,7 +569,8 @@ export function exportAsPlainText(rawRecord, checkedIds = [], rawTimeline = [], 
     '',
     'RECORD DETAILS',
     `Portal: ${data.record.portal} (${data.record.portalOwner})`,
-    `Portal source date: ${data.record.portalSourceDate} | Last reviewed: ${data.record.portalLastReviewed}`,
+    `Portal source publication date: ${data.record.portalSourceDateLabel} | Last verified: ${data.record.portalLastReviewed || 'Needs manual review'}`,
+    `Portal source review: ${data.record.portalSourceReviewLabel}`,
     `Portal availability reported: ${data.record.portalStatus}`,
     `Discrepancy type: ${data.record.discrepancyType}`,
     `Batch era: ${data.record.batchEra}`,
@@ -609,7 +630,9 @@ export function exportAsPlainText(rawRecord, checkedIds = [], rawTimeline = [], 
       `${c.step}. ${c.name} — ${c.role}`,
       `   Owner: ${c.owner}`,
       `   URL: ${c.url}`,
-      `   Source date: ${c.sourceDate} | Last reviewed: ${c.lastReviewed}`
+      `   Source publication date: ${c.sourceDateLabel} | Last verified: ${c.lastReviewed || 'Needs manual review'}`,
+      `   Source review: ${c.sourceReviewLabel}`,
+      `   Source URL: ${c.sourceUrl}`
     );
   });
 
@@ -642,7 +665,7 @@ export function exportAsMarkdown(rawRecord, checkedIds = [], rawTimeline = [], e
 
   const channelRows = data.routingChannels.map(
     (c) =>
-      `${c.step}. **${c.name}** (${c.role}) — ${c.url}\n   - Owner: ${c.owner}\n   - Source date: ${c.sourceDate} | Last reviewed: ${c.lastReviewed}`
+      `${c.step}. **${c.name}** (${c.role}) — ${c.url}\n   - Owner: ${c.owner}\n   - Source publication date: ${c.sourceDateLabel} | Last verified: ${c.lastReviewed || 'Needs manual review'}\n   - Source review: ${c.sourceReviewLabel}\n   - Provenance: ${c.sourceUrl}`
   );
 
   return [

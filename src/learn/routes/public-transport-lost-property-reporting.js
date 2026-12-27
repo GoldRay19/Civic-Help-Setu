@@ -1,0 +1,1 @@
+export default [{path:'public-transport-lost-property-reporting',title:'Public transport lost property reporting directory',summary:'Source-first checklist and preparation workspace.',load:()=>import('../../features/public-transport-lost-property-reporting/Workspace.jsx')}];

@@ -1,9 +1,10 @@
 /**
  * Reference catalog for Public Water Connection Application Rejection and
- * Road Restoration Follow-up Planner (Issue #5482).
+ * Road Restoration Follow-up Planner (Issues #5482 & #5502).
  *
- * - All jurisdiction rules list explicit source verification dates and official HTTPS URLs.
- * - All sample cases use strictly synthetic, invented identifiers.
+ * - All jurisdiction rules list explicit source verification dates and verified HTTPS URLs.
+ * - No fabricated official fee schedule numbers or effective dates are supplied for real cities.
+ * - All sample cases use strictly synthetic, invented identifiers and schedule tags.
  * - No entry infers technical feasibility or guarantees connection approval.
  */
 
@@ -11,7 +12,7 @@ export const PLANNER_DISCLAIMER =
   'This workspace organizes case records and follow-up checklists only. It does NOT assess technical feasibility, confirm network capacity, verify live portal status, or guarantee water connection approval or road restoration completion.';
 
 export const PRIVACY_NOTICE =
-  'Household identifiers (address/door number, consumer ID, application number, phone, email, meter serial) and payment details (receipt/UTR reference, UPI ID, bank account, IFSC, card number) are redacted by default. Never enter Aadhaar numbers, OTPs, PINs, passwords, or full bank credentials.';
+  'Household identifiers (address/door number, consumer ID, application number, phone, email, meter serial) and payment details (receipt/UTR reference, UPI ID, bank account, IFSC, card number) are redacted by default. Never enter Aadhaar, PAN, OTPs, PINs, passwords, or full bank credentials.';
 
 export const FRESHNESS_THRESHOLD_DAYS = 90;
 
@@ -164,8 +165,9 @@ export const REQUIRED_APPLICATION_DOCS = [
 
 /**
  * Jurisdiction rule packs and official appeal/grievance routes.
- * URLs reference real official .gov.in portals already cataloged in this repository.
- * Every rule pack lists published/effective and last-verified dates explicitly.
+ * URLs reference official .gov.in / .nic.in portals verified in this repository.
+ * Every rule pack lists explicit source type, publication/effective dates (or unavailable),
+ * and last-verified dates. Real jurisdictions never fabricate active fee circular numbers.
  */
 export const JURISDICTION_RULES = [
   {
@@ -175,45 +177,55 @@ export const JURISDICTION_RULES = [
     waterAuthority: 'Local Municipal Body / State Water Supply Board',
     roadAuthority: 'Municipal Roads / Public Works Department',
     activeFeeSchedule: {
-      version: 'LOCAL-VERIFY-REQUIRED',
+      version: null,
       effectiveDate: null,
+      verificationStatus: 'confirm_locally',
       label: 'Confirm current local fee schedule directly with your utility',
       summary:
-        'Fee amounts and deposit slabs vary by municipality, pipe size, and consumer category. Never rely on unverified verbal quotes.',
+        'Fee amounts, deposits, and road-cutting charges vary by municipality, pipe size, and consumer category. Never rely on unverified verbal quotes.',
     },
     previousFeeSchedules: [],
     rules: [
       {
         id: 'gen-elig-rule',
         track: 'connection_eligibility',
+        sourceType: 'official_portal',
         title: 'National service discovery & official portal lookup',
         authority: 'National Government Services Portal',
+        scope: 'India (portal directory)',
         summary:
           'Locate the official state or municipal water connection portal, required document list, and citizen charter before paying or appealing.',
         sourceUrl: 'https://services.india.gov.in/',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'gen-water-rule',
         track: 'service_activation',
+        sourceType: 'official_portal',
         title: 'Ministry of Jal Shakti — water supply reference',
         authority: 'Department of Drinking Water and Sanitation',
+        scope: 'India (central ministry reference)',
         summary:
           'Use as a central reference directory while confirming local distribution, metering, and activation rules with the city or panchayat water utility.',
         sourceUrl: 'https://jalshakti-ddws.gov.in/',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'gen-road-rule',
         track: 'reinstatement',
+        sourceType: 'official_portal',
         title: 'Separate road-cut restoration verification',
-        authority: 'Local Municipal Roads / Engineering Department',
+        authority: 'National Portal of India / Local Municipal Roads Department',
+        scope: 'India (confirm local road owner)',
         summary:
           'Road excavation permissions and surface reinstatement standards are typically governed separately from water connection eligibility. Confirm which department holds defect-liability oversight.',
         sourceUrl: 'https://www.india.gov.in/',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
     ],
@@ -242,8 +254,8 @@ export const JURISDICTION_RULES = [
         id: 'gen-reinstatement-lookup',
         track: 'reinstatement',
         stage: 'Road defect follow-up',
-        label: 'Central Public Grievance Portal (fallback lookup)',
-        authority: 'DARPG / State Portal Directory',
+        label: 'National Portal Directory (local roads lookup)',
+        authority: 'NIC / State Portal Directory',
         url: 'https://www.india.gov.in/',
         notes: 'File post-work road damage with your city municipal engineering department using your redacted photo checklist.',
         lastVerified: '2026-12-25',
@@ -267,54 +279,57 @@ export const JURISDICTION_RULES = [
     waterAuthority: 'BMC Hydraulic Engineer (HE) Department',
     roadAuthority: 'BMC Roads & Traffic / Ward Maintenance Department',
     activeFeeSchedule: {
-      version: 'BMC-HE-2026-R2',
-      effectiveDate: '2026-04-01',
-      label: 'Revised HE Schedule (verify live circular on portal.mcgm.gov.in)',
+      version: null,
+      effectiveDate: null,
+      verificationStatus: 'confirm_locally',
+      label: 'Verify current BMC Hydraulic Engineer tariff circular on portal.mcgm.gov.in',
       summary:
-        'Illustrative reference version tag representing a revised schedule effective 2026-04-01. Always verify exact fee slabs on the official BMC circular.',
+        'Fee schedules and revision effective dates are published via BMC Hydraulic Engineer circulars. Record the circular version from your official demand note.',
     },
-    previousFeeSchedules: [
-      {
-        version: 'BMC-HE-2024-R1',
-        effectiveDate: '2024-04-01',
-        supersededOn: '2026-03-31',
-        label: 'Prior HE Schedule (superseded reference tag)',
-      },
-    ],
+    previousFeeSchedules: [],
     rules: [
       {
         id: 'bmc-trench',
         track: 'excavation',
+        sourceType: 'primary_document',
         title: 'Comprehensive Trench Policy Guidelines · page 59',
         authority: 'Brihanmumbai Municipal Corporation',
+        scope: 'Mumbai (BMC municipal limits)',
         summary:
           'Documents recording the agency, permit dates, and trench completion milestones before the reinstatement stage begins.',
         sourceUrl:
           'https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Public%20Relation%20Officer/Press%20Release/Comprehensive%20Trench%20Policy%20Guidelines%20dtd.18.05.2023.pdf#page=59',
         publishedDate: '2023-05-18',
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'bmc-complaints',
         track: 'reinstatement',
+        sourceType: 'primary_document',
         title: 'General procedure for handling civic complaints · page 3',
         authority: 'Brihanmumbai Municipal Corporation',
+        scope: 'Mumbai (BMC municipal limits)',
         summary:
           'Civic complaints (including road surface defects and incomplete reinstatement) are accepted via helpline 1916 and the municipal portal for ward routing.',
         sourceUrl:
           'https://portal.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Disaster%20Management%20Department/RTI%20Manuals/Disaster_Management_Department_RTI_E04.pdf#page=3',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'bmc-water-portal',
         track: 'connection_eligibility',
+        sourceType: 'official_portal',
         title: 'BMC Citizen Services & Fee Circulars',
         authority: 'Brihanmumbai Municipal Corporation',
+        scope: 'Mumbai (BMC municipal limits)',
         summary:
           'Confirm current water connection eligibility checklists, written refusal reasons, and active fee schedule circulars directly with the ward HE office.',
         sourceUrl: 'https://portal.mcgm.gov.in/',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
     ],
@@ -368,52 +383,55 @@ export const JURISDICTION_RULES = [
     waterAuthority: 'Chennai Metropolitan Water Supply & Sewerage Board (CMWSSB)',
     roadAuthority: 'Greater Chennai Corporation (GCC) Works / Bus Route Roads',
     activeFeeSchedule: {
-      version: 'CMWSSB-2026-R1',
-      effectiveDate: '2026-01-01',
-      label: 'Current CMWSSB tariff reference tag (verify on cmwssb.tn.gov.in)',
+      version: null,
+      effectiveDate: null,
+      verificationStatus: 'confirm_locally',
+      label: 'Verify current CMWSSB / GCC road-cut schedule on cmwssb.tn.gov.in',
       summary:
-        'Confirm exact connection charges, road-cut deposit requirements, and effective dates from CMWSSB before paying.',
+        'Confirm exact connection charges, road-cut deposit requirements, and effective dates from CMWSSB / GCC before paying.',
     },
-    previousFeeSchedules: [
-      {
-        version: 'CMWSSB-2024-R1',
-        effectiveDate: '2024-01-01',
-        supersededOn: '2025-12-31',
-        label: 'Prior CMWSSB schedule reference tag',
-      },
-    ],
+    previousFeeSchedules: [],
     rules: [
       {
         id: 'gcc-roadcut-sop',
         track: 'reinstatement',
+        sourceType: 'primary_document',
         title: 'GCC Road Cut Restoration — Standard Operating Procedure',
         authority: 'Greater Chennai Corporation',
+        scope: 'Chennai municipal roads (GCC)',
         summary:
           'Describes a permitted work period and upload of site photos and completion certificate by the service provider before closing road-cut works.',
         sourceUrl: 'https://chennaicorporation.gov.in/gcc/SOP/Roadcut_SOP.pdf',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'cmwssb-area',
         track: 'connection_eligibility',
+        sourceType: 'official_portal',
         title: 'CMWSSB Area Offices & Contact Directory',
         authority: 'CMWSSB',
+        scope: 'Chennai Metro Water service area',
         summary:
           'Confirm the serving area office for new water connection eligibility, document clarification, and written rejection orders.',
         sourceUrl: 'https://cmwssb.tn.gov.in/area-offices',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'gcc-citizen-services',
         track: 'excavation',
-        title: 'GCC Citizen Services Directory',
+        sourceType: 'official_portal',
+        title: 'Greater Chennai Corporation Portal',
         authority: 'Greater Chennai Corporation',
+        scope: 'Chennai municipal roads (GCC)',
         summary:
           'Check municipal road-cut coordination and zonal office contact channels separately from CMWSSB water connection status.',
-        sourceUrl: 'https://chennaicorporation.gov.in/gcc/citizen-services/',
+        sourceUrl: 'https://chennaicorporation.gov.in/',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
     ],
@@ -467,41 +485,55 @@ export const JURISDICTION_RULES = [
     waterAuthority: 'Bangalore Water Supply and Sewerage Board (BWSSB)',
     roadAuthority: 'Bruhat Bengaluru Mahanagara Palike (BBMP) Road Infrastructure',
     activeFeeSchedule: {
-      version: 'BWSSB-2026-R1',
-      effectiveDate: '2026-04-01',
-      label: 'Current BWSSB tariff notice tag (verify on bwssb.karnataka.gov.in)',
+      version: null,
+      effectiveDate: null,
+      verificationStatus: 'confirm_locally',
+      label: 'Verify current BWSSB tariff notice on bwssb.karnataka.gov.in',
       summary:
         'Check published pro-rata charges, sanitary/water fees, and road-cutting charges directly against the latest official tariff notification.',
     },
-    previousFeeSchedules: [
-      {
-        version: 'BWSSB-2023-R1',
-        effectiveDate: '2023-04-01',
-        supersededOn: '2026-03-31',
-        label: 'Prior BWSSB schedule reference tag',
-      },
-    ],
+    previousFeeSchedules: [],
     rules: [
       {
         id: 'bwssb-tariff',
         track: 'connection_eligibility',
+        sourceType: 'official_portal',
         title: 'BWSSB Tariff Notification Portal',
         authority: 'BWSSB',
+        scope: 'Bengaluru Urban (BWSSB jurisdiction)',
         summary:
           'Verify official tariff orders and confirm which schedule version applies to your application date before paying revised demands.',
         sourceUrl: 'https://bwssb.karnataka.gov.in/tariff-notification',
         publishedDate: null,
+        effectiveDate: null,
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'bbmp-roads-portal',
+        track: 'reinstatement',
+        sourceType: 'official_portal',
+        title: 'BBMP Zonal & Road Infrastructure Portal',
+        authority: 'Bruhat Bengaluru Mahanagara Palike (BBMP)',
+        scope: 'Bengaluru municipal roads (BBMP)',
+        summary:
+          'Confirm municipal road-cutting oversight and zonal engineering reinstatement responsibility separately from BWSSB connection sanctioning.',
+        sourceUrl: 'https://bbmp.gov.in/',
+        publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
       {
         id: 'bwssb-subdiv',
         track: 'service_activation',
+        sourceType: 'official_portal',
         title: 'BWSSB Sub-Divisions Directory',
         authority: 'BWSSB',
+        scope: 'Bengaluru Urban (BWSSB jurisdiction)',
         summary:
           'Confirm the serving sub-division office responsible for site inspection, ferrule connection, and meter activation.',
         sourceUrl: 'https://bwssb.karnataka.gov.in/sub-divisions',
         publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
     ],
@@ -517,13 +549,33 @@ export const JURISDICTION_RULES = [
         lastVerified: '2026-12-25',
       },
       {
+        id: 'blr-route-excav',
+        track: 'excavation',
+        stage: 'Road-owning authority check',
+        label: 'BBMP Official Portal',
+        authority: 'BBMP',
+        url: 'https://bbmp.gov.in/',
+        notes: 'Confirm zonal road-cut permission and agency handoff status with BBMP Road Infrastructure.',
+        lastVerified: '2026-12-25',
+      },
+      {
         id: 'blr-route-reinst',
         track: 'reinstatement',
         stage: 'Road defect escalation',
-        label: 'BWSSB Helpline / BBMP Coordination Check',
-        authority: 'BWSSB / BBMP',
-        url: 'https://bwssb.karnataka.gov.in/war-room',
-        notes: 'Confirm whether BWSSB or BBMP Roads owns the reinstatement work order for the cut stretch.',
+        label: 'BWSSB War Room & State IPGRS Escalation',
+        authority: 'BWSSB / Government of Karnataka (IPGRS)',
+        url: 'https://ipgrs.karnataka.gov.in/',
+        notes: 'Confirm whether BWSSB or BBMP Roads owns reinstatement, and use Karnataka IPGRS (1902) or BWSSB War Room for unresolved follow-up.',
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'blr-route-act',
+        track: 'service_activation',
+        stage: 'Sub-division metering',
+        label: 'BWSSB Sub-Divisions Directory',
+        authority: 'BWSSB',
+        url: 'https://bwssb.karnataka.gov.in/sub-divisions',
+        notes: 'Follow up with the serving sub-division for ferrule tapping and initial meter reading.',
         lastVerified: '2026-12-25',
       },
     ],
@@ -535,30 +587,55 @@ export const JURISDICTION_RULES = [
     waterAuthority: 'Delhi Jal Board (DJB)',
     roadAuthority: 'MCD / PWD / Local Land-Owning Agency (verify stretch)',
     activeFeeSchedule: {
-      version: 'DJB-2026-R1',
-      effectiveDate: '2026-04-01',
-      label: 'Current DJB citizen charter / tariff reference (verify online)',
+      version: null,
+      effectiveDate: null,
+      verificationStatus: 'confirm_locally',
+      label: 'Verify current DJB citizen charter & tariff circular with serving ZRO',
       summary:
         'Confirm applicable infrastructure, development, and meter charges with the serving DJB Zonal Revenue Office (ZRO).',
     },
-    previousFeeSchedules: [
-      {
-        version: 'DJB-2024-R1',
-        effectiveDate: '2024-04-01',
-        supersededOn: '2026-03-31',
-        label: 'Prior DJB schedule reference tag',
-      },
-    ],
+    previousFeeSchedules: [],
     rules: [
       {
         id: 'djb-charter',
         track: 'connection_eligibility',
+        sourceType: 'official_portal',
         title: 'DJB Water Supply Citizen Charter',
         authority: 'Delhi Jal Board',
+        scope: 'NCT of Delhi (DJB service area)',
         summary:
           'Check published timelines, required documents, and grievance channels for new connections and activation follow-up.',
         sourceUrl: 'https://delhijalboard.delhi.gov.in/water-supply-citizen-charter',
         publishedDate: null,
+        effectiveDate: null,
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'mcd-roads-rule',
+        track: 'reinstatement',
+        sourceType: 'official_portal',
+        title: 'MCD Municipal Portal — Road Maintenance & Grievance',
+        authority: 'Municipal Corporation of Delhi (MCD)',
+        scope: 'Delhi municipal roads (confirm PWD/NDMC/DDA where applicable)',
+        summary:
+          'Confirm road-owning agency (MCD, PWD, NDMC, or DDA) before filing post-work road restoration complaints separately from DJB.',
+        sourceUrl: 'https://mcdonline.nic.in/',
+        publishedDate: null,
+        effectiveDate: null,
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'djb-redressal-sap',
+        track: 'service_activation',
+        sourceType: 'primary_document',
+        title: 'DJB Action Plan · Citizen Redressal Process (page 8)',
+        authority: 'Delhi Jal Board',
+        scope: 'NCT of Delhi (DJB service area)',
+        summary:
+          'Describes grievance registration and departmental tracking references; verify current ZRO activation procedures directly.',
+        sourceUrl: 'https://delhijalboard.delhi.gov.in/sites/default/files/Jalboard/universal-tab/sap_2026.pdf#page=8',
+        publishedDate: null,
+        effectiveDate: null,
         lastVerified: '2026-12-25',
       },
     ],
@@ -571,6 +648,26 @@ export const JURISDICTION_RULES = [
         authority: 'Delhi Jal Board',
         url: 'https://delhijalboard.delhi.gov.in/grievance',
         notes: 'Use to follow up on stalled new connection requests or unstated rejection reasons.',
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'djb-route-excav',
+        track: 'excavation',
+        stage: 'Municipal road grievance',
+        label: 'MCD Public Grievance Portal',
+        authority: 'Municipal Corporation of Delhi (verify road owner)',
+        url: 'https://mcdonline.nic.in/portal/grievance',
+        notes: 'Report unbarricaded trenches or uncoordinated municipal road cutting after confirming road-owning agency.',
+        lastVerified: '2026-12-25',
+      },
+      {
+        id: 'djb-route-reinst',
+        track: 'reinstatement',
+        stage: 'State escalation',
+        label: 'Delhi Public Grievance Monitoring System (PGMS)',
+        authority: 'Government of NCT of Delhi',
+        url: 'https://pgms.delhi.gov.in/',
+        notes: 'Track inter-departmental road restoration follow-up between DJB and the road-owning agency.',
         lastVerified: '2026-12-25',
       },
       {
@@ -606,6 +703,7 @@ export function createBlankCase(jurisdictionId = 'general_india') {
     consumerRef: '',
     propertyCategory: 'Residential (single household)',
     appliedDate: '',
+    applicableScheduleVersion: '',
     caseNotes: '',
     trackStatuses: {
       connection_eligibility: 'not_started',
@@ -644,7 +742,7 @@ export function createBlankCase(jurisdictionId = 'general_india') {
 
 /**
  * Five realistic synthetic sample scenarios matching every test scenario
- * requested in Issue #5482. All identifiers are invented placeholders.
+ * requested in Issues #5482 and #5502. All identifiers and schedule tags are invented placeholders.
  */
 export const SAMPLE_SCENARIOS = [
   {
@@ -866,7 +964,7 @@ export const SAMPLE_SCENARIOS = [
           label: 'Initial registration fee',
           amount: 500,
           payee: 'CMWSSB',
-          scheduleVersion: 'CMWSSB-2026-R1',
+          scheduleVersion: 'SYN-SCHEDULE-R1',
           date: '2026-10-18',
           receiptRef: 'UTR-991002384712',
           paymentMethod: 'Netbanking Acct ****7821',
@@ -1022,7 +1120,7 @@ export const SAMPLE_SCENARIOS = [
           label: 'Official road-cut restoration deposit',
           amount: 4200,
           payee: 'CMWSSB / GCC Treasury',
-          scheduleVersion: 'CMWSSB-2026-R1',
+          scheduleVersion: 'SYN-SCHEDULE-R1',
           date: '2026-09-25',
           receiptRef: 'RCPT-RC-77312',
           paymentMethod: 'Portal NEFT',
@@ -1187,7 +1285,7 @@ export const SAMPLE_SCENARIOS = [
           label: 'Road-cut / trenching deposit',
           amount: 12500,
           payee: 'BMC Treasury',
-          scheduleVersion: 'BMC-HE-2026-R2',
+          scheduleVersion: 'SYN-SCHEDULE-R2',
           date: '2026-10-02',
           receiptRef: 'BMC-RCPT-449012',
           paymentMethod: 'Online Challan',
@@ -1211,12 +1309,13 @@ export const SAMPLE_SCENARIOS = [
       jurisdictionId: 'mumbai_bmc',
       localityLabel: 'Ward H/East — Example Nagar (synthetic)',
       householdRef: 'Bungalow 9, Sample Society',
-      applicationRef: 'BMC-HE-2026-301944',
+      applicationRef: 'SYN-APP-2026-301944',
       consumerRef: '',
       propertyCategory: 'Residential (independent house)',
       appliedDate: '2026-03-18',
+      applicableScheduleVersion: 'SYN-SCHEDULE-2026-R2',
       caseNotes:
-        'Application predates the 2026-04-01 schedule revision tag. Verify in writing which effective date governs the official demand note.',
+        'Synthetic scenario: application predates an illustrative schedule revision tag. Verify in writing which effective date governs the official demand note.',
       trackStatuses: {
         connection_eligibility: 'action_needed',
         excavation: 'not_started',
@@ -1248,10 +1347,10 @@ export const SAMPLE_SCENARIOS = [
           date: '2026-03-18',
           track: 'connection_eligibility',
           actorId: 'act-rf-he',
-          title: 'Application submitted under BMC-HE-2024-R1 schedule',
+          title: 'Application submitted under synthetic schedule SYN-SCHEDULE-2024-R1',
           status: 'completed',
           reference: 'ACK-RF-0318',
-          notes: 'Filed before illustrative April 2026 schedule revision.',
+          notes: 'Filed before illustrative schedule revision tag.',
         },
         {
           id: 'ms-rf-2',
@@ -1287,12 +1386,12 @@ export const SAMPLE_SCENARIOS = [
           label: 'Initial official filing fee (prior schedule)',
           amount: 1000,
           payee: 'BMC Treasury',
-          scheduleVersion: 'BMC-HE-2024-R1',
+          scheduleVersion: 'SYN-SCHEDULE-2024-R1',
           date: '2026-03-18',
-          receiptRef: 'BMC-2024R1-99102',
+          receiptRef: 'SYN-2024R1-99102',
           paymentMethod: 'Card ****4321',
           verificationStatus: 'revised_schedule_mismatch',
-          notes: 'Paid under superseded schedule BMC-HE-2024-R1 before effective date 2026-04-01.',
+          notes: 'Paid under prior synthetic schedule SYN-SCHEDULE-2024-R1 before schedule revision.',
         },
         {
           id: 'fee-rf-2',
@@ -1301,7 +1400,7 @@ export const SAMPLE_SCENARIOS = [
           label: 'Revised supplementary demand note',
           amount: 3400,
           payee: 'BMC Treasury',
-          scheduleVersion: 'BMC-HE-2026-R2',
+          scheduleVersion: 'SYN-SCHEDULE-2026-R2',
           date: '2026-04-22',
           receiptRef: 'DMD-2026R2-55810',
           paymentMethod: 'Pending verification',

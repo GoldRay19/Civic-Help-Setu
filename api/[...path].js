@@ -198,6 +198,7 @@ import signalOutageReports from "./_lib/handlers/signal-outage-reports.js";
 import eligibilityPolicies from "./_lib/handlers/eligibility-policies.js";
 import cooperativeHousing from "./_lib/handlers/cooperative-housing.js";
 import irrigationCanal from "./_lib/handlers/irrigation-canal.js";
+import inlandWaterway from "./_lib/handlers/inland-waterway.js";
 import cemeteryNavigator from "./_lib/handlers/cemetery-navigator.js";
 import mediationDirectory from "./_lib/handlers/mediation-directory.js";
 import dataQualityLineage from "./_lib/handlers/data-quality-lineage.js";
@@ -490,6 +491,7 @@ const baseHandlers = {
   "water-meter-dispute": waterMeterDispute,
   "cooperative-housing": cooperativeHousing,
   "irrigation-canal": irrigationCanal,
+  "inland-waterway": inlandWaterway,
   "cemetery-navigator": cemeteryNavigator,
   "mediation-directory": mediationDirectory,
   "data-quality-lineage": dataQualityLineage,
@@ -835,6 +837,7 @@ export function createApiDispatcher({
       "waterbody-safety-directory",
       "cooperative-housing",
       "irrigation-canal",
+      "inland-waterway",
       "mediation-directory",
       "data-quality-lineage",
       "product-safety",

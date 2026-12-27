@@ -17,7 +17,7 @@
 
 import { PDS_EPOS_SCHEMA_VERSION } from '../constants/pdsEposCase.js';
 
-export const PDS_EPOS_CATALOG_VERSION = '2026.12.1';
+export const PDS_EPOS_CATALOG_VERSION = '2026.12.2';
 
 export const PDS_EPOS_SUPPORTED_STATES = Object.freeze([
   'All-India / Central',
@@ -34,7 +34,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-NFSA-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'National Food Security Portal (NFSA) — Grievance & Entitlement Hub',
     authorityLevel: 'central',
     category: 'statutory_framework',
@@ -63,6 +63,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'NFSA 2013 provides the statutory foodgrain framework administered by States/UTs. Priority Households (PHH) and Antyodaya Anna Yojana (AAY) entitlements and state-specific grievance links are indexed via the central NFSA portal. Final eligibility and household card status are determined by the issuing State/UT.',
@@ -76,7 +80,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-DFPD-002',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'TPDS (Control) Order, 2015 — Orders & Rules Archive',
     authorityLevel: 'central',
     category: 'fps_operator_duty',
@@ -101,6 +105,9 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'overcharge_above_applicable_price',
       'missing_or_mismatched_receipt',
       'biometric_auth_failure',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
     ],
     officialRequirement:
       'The Targeted Public Distribution System (Control) Order, 2015 (issued under the Essential Commodities Act, 1955) and Food Security Allowance Rules, 2015 are published by DFPD under its Orders / Act and Rules sections. State governments enforce FPS licensing, weighment, and exception-handling rules under their state control orders.',
@@ -228,7 +235,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-GRIEV-006',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'NFSA Online Grievance Portal Directory (State Links)',
     authorityLevel: 'central',
     category: 'state_grievance_portal',
@@ -257,6 +264,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Because PDS/NFSA grievance redressal is decentralized, DFPD maintains a central directory pointing to each State/UT online grievance registration portal.',
@@ -416,7 +427,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-DL-FCS-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Delhi Food Supplies & Consumer Affairs (NFS Portal)',
     authorityLevel: 'state',
     category: 'state_grievance_portal',
@@ -443,6 +454,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'portability_onorc_failure',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'GNCTD Food Supplies Department publishes ration-card lookup, circle office information, FPS lists, and grievance guidance for Delhi cardholders.',
@@ -493,7 +508,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-UP-FCS-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Uttar Pradesh Food & Civil Supplies (FCS / NFSA UP)',
     authorityLevel: 'state',
     category: 'state_grievance_portal',
@@ -522,6 +537,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Official UP portal for ration-card transparency reports, FPS distribution details, and state food-supply grievance redressal links.',
@@ -535,7 +554,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-MH-FCS-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Maharashtra Food, Civil Supplies & Consumer Protection (MahaFood)',
     authorityLevel: 'state',
     category: 'state_grievance_portal',
@@ -561,6 +580,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'portability_onorc_failure',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Official Maharashtra department portal covering RCMS ration-card services, state circulars, and public grievance routes.',
@@ -612,7 +635,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-KA-AHARA-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Karnataka Ahara — Food, Civil Supplies & Consumer Affairs',
     authorityLevel: 'state',
     category: 'state_grievance_portal',
@@ -639,6 +662,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'quantity_shortfall_or_weighment',
       'portability_onorc_failure',
       'missing_or_mismatched_receipt',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Ahara provides Karnataka ration-card services, e-status checks, and PDS grievance options. Legacy references still cite `ahara.kar.nic.in`, which redirects to `ahara.karnataka.gov.in`.',
@@ -691,7 +718,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-TN-TNPDS-001',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Tamil Nadu Public Distribution System (TNPDS)',
     authorityLevel: 'state',
     category: 'state_grievance_portal',
@@ -720,6 +747,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Official TNPDS smart-card portal covering FPS transactions, complaints, and entitlement queries for Tamil Nadu cardholders.',
@@ -735,7 +766,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-DGRO-011',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'District Grievance Redressal Officer (DGRO — NFSA Section 15)',
     authorityLevel: 'district',
     category: 'dgro_redressal',
@@ -764,6 +795,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'Under Section 15 of NFSA 2013, every State/UT designates a District Grievance Redressal Officer (DGRO) for expeditious redressal of non-distribution, denial, and entitlement complaints. Filing locations and officer designations vary by district.',
@@ -777,7 +812,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-SFC-012',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'State Food Commission (Appeal — NFSA Section 16)',
     authorityLevel: 'district',
     category: 'food_commission_appeal',
@@ -803,6 +838,10 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
       'request_epos_or_stock_records',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
+      'grievance_acknowledgement_or_response',
     ],
     officialRequirement:
       'State Food Commissions monitor NFSA implementation and hear appeals against DGRO orders within the timeframe specified by State rules. Separate appeal forms and contact addresses apply in each State/UT.',
@@ -816,7 +855,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-VIG-013',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Ward / Village / Block Vigilance Committee (Local Oversight)',
     authorityLevel: 'municipal',
     category: 'vigilance_committee',
@@ -841,6 +880,9 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'epos_connectivity_outage',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
     ],
     officialRequirement:
       'NFSA Section 29 mandates Vigilance Committees at State, District, Block, and Fair Price Shop levels to supervise scheme implementation and report violations in writing to the DGRO.',
@@ -854,7 +896,7 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
   {
     id: 'PDS-IN-FPS-014',
     schemaVersion: PDS_EPOS_SCHEMA_VERSION,
-    recordVersion: 1,
+    recordVersion: 2,
     title: 'Fair Price Shop (FPS) Licensee — First-Point Documentation Duty',
     authorityLevel: 'institutional',
     category: 'fps_operator_duty',
@@ -882,6 +924,9 @@ export const PDS_EPOS_SOURCE_CATALOG = Object.freeze([
       'missing_or_mismatched_receipt',
       'overcharge_above_applicable_price',
       'proxy_or_nominee_refusal',
+      'entitlement_category_or_quantity_dispute',
+      'dealer_refusal_or_fallback_not_recorded',
+      'stock_or_price_notice_not_displayed',
     ],
     officialRequirement:
       'FPS dealers are required to follow State/UT TPDS rules on displaying entitlement/stock boards, electronic weighing, issuing transaction slips/receipts, and applying authorized fallback procedures where applicable. Dealers cannot unilaterally redefine statutory entitlements.',

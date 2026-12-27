@@ -1,26 +1,59 @@
 import { localDay } from './complaint';
 
+/** Official references for this India-focused preparation workflow. */
 export const sources = [
-  [
-    'Consumer Protection (E-Commerce) Rules, 2020 · rules 4–7',
-    '2020-07-23',
-    'https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf#page=7',
-  ],
-  [
-    'Consumer commission jurisdiction rules, 2021 · rules 3–5',
-    '2021-12-30',
-    'https://consumer.tn.gov.in/pdf/cfcp_e_72_2022.pdf#page=3',
-  ],
-  ['National Consumer Helpline · 1915', null, 'https://consumerhelpline.gov.in/public/contact'],
-  ['e-Jagriti · consumer commission filing', null, 'https://e-jagriti.gov.in/'],
-].map(([title, effective, url]) => ({
-  title,
-  url,
-  context:
-    'India · ' +
-    (effective ? 'Effective ' + effective : 'Service portal · effective date unavailable') +
-    ' · Verified 2026-12-25',
-}));
+  {
+    id: 'consumer-ecommerce-rules-2020',
+    title: 'Consumer Protection (E-Commerce) Rules, 2020 · rules 4–7',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    jurisdiction: 'India · central rules',
+    recordType: 'Binding rules',
+    publicationDate: '2020-07-23',
+    effectiveDate: '2020-07-23',
+    lastVerified: '2026-12-26',
+    url: 'https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf#page=9',
+    context:
+      'E-commerce entity grievance handling and seller disclosures. Check current amendments and the facts of the transaction.',
+  },
+  {
+    id: 'consumer-commission-jurisdiction-2021',
+    title: 'Consumer Protection (Jurisdiction of the District Commission, the State Commission and the National Commission) Rules, 2021 · rules 3–5',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    jurisdiction: 'India · central rules',
+    recordType: 'Binding rules',
+    publicationDate: '2021-12-30',
+    effectiveDate: '2021-12-30',
+    lastVerified: '2026-12-26',
+    url: 'https://consumeraffairs.gov.in/public/upload/files/232278_1732705029.pdf#page=2',
+    context:
+      'Commission levels use the amount paid as consideration. This is not a recommendation about where an individual should file.',
+  },
+  {
+    id: 'national-consumer-helpline',
+    title: 'National Consumer Helpline · official contact and grievance channels',
+    issuingAuthority: 'National Consumer Helpline, Department of Consumer Affairs, Government of India',
+    jurisdiction: 'India · national service',
+    recordType: 'Official service information',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-26',
+    url: 'https://www.consumerhelpline.gov.in/public/contact',
+    context:
+      'The portal does not show an effective date for this contact information; confirm current channels on the official page.',
+  },
+  {
+    id: 'e-jagriti',
+    title: 'e-Jagriti · consumer commission portal',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    jurisdiction: 'India · national portal for consumer commissions',
+    recordType: 'Official service information',
+    publicationDate: null,
+    effectiveDate: null,
+    lastVerified: '2026-12-26',
+    url: 'https://e-jagriti.gov.in/about-ejagriti',
+    context: 'Portal guidance and filing requirements can change. Review current instructions before taking an external action.',
+  },
+];
 
 export const roles = {
   seller: 'Seller',
@@ -35,7 +68,7 @@ export const issues = [
   'Cancelled order',
   'Refund outstanding',
 ];
-export const remedies = ['Delivery', 'Repair', 'Replacement', 'Refund', 'Other lawful relief'];
+export const remedies = ['Delivery', 'Repair', 'Replacement', 'Refund', 'Other remedy'];
 export const statuses = [
   'Unknown',
   'In transit',
@@ -57,6 +90,7 @@ export const contact = () => ({ date: '', role: 'seller', note: '' });
 export function blankCase() {
   return {
     ordered: '',
+    itemDescription: '',
     seller: '',
     platform: '',
     carrier: '',
@@ -116,6 +150,12 @@ export function reviewCase(d, today = localDay()) {
     if (!d.cancelled) tips.push('Cancellation date missing. Confirm it with the seller.');
     record(d.cancelled, 'Cancellation recorded');
   }
+  if (d.issue === 'Missing order') {
+    documents.push('Order tracking or non-delivery status');
+    tips.push(
+      'A tracking status is a record to reconcile; it does not by itself establish delivery or non-delivery.',
+    );
+  }
   if (d.gift) {
     documents.push('Gift return terms and purchaser authorisation if requested');
     tips.push(
@@ -150,6 +190,11 @@ export function reviewCase(d, today = localDay()) {
       tips.push(
         name +
           ' also shows delivery. Reconcile the cancellation and delivery records before sharing.',
+      );
+    if (s.status === 'Delivered' && d.issue === 'Missing order')
+      tips.push(
+        name +
+          ' is marked delivered while the order is reported missing. Review the delivery proof and parcel allocation.',
       );
   });
   d.contacts.forEach((c, i) => {
@@ -196,15 +241,26 @@ export function reviewCase(d, today = localDay()) {
   };
 }
 
+function redactedDetail(value) {
+  return value
+    .trim()
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email redacted]')
+    .replace(/(?<!\w)\+?\d[\d\s().-]{7,}\d(?!\w)/g, '[phone or number redacted]')
+    .replace(/\b(?=[A-Z0-9_-]{6,}\b)(?=[A-Z0-9_-]*\d)[A-Z0-9_-]+\b/gi, '[reference redacted]');
+}
+
 // Only controlled labels, validated dates and amounts enter the default packet.
 export function packet(d, includeDetails = false, includeSuffix = false, today = localDay()) {
   const result = reviewCase(d, today);
   if (result.errors.length) return '';
-  const detail = (value) => (includeDetails && value.trim() ? ' · ' + value.trim() : '');
+  const detail = (value) => (includeDetails && value.trim() ? ' · ' + redactedDetail(value) : '');
   return [
-    'Consumer evidence index · India · ' + today,
+    'Consumer e-commerce evidence index · India · prepared ' + today,
     'Reported concern · ' + d.issue,
     'Requested remedy · ' + d.remedy,
+    'Item description' +
+      detail(d.itemDescription) +
+      (includeDetails && d.itemDescription.trim() ? '' : ' · withheld or not provided'),
     d.gift ? 'Gift purchase' : '',
     ...Object.entries(roles).map(
       ([key, label]) => label + (d[key].trim() ? detail(d[key]) || ' · withheld' : ' · unknown'),
@@ -227,9 +283,22 @@ export function packet(d, includeDetails = false, includeSuffix = false, today =
     ),
     'Review points',
     ...result.tips,
+    'Responsibility may differ among the seller, marketplace, logistics provider and payment intermediary. This chronology records consumer-provided information; it does not establish fault or an amount owed.',
     'Please review the records and explain the available remedy. No outcome is assumed. Nothing has been filed.',
     'Official references',
-    ...sources.map((s) => [s.title, s.context, s.url].join(' · ')),
+    ...sources.map((s) =>
+      [
+        s.title,
+        'Issuing authority: ' + s.issuingAuthority,
+        'Jurisdiction: ' + s.jurisdiction,
+        'Type: ' + s.recordType,
+        'Publication date: ' + (s.publicationDate || 'not stated on source page'),
+        'Effective date: ' + (s.effectiveDate || 'not stated on source page'),
+        'Last verified: ' + s.lastVerified,
+        s.context,
+        s.url,
+      ].join(' · '),
+    ),
   ]
     .filter(Boolean)
     .join('\n');

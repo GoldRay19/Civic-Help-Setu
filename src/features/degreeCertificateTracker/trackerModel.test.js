@@ -3,6 +3,7 @@ import {
   DOCUMENT_DISTINCTIONS,
   NATIONAL_ESCALATION_LINKS,
   UNIVERSITY_POLICIES,
+  evaluatePolicyFreshness,
   getUniversityPolicyById,
 } from './universityPolicies.js';
 import {
@@ -12,13 +13,15 @@ import {
   createCommunicationEntry,
   createInitialCaseRecord,
   evaluateApplicationRecord,
+  getApplicableProofDefinitions,
   parseImportedDraft,
+  redactSensitiveOutput,
   scanSensitiveCredentials,
   serializeDraft,
 } from './trackerModel.js';
 
-describe('universityPolicies (#5483)', () => {
-  it('keeps each university policy separate, versioned, and dated with valid official HTTPS links', () => {
+describe('universityPolicies (#5483 / #5503)', () => {
+  it('keeps each university policy separate, versioned, and dated with valid official HTTPS links and link scopes', () => {
     const ids = new Set(UNIVERSITY_POLICIES.map((p) => p.id));
     expect(ids.size).toBe(UNIVERSITY_POLICIES.length);
     expect(UNIVERSITY_POLICIES.length).toBeGreaterThanOrEqual(5);
@@ -28,11 +31,15 @@ describe('universityPolicies (#5483)', () => {
       expect(policy.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(policy.lastReviewedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Array.isArray(policy.policyHistory)).toBe(true);
-      expect(policy.policyHistory.length).toBeGreaterThanOrEqual(1);
+      expect(policy.policyHistory.length).toBeGreaterThanOrEqual(2);
       expect(policy.unofficialPaymentWarnings.length).toBeGreaterThanOrEqual(1);
+      expect(policy.officialLinkDetails).toBeTruthy();
       for (const url of Object.values(policy.officialLinks)) {
         expect(url.startsWith('https://')).toBe(true);
       }
+      // Every named university has distinct path rules customized beyond defaults
+      expect(policy.pathRules.name_correction).toBeTruthy();
+      expect(policy.pathRules.returned_mail).toBeTruthy();
       // Must never promise guaranteed timelines
       expect(policy.convocationPolicy.toLowerCase()).not.toMatch(/guaranteed within \d+/);
     }
@@ -40,6 +47,20 @@ describe('universityPolicies (#5483)', () => {
     for (const national of NATIONAL_ESCALATION_LINKS) {
       expect(national.url.startsWith('https://')).toBe(true);
     }
+  });
+
+  it('evaluates policy review freshness without claiming live portal checks', () => {
+    const sppu = getUniversityPolicyById('sppu');
+    expect(evaluatePolicyFreshness(sppu, '2026-12-26').status).toBe('current');
+
+    const stalePolicy = { ...sppu, lastReviewedDate: '2025-01-01' };
+    const staleEval = evaluatePolicyFreshness(stalePolicy, '2026-12-26');
+    expect(staleEval.status).toBe('review_recommended');
+    expect(staleEval.ageDays).toBeGreaterThan(180);
+
+    expect(evaluatePolicyFreshness({ ...sppu, lastReviewedDate: '' }, '2026-12-26').status).toBe(
+      'unknown'
+    );
   });
 
   it('distinguishes provisional, degree certificate, transcript, and duplicate issuance', () => {
@@ -52,14 +73,16 @@ describe('universityPolicies (#5483)', () => {
     ]);
     const original = DOCUMENT_DISTINCTIONS.find((d) => d.id === 'degree_certificate');
     const provisional = DOCUMENT_DISTINCTIONS.find((d) => d.id === 'provisional_certificate');
+    const transcript = DOCUMENT_DISTINCTIONS.find((d) => d.id === 'transcript');
     const duplicate = DOCUMENT_DISTINCTIONS.find((d) => d.id === 'duplicate_issuance');
     expect(original.replacesOriginalDegree).toBe(true);
     expect(provisional.replacesOriginalDegree).toBe(false);
+    expect(transcript.replacesOriginalDegree).toBe(false);
     expect(duplicate.replacesOriginalDegree).toBe(false);
   });
 });
 
-describe('trackerModel (#5483)', () => {
+describe('trackerModel (#5483 / #5503)', () => {
   it('routes affiliated colleges with forwarding endorsement requirements and proof checks', () => {
     const record = createInitialCaseRecord('sppu');
     record.isAffiliatedCollege = true;
@@ -110,7 +133,7 @@ describe('trackerModel (#5483)', () => {
     expect(letter).toContain('does not guarantee');
   });
 
-  it('handles returned mail with tracking reference, return reason, and re-dispatch checks', () => {
+  it('handles returned mail both on dedicated path and when dispatchStatus is returned_to_sender', () => {
     const record = createInitialCaseRecord('anna_university');
     record.scenarioPath = 'returned_mail';
     record.dispatchStatus = 'returned_to_sender';
@@ -137,6 +160,13 @@ describe('trackerModel (#5483)', () => {
     expect(readyLetter).toContain('ET445566778IN');
     expect(readyLetter).toContain('Door locked / unclaimed');
     expect(readyLetter).toContain('re-dispatch');
+
+    // Even on standard_issuance, returned_to_sender surfaces postal tracking proofs
+    const standardButReturned = createInitialCaseRecord('sppu');
+    standardButReturned.dispatchStatus = 'returned_to_sender';
+    const proofIds = getApplicableProofDefinitions(standardButReturned).map((d) => d.id);
+    expect(proofIds).toContain('postal_tracking_return_proof');
+    expect(proofIds).toContain('address_verification_proof');
   });
 
   it('handles duplicate degree requests with prior issuance and official fee proofs', () => {
@@ -153,6 +183,14 @@ describe('trackerModel (#5483)', () => {
     expect(evaluation.isNameCorrectionPath).toBe(false);
     expect(evaluation.missingProofs.some((p) => p.id === 'prior_degree_copy_or_record')).toBe(true);
     expect(evaluation.escalationChannels.some((c) => c.url.includes('pgportal.gov.in'))).toBe(true);
+
+    // State public universities should not automatically add central-only CPGRAMS
+    const stateRecord = createInitialCaseRecord('sppu');
+    const stateEval = evaluateApplicationRecord(stateRecord);
+    expect(stateEval.escalationChannels.some((c) => c.url.includes('pgportal.gov.in'))).toBe(false);
+    expect(stateEval.escalationChannels.some((c) => c.url.includes('samadhaan.ugc.ac.in'))).toBe(
+      true
+    );
 
     const letter = buildFollowUpLetterOutline(record, evaluation.policy, evaluation);
     expect(letter).toContain('Duplicate Degree Certificate');
@@ -177,6 +215,9 @@ describe('trackerModel (#5483)', () => {
       nameEvalMissing.missingProofs.some((p) => p.id === 'loss_report_or_affidavit_if_required')
     ).toBe(false);
     expect(nameEvalMissing.missingProofs.some((p) => p.id === 'name_supporting_record')).toBe(true);
+    expect(nameEvalMissing.missingProofs.some((p) => p.id === 'mismatch_comparison_note')).toBe(
+      true
+    );
 
     nameRecord.printedNameNote = 'R. K. Sharma';
     nameRecord.expectedNameNote = 'Rohan Kumar Sharma';
@@ -202,9 +243,30 @@ describe('trackerModel (#5483)', () => {
     expect(lostLetter).toContain('2026-02-14');
   });
 
-  it('detects sensitive credentials and unofficial payment instructions without false positives', () => {
+  it('flags unsupported dispatch mode across university policies and chronological anomalies', () => {
+    const record = createInitialCaseRecord('university_of_mumbai');
+    record.dispatchMode = 'digilocker_digital'; // Not listed for MU
+    record.examYear = 'not-a-year';
+    record.resultPublicationDate = '2026-05-10';
+    record.applicationDate = '2026-04-01'; // Before result publication
+
+    const evaluation = evaluateApplicationRecord(record);
+    expect(evaluation.dispatchModeSupported).toBe(false);
+    expect(evaluation.policyWarnings.some((w) => w.includes('not listed in the MU policy'))).toBe(
+      true
+    );
+    expect(evaluation.timelineWarnings.some((w) => w.includes('Examination year'))).toBe(true);
+    expect(
+      evaluation.timelineWarnings.some((w) =>
+        w.includes('Application date is earlier than the result publication date')
+      )
+    ).toBe(true);
+  });
+
+  it('detects sensitive credentials and unofficial payment instructions and blocks unsafe letter output', () => {
     expect(scanSensitiveCredentials('APP-2026-1042 B.Tech 2024 Speed Post EM123456789IN')).toEqual([]);
     expect(scanSensitiveCredentials('password: MySecretPassword1')).not.toHaveLength(0);
+    expect(scanSensitiveCredentials('passcode=998811')).not.toHaveLength(0);
     expect(scanSensitiveCredentials('OTP 482910')).not.toHaveLength(0);
     expect(scanSensitiveCredentials('1234 5678 9012')).not.toHaveLength(0);
     expect(scanSensitiveCredentials('ABCDE1234F')).not.toHaveLength(0);
@@ -213,8 +275,13 @@ describe('trackerModel (#5483)', () => {
       checkUnofficialPaymentInstruction('Paid on official university portal challan RCP-2026-441')
     ).toEqual([]);
     expect(checkUnofficialPaymentInstruction('Send fee to clerk99@ybl')).not.toHaveLength(0);
+    expect(checkUnofficialPaymentInstruction('Pay via clerk@upi')).not.toHaveLength(0);
+    expect(checkUnofficialPaymentInstruction('upi://pay?pa=agent@sbi')).not.toHaveLength(0);
     expect(
       checkUnofficialPaymentInstruction('Message on WhatsApp to pay urgent fee')
+    ).not.toHaveLength(0);
+    expect(
+      checkUnofficialPaymentInstruction('Pay urgent fee via Telegram DM')
     ).not.toHaveLength(0);
     expect(
       checkUnofficialPaymentInstruction('Agent offered fast-track degree via cash to clerk')
@@ -225,6 +292,14 @@ describe('trackerModel (#5483)', () => {
     const evaluation = evaluateApplicationRecord(record);
     expect(evaluation.readinessStatus).toBe('safety_blocked');
     expect(evaluation.safetyWarnings.length).toBe(2);
+
+    const blockedLetter = buildFollowUpLetterOutline(record, evaluation.policy, evaluation);
+    expect(blockedLetter).toContain('FOLLOW-UP OUTLINE BLOCKED FOR PRIVACY & PAYMENT SAFETY');
+    expect(blockedLetter).not.toContain('agent123@okaxis');
+    expect(blockedLetter).not.toContain('123456');
+
+    expect(redactSensitiveOutput('Ref OK; OTP 123456 and pay@ybl')).not.toContain('123456');
+    expect(redactSensitiveOutput('Ref OK; OTP 123456 and pay@ybl')).not.toContain('pay@ybl');
   });
 
   it('includes communication history in evidence index and follow-up letter, and guards JSON import', () => {
@@ -247,6 +322,13 @@ describe('trackerModel (#5483)', () => {
         summary: 'Asked for dispatch status confirmation.',
       }),
     ];
+
+    const invalidDateComm = createCommunicationEntry({
+      date: '2026-02-30',
+      office: 'Registrar',
+    });
+    expect(invalidDateComm.dateInvalid).toBe(true);
+    expect(invalidDateComm.date).toBe('');
 
     const evaluation = evaluateApplicationRecord(record);
     expect(evaluation.readinessStatus).toBe('ready_for_follow_up');
@@ -272,6 +354,11 @@ describe('trackerModel (#5483)', () => {
     expect(staleImport.policyVersionChanged).toBe(true);
     expect(staleImport.record.proofsAvailable.official_fee_receipt).toBe(false);
     expect(staleImport.record.policyVersion).toBe(getUniversityPolicyById('sppu').policyVersion);
+
+    // Reject unknown draft schema version
+    const futureSchema = JSON.parse(serializeDraft(record));
+    futureSchema.schemaVersion = 99;
+    expect(parseImportedDraft(JSON.stringify(futureSchema)).ok).toBe(false);
 
     // Import containing unofficial payment is blocked
     const badPayload = JSON.parse(serializeDraft(record));

@@ -1,0 +1,1 @@
+export default [{path:"senior-citizen-pension-application-status-guide",title:"Senior citizen pension application status guide",summary:'Source-first preparation workspace.',load:()=>import('../../features/senior-citizen-pension-application-status-guide/Workspace.jsx')}];

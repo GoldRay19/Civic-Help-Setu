@@ -1,0 +1,1 @@
+export default [{path:"mental-health-public-service-referral-directory",title:"Mental health public service referral directory",summary:'Source-first public information and preparation workspace.',load:()=>import('../../features/mental-health-public-service-referral-directory/Workspace.jsx')}];

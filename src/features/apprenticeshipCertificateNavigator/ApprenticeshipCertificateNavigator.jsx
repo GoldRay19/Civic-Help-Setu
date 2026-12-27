@@ -32,6 +32,8 @@ import {
   exportAsJson,
   exportAsMarkdown,
   exportAsPlainText,
+  getSourceDateLabel,
+  getSourceReviewLabel,
   getCustodyGuidance,
   getStatusLabel,
   getTodayIso,
@@ -307,7 +309,10 @@ export default function ApprenticeshipCertificateNavigator({
             <strong>Owner:</strong> {routing.selectedPortal.owner}
           </span>
           <span>
-            <strong>Source date:</strong> {routing.selectedPortal.sourceDate}
+            <strong>Source publication date:</strong> {getSourceDateLabel(routing.selectedPortal)}
+          </span>
+          <span>
+            <strong>Source review:</strong> {getSourceReviewLabel(routing.selectedPortal)}
           </span>
           <span>
             <strong>Catalog reviewed:</strong> {CATALOG_REVIEWED_ON}
@@ -886,10 +891,13 @@ export default function ApprenticeshipCertificateNavigator({
                     <strong>Channel type:</strong> {channel.ownershipType}
                   </div>
                   <div>
-                    <strong>Source date:</strong> {channel.sourceDate}
+                    <strong>Source publication date:</strong> {getSourceDateLabel(channel)}
                   </div>
                   <div>
-                    <strong>Last reviewed:</strong> {channel.lastReviewed}
+                    <strong>Last verified:</strong> {channel.lastReviewed || 'Not verified'}
+                  </div>
+                  <div>
+                    <strong>Source review:</strong> {getSourceReviewLabel(channel)}
                   </div>
                 </div>
                 <p style={{ margin: '0.3rem 0', fontSize: '0.86rem' }}>
@@ -901,6 +909,17 @@ export default function ApprenticeshipCertificateNavigator({
                 <a className="acn-link" href={channel.url} target="_blank" rel="noopener noreferrer">
                   Open official site ({channel.shortName}) <ExternalLink size={14} aria-hidden="true" />
                 </a>
+                {channel.sourceUrl && channel.sourceUrl !== channel.url && (
+                  <a
+                    className="acn-link"
+                    href={channel.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ marginLeft: '0.75rem' }}
+                  >
+                    View source details <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                )}
               </article>
             ))}
           </div>

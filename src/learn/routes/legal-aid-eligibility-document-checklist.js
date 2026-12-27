@@ -1,0 +1,1 @@
+export default [{path:'legal-aid-eligibility-document-checklist',title:'Legal aid eligibility document checklist',summary:'Document readiness checklist and preparation workspace.',load:()=>import('../../features/legal-aid-eligibility-document-checklist/Workspace.jsx')}];

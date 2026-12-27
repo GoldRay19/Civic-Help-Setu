@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   Navigation,
   Droplets,
+  Anchor,
   KeyRound,
   Store,
   Trees,
@@ -91,15 +92,30 @@ const PATH_ALIASES = {
     '/cooperative-housing-records',
     '/registrar-complaint-prep',
   ],
+  '/tenant-deposit-dispute': [
+    '/tenant-deposit-dispute',
+    '/deposit-dispute-ledger',
+    '/rent-authority-routes',
+  ],
   '/irrigation-canal': [
     '/irrigation-canal',
     '/canal-rotation-schedule',
     '/tail-end-water-grievance',
   ],
+  '/inland-waterways': [
+    '/inland-waterways',
+    '/waterway-terminals',
+    '/waterway-notices',
+  ],
   '/product-safety-workspace': [
     '/product-safety-workspace',
     '/product-safety-routing',
     '/consumer-product-incident-prep',
+  ],
+  '/consumer-facilitation-directory': [
+    '/consumer-facilitation-directory',
+    '/consumer-facilitation-centres',
+    '/district-consumer-facilitation',
   ],
   '/cemetery-navigator': [
     '/cemetery-navigator',
@@ -181,6 +197,20 @@ const PATH_ALIASES = {
     '/public-weighbridge-calibration',
     '/weighbridge-complaint-guide',
   ],
+  '/street-vendor-hygiene-directory': [
+    '/street-vendor-hygiene-directory',
+    '/vendor-hygiene-training',
+    '/street-food-municipal-support',
+  ],
+  '/pds-weighing-scale-tracker': [
+    '/pds-weighing-scale-tracker',
+    '/ration-scale-verification',
+    '/fps-scale-complaint-tracker',
+  ],
+  '/packaged-goods-evidence-guide': [
+    '/packaged-goods-evidence-guide',
+    '/legal-metrology-packaged-goods',
+  ],
   '/market-auction-transparency': [
     '/market-auction-transparency',
     '/mandi-auction-transparency',
@@ -200,6 +230,11 @@ const PATH_ALIASES = {
     '/university-grievance-ombudsperson',
     '/student-grievance-tracker',
     '/services/university-grievance-ombudsperson',
+  ],
+  '/university-affiliation-monitor': [
+    '/university-affiliation-monitor',
+    '/college-recognition-monitor',
+    '/services/university-affiliation-monitor',
   ],
   '/tenders': ['/tenders', '/tender-readiness'],
   '/bus-pass-navigator': [
@@ -407,15 +442,20 @@ const EXPLORE_LINKS = [
   { to: '/cremation-booking-fee-audit', label: 'Cremation Fee & Receipt Audit', icon: ReceiptText },
   { to: '/crematorium-environmental-compliance', labelKey: 'nav.crematoriumEnvironmentalHub', fallback: 'Crematorium Environmental Information', icon: ShieldCheck },
   { to: '/weighbridge-calibration-guide', labelKey: 'nav.weighbridgeCalibration', fallback: 'Weighbridge & Market Measurement', icon: Scale },
+  { to: '/pds-weighing-scale-tracker', labelKey: 'nav.pdsWeighingScaleTracker', fallback: 'PDS Weighing Scale Verification', icon: Scale },
+  { to: '/packaged-goods-evidence-guide', labelKey: 'nav.packagedGoodsGuide', fallback: 'Packaged Goods Overcharge & Short-Weight', icon: ReceiptText },
   { to: '/market-auction-transparency', labelKey: 'nav.marketAuctionTransparency', fallback: 'Market Auction & Trader Licence', icon: Store },
+  { to: '/street-vendor-hygiene-directory', labelKey: 'nav.streetFoodHygieneDirectory', fallback: 'Street Food Hygiene & Support', icon: Store },
   { to: '/inland-port-customs-directory', labelKey: 'nav.inlandPortCustoms', fallback: 'Inland Port Customs Directory', icon: Landmark },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
+  { to: '/tenant-deposit-dispute', labelKey: 'nav.tenantDepositDispute', fallback: 'Tenant Deposit Dispute & Legal Aid', icon: Scale },
   { to: '/public-housing-allotment', labelKey: 'nav.publicHousingAllotment', fallback: 'Public Housing Draw & Waitlist', icon: Building2 },
   { to: '/mediation-directory', labelKey: 'nav.mediationDirectory', fallback: 'Mediation Directory & Suitability Triage', icon: Scale },
   { to: '/data-quality-lineage', labelKey: 'nav.dataQualityPortal', fallback: 'Public Data Quality & Lineage', icon: Database },
   { to: '/product-safety-workspace', labelKey: 'nav.productSafety', fallback: 'Product Safety & Regulator Routing', icon: ShieldAlert },
+  { to: '/consumer-facilitation-directory', labelKey: 'nav.consumerFacilitationDirectory', fallback: 'Consumer Facilitation Directory', icon: Scale },
   { to: '/waterbody-safety-directory', labelKey: 'nav.waterbodySafetyDirectory', fallback: 'Waterbody Safety & Access Notices', icon: Droplets },
   { to: '/utility-meter-evidence', labelKey: 'nav.utilityMeterEvidence', fallback: 'Meter & Estimated Bill Evidence', icon: ReceiptText },
   { to: '/planned-shutdown-monitor', labelKey: 'nav.plannedShutdownMonitor', fallback: 'Planned Shutdown & Restoration Monitor', icon: MonitorCheck },
@@ -561,6 +601,7 @@ const EXPLORE_LINKS = [
   { to: '/tree-health', labelKey: 'nav.treeHealth', fallback: 'Tree Health Inventory', icon: Trees },
   { to: '/learn/climate-adaptation-town-planner', labelKey: 'nav.climateTownPlanner', fallback: 'Climate Adaptation Town Planner', icon: Trees },
   { to: '/streetlights', labelKey: 'nav.streetlights', fallback: 'Streetlight Outages', icon: Lightbulb },
+  { to: '/portal-outage-directory', label: 'Official Portal Outage & Alternate Channel Directory', icon: AlertTriangle },
   { to: '/relief-operations', labelKey: 'nav.reliefOperations', fallback: 'Disaster Relief Operations', icon: HeartHandshake },
   { to: '/ghg-inventory', labelKey: 'nav.ghgInventory', fallback: 'GHG Inventory', icon: Leaf },
   { to: '/assistant', labelKey: 'nav.assistant', fallback: 'AI Assistant', icon: Bot },
@@ -580,6 +621,7 @@ const EXPLORE_LINKS = [
   { to: '/internship-certificate-resolution', label: 'Internship Certificate Resolution', icon: GraduationCap },
   { to: '/internship-agreement-bond', label: 'Internship Agreement and Unfair Bond Clause Explainer', icon: GraduationCap },
   { to: '/municipal-animal-birth-control-directory', label: 'Municipal Animal Birth Control Directory', icon: BookOpen },
+  { to: '/municipal-animal-birth-control-transparency-register', label: 'Transparency Register', icon: BookOpen },
   { to: '/public-playground-equipment-safety-report', label: 'Public Playground Equipment Safety Report', icon: BookOpen },
   { to: '/public-street-tree-hazard-reporting', label: 'Public Street Tree Hazard Reporting', icon: BookOpen },
   { to: '/hostel-deposit-mess-billing', label: 'Student Hostel Deposit Refund and Mess Billing Complaint Guide' },
@@ -588,6 +630,7 @@ const EXPLORE_LINKS = [
   { to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide' },
   { to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder' },
   { to: '/university-grievance-ombudsperson', label: 'University Student Grievance & Ombudsperson Tracker', icon: GraduationCap },
+  { to: '/university-affiliation-monitor', label: 'University Affiliation & Course Intake Monitor', icon: GraduationCap },
   { to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide' },
   { to: '/student-record-mismatch', label: 'Student Name and Date-of-Birth Record Mismatch Resolution Guide' },
   { to: '/internship-hours-safety', label: 'Internship Work-Hours, Leave and Safety Concern Guide' },
@@ -1510,6 +1553,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               })}
 
               {renderNavLink({
+                to: '/packaged-goods-evidence-guide',
+                activeTarget: '/packaged-goods-evidence-guide',
+                label: t('nav.packagedGoodsGuide', 'Packaged Goods Overcharge & Short-Weight'),
+                icon: ReceiptText,
+              })}
+
+              {renderNavLink({
                 to: '/water-tanker',
                 label: 'Water Tanker Tracker',
                 icon: Droplets,
@@ -1541,6 +1591,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/irrigation-canal',
                 label: t('nav.irrigationCanal', 'Irrigation Canal Rotation & Grievance'),
                 icon: Droplets,
+              })}
+
+              {renderNavLink({
+                to: '/inland-waterways',
+                activeTarget: '/inland-waterways',
+                label: t('nav.inlandWaterway', 'Inland Waterway Terminals & Notices'),
+                icon: Anchor,
               })}
 
               {renderNavLink({
@@ -1617,6 +1674,20 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/pds-epos-case-builder',
                 label: t('nav.pdsEposCaseBuilder', 'PDS ePoS & Ration Denial'),
                 icon: Store,
+              })}
+
+              {renderNavLink({
+                to: '/street-vendor-hygiene-directory',
+                activeTarget: '/street-vendor-hygiene-directory',
+                label: t('nav.streetFoodHygieneDirectory', 'Street Food Hygiene & Support'),
+                icon: Store,
+              })}
+
+              {renderNavLink({
+                to: '/pds-weighing-scale-tracker',
+                activeTarget: '/pds-weighing-scale-tracker',
+                label: t('nav.pdsWeighingScaleTracker', 'PDS Weighing Scale Verification'),
+                icon: Scale,
               })}
 
               {renderNavLink({
@@ -2432,6 +2503,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/degree-certificate-tracker',
                 activeTarget: '/degree-certificate-tracker',
                 label: 'Degree Certificate Dispatch & Duplicate Tracker',
+                icon: GraduationCap,
+              })}
+              {renderNavLink({
+                to: '/university-affiliation-monitor',
+                activeTarget: '/university-affiliation-monitor',
+                label: 'University Affiliation & Course Intake Monitor',
                 icon: GraduationCap,
               })}
               {renderNavLink({ to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide', activeTarget: '/abc-credit-transfer' })}

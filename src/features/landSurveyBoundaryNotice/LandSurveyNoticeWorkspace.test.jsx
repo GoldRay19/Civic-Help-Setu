@@ -56,10 +56,12 @@ afterEach(() => {
   container = null;
 });
 
-describe('LandSurveyNoticeWorkspace interactive flows (#5472)', () => {
+describe('LandSurveyNoticeWorkspace interactive flows (#5492)', () => {
   it('displays non-determination and hearing verification warnings and switches between state workflows', () => {
     expect(container.textContent).toContain('Does not determine ownership, boundaries, or legal rights');
     expect(container.textContent).toContain('Verify hearing & measurement dates directly');
+    expect(container.textContent).toContain('Synthetic sample:');
+    expect(container.textContent).toContain('They are not real notices');
     expect(container.textContent).toContain('7/12 Extract (Satbara)');
 
     const noticeSelect = find('select[aria-label="Select active land survey notice"]');
@@ -86,6 +88,27 @@ describe('LandSurveyNoticeWorkspace interactive flows (#5472)', () => {
     expect(container.textContent).not.toContain('9876543210');
   });
 
+  it('creates a separate user-entered notice with captured jurisdiction, issuer, locality, references, and date', () => {
+    act(() => {
+      find('button.lsbn-btn--primary').click();
+    });
+    const form = find('form.lsbn-card');
+    setValue(form.querySelector('input[placeholder="e.g., TILR / Tahsildar Survey Office"]'), 'Survey Office');
+    setValue(form.querySelector('input[placeholder="e.g., Mauje Shirur, Ward 4"]'), 'Sample Ward 8');
+    setValue(form.querySelector('input[placeholder="e.g., TILR/MOJNI/2026/4418"]'), 'CASE/2026/9081');
+    setValue(form.querySelector('input[placeholder="e.g., Gat No. 318/2B or Khasra 89/4"]'), 'Gat No. 909/4A');
+    setValue(form.querySelector('input[type="date"]'), '2026-12-31');
+    act(() => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+
+    expect(container.textContent).toContain('Active notice (5 in workspace)');
+    expect(container.textContent).toContain('User-entered record:');
+    expect(container.textContent).toContain('Civic Help Setu has not verified the notice');
+    expect(container.textContent).toContain('Gat No. ***/4A');
+    expect(find('input[type="date"]').value).toBe('2026-12-31');
+  });
+
   it('updates checklist progress and keeps neutral summary masked by default', () => {
     clickTab('checklist-chronology');
     const checkboxes = all('.lsbn-checklist-item input[type="checkbox"]');
@@ -97,8 +120,10 @@ describe('LandSurveyNoticeWorkspace interactive flows (#5472)', () => {
 
     clickTab('export');
     const preview = find('textarea[aria-label="Neutral summary preview"]');
-    expect(preview.value).toContain('Masked by default');
+    expect(preview.value).toContain('Full parcel and survey references are always masked');
     expect(preview.value).not.toContain('318/2B');
     expect(preview.value).not.toContain('4418');
+    expect(find('.lsbn-print-summary').textContent).toBe(preview.value);
+    expect(container.textContent).not.toContain('Include unmasked local');
   });
 });
