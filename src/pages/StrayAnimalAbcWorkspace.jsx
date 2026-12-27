@@ -38,7 +38,7 @@ export default function StrayAnimalAbcWorkspace() {
   const [integrityStatus, setIntegrityStatus] = useState({});
 
   const refreshVault = useCallback(async () => {
-    const list = getStoredRecords();
+    const list = readStrayRecordsSafely();
     setSavedRecords(list);
 
     const statusMap = {};
@@ -51,7 +51,7 @@ export default function StrayAnimalAbcWorkspace() {
   useEffect(() => {
     let isMounted = true;
     const checkInitialIntegrity = async () => {
-      const list = getStoredRecords();
+      const list = readStrayRecordsSafely();
       const statusMap = {};
       for (const rec of list) {
         statusMap[rec.id] = await verifyRecordIntegrity(rec);
