@@ -17,7 +17,7 @@ import { getServiceById } from '../services/serviceCatalog';
 import RetiredServiceNotice from '../components/common/RetiredServiceNotice';
 import ServiceQrHandout from '../components/services/ServiceQrHandout';
 import { recordRecentService } from '../services/recentServicesService';
-import { useAuth } from '../context/AuthContext';
+import { useOptionalAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import UntranslatedBadge from '../components/common/UntranslatedBadge';
 import { useFocusMode } from '../hooks/useFocusMode';
@@ -111,7 +111,8 @@ const ServiceDetails = ({ previewService = null }) => {
   const id = previewService?.id ?? routeId;
   const navigate = useNavigate();
 
-  const { user } = useAuth();
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
   const { toast } = useToast();
   const { focusMode, toggleFocusMode } = useFocusMode();
 
