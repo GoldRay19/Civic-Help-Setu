@@ -98,6 +98,8 @@ export const USER_DATA_STORES = [
   { key: 'civicbridge_newsletter_delivery_failures', category: 'tracking', exportAs: 'newsletterDeliveryFailures', empty: [] }, // newsletterSubscriptionService.js
   { key: 'civicbridge_civic_works_reports_v1', category: 'activity', exportAs: 'civicWorksReports', empty: [] }, // civicWorksBoardService.js
   { key: 'civic_micro_volunteer_board_v1', category: 'activity', exportAs: 'microVolunteerBoard', empty: null }, // microVolunteerMigrations.js (#759)
+  { key: 'civic_contributor_portfolio_prefs_v1', category: 'activity', exportAs: null, empty: {} }, // contributorPortfolioService.js (#6558)
+  { key: 'civic_contributor_portfolio_cache_v1', category: 'cache', exportAs: null }, // contributorPortfolioService.js (#6558)
 
   { key: 'civicbridge_notice_deadline_state_v1', category: 'tracking', exportAs: null, empty: {} }, // dateCandidateService.js
 

@@ -182,6 +182,8 @@ Retention for all of these: until deleted by the person (no automatic expiry).
 | `civic_application_deadline_reminder_logs` | `deadlineReminderService.js` | Delivery receipts for statutory deadline warnings | Tracking records |
 | `civic_privacy_safe_feedback_store` | `feedbackService.js` | De-identified citizen experience feedback | Reviews, votes and reports |
 | `civic_help_setu_contributors_cache` | `contributorService.js` | Cached open source contributor metadata | Offline copies and location |
+| `civic_contributor_portfolio_prefs_v1` | `contributorPortfolioService.js` | Local contributor showcase visibility, opt-out, and display-name opt-in preferences (#6558) | Reviews, votes and reports |
+| `civic_contributor_portfolio_cache_v1` | `contributorPortfolioService.js` | Cached snapshot of verified public GitHub contributor activity with last-updated timestamp (#6558) | Offline copies and location |
 | `civic_rental_transition_checklists_v1` | `rentalTransitionService.js` | Rental move-in and handover verification checklists | Drafts and in-progress work |
 | `civic_tender_readiness_checklists_v1` | `tenderReadinessService.js` | Public procurement eligibility checklists and bids | Drafts and in-progress work |
 | `civicbridge_transactional_delivery_logs` | `transactionalEmailService.js` | Outgoing delivery transaction IDs | Tracking records |

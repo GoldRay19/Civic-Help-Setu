@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 
 import LiveContributorsSection from '../components/community/LiveContributorsSection';
+import ContributorPortfolioShowcase from '../components/community/ContributorPortfolioShowcase';
 import './OpenSource.css';
 
 const OpenSource = () => {
@@ -371,6 +372,11 @@ const OpenSource = () => {
         </div>
 
         <LiveContributorsSection />
+      </section>
+
+      {/* VERIFIED CONTRIBUTOR CARDS & PORTFOLIOS (#6558) */}
+      <section className="os-contributors-wrapper">
+        <ContributorPortfolioShowcase />
       </section>
 
       {/* LOCAL SETUP */}
