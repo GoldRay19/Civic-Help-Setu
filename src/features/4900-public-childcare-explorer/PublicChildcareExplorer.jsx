@@ -813,10 +813,19 @@ export default function PublicChildcareExplorer({
                   >
                     <div className="pcc-badge-row">
                       <span className="pcc-badge pcc-badge--neutral">Official Record</span>
-                      <span className={badgeClass(facility.effectiveStatus)}>{freshText}</span>
+                      <span className={badgeClass(facility.effectiveStatus)}>{freshText}{' '}
+                  {facility.effectiveStatus === 'unavailable' && (
+                    <span className="pcc-badge pcc-badge--danger">Unavailable</span>
+                  )}
+                </span>
                       <span className="pcc-badge pcc-badge--neutral">
                         {FACILITY_TYPE_LABELS[facility.facilityType]}
                       </span>
+                      {facility.effectiveStatus === 'unavailable' && (
+                        <span className="pcc-badge pcc-badge--danger">
+                          Unavailable Record
+                        </span>
+                      )}
                     </div>
 
                     <h2 style={{ margin: '0.2rem 0 0', fontSize: '1.08rem' }}>
@@ -872,6 +881,16 @@ export default function PublicChildcareExplorer({
                       <li>
                         <strong>Verified dates:</strong> Published {facility.source.publishedAt} · Verified{' '}
                         {facility.source.verifiedAt.slice(0, 10)} · Effective from {facility.effectiveFrom}
+                      {facility.source?.publishedAt && (
+                        <div style={{ marginTop: '0.2rem', fontSize: '0.85rem' }}>
+                          <strong>Source Date:</strong> {facility.source.publishedAt}
+                        </div>
+                      )}
+                      {facility.authority?.complaintOfficeTitle && (
+                        <div style={{ marginTop: '0.2rem', fontSize: '0.85rem' }}>
+                          <strong>Competent Authority:</strong> {facility.authority.complaintOfficeTitle}
+                        </div>
+                      )}
                       </li>
                       <li>
                         <strong>Latest official inspection:</strong>{' '}
@@ -1105,6 +1124,11 @@ export default function PublicChildcareExplorer({
                       <span className={badgeClass(ins.effectiveStatus)}>
                         {locale.freshnessBadges[ins.effectiveStatus] || ins.sourceStatus.label}
                       </span>
+                      {ins.effectiveStatus === 'unavailable' && (
+                        <span className="pcc-badge pcc-badge--danger">
+                          Unavailable Record
+                        </span>
+                      )}
                       {ins.isChangedNotice && (
                         <span className="pcc-badge pcc-badge--warn">Supersedes Prior Notice</span>
                       )}
@@ -1120,15 +1144,26 @@ export default function PublicChildcareExplorer({
                     </h3>
                     <div className="pcc-muted">
                       <strong>Issuing Authority:</strong> {ins.source?.issuingAuthority} ·{' '}
+                      <strong>Competent Authority:</strong> {ins.source?.issuingAuthority} ·{' '}
                       <strong>Inspection Date:</strong> {ins.inspectionDate || 'Unpublished'} ·{' '}
                       <strong>Published:</strong> {ins.source?.publishedAt} ·{' '}
-                      <strong>Verified:</strong> {ins.source?.verifiedAt?.slice(0, 10)}
+                      <strong>Verified:</strong> {ins.source?.verifiedAt?.slice(0, 10)} ·{' '}
+                      <strong>Source Date:</strong> {ins.source?.publishedAt} ·{' '}
+                      <strong>Complaint Route:</strong> {ins.source?.issuingAuthority ? (
+                        <a href={safeHttpUrl(ins.source?.complaintPortalUrl || 'https://ncpcr.gov.in/')} target="_blank" rel="noopener noreferrer">
+                          {ins.source?.complaintOfficeTitle || 'District Officer / CDPO'}
+                        </a>
+                      ) : (
+                        'Contact local authority for complaint route'
+                      )}
                     </div>
 
                     {(!ins.legallyPublished || ins.effectiveStatus === 'broken_link' || ins.conflictFlag) && (
                       <div className="pcc-banner pcc-banner--warn" role="alert">
                         {!ins.legallyPublished &&
-                          'Not legally published online: absence of an online inspection summary is not proof of non-compliance. Contact the District Officer directly.'}
+                          'Not legally published online: absence of an online inspection summary does not imply non-compliance. Contact the District Officer directly.'}
+                        {ins.effectiveStatus === 'unavailable' &&
+                          'Inspection record is currently unavailable online. This does not indicate compliance or non-compliance. Contact the District Officer for physical records.'}
                         {ins.effectiveStatus === 'broken_link' &&
                           'Direct inspection PDF link was reported broken during verification. Use the authority portal or office contact.'}
                         {ins.conflictFlag &&
