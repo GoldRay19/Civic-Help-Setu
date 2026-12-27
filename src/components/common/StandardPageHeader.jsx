@@ -28,6 +28,11 @@ const StandardPageHeader = ({
   style = {},
 }) => {
   const isCentered = align === 'center';
+  const headerBreadcrumbs = breadcrumbs.length > 0
+    ? breadcrumbs
+    : title
+      ? [{ label: 'Home', to: '/' }, { label: title }]
+      : [];
 
   const badgeColors = {
     neutral: { bg: 'var(--glass-bg)', text: 'var(--text-secondary)', border: 'var(--border-light)' },
@@ -50,10 +55,10 @@ const StandardPageHeader = ({
         ...style,
       }}
     >
-      {breadcrumbs.length > 0 && (
+      {headerBreadcrumbs.length > 0 && (
         <nav className="standard-page-header__breadcrumbs" aria-label="Breadcrumb">
           <ol>
-            {breadcrumbs.map((crumb, index) => (
+            {headerBreadcrumbs.map((crumb, index) => (
               <li key={`${crumb.label}-${index}`}>
                 {crumb.to && index < breadcrumbs.length - 1 ? <Link to={crumb.to}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
               </li>
