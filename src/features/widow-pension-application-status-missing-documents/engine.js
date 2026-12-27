@@ -1,0 +1,5 @@
+export function clean(v){return String(v??'').trim().replace(/\s+/g,' ')}
+export function validateReference(v){const x=clean(v);return !x?{valid:false,message:'Enter the application acknowledgement reference.'}:x.length>80?{valid:false,message:'Reference must be 80 characters or fewer.'}:{valid:true,value:x}}
+export function progressOf(groups,done){const total=groups.reduce((n,g)=>n+g.tasks.length,0),complete=Object.values(done).filter(Boolean).length;return{total,complete,percent:total?Math.round(complete/total*100):0}}
+export function filterGroups(groups,q){const x=clean(q).toLowerCase();return x?groups.map(g=>({...g,tasks:g.tasks.filter(t=>t.toLowerCase().includes(x))})).filter(g=>g.tasks.length):groups}
+export function enquiry(ref,office,missing){const v=validateReference(ref);if(!v.valid)return v;return{valid:true,text:['Subject: Clarification on pension application deficiency','',`To: ${clean(office)||'the designated pension authority'}`,`Application reference: ${v.value}`,`Document or issue: ${clean(missing)||'Please identify any pending document'}`,'','Please confirm the exact requirement, accepted alternatives and submission deadline.'].join('\n')}}

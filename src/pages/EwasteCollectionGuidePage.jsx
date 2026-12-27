@@ -175,6 +175,15 @@ export default function EwasteCollectionGuidePage({
               All data wiping happens on your own device. Optional receipt and report drafts stay in your
               browser memory only.
             </p>
+            <p style={{ marginTop: '0.5rem' }}>
+              <Link to="/learn/ewaste-authorization-directory">
+                Open the Authorization, Amendment History &amp; Handover Receipt Directory
+              </Link>
+              {' · '}
+              <Link to="/e-waste-collection-locator">
+                Open the Take-Back Locator Form
+              </Link>
+            </p>
           </div>
         </section>
 

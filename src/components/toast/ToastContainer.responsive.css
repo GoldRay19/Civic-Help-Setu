@@ -1,0 +1,28 @@
+[role="region"][aria-label="Notifications"] {
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom) + 4.5rem);
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: min(55vh, 28rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+[role="region"][aria-label="Notifications"] > div { min-width: 0; }
+@media (min-width: 900px) {
+  [role="region"][aria-label="Notifications"] { inset-block-end: max(1.5rem, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  [role="region"][aria-label="Notifications"] {
+    inset-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+    width: auto;
+    max-height: 42vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [role="region"][aria-label="Notifications"] { scroll-behavior: auto; }
+}
+
+/* Override the legacy inline bottom/right offsets with the safe-area-aware layout. */
+[role="region"][aria-label="Notifications"]{bottom:calc(1rem + env(safe-area-inset-bottom) + 4.5rem)!important;right:max(1rem,env(safe-area-inset-right))!important;left:auto!important}
+@media(min-width:900px){[role="region"][aria-label="Notifications"]{bottom:max(1.5rem,env(safe-area-inset-bottom))!important}}
+@media(max-width:600px){[role="region"][aria-label="Notifications"]{left:max(.75rem,env(safe-area-inset-left))!important;right:max(.75rem,env(safe-area-inset-right))!important}}

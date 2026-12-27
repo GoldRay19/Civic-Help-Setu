@@ -2,13 +2,16 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Home, BookOpen, CheckCircle2, MapPin, ClipboardList } from 'lucide-react';
 import './MobileBottomNavigation.css';
 
-const ITEMS = [
+// Keep these destinations aligned with the public routes registered in App.jsx.
+export const MOBILE_NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/services', label: 'Services', icon: BookOpen },
   { to: '/eligibility', label: 'Eligibility', icon: CheckCircle2 },
   { to: '/nearby', label: 'Nearby', icon: MapPin },
   { to: '/track', label: 'Track', icon: ClipboardList },
 ];
+
+const ITEMS = MOBILE_NAV_ITEMS;
 
 export default function MobileBottomNavigation() {
   const { pathname } = useLocation();

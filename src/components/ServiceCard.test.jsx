@@ -36,6 +36,13 @@ describe('ServiceCard component (#568)', () => {
     );
   };
 
+  it('renders safely when optional fields have unexpected types', () => {
+    const html = renderCard({ service: { ...sampleService, difficulty: 4, category: null, processingTime: null } });
+    expect(html).toContain('PAN Card (Permanent Account Number)');
+    expect(html).toContain('General');
+    expect(html).not.toContain('toLowerCase');
+  });
+
   it('renders service title, category, department, difficulty, and type', () => {
     const html = renderCard();
 
@@ -122,6 +129,13 @@ describe('ServiceCard component (#568)', () => {
     expect(html).toContain('aria-label="PAN Card (Permanent Account Number) card preview"');
     expect(html).toContain('service-card--preview');
     expect(html).not.toContain('href="/services/pan-card"');
+  });
+
+  it('does not link a service card when its route ID is missing', () => {
+    const html = renderCard({ service: { ...sampleService, id: '' } });
+    expect(html).toContain('role="group"');
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).not.toContain('href="/services/"');
   });
 
   it('returns null safely when service is null or undefined', () => {

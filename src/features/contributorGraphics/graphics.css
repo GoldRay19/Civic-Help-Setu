@@ -1,0 +1,55 @@
+.appreciation {
+  margin: 2rem auto;
+  max-width: 60rem;
+  background: white;
+  color: #142f40;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #b9cbd5;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  text-align: left;
+}
+.appreciation :is(h2, p, label) {
+  color: #142f40;
+  margin-block: 0.65rem;
+}
+.appreciation a[href] {
+  color: #095891;
+  text-decoration: underline !important;
+}
+.appreciation label {
+  display: block;
+}
+.appreciation :is(input:not([type='checkbox']), select, button, textarea) {
+  display: block;
+  border: 1px solid #315466;
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+  min-height: 44px;
+  width: 100%;
+  max-width: 29rem;
+  box-sizing: border-box;
+  background: white;
+  color: #173349;
+  font: inherit;
+}
+.appreciation button {
+  width: auto;
+  background: #14596a;
+  color: white;
+  cursor: pointer;
+}
+.appreciation :focus-visible {
+  outline: 3px solid #ac4200;
+  outline-offset: 3px;
+}
+.appreciation > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38rem;
+}
+.appreciation textarea {
+  max-width: 100%;
+}

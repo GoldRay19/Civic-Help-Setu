@@ -2966,3 +2966,24 @@ summary:focus-visible,
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Consistent section rhythm for long-form workspaces and nested guidance pages. */
+main .section > .container > section + section,
+main .section > .container > article + section,
+main .section > .container > section + article {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+main .section :where(.workspace-section, .guidance-section, .content-section) {
+  min-width: 0;
+  padding-block: clamp(1.1rem, 2.2vw, 1.75rem);
+}
+main .section :where(.workspace-section, .guidance-section, .content-section) + :where(.workspace-section, .guidance-section, .content-section) {
+  border-top: 1px solid var(--border-main);
+}
+main .section :where(.workspace-section, .guidance-section, .content-section) > :first-child { margin-top: 0; }
+main .section :where(.workspace-section, .guidance-section, .content-section) > :last-child { margin-bottom: 0; }
+@media (max-width: 640px) {
+  main .section > .container > section + section { margin-top: 1.25rem; }
+  main .section :where(.workspace-section, .guidance-section, .content-section) { padding-block: 1rem; }
+}

@@ -96,3 +96,28 @@
     transition: none !important;
   }
 }
+
+/* Keep table structure legible on touch screens while preserving real headers. */
+.service-details__responsive-content .table-scroll,
+.service-details__responsive-content .table-responsive,
+.service-details__responsive-content table {
+  scrollbar-gutter: stable;
+  overscroll-behavior-inline: contain;
+}
+.service-details__responsive-content table th { font-weight: 750; }
+.service-details__responsive-content table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--glass-bg) 70%, transparent); }
+.service-details__responsive-content table :where(th, td) { line-height: 1.5; }
+@media (max-width: 720px) {
+  .service-details__responsive-content .table-scroll,
+  .service-details__responsive-content .table-responsive {
+    border: 1px solid var(--border-main);
+    border-radius: .65rem;
+    background: var(--bg-surface);
+  }
+  .service-details__responsive-content table { min-width: 34rem; }
+  .service-details__responsive-content table th { position: sticky; top: 0; z-index: 1; background: var(--bg-tertiary); }
+}
+@media (forced-colors: active) {
+  .service-details__responsive-content table th,
+  .service-details__responsive-content table td { border: 1px solid CanvasText; }
+}

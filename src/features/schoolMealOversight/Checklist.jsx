@@ -1,224 +1,256 @@
-import { useState, useRef } from 'react';
-import { areas, citation, status, today } from './catalog';
-import { blank, fields, dates, evidence, validate, advice, summary, labels } from './plan';
-import { save, privateImage } from '../challanReview/files';
+import { useState } from 'react';
+import { Trash2, Upload } from 'lucide-react';
+import {
+  DEFAULT_CHECKLIST_TEMPLATE,
+  EVIDENCE_POLICY,
+  PRIVACY_AND_BOUNDARY_NOTICES,
+  PROCESS_ACTORS,
+  PROCESS_ACTOR_LABELS,
+  PROCESS_STAGES,
+  PROCESS_STAGE_LABELS,
+  AUTHORITY_LEVEL_LABELS,
+} from '../../constants/schoolMealOversight';
+import { addSchoolMealProcessEvent } from '../../services/schoolMealOversightEngine';
 
-function Preview() {
-  const [src, show] = useState('');
-  const request = useRef(0);
-  async function preview(e) {
-    const file = e.target.files[0];
-    e.target.value = '';
-    const id = ++request.current;
-    show('');
-    if (!file) return;
-    try {
-      const result = await privateImage(file);
-      if (id === request.current) show(result);
-    } catch {
-      if (id === request.current) show('error');
-    }
-  }
-  return (
-    <details>
-      <summary>Preview a redacted PNG locally</summary>
-      <p>
-        Use a redacted PNG up to 2 MB and 3000 pixels per side. The preview is redrawn without
-        original metadata. Faces, signs and visible text remain. No upload or attachment. Clearing
-        this form or leaving removes the preview.
-      </p>
-      <label>
-        Redacted image
-        <input type="file" accept="image/png" onChange={preview} />
-      </label>
-      {src === 'error' ? (
-        <p role="alert">Unsupported or damaged PNG.</p>
-      ) : (
-        src && <img src={src} alt="Private evidence preview" />
-      )}
-      {src && <button onClick={() => show('')}>Remove preview</button>}
-    </details>
-  );
-}
+const EMPTY_EVENT = {
+  date: '',
+  stage: 'calendar_menu_checked',
+  actor: 'community_member_note',
+  note: '',
+};
 
-export default function Checklist({ rows, reviews, area }) {
-  const pending = useRef(0);
-  const [drafts, set] = useState({});
-  const [review, confirm] = useState('');
-  const [message, say] = useState('');
-  const [reset, bump] = useState(0);
-  if (!Object.hasOwn(areas, area))
-    return <p>Select a supported state to prepare your checklist.</p>;
-  const d = drafts[area] || { ...blank, area };
-  const local = rows
-    .filter((r) => r.area === area)
-    .map((row) => ({ ...row, review: status(row, reviews[row.id]?.state) }));
-  const refs = local.map((row) => citation(row, row.review));
-  const error = validate(d);
-  const text = summary(d, refs);
-  const ok = !error && review === text;
-  function edit(change) {
-    pending.current++;
-    set({ ...drafts, [area]: { ...d, ...change } });
-    confirm('');
-    say('');
-  }
-  async function restore(e) {
-    const attempt = ++pending.current;
-    const input = e.target;
-    const file = input.files[0];
-    input.value = '';
-    if (!file) return;
-    try {
-      if (
-        !file.name.toLowerCase().endsWith('.json') ||
-        file.size > 16384 ||
-        !['application/json', ''].includes(file.type)
-      )
-        throw Error();
-      const data = JSON.parse(await file.text());
-      if (attempt !== pending.current || !input.isConnected) return;
-      if (data) delete data.references;
-      if (validate(data) || data.area !== area) throw Error();
-      edit(data);
-      bump((n) => n + 1);
-      say('Checklist restored. Review the current sources again.');
-    } catch {
-      say('Cannot restore. Use a valid checklist for the selected state.');
+export default function Checklist({
+  checkedIds,
+  onToggleChecklist,
+  evidenceItems,
+  evidenceError,
+  onUploadFiles,
+  onRemoveEvidence,
+  processEvents,
+  onUpdateEvents,
+  onAnnounce,
+}) {
+  const [eventDraft, setEventDraft] = useState(EMPTY_EVENT);
+  const [eventError, setEventError] = useState('');
+
+  const handleAddEvent = (e) => {
+    e.preventDefault();
+    setEventError('');
+    const result = addSchoolMealProcessEvent(processEvents, eventDraft);
+    if (!result.valid) {
+      setEventError(result.errors.join(' '));
+      return;
     }
-  }
+    onUpdateEvents(result.events);
+    setEventDraft(EMPTY_EVENT);
+    if (onAnnounce) onAnnounce('Follow-up timeline entry added locally.');
+  };
+
+  const handleRemoveEvent = (id) => {
+    onUpdateEvents(processEvents.filter((item) => item.id !== id));
+    if (onAnnounce) onAnnounce('Follow-up timeline entry removed.');
+  };
+
   return (
-    <section className="meal-plan" data-reviewed={ok}>
-      <h2>Prepare a private checklist · {areas[area]}</h2>
-      <nav aria-label="School and state resources">
-        {local
-          .filter((row) => ['School', 'Report'].includes(row.topic) && row.review !== 'Retired')
-          .map((row) => (
-            <p key={row.id}>
-              <a target="_blank" rel="noopener noreferrer" href={row.url}>
-                {row.topic === 'School'
-                  ? 'Read the national guidance'
-                  : 'Open the state grievance channel'}{' '}
-                · {row.authority} (external)
-              </a>{' '}
-              · {row.review}
-            </p>
-          ))}
-      </nav>
-      <p>
-        Keep one private draft per state until you leave. Save a separate file for each day. Do not
-        select images of children or identifiable people. Choose only what you observed or can
-        check.
-      </p>
-      <p className="meal-help">
-        Choose Unknown if you did not observe the meal session. Only select No meal observed if you
-        were present for the service period. Compare one corresponding menu item at a time.
-      </p>
-      {Object.entries({
-        'Meal availability': ['observed', 'school', 'issue', 'day', 'date'],
-        'Posted menu and meal': ['menuSource', 'menuDate', 'expected', 'served', 'change'],
-        'Hygiene observations': ['washing', 'storage', 'utensils'],
-        'Follow-up and editable request': ['contact', 'raised', 'response', 'reply', 'request'],
-      }).map(([title, keys]) => (
-        <fieldset key={title}>
-          <legend>{title}</legend>
-          <div className="meal-filters">
-            {keys.map((k) => (
-              <label key={k}>
-                {labels[k]}
-                {fields[k] ? (
-                  <select value={d[k]} onChange={(e) => edit({ [k]: e.target.value })}>
-                    {fields[k].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="date"
-                    value={d[k]}
-                    max={dates[k] ? today() : undefined}
-                    onChange={(e) => edit({ [k]: e.target.value })}
-                  />
-                )}
+    <div className="smm-stack">
+      <section className="smm-card" aria-labelledby="smm-checklist-heading">
+        <h2 id="smm-checklist-heading">Preparation Checklist (By Authority Tier)</h2>
+        <p className="smm-muted">
+          Track the steps you have checked privately before approaching school leadership, SMC,
+          or official state portals.
+        </p>
+        <div className="smm-checklist">
+          {DEFAULT_CHECKLIST_TEMPLATE.map((item) => {
+            const inputId = `smm-chk-${item.id}`;
+            return (
+              <label key={item.id} htmlFor={inputId} className="smm-check-row">
+                <input
+                  id={inputId}
+                  type="checkbox"
+                  checked={Boolean(checkedIds?.[item.id])}
+                  onChange={(e) => onToggleChecklist(item.id, e.target.checked)}
+                />
+                <span>
+                  <strong>{item.title}</strong>{' '}
+                  <span className="smm-badge">
+                    {AUTHORITY_LEVEL_LABELS[item.tier] || item.tier}
+                  </span>
+                  <span className="smm-muted smm-block">{item.detail}</span>
+                </span>
               </label>
-            ))}
-          </div>
-        </fieldset>
-      ))}
-      <fieldset>
-        <legend>Evidence available</legend>
-        {evidence.map((item) => (
-          <label key={item}>
-            <input
-              type="checkbox"
-              checked={d.items.includes(item)}
-              onChange={(e) =>
-                edit({
-                  items: e.target.checked ? [...d.items, item] : d.items.filter((i) => i !== item),
-                })
-              }
-            />
-            {item}
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="smm-card" aria-labelledby="smm-evidence-heading">
+        <h2 id="smm-evidence-heading">Private Local Evidence Check & EXIF Metadata Stripping</h2>
+        <div className="smm-alert smm-alert-info">
+          <strong>Privacy & retention notice before upload: </strong>
+          {PRIVACY_AND_BOUNDARY_NOTICES.evidenceRetentionNotice}
+        </div>
+        <p className="smm-muted">
+          Allowed formats: JPEG, PNG, WebP, or PDF up to{' '}
+          {Math.round(EVIDENCE_POLICY.maxFileBytes / (1024 * 1024))} MB and{' '}
+          {EVIDENCE_POLICY.maxImageDimensionPx}×{EVIDENCE_POLICY.maxImageDimensionPx} px (max{' '}
+          {EVIDENCE_POLICY.maxFilesPerDraft} files). Executable files, scripts, and SVGs are
+          blocked by magic-byte checks.
+        </p>
+
+        <div className="smm-field">
+          <label htmlFor="smm-evidence-upload" className="smm-upload-label">
+            <Upload size={16} aria-hidden="true" />
+            Select redacted local photo or menu PDF (stays in your browser only)
           </label>
-        ))}
-      </fieldset>
-      <Preview key={area + reset} />
-      <p role="status">
-        {error || advice(d).join(' ')} {message}
-      </p>
-      <h2>Review your report before saving</h2>
-      {!error && (
-        <pre
-          onCopy={(e) => {
-            if (!ok) e.preventDefault();
-          }}
-        >
-          {text}
-        </pre>
-      )}
-      <p>
-        Downloads are readable by anyone with the file. Keep them private. Delete them when
-        finished. Images are excluded.
-      </p>
-      <label>
-        <input
-          type="checkbox"
-          disabled={!!error}
-          checked={ok}
-          onChange={(e) => confirm(e.target.checked ? text : '')}
-        />
-        I reviewed the details and references and removed identifying information.
-      </label>
-      <button disabled={!ok} onClick={() => save(text, 'meal-summary.txt', 'text/plain')}>
-        Download summary
-      </button>
-      <button
-        disabled={!ok}
-        onClick={() =>
-          save(
-            JSON.stringify({ ...d, references: refs }),
-            'meal-checklist.json',
-            'application/json',
-          )
-        }
-      >
-        Save checklist
-      </button>
-      <label>
-        Replace this draft from a saved JSON checklist
-        <input type="file" key={area} accept=".json" onChange={restore} />
-      </label>
-      <button
-        onClick={() => {
-          pending.current++;
-          set({});
-          confirm('');
-          bump((n) => n + 1);
-          say('All private drafts cleared.');
-        }}
-      >
-        Clear all drafts
-      </button>
-    </section>
+          <input
+            id="smm-evidence-upload"
+            type="file"
+            multiple
+            accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+            onChange={onUploadFiles}
+          />
+        </div>
+
+        {evidenceError && (
+          <div className="smm-alert smm-alert-error" role="alert">
+            {evidenceError}
+          </div>
+        )}
+
+        {evidenceItems.length === 0 ? (
+          <p className="smm-muted">No local evidence files added yet.</p>
+        ) : (
+          <ul className="smm-evidence-list">
+            {evidenceItems.map((item) => (
+              <li key={item.id} className="smm-evidence-item">
+                <div>
+                  <strong>{item.name}</strong> ({item.mimeType} · {item.sizeLabel})
+                  <div className="smm-muted">
+                    {item.metadataStripped
+                      ? 'EXIF/GPS tags stripped via local canvas re-encode.'
+                      : 'Metadata not stripped automatically.'}{' '}
+                    {item.exposureWarning}
+                  </div>
+                  {item.previewUrl && (
+                    <img
+                      src={item.previewUrl}
+                      alt={`Redacted local preview for ${item.name}`}
+                      className="smm-evidence-preview"
+                    />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="smm-btn smm-btn-secondary"
+                  onClick={() => onRemoveEvidence(item.id)}
+                  aria-label={`Remove local file ${item.name}`}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="smm-card" aria-labelledby="smm-chronology-heading">
+        <h2 id="smm-chronology-heading">Private Follow-Up Chronology</h2>
+        <p className="smm-muted">
+          Keep a dated record of when the menu was checked or when Headmaster/SMC/BEO/State
+          offices were contacted. Never include child or staff names or phone numbers.
+        </p>
+
+        <form onSubmit={handleAddEvent} className="smm-form-grid">
+          <div className="smm-field">
+            <label htmlFor="smm-evt-date">Date (YYYY-MM-DD)</label>
+            <input
+              id="smm-evt-date"
+              type="date"
+              value={eventDraft.date}
+              onChange={(e) => setEventDraft((p) => ({ ...p, date: e.target.value }))}
+            />
+          </div>
+
+          <div className="smm-field">
+            <label htmlFor="smm-evt-stage">Follow-up step</label>
+            <select
+              id="smm-evt-stage"
+              value={eventDraft.stage}
+              onChange={(e) => setEventDraft((p) => ({ ...p, stage: e.target.value }))}
+            >
+              {PROCESS_STAGES.map((stage) => (
+                <option key={stage} value={stage}>
+                  {PROCESS_STAGE_LABELS[stage]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="smm-field">
+            <label htmlFor="smm-evt-actor">Record source</label>
+            <select
+              id="smm-evt-actor"
+              value={eventDraft.actor}
+              onChange={(e) => setEventDraft((p) => ({ ...p, actor: e.target.value }))}
+            >
+              {PROCESS_ACTORS.map((actor) => (
+                <option key={actor} value={actor}>
+                  {PROCESS_ACTOR_LABELS[actor]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="smm-field smm-field-wide">
+            <label htmlFor="smm-evt-note">Factual non-identifying note</label>
+            <input
+              id="smm-evt-note"
+              type="text"
+              maxLength={240}
+              value={eventDraft.note}
+              onChange={(e) => setEventDraft((p) => ({ ...p, note: e.target.value }))}
+              placeholder="e.g., Asked Headmaster for dated Monday menu notice and substitution note."
+            />
+          </div>
+
+          {eventError && (
+            <div className="smm-field smm-field-wide smm-alert smm-alert-error" role="alert">
+              {eventError}
+            </div>
+          )}
+
+          <div className="smm-field smm-field-wide">
+            <button type="submit" className="smm-btn smm-btn-secondary">
+              Add Timeline Entry
+            </button>
+          </div>
+        </form>
+
+        {processEvents.length === 0 ? (
+          <p className="smm-muted">No follow-up chronology entries logged yet.</p>
+        ) : (
+          <ul className="smm-plain-list">
+            {processEvents.map((evt) => (
+              <li key={evt.id} className="smm-timeline-row">
+                <div>
+                  <strong>{evt.date}</strong> · {PROCESS_STAGE_LABELS[evt.stage] || evt.stage} (
+                  {PROCESS_ACTOR_LABELS[evt.actor] || evt.actor})
+                  <div className="smm-muted">{evt.note}</div>
+                </div>
+                <button
+                  type="button"
+                  className="smm-btn smm-btn-secondary"
+                  onClick={() => handleRemoveEvent(evt.id)}
+                  aria-label={`Remove entry ${evt.date}`}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

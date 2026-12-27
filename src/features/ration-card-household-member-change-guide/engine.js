@@ -1,0 +1,5 @@
+export function clean(v){return String(v??'').trim().replace(/\s+/g,' ')}
+export function validateReference(v){const x=clean(v);return !x?{valid:false,message:'Enter the acknowledgement reference.'}:x.length>80?{valid:false,message:'Reference must be 80 characters or fewer.'}:{valid:true,value:x}}
+export function progressOf(groups,done){const total=groups.reduce((n,g)=>n+g.tasks.length,0),complete=Object.values(done).filter(Boolean).length;return{total,complete,percent:total?Math.round(complete/total*100):0}}
+export function searchGroups(groups,q){const x=clean(q).toLowerCase();return x?groups.map(g=>({...g,tasks:g.tasks.filter(t=>t.toLowerCase().includes(x))})).filter(g=>g.tasks.length):groups}
+export function followUp(reference,office,request){const v=validateReference(reference);if(!v.valid)return v;return{valid:true,text:['Subject: Request for ration-card application update','',`To: ${clean(office)||'the designated food-supply authority'}`,'',`Request type: ${clean(request)||'household record change'}`,`Acknowledgement: ${v.value}`,'','Please confirm the current status and advise whether any further document or action is required.'].join('\n')}}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, RefreshCw, RotateCcw } from 'lucide-react';
 import DirectoryEmptyState from './DirectoryEmptyState';
 
@@ -12,7 +13,20 @@ export default function DirectoryStatePanel({
   onClearSearch,
   onRetry
 }) {
-  if (status === 'loading') {
+  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'loading') {
+      setLoadingTimedOut(false);
+      return undefined;
+    }
+    const timeoutId = window.setTimeout(() => setLoadingTimedOut(true), 15000);
+    return () => window.clearTimeout(timeoutId);
+  }, [status]);
+
+  const visibleStatus = status === 'loading' && loadingTimedOut ? 'error' : status;
+
+  if (visibleStatus === 'loading') {
     return (
       <section
         role="status"
@@ -33,7 +47,7 @@ export default function DirectoryStatePanel({
     );
   }
 
-  if (status === 'error') {
+  if (visibleStatus === 'error') {
     return (
       <section
         role="alert"
@@ -47,7 +61,7 @@ export default function DirectoryStatePanel({
               Service Directory Data Temporarily Unavailable
             </h2>
             <p className="mt-1 text-sm text-rose-900 dark:text-rose-200">
-              {errorMessage || 'We could not load the civic service catalog right now. This is a data-loading issue — it does not mean no government services exist.'}
+              {errorMessage || (loadingTimedOut ? 'This request is taking longer than expected. The loading indicator has been stopped so you can retry or continue using other civic information.' : 'We could not load the civic service catalog right now. This is a data-loading issue — it does not mean no government services exist.')}
             </p>
             <p className="mt-2 text-xs text-rose-800 dark:text-rose-300">
               Next steps: retry loading the directory below, or check official state/national portals directly if the issue persists.

@@ -1,3 +1,4 @@
+import NoiseGuide from '../features/noiseGuide/NoiseGuide';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Volume2,
@@ -22,14 +23,23 @@ import {
   verifyNoiseLogIntegrity,
 } from '../services/noisePollutionStorage.js';
 
+const readNoiseLogsSafely = () => {
+  try {
+    const logs = getStoredNoiseLogs();
+    return Array.isArray(logs) ? logs : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function NoisePollutionWorkspace() {
   const [activeTab, setActiveTab] = useState('decibel_logger');
   const [evaluationData, setEvaluationData] = useState(null);
-  const [savedLogs, setSavedLogs] = useState(() => getStoredNoiseLogs());
+  const [savedLogs, setSavedLogs] = useState(readNoiseLogsSafely);
   const [integrityMap, setIntegrityMap] = useState({});
 
   const refreshVault = useCallback(async () => {
-    const logs = getStoredNoiseLogs();
+    const logs = readNoiseLogsSafely();
     setSavedLogs(logs);
 
     const statusMap = {};
@@ -42,7 +52,7 @@ export default function NoisePollutionWorkspace() {
   useEffect(() => {
     let isMounted = true;
     const verifyInitial = async () => {
-      const logs = getStoredNoiseLogs();
+      const logs = readNoiseLogsSafely();
       const statusMap = {};
       for (const log of logs) {
         statusMap[log.id] = await verifyNoiseLogIntegrity(log);
@@ -130,6 +140,7 @@ export default function NoisePollutionWorkspace() {
         </p>
       </div>
 
+      <NoiseGuide />
       {/* Tabs */}
       <div
         style={{

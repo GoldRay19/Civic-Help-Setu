@@ -96,3 +96,16 @@
     width: 100%;
   }
 }
+
+/* Theme-aware empty/loading/error states with stable visual rhythm. */
+.chs-state-panel { background: var(--bg-card, #f8fafc); color: var(--text-primary, #0f172a); border-color: var(--border-main, #cbd5e1); }
+.chs-state-panel__title { line-height: 1.35; }
+.chs-state-panel__message { max-width: 68ch; color: var(--text-secondary, #475569); line-height: 1.6; overflow-wrap: anywhere; }
+.chs-state-panel--loading { position: relative; padding-inline-start: 3.25rem; }
+.chs-state-panel--loading::before { content: ''; position: absolute; inset-inline-start: 1.25rem; inset-block-start: 1.45rem; width: .9rem; height: .9rem; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: chs-state-spin .8s linear infinite; }
+.chs-state-panel--empty { border-style: dashed; border-color: var(--border-interactive, #94a3b8); }
+.chs-state-panel--error { background: color-mix(in srgb, #ef4444 8%, var(--bg-card, #fff)); color: var(--text-primary); }
+.chs-state-panel__btn:hover:not(:disabled) { filter: brightness(1.12); }
+@keyframes chs-state-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .chs-state-panel--loading::before { animation: none; border-inline-end-color: currentColor; } }
+@media (forced-colors: active) { .chs-state-panel { border: 1px solid CanvasText; background: Canvas; color: CanvasText; } }

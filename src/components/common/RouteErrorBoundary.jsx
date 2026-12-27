@@ -50,6 +50,9 @@ export const RouteErrorNotice = ({ chunkError = false, onRetry, onHome }) => {
           <button type="button" className="btn btn-primary" onClick={onRetry}>
             {chunkError ? 'Reload page' : 'Try again'}
           </button>
+          <Link to="/services" className="btn btn-secondary" onClick={onHome}>
+            Back to Services
+          </Link>
           <Link to="/" className="btn btn-secondary" onClick={onHome}>
             Go to home
           </Link>
@@ -109,8 +112,8 @@ RouteErrorBoundaryCore.defaultProps = {
 
 /** Resets itself whenever the address changes. Use inside the router, around the page routes. */
 const RouteErrorBoundary = ({ children }) => {
-  const { pathname, search } = useLocation();
-  return <RouteErrorBoundaryCore resetKey={`${pathname}${search}`}>{children}</RouteErrorBoundaryCore>;
+  const { pathname, search, hash, key } = useLocation();
+  return <RouteErrorBoundaryCore resetKey={`${key}:${pathname}${search}${hash}`}>{children}</RouteErrorBoundaryCore>;
 };
 
 export default RouteErrorBoundary;

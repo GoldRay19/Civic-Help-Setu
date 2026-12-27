@@ -5,7 +5,15 @@ import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
 import { Link, useParams } from 'react-router-dom';
 
 const GUIDE_MODULES = import.meta.glob('../data/nsoc26-guides/*.js', { eager: true, import: 'default' });
-const GUIDES = Object.values(GUIDE_MODULES).filter((guide) => guide && guide.id && guide.title)
+const GUIDES = Object.values(GUIDE_MODULES)
+  .filter((guide) => guide && typeof guide === 'object' && guide.id && guide.title)
+  .map((guide) => ({
+    ...guide,
+    checklist: Array.isArray(guide.checklist) ? guide.checklist : [],
+    steps: Array.isArray(guide.steps) ? guide.steps : [],
+    scenarios: Array.isArray(guide.scenarios) ? guide.scenarios : [],
+    sourceHints: Array.isArray(guide.sourceHints) ? guide.sourceHints : [],
+  }))
   .sort((a, b) => String(b.id).localeCompare(String(a.id), undefined, { numeric: true }));
 
 function isHttpUrl(value) {

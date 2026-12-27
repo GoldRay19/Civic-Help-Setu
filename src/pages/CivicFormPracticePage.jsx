@@ -1,3 +1,4 @@
+import './CivicFormPracticePage.forms.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PRACTICE_NOTICE, checkForm, findForm, latestVerified, loadForms } from '../services/civicFormPracticeService.js';
@@ -26,7 +27,7 @@ export function CivicFormPractice({ form }) {
   const reset = () => { setValues({}); setShown({}); setStage('fill'); };
 
   return (
-    <div className="section">
+    <div className="civic-form-practice section">
       <div className="container" style={{ maxWidth: 820 }}>
         <p><Link to="/learn/form-practice">All practice forms</Link></p>
         <h1>{form.title}</h1>

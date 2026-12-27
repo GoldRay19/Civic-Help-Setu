@@ -52,4 +52,49 @@ describe('ContributorRecognitionDirectory Component (#573)', () => {
     expect(CONTRIBUTION_CATEGORIES.length).toBe(7);
     expect(CONTRIBUTION_CATEGORIES[0].id).toBe('all');
   });
+
+  it('renders earned milestone badges and rank badge separately without inventing badges', () => {
+    const html = renderToStaticMarkup(
+      <ContributorRecognitionDirectory
+        contributors={[
+          {
+            login: 'alice-dev',
+            name: 'Alice Dev',
+            avatar_url: 'https://github.com/alice.png',
+            contributions: 42,
+            areas: ['frontend', 'a11y'],
+            rank: { badgeId: 'RANK_BUILDER', totalScore: 98 },
+            milestones: [
+              { badgeId: 'FIRST_MERGED_PR', awardedAt: Date.UTC(2026, 0, 10) },
+              { badgeId: 'ACCESSIBILITY_ADVOCATE', awardedAt: Date.UTC(2026, 1, 14) }
+            ]
+          },
+          {
+            login: 'plain-user',
+            name: 'Plain User',
+            areas: ['docs']
+          }
+        ]}
+      />
+    );
+
+    expect(html).toContain('Rank badge: Builder');
+    expect(html).toContain('First Voyage milestone badge');
+    expect(html).toContain('Accessibility Advocate milestone badge');
+    expect(html).not.toContain('Badges for plain-user');
+  });
+
+  it('optionally displays the full badge showcase gallery when enabled', () => {
+    const html = renderToStaticMarkup(
+      <ContributorRecognitionDirectory
+        contributors={mockContributors}
+        showBadgeGallery
+        galleryCurrentRank="RANK_APPRENTICE"
+      />
+    );
+
+    expect(html).toContain('Badge Showcase &amp; Achievement Gallery');
+    expect(html).toContain('Achievement Milestones');
+    expect(html).toContain('Contributor Ranks');
+  });
 });

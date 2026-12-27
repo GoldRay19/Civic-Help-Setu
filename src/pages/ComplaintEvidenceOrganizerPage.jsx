@@ -1,3 +1,4 @@
+import PostalTracker from '../features/postalTracker/PostalTracker';
 import { useState } from 'react';
 import EvidenceRedactionGuide from '../components/grievance/EvidenceRedactionGuide';
 import {
@@ -68,6 +69,7 @@ export default function ComplaintEvidenceOrganizerPage() {
           Keep track of what you have for a complaint and how you sent it. The list stays in this browser.
           Files are not uploaded or copied; only the file name and size are noted.
         </p>
+        <PostalTracker />
         {error && <p role="alert">{error}</p>}
 
         <form onSubmit={add} style={{ display: 'grid', gap: '0.75rem' }}>

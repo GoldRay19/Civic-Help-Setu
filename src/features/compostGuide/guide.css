@@ -1,0 +1,107 @@
+.compost-guide.card {
+  display: block;
+  background: white;
+  color: #192f41;
+  border: 1px solid #9babb9;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  min-width: 0;
+}
+.compost-guide :is(h2, h3, h4, p, label, li, strong, span) {
+  color: #192f41;
+  margin-block: 0.65rem;
+}
+.compost-guide h2 {
+  font-size: 1.3rem;
+}
+.compost-guide h3 {
+  font-size: 1.15rem;
+}
+.compost-guide article {
+  padding: 0.8rem;
+  border-left: 4px solid #146056;
+  background: #eff7f6;
+  margin-block: 0.75rem;
+}
+.compost-guide .compost-facts {
+  margin: 0.65rem 0;
+  padding: 0.55rem 0.75rem;
+  background: white;
+  border: 1px solid #b8c9d4;
+  border-radius: 0.35rem;
+}
+.compost-guide .compost-facts div {
+  margin-block: 0.4rem;
+}
+.compost-guide .compost-facts dt {
+  font-weight: 700;
+  color: #163b50;
+  font-size: 0.9rem;
+}
+.compost-guide .compost-facts dd {
+  margin: 0.15rem 0 0;
+  color: #192f41;
+}
+.compost-guide a {
+  color: #144c87;
+  text-decoration: underline;
+}
+.compost-guide label {
+  display: block;
+}
+.compost-guide :is(button.btn, select, input:not([type='checkbox'])) {
+  padding: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  border: 1px solid #29536a;
+  background: white;
+  color: #163b50;
+  font: inherit;
+  white-space: normal;
+}
+.compost-guide button.btn {
+  background: #164c61;
+  color: white;
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.compost-guide :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+}
+.compost-guide input[type='checkbox'] {
+  margin-right: 0.6rem;
+}
+.compost-guide :focus-visible {
+  outline: 3px solid #a54000;
+  outline-offset: 3px;
+}
+.compost-guide .paper {
+  display: none;
+}
+@media print {
+  body.print-compost:has(.compost-guide)
+    > :not(.compost-guide):not(:has(.compost-guide)),
+  body.print-compost
+    *:has(.compost-guide)
+    > :not(.compost-guide):not(:has(.compost-guide)),
+  body.print-compost
+    .compost-guide
+    :is(button, form, input, .compost-controls) {
+    display: none !important;
+  }
+  body.print-compost .compost-guide .paper {
+    display: inline;
+  }
+  body.print-compost .compost-guide a::after {
+    content: ' (' attr(href) ')';
+  }
+  body.print-compost .compost-guide article {
+    break-inside: avoid;
+  }
+}

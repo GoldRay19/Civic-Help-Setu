@@ -1,0 +1,97 @@
+.event-roads.card {
+  display: block;
+  min-width: 0;
+  padding: 1rem;
+  margin: 1rem 0;
+  background: #fff;
+  color: #142d42;
+  overflow-wrap: anywhere;
+}
+.event-roads :is(h2, h3, h4, p, aside, label, span, li, strong, figcaption) {
+  color: #142d42;
+  margin-block: 0.7rem;
+}
+.event-roads :is(h2, h3, h4) {
+  font-weight: 700;
+}
+.event-roads h2 {
+  font-size: 1.35rem;
+}
+.event-roads h3 {
+  font-size: 1.15rem;
+}
+.event-roads article {
+  border-inline-start: 4px solid #125c62;
+  background: #f0f7f7;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.event-roads aside {
+  background: #fff1d6;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+}
+.event-roads a {
+  color: #104683;
+  text-decoration: underline;
+}
+.event-roads label {
+  display: block;
+}
+.event-roads :is(select, input[type='date'], button.btn) {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  white-space: normal;
+  background: white;
+  color: #143c57;
+  border: 1px solid #385973;
+  border-radius: 0.5rem;
+  padding: 0.55rem;
+  box-sizing: border-box;
+}
+.event-roads :is(select, input[type='date']) {
+  display: block;
+  width: 100%;
+}
+.event-roads button.btn {
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.event-roads button[aria-pressed='true'] {
+  background: #125c62;
+  color: #fff;
+}
+.event-roads :focus-visible {
+  outline: 3px solid #a54000;
+  outline-offset: 3px;
+}
+:is(.event-roads, .road-print) figure {
+  margin: 0;
+}
+:is(.event-roads, .road-print) svg {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+}
+.road-print {
+  display: none;
+}
+@media print {
+  body.printing-road-notice > :not(.road-print) {
+    display: none !important;
+  }
+  body.printing-road-notice > .road-print {
+    display: block !important;
+    background: white;
+    color: black;
+    overflow-wrap: anywhere;
+    font: 11pt/1.4 sans-serif;
+  }
+  .road-print a::after {
+    content: ' (' attr(href) ')';
+  }
+  .road-print figure {
+    break-inside: avoid;
+  }
+}

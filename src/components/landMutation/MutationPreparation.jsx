@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { INDIAN_STATES_AND_UTS } from '../../data/jurisdictions';
 import {
-  addPreparationEvent, buildPreparation, CASE_TYPES, cleanPreparation, EVENT_TYPES,
+  addPreparationEvent, buildPreparation, dependencyRecords, CASE_TYPES, cleanPreparation, EVENT_TYPES,
   MUTATION_SOURCES, preparationText, sourceFreshness,
 } from '../../services/landMutationPreparation';
 import './mutationPreparation.css';
@@ -19,7 +19,11 @@ function downloadText(text) {
   URL.revokeObjectURL(url);
 }
 
-export default function MutationPreparation() {
+const loadIndex = async () => (await import('../../data/mutationDependencies')).default;
+
+export default function MutationPreparation({ load = loadIndex }) {
+  const [index, setIndex] = useState(null);
+  const [attempt, retry] = useState(0);
   const [workspace, setWorkspace] = useState(empty);
   const [eventType, setEventType] = useState('');
   const [date, setDate] = useState('');
@@ -29,8 +33,26 @@ export default function MutationPreparation() {
   const [printing, setPrinting] = useState(false);
   const plan = buildPreparation(workspace.state, workspace.type);
 
+  const selected = plan.status !== 'incomplete';
+  useEffect(() => {
+    if (!selected) return;
+    let active = true;
+    Promise.resolve().then(load).then(rows => {
+      dependencyRecords(rows, '', '');
+      if (active) setIndex(rows);
+    }).catch(() => { if (active) setIndex(false); });
+    return () => { active = false; };
+  }, [selected, load, attempt]);
+
+  const records = dependencyRecords(index || [], workspace.state, workspace.type);
+  const receipt = workspace.events.find(event => event.type === 'receipt');
+  const summary = preparationText(workspace, records);
+  const hasLocalDetails = records.some(row => row.usable);
+
   function changeScope(field, value) {
     setWorkspace((current) => ({ ...empty(), state: current.state, type: current.type, [field]: value }));
+    setDate('');
+    setEventType('');
     setDraft('');
     setMessage('Selection changed. Checklist and event dates have been reset.');
   }
@@ -55,6 +77,8 @@ export default function MutationPreparation() {
         const raw = localStorage.getItem(STORAGE_KEY);
         const restored = raw && cleanPreparation(JSON.parse(raw));
         if (!restored) { setMessage('No saved worksheet is available.'); return; }
+        setEventType('');
+        setDate('');
         setWorkspace(restored);
         setDraft('');
         setMessage('Saved worksheet restored.');
@@ -85,7 +109,7 @@ export default function MutationPreparation() {
 
   return (<>
     <details className="mutation-preparation">
-      <summary>Land record case preparation worksheet</summary>
+      <summary>Land record case preparation worksheet · mutation dependencies and discrepancies</summary>
       <div className="mutation-preparation-body">
         <p><strong>Mutation is not proof of title.</strong> This worksheet cannot decide ownership, calculate shares or submit a request.</p>
         <p>Choose a state and request type. Do not enter names, document numbers, credentials or private land records.</p>
@@ -105,9 +129,26 @@ export default function MutationPreparation() {
         </div>
         {plan.status === 'incomplete' ? <p>Select both fields to see the preparation path.</p> : <>
           <section>
+            <h2>Check the record sequence</h2>
+            <p>Registration records a document such as a sale deed. Mutation records a change in the revenue register. After an order, request a fresh record of rights and check what was actually entered.</p>
+            <p>If a record is missing, leave it unchecked. Ask the holding office about a certified copy. For differences, bring both versions and ask which correction application applies.</p>
+            {index === null ? <p role="status">Loading local sources…</p> : index === false ?
+              <div role="alert">Local sources unavailable. Confirm with the revenue office.
+                <button type="button" onClick={() => { setIndex(null); retry(attempt + 1); }}>Retry</button>
+              </div> : !records.length ? <p>No additional local rules indexed. Check the references below.</p> :
+              records.map(r => <article key={r.id + ':' + r.version}>
+                <h3>{r.status === 'unavailable' ? r.title : <a href={r.url}>{r.title}</a>}</h3>
+                <p>{r.citation}</p>
+                <p>{r.guidance}</p>
+              </article>)}
+            {hasLocalDetails && !records.some(r => r.usable && r.cases[workspace.type]) &&
+              <p role="note">No verified document list here for this request. Treat the checklist as preparation only.</p>}
+            <p>Where case-specific instructions are missing, confirm the document list and any notice or objection procedure with the office. Keep the notice and receipt together.</p>
+          </section>
+          <section>
             <h2>Office and preparation path</h2>
-            {plan.status === 'unverified' && <p role="note">Local routing is unverified for this jurisdiction.</p>}
-            <p>{plan.route}</p>
+            {!hasLocalDetails && plan.status === 'unverified' && <p role="note">Local routing is unverified for this jurisdiction.</p>}
+            {(!hasLocalDetails || plan.status === 'referral') && <p>{plan.route}</p>}
             {plan.region && <p>Local terminology: {plan.region.terminology}</p>}
             {plan.review && <p>{plan.review} <a href={MUTATION_SOURCES.upLaw.url}>Read the Revenue Code</a></p>}
             <p>Official references</p>
@@ -131,6 +172,7 @@ export default function MutationPreparation() {
           </fieldset>}
           <section>
             <h2>Case timeline</h2>
+            <p>Your notes only. {receipt ? 'Acknowledgement dated ' + receipt.date + '. Check subsequent notices and retain a copy of any order.' : 'Add an application receipt using the acknowledgement date only. Leave it blank if missing.'}</p>
             <form className="mutation-fields" onSubmit={addEvent}>
               <label>Event type<select value={eventType} onChange={(e) => setEventType(e.target.value)} required>
                 <option value="">Select an event</option>
@@ -153,8 +195,9 @@ export default function MutationPreparation() {
               <textarea rows={5} value={draft} onChange={(e) => setDraft(e.target.value)} />
             </label>}
           </section>
+          <p>Printing and downloading include your draft and dates. Remove private details first.</p>
           <div className="mutation-actions">
-            <button type="button" onClick={() => downloadText(`${preparationText(workspace)}${draft ? `\n\nUser-reviewed draft\n${draft}` : ''}`)}>Download worksheet</button>
+            <button type="button" onClick={() => downloadText(`${summary}${draft ? `\n\nUser-reviewed draft\n${draft}` : ''}`)}>Download worksheet</button>
             <button type="button" onClick={printWorksheet}>Print worksheet</button>
           </div>
         </>}
@@ -171,6 +214,6 @@ export default function MutationPreparation() {
         <p role="status" aria-live="polite">{message}</p>
       </div>
     </details>
-    {printing && <div className="mutation-print-sheet" aria-hidden="true"><pre>{preparationText(workspace)}{draft ? `\n\nUser-reviewed draft\n${draft}` : ''}</pre></div>}
+    {printing && <div className="mutation-print-sheet" aria-hidden="true"><pre>{summary}{draft ? `\n\nUser-reviewed draft\n${draft}` : ''}</pre></div>}
   </>);
 }

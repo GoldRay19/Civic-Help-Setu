@@ -1,3 +1,4 @@
+import WaterDirectory from '../features/waterDirectory/WaterDirectory';
 import { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import StandardPageHeader from '../components/common/StandardPageHeader';
@@ -159,6 +160,7 @@ export default function WaterTankerTracker({ initialTab = 'authorities' }) {
           </div>
         </div>
 
+        <WaterDirectory />
         {/* Accessible Navigation Tabs */}
         <div
           role="tablist"

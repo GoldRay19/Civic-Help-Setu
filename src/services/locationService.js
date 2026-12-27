@@ -101,7 +101,7 @@ export const formatDistance = (distanceKm) => {
  */
 export const requestUserCoordinates = () => {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
       const err = new Error('Geolocation is not supported by your browser.');
       err.kind = 'unsupported';
       reject(err);
@@ -145,7 +145,7 @@ export const requestUserCoordinates = () => {
         err.kind = kind;
         reject(err);
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
     );
   });
 };

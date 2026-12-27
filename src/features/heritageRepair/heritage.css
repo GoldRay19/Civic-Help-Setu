@@ -1,0 +1,80 @@
+.heritage-repair.card {
+  display: block;
+  background: #fff;
+  color: #192e43;
+  padding: 1rem;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.heritage-repair :is(h2, h3, h4, p, label, strong, li) {
+  color: #192e43;
+  margin-block: 0.65rem;
+}
+.heritage-repair :is(h2, h3, h4) {
+  font-weight: 700;
+}
+.heritage-repair h2 {
+  font-size: 1.3rem;
+}
+.heritage-repair h3 {
+  font-size: 1.1rem;
+}
+.heritage-repair article {
+  border-left: 4px solid #24696d;
+  background: #eff8f7;
+  padding: 0.7rem;
+  margin: 1rem 0;
+}
+.heritage-repair label {
+  display: block;
+}
+.heritage-repair a {
+  color: #124781;
+  text-decoration: underline;
+}
+.heritage-repair :is(select, input[type='date'], button.btn) {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  border: 1px solid #345274;
+  border-radius: 0.5rem;
+  padding: 0.55rem;
+  color: #15365d;
+  background: white;
+  white-space: normal;
+}
+.heritage-repair :is(select, input[type='date']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.heritage-repair button.btn {
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.heritage-repair :focus-visible {
+  outline: 3px solid #9b4000;
+  outline-offset: 3px;
+}
+.heritage-print {
+  display: none;
+}
+@media print {
+  body.printing-heritage > :not(.heritage-print) {
+    display: none !important;
+  }
+  body.printing-heritage > .heritage-print {
+    display: block !important;
+    color: black;
+    background: white;
+    overflow-wrap: anywhere;
+    font: 11pt/1.4 sans-serif;
+  }
+  .heritage-print a::after {
+    content: ' (' attr(href) ')';
+  }
+  .heritage-print li {
+    break-inside: avoid;
+  }
+}

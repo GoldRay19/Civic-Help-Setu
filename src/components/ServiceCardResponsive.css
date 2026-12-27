@@ -460,3 +460,22 @@
     forced-color-adjust: auto;
   }
 }
+/* Card actions remain discoverable without a hover-capable pointer. */
+.service-card-responsive {
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.service-card-responsive:hover {
+  border-color: var(--accent-main, #2563eb);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent-main, #2563eb) 12%, transparent);
+}
+.service-card-responsive:active { transform: translateY(1px); }
+@media (hover: none), (pointer: coarse) {
+  .service-card-responsive:hover { transform: none; }
+  .service-card-responsive .service-card-action { text-decoration: underline; text-underline-offset: .2em; }
+  .service-card-responsive :where(a, button) { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-card-responsive { transition: none; }
+  .service-card-responsive:active { transform: none; }
+}

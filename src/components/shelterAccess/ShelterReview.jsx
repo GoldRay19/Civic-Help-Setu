@@ -1,3 +1,4 @@
+import Review from '../../features/reliefCamps/Review';
 import { useState } from 'react';
 import { sites, needs, concerns, contacts } from './model';
 import './access.css';
@@ -39,6 +40,7 @@ export default function ShelterReview({ getToken }) {
   }
   return <section className="shelter-access">
     <h2>Balasore shelter review</h2>
+    <Review getToken={getToken} />
     <p role="status">{message}</p>
     <fieldset disabled={busy}>
       <legend>Private reports • unverified, including self-identified volunteers</legend>

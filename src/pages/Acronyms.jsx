@@ -13,6 +13,7 @@ import {
 import { CIVIC_ACRONYMS } from '../data/civicAcronyms.js';
 import AcronymMeaning from '../components/glossary/AcronymMeaning';
 import ContextualTermSuggestions from '../components/glossary/ContextualTermSuggestions';
+import './Acronyms.search.css';
 
 /**
  * Acronyms Directory (#263, #430)
@@ -21,6 +22,8 @@ import ContextualTermSuggestions from '../components/glossary/ContextualTermSugg
  * with letter indexing, category pills, clipboard citation export, and deep links
  * back to related service catalogue records.
  */
+const ACRONYM_DATA = Array.isArray(CIVIC_ACRONYMS) ? CIVIC_ACRONYMS : [];
+
 const Acronyms = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
@@ -31,7 +34,7 @@ const Acronyms = () => {
   // Dynamic alphabet list based on present acronyms
   const availableLetters = useMemo(() => {
     const letters = new Set();
-    CIVIC_ACRONYMS.forEach((entry) => {
+    ACRONYM_DATA.forEach((entry) => {
       const char = (entry.acronym || '').charAt(0).toUpperCase();
       if (char) letters.add(char);
     });
@@ -71,7 +74,7 @@ const Acronyms = () => {
   const isFiltered = Boolean(searchTerm.trim() || selectedCategory !== ACRONYM_CATEGORIES.ALL || selectedLetter);
 
   return (
-    <div className="section animate-fade-in" style={{ paddingBottom: '3rem' }}>
+    <div className="section animate-fade-in acronym-directory" style={{ paddingBottom: '3rem' }}>
       <div className="container" style={{ maxWidth: '880px' }}>
         {/* Header */}
         <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>

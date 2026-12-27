@@ -36,6 +36,15 @@ import {
   DollarSign,
 } from 'lucide-react';
 
+const readReraComplaintsSafely = () => {
+  try {
+    const complaints = listReraComplaints();
+    return Array.isArray(complaints) ? complaints : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function ReraDisputeWorkspace() {
   const inRouter = useInRouterContext();
   const [activeTab, setActiveTab] = useState('calculator');
@@ -85,7 +94,7 @@ export default function ReraDisputeWorkspace() {
   });
 
   // Saved complaints from local storage
-  const [savedComplaints, setSavedComplaints] = useState(() => listReraComplaints());
+  const [savedComplaints, setSavedComplaints] = useState(() => readReraComplaintsSafely());
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
@@ -112,7 +121,7 @@ export default function ReraDisputeWorkspace() {
         ...petitionState,
         evidenceChecklist: checklistState,
       });
-      setSavedComplaints(listReraComplaints());
+      setSavedComplaints(readReraComplaintsSafely());
       showNotification(`Complaint dossier successfully sealed and saved (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save complaint: ${err.message}`, 'error');
@@ -122,7 +131,7 @@ export default function ReraDisputeWorkspace() {
   const handleSaveExecution = (executionPayload) => {
     try {
       const saved = saveReraComplaint(executionPayload);
-      setSavedComplaints(listReraComplaints());
+      setSavedComplaints(readReraComplaintsSafely());
       showNotification(`Execution petition saved in vault (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save execution petition: ${err.message}`, 'error');
@@ -132,7 +141,7 @@ export default function ReraDisputeWorkspace() {
   const handleSaveAppeal = (appealPayload) => {
     try {
       const saved = saveReraComplaint(appealPayload);
-      setSavedComplaints(listReraComplaints());
+      setSavedComplaints(readReraComplaintsSafely());
       showNotification(`REAT appellate record saved in vault (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save appellate record: ${err.message}`, 'error');
@@ -142,7 +151,7 @@ export default function ReraDisputeWorkspace() {
   const handleSaveAudit = (auditPayload) => {
     try {
       const saved = saveReraComplaint(auditPayload);
-      setSavedComplaints(listReraComplaints());
+      setSavedComplaints(readReraComplaintsSafely());
       showNotification(`Escrow audit report saved in vault (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save escrow audit: ${err.message}`, 'error');
@@ -152,7 +161,7 @@ export default function ReraDisputeWorkspace() {
   const handleDeleteComplaint = (id) => {
     const success = deleteReraComplaint(id);
     if (success) {
-      setSavedComplaints(listReraComplaints());
+      setSavedComplaints(readReraComplaintsSafely());
       showNotification('Complaint removed from local vault.');
     }
   };

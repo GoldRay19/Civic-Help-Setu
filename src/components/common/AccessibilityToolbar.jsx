@@ -53,7 +53,7 @@ const AccessibilityToolbar = () => {
   return (
     <>
       {/* Floating or Docked Trigger Button */}
-      <div
+      <div className="accessibility-toolbar"
         style={{
           position: 'fixed',
           bottom: '1.5rem',

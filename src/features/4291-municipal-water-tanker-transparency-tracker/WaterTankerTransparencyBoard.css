@@ -1,0 +1,383 @@
+/* WaterTankerTransparencyBoard.css
+ * Municipal Water Tanker Allocation and Delivery Transparency Tracker (NSOC26 #4291)
+ * WCAG 2.1 AA aligned: keyboard, focus, contrast, semantic heading, screen-reader.
+ * Responsive: mobile first, tablets, desktop. No horizontal overflow.
+ */
+
+/* ==========================================================
+   Shell & Base
+   ========================================================== */
+
+.wsb-shell {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  line-height: 1.5;
+  color: #1e293b;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.wsb-low-bandwidth * {
+  -webkit-font-smoothing: auto !important;
+}
+
+/* ==========================================================
+   Header
+   ========================================================== */
+
+.wsb-header {
+  display: flex;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8f9fa;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.wsb-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.wsb-header p {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  color: #64748b;
+}
+
+/* Language & theme controls */
+.wsb-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.wsb-field {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.wsb-field span {
+  white-space: nowrap;
+}
+
+.wsb-select,
+.wsb-input {
+  font-size: 0.86rem;
+}
+
+.wsb-btn {
+  font-size: 0.86rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.35rem;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wsb-btn:hover {
+  border-color: #64748b;
+}
+
+.wsb-btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.wsb-btn--primary {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.wsb-btn--primary:hover {
+  background: #2563eb;
+}
+
+.wsb-btn--primary:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.wsb-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   banners
+   ========================================================== */
+
+.wsb-banner {
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  border-radius: 0.4rem;
+  font-size: 0.87rem;
+}
+
+.wsb-banner--info {
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  color: #075985;
+}
+
+.wsb-banner--warn {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+
+.wsb-banner--danger {
+  background: #fee2e2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+}
+
+.wsb-banner role[role="alert"],
+.wsb-banner role[role="status"] {
+  font-weight: 500;
+}
+
+/* ==========================================================
+   Filter grid
+   ========================================================== */
+
+.wsb-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.5rem;
+  background: #f1f5f9;
+  border-radius: 0.4rem;
+  overflow-x: auto;
+}
+
+/* ==========================================================
+   Tablist (keyboard-accessible tabs)
+   ========================================================== */
+
+.wsb-tablist {
+  display: flex;
+  gap: 0;
+  padding: 0.5rem 1rem;
+  background: #f1f5f9;
+  border-radius: 0.4rem 0.4rem 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.wsb-tablist::-webkit-scrollbar { display: none; }
+
+.wsb-tab {
+  position: relative;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.87rem;
+  font-weight: 500;
+  color: #334155;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wsb-tab:hover {
+  color: #1e293b;
+}
+
+.wsb-tab:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  background: #e2e8f0;
+}
+
+.wsb-tab[aria-selected="true"] {
+  color: #1e293b;
+  background: #ffffff;
+  border-bottom: 2px solid #3b82f6;
+  padding-bottom: 0.48rem;
+}
+
+/* ==========================================================
+   Main content panels
+   ========================================================== */
+
+.wsb-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  margin: 0.5rem 0;
+  overflow: hidden;
+}
+
+.wsb-card--official {
+  border-left: 3px solid #3b82f6;
+}
+
+.wsb-card .wsb-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.86rem;
+}
+
+.wsb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  margin-right: 0.25rem;
+}
+
+.wsb-badge--ok { background: #d1fae5; color: #059669; }
+.wsb-badge--warn { background: #fef3c7; color: #92400e; }
+.wsb-badge--danger { background: #fee2e2; color: #991b1b; }
+.wsb-badge--neutral { background: #e2e8f0; color: #64748b; }
+
+.wsb-badge--ok { background-color: #d1fae5; }
+.wsb-badge--warn { background-color: #fef3c7; }
+.wsb-badge--danger { background-color: #fee2e2; }
+.wsb-badge--neutral { background-color: #e2e8f0; }
+
+/* ==========================================================
+   Tables
+   ========================================================== */
+
+.wsb-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wsb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.wsb-table th,
+.wsb-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.wsb-table th {
+  background: #f8f9fa;
+  font-weight: 500;
+  color: #334155;
+}
+
+.wsb-table tr:hover td {
+  background: #f1f5f9;
+}
+
+/* ==========================================================
+   Grids (notice/service display)
+   ========================================================== */
+
+.wsb-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .wsb-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1024px) {
+  .wsb-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ==========================================================
+   Tables (alternative notice display)
+   ========================================================== */
+
+.wsb-table-wrap caption {
+  caption-side: bottom;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+  color: #334155;
+  font-weight: 500;
+}
+
+/* ==========================================================
+   Details element
+   ========================================================== */
+
+details {
+  margin: 0.5rem 0;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  background: #f8f9fa;
+  border-radius: 0.35rem;
+  user-select: none;
+}
+
+summary:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   Modal / print patterns
+   ========================================================== */
+
+.printable-summary {
+  page-break-inside: avoid;
+  font-size: 0.85rem;
+}
+
+.printable-summary h1,
+.printable-summary h2,
+.printable-summary h3 {
+  margin-top: 0;
+  page-break-after: avoid;
+}
+
+/* ==========================================================
+   Low-bandwidth overrides
+   ========================================================== */
+
+.wsb-low-bandwidth .wsb-grid,
+.wsb-low-bandwidth .wsb-tablist,
+.wsb-low-bandwidth .wsb-filter-grid {
+  display: block !important;
+}
+
+.wsb-low-bandwidth .wsb-tableWrap,
+.wsb-low-bandwidth .wsb-grid > * {
+  overflow-x: auto;
+}
+
+/* ==========================================================
+   Accessibility: skip links and focus outlines
+   ========================================================== */
+
+a[href]:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+img[src] {
+  max-width: 100%;
+  height: auto;
+}

@@ -141,6 +141,8 @@ export const PERMISSIONS = {
   'waterbodySafetyDirectory.audit': { roles: ['admin'], resource: 'chs_waterbody_safety_directory_v1', description: 'Inspect public waterbody safety directory moderation audit logs' },
   'mediationDirectory.review': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Approve, request correction, reject, or retire mediation directory centres, sources, and correction reports' },
   'mediationDirectory.audit': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Inspect mediation directory moderation and correction audit logs' },
+  'bwgCompliance.review': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Draft, amend, verify, or flag public BWG compliance and notice guidance records' },
+  'bwgCompliance.audit': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Inspect auditable change history for public BWG compliance records' },
 };
 
 export class PermissionDeniedError extends Error {

@@ -13,7 +13,8 @@ import { CIVIC_ACRONYMS } from '../data/civicAcronyms.js';
 import { MOCK_SERVICES } from '../data/services.js';
 import { getServiceById } from '../services/serviceCatalog.js';
 
-const VALID_SERVICE_IDS = new Set(MOCK_SERVICES.map((service) => service.id));
+const ACRONYM_ENTRIES = Array.isArray(CIVIC_ACRONYMS) ? CIVIC_ACRONYMS : [];
+const VALID_SERVICE_IDS = new Set((Array.isArray(MOCK_SERVICES) ? MOCK_SERVICES : []).filter(Boolean).map((service) => service.id).filter(Boolean));
 
 /** Lowercase, collapse internal whitespace, and trim. */
 const normalize = (value) => String(value ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -79,7 +80,7 @@ export function getAcronymCategory(id) {
  * @returns {Array} Sorted list of acronym entries
  */
 export function getAllAcronyms(sortBy = 'acronym-asc') {
-  const entries = [...CIVIC_ACRONYMS];
+  const entries = [...ACRONYM_ENTRIES];
   return entries.sort((a, b) => {
     if (sortBy === 'acronym-desc') {
       return b.acronym.localeCompare(a.acronym);
@@ -96,16 +97,17 @@ export function getAllAcronyms(sortBy = 'acronym-asc') {
  * @param {Array} [entries=CIVIC_ACRONYMS]
  * @returns {Record<string, number>} Category count map
  */
-export function getAcronymCategoryCounts(entries = CIVIC_ACRONYMS) {
+export function getAcronymCategoryCounts(entries = ACRONYM_ENTRIES) {
+  const safeEntries = Array.isArray(entries) ? entries.filter((entry) => entry && typeof entry === 'object') : [];
   const counts = {
-    [ACRONYM_CATEGORIES.ALL]: entries.length,
+    [ACRONYM_CATEGORIES.ALL]: safeEntries.length,
     [ACRONYM_CATEGORIES.IDENTITY]: 0,
     [ACRONYM_CATEGORIES.WELFARE]: 0,
     [ACRONYM_CATEGORIES.FINANCE]: 0,
     [ACRONYM_CATEGORIES.GOVERNANCE]: 0,
   };
 
-  entries.forEach((entry) => {
+  safeEntries.forEach((entry) => {
     const category = getAcronymCategory(entry.id);
     if (counts[category] !== undefined) {
       counts[category] += 1;
@@ -130,13 +132,14 @@ export function filterAcronyms({
   category = ACRONYM_CATEGORIES.ALL,
   letter = '',
   sortBy = 'acronym-asc',
-  entries = CIVIC_ACRONYMS,
+  entries = ACRONYM_ENTRIES,
 } = {}) {
+  const safeEntries = Array.isArray(entries) ? entries.filter((entry) => entry && typeof entry === 'object') : [];
   const q = normalize(query);
   const selectedLetter = normalize(letter).charAt(0);
   const selectedCategory = normalize(category);
 
-  const filtered = entries.filter((entry) => {
+  const filtered = safeEntries.filter((entry) => {
     // 1. Text search
     if (q) {
       const acronym = normalize(entry.acronym);

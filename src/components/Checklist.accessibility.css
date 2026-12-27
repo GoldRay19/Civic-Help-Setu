@@ -1,0 +1,21 @@
+.cl-root{min-width:0;color:var(--text-primary)}
+.cl-root .cl-header-meta{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.cl-root .cl-progress{line-height:1.5;color:var(--text-secondary)}
+.cl-root :where(button,[role="button"],input[type="checkbox"]):focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:3px}
+.cl-root input[type="checkbox"]{width:1.15rem;height:1.15rem;accent-color:var(--accent-main);flex:0 0 auto}
+.cl-root .cl-remaining{font-weight:650;color:var(--text-primary)}
+.cl-root .cl-item,.cl-root .cl-row{min-width:0;overflow-wrap:anywhere}
+.cl-root [data-requirement="required"]::after{content:"Required";display:inline-flex;margin-inline-start:.5rem;padding:.12rem .45rem;border:1px solid var(--border-interactive);border-radius:999px;font-size:.7rem;font-weight:750;color:var(--text-primary)}
+.cl-root [data-requirement="optional"]::after{content:"Optional";display:inline-flex;margin-inline-start:.5rem;padding:.12rem .45rem;border:1px solid var(--border-main);border-radius:999px;font-size:.7rem;color:var(--text-secondary)}
+@media(max-width:560px){.cl-root .cl-header-meta{align-items:flex-start;flex-direction:column}.cl-root .cl-progress{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.cl-root *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Match the requirement labels already rendered by Checklist.jsx. */
+.cl-root .cl-requirement-indicator{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;padding:.14rem .5rem;border:1px solid var(--border-main);border-radius:999px;font-size:.7rem;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.cl-root .cl-requirement-indicator--mandatory{color:var(--text-primary);border-color:var(--accent-main);background:var(--accent-light)}
+.cl-root .cl-requirement-indicator--optional{color:var(--text-secondary);background:var(--glass-bg)}
+.cl-root .cl-requirement-indicator--conditional{color:var(--text-primary);border-style:dashed}
+.cl-root .cl-requirement-indicator--unverified{color:var(--text-secondary);border-style:dotted}
+.cl-root .cl-item{min-width:0}
+.cl-root .cl-label{align-items:flex-start}
+.cl-root .cl-text{min-width:0;overflow-wrap:anywhere;line-height:1.55}

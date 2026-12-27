@@ -100,6 +100,7 @@ const UTILITY_LINKS = [
   { to: '/inland-waterways', label: 'Inland Waterway Terminals & Cargo Notices' },
   { to: '/drainage-catchment-audit', label: 'Drainage Catchment & Desilting Audit' },
   { to: '/public-childcare-explorer', label: 'Public Childcare & Inspection Explorer' },
+  { to: '/school-midday-meal-oversight', label: 'School Midday Meal Quality & Delivery Oversight Portal' },
   { to: '/cemetery-navigator', label: 'Cemetery Land Record & Grievance Navigator' },
   { to: '/data-quality-lineage', label: 'Data Quality & Version Lineage' },
   { to: '/product-safety-workspace', label: 'Product Safety & Regulator Routing' },
@@ -159,7 +160,9 @@ const Services = () => {
 
   const [directoryState, setDirectoryState] = useState(loadDirectoryServices);
   const [directoryAnnouncement, setDirectoryAnnouncement] = useState('');
-  const allServices = directoryState.services;
+  const allServices = Array.isArray(directoryState?.services)
+    ? directoryState.services.filter((service) => service && typeof service === 'object' && typeof service.id === 'string' && service.id.trim())
+    : [];
 
   const resultsRef = useRef(null);
   const failedRetries = useRef(0);

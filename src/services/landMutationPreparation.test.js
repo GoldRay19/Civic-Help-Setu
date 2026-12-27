@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addPreparationEvent, buildPreparation, CASE_TYPES, cleanPreparation,
+  addPreparationEvent, buildPreparation, dependencyRecords, CASE_TYPES, cleanPreparation,
   MUTATION_SOURCES, preparationText, sourceFreshness, validDay,
 } from './landMutationPreparation';
 
@@ -58,6 +58,31 @@ describe('land mutation preparation', () => {
     expect(sourceFreshness({ verified: '2026-01-01' }, '2026-07-30')).toBe('stale');
     expect(sourceFreshness({ verified: '2026-08-01' }, '2026-07-30')).toBe('unknown');
     expect(sourceFreshness({ verified: '2026-07-01' }, '2026-07-30')).toBe('current');
-    expect(Object.keys(CASE_TYPES)).toHaveLength(7);
+    expect(Object.keys(CASE_TYPES)).toHaveLength(9);
+  });
+});
+
+describe('dependency source review', () => {
+  const record = { id: 'service', jurisdiction: 'Assam', version: 1, authority: 'Test authority',
+    title: 'Test service', verified: '2024-01-01', effective: null, published: null, status: 'reviewed',
+    overview: 'Example', cases: { inheritance: 'Succession documents' }, url: 'https://basundhara.assam.gov.in/services' };
+  it('separates jurisdiction, case and freshness boundaries', () => {
+    const select = (date, type = 'inheritance') => dependencyRecords([record], 'Assam', type, date)[0];
+    expect(select('2024-03-31').guidance).toContain('Succession');
+    expect(select('2024-04-01').guidance).toContain('review');
+    expect(select('2024-03-31', 'gift').guidance).not.toContain('Succession');
+    expect(dependencyRecords([record], 'Delhi', 'sale')).toEqual([]);
+  });
+  it('rejects duplicate versions, malformed dates and mismatched hosts', () => {
+    expect(() => dependencyRecords([record, record])).toThrow();
+    for (const patch of [{ published: '2024-02-30' }, { jurisdiction: 'Delhi' }, { version: 2 }]) {
+      expect(() => dependencyRecords([{ ...record, ...patch }])).toThrow();
+    }
+  });
+  it('holds back conflicting and unavailable guidance', () => {
+    for (const status of ['conflicting', 'unavailable', 'superseded']) {
+      const [result] = dependencyRecords([{ ...record, status }], 'Assam', 'inheritance', record.verified);
+      expect(result.guidance).not.toContain('Succession');
+    }
   });
 });

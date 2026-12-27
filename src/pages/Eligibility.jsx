@@ -8,7 +8,7 @@ import UnsavedChangesDialog from '../components/common/UnsavedChangesDialog';
 import ApplicantProfileSwitcher from '../components/eligibility/ApplicantProfileSwitcher';
 import WelfareEligibilityMatrixTable from '../components/eligibility/WelfareEligibilityMatrixTable';
 import EligibilitySimulationWorkspace from '../components/eligibility/EligibilitySimulationWorkspace';
-import { getActiveApplicantProfile } from '../services/applicantProfileService';
+import { DEFAULT_SELF_PROFILE, getActiveApplicantProfile } from '../services/applicantProfileService';
 import { SERVICE_ACTION_LABELS } from '../utils/serviceActionLabels';
 import EligibilityFirstUseHint from '../components/eligibility/EligibilityFirstUseHint';
 
@@ -21,7 +21,13 @@ const Eligibility = () => {
   const [pendingTab, setPendingTab] = useState(null);
 
   // Whose assessment this page is showing. The wizard and the saved list follow it.
-  const [applicant, setApplicant] = useState(() => getActiveApplicantProfile());
+  const [applicant, setApplicant] = useState(() => {
+    try {
+      return getActiveApplicantProfile() || DEFAULT_SELF_PROFILE;
+    } catch {
+      return DEFAULT_SELF_PROFILE;
+    }
+  });
   const [pendingChange, setPendingChange] = useState(null);
 
   // Switching, adding or editing the applicant restarts the wizard, so unsaved answers need a warning too.
@@ -37,7 +43,11 @@ const Eligibility = () => {
   };
 
   const handleProfileChanged = () => {
-    setApplicant(getActiveApplicantProfile());
+    try {
+      setApplicant(getActiveApplicantProfile() || DEFAULT_SELF_PROFILE);
+    } catch {
+      setApplicant(DEFAULT_SELF_PROFILE);
+    }
     setRefreshCount((count) => count + 1);
   };
 

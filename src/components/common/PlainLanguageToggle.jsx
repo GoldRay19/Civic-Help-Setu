@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Sparkles, HelpCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import CivicGlossaryModal from './CivicGlossaryModal';
+import './PlainLanguageToggle.css';
 
 const PlainLanguageToggle = () => {
   const { isPlainLanguage, togglePlainLanguage, language } = useLanguage();
@@ -9,9 +10,10 @@ const PlainLanguageToggle = () => {
 
   return (
     <>
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+      <div className="plain-language-controls" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
         <button
           type="button"
+          aria-pressed={isPlainLanguage}
           onClick={togglePlainLanguage}
           title={isPlainLanguage ? 'Disable plain language simplified summaries' : 'Enable plain language citizen simplified explanations'}
           style={{

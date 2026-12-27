@@ -234,6 +234,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Sanitized local bulk waste pickup checklist, custom locality rules, and masked booking reference tracker (no personal data)'
   },
+  'chs_bwg_compliance_tracker_v1': {
+    owner: 'Services/BwgComplianceGuidance',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Until user clears saved draft or withdraws storage consent',
+    consentRequired: true,
+    description: 'Consent-gated local BWG compliance checklist, non-personal notice reference tracker, and draft recovery state (no credentials or PII)'
+  },
   'chs_animal_carcass_removal_v1': {
     owner: 'Services/AnimalCarcassRemoval',
     storageType: 'localStorage',
@@ -857,6 +865,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Only stored when explicit device-local consent is enabled; supports clear, sanitized export, and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Consent-gated sanitized apprenticeship certificate verification and correction checklist, masked references, provider-change metadata, and acknowledgement chronology (zero national IDs, PAN, bank/IFSC, passwords, OTPs, or certificate QR secrets)'
+  },
+  'chs_school_meal_oversight_v1': {
+    owner: 'Features/SchoolMealOversightPortal',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Stored locally per user/guest scope; supports immediate per-user clear and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Per-user isolated midday meal availability/menu/hygiene observation draft, follow-up chronology, and evidence metadata inventory (zero student names, class/roll numbers, parent phones, Aadhaar, raw files, passwords, or OTPs)'
   }
 };
 

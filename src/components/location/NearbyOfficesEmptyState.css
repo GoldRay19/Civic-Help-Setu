@@ -114,3 +114,13 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Manual location path remains prominent when geolocation is unavailable or declined. */
+.nearby-offices-empty-state{width:100%;max-width:100%;min-width:0}
+.nearby-offices-empty-state :where(h2,h3){line-height:1.25;text-wrap:balance}
+.nearby-offices-empty-state :where(p,li){max-width:68ch;margin-inline:auto;line-height:1.6}
+.nearby-offices-empty-state :where(input,button,a){min-height:2.75rem}
+.nearby-offices-empty-state :where(input,button,a):focus-visible{outline:3px solid var(--focus-ring,var(--accent-main));outline-offset:3px}
+.nearby-offices-empty-state input{width:100%;min-width:0;max-width:100%;border:1px solid var(--border-main);border-radius:.65rem;padding:.7rem .85rem;background:var(--bg-surface);color:var(--text-primary)}
+@media(max-width:520px){.nearby-offices-empty-state{padding:1.25rem!important}.nearby-offices-empty-state button{width:100%}}
+@media(prefers-reduced-motion:reduce){.nearby-offices-empty-state *{transition:none!important}}

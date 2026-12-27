@@ -1,3 +1,4 @@
+import ElectoralNavigator from '../features/electoralNavigator/ElectoralNavigator';
 import { useCallback, useEffect, useState } from 'react';
 import {
   BLO_ERO_SOURCES,
@@ -260,6 +261,8 @@ export default function VoterRollAssistantWorkspace() {
           </div>
         </div>
       </section>
+
+      <ElectoralNavigator key={selectedTask} task={selectedTask} />
 
       <section aria-label="BLO and ERO official contact sources" className="mb-8 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-bold text-slate-900">Verified BLO / ERO Contact Lookup Sources</h2>

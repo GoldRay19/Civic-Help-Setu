@@ -7,6 +7,7 @@ import {
 import { getCurrentActor, subscribeActor } from '../services/accessControl';
 import { summarizeRequirementProgress } from '../services/requirementTypes';
 import RequirementNote from './RequirementNote';
+import './Checklist.accessibility.css';
 
 const STATUS_TEXT = {
   saving: 'Saving...',

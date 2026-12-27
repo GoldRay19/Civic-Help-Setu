@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const CONFIG = {
   title: 'E-Waste Collection & Take-Back Locator',
@@ -314,6 +315,15 @@ export default function EWasteCollectionLocatorPage() {
         <span className="ew-kicker">Public information tool · Issue #4764</span>
         <h1>{CONFIG.title}</h1>
         <p>{CONFIG.summary}</p>
+        <p style={{ marginTop: 12 }}>
+          <Link to="/learn/ewaste-authorization-directory">
+            Browse verified authorization, amendment history &amp; handover receipt directory
+          </Link>
+          {' · '}
+          <Link to="/ewaste-collection">
+            Open public e-waste collection guide
+          </Link>
+        </p>
       </header>
 
       <div className="ew-alert" role="note">

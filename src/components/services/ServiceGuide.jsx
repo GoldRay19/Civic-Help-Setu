@@ -1,3 +1,4 @@
+import SessionDocumentReadinessChecklist from './SessionDocumentReadinessChecklist';
 import { Sparkles, AlertCircle, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FocusModeToggle from '../common/FocusModeToggle';

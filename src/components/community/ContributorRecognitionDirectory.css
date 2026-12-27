@@ -227,6 +227,52 @@
   text-decoration: underline;
 }
 
+.crd-gallery-wrapper {
+  margin-top: 2.5rem;
+}
+
+/* Dark/Light theme harmony for contributor cards */
+:root:not([data-theme="light"]) .crd-card {
+  background: var(--bg-card, #121212);
+  border-color: var(--border-main, rgba(255, 255, 255, 0.14));
+}
+
+:root:not([data-theme="light"]) .crd-name,
+:root:not([data-theme="light"]) .crd-count-number,
+:root:not([data-theme="light"]) .crd-title {
+  color: var(--text-primary, #f8fafc);
+}
+
+:root:not([data-theme="light"]) .crd-description,
+:root:not([data-theme="light"]) .crd-contributions-count,
+:root:not([data-theme="light"]) .crd-filter-label {
+  color: var(--text-secondary, #b4b4bd);
+}
+
+:root:not([data-theme="light"]) .crd-filter-btn {
+  background: var(--bg-card, #121212);
+  border-color: var(--border-interactive, rgba(255, 255, 255, 0.25));
+  color: var(--text-secondary, #e2e8f0);
+}
+
+:root:not([data-theme="light"]) .crd-area-tag {
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-secondary, #e2e8f0);
+}
+
+:root:not([data-theme="light"]) .crd-empty-state {
+  background: var(--bg-card, #121212);
+  border-color: var(--border-main, rgba(255, 255, 255, 0.2));
+}
+
+:root:not([data-theme="light"]) .crd-empty-state h3 {
+  color: var(--text-primary, #f8fafc);
+}
+
+:root:not([data-theme="light"]) .crd-empty-state p {
+  color: var(--text-secondary, #b4b4bd);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

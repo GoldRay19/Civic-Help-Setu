@@ -35,6 +35,7 @@ import { isFormDirty } from '../../utils/formDraft';
 import UnsavedChangesDialog from '../common/UnsavedChangesDialog';
 import { logDiagnostic } from '../../utils/diagnostics';
 import WizardStepProgress from './WizardStepProgress';
+import './UniversalEligibilityWizard.progress.css';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
@@ -394,7 +395,7 @@ const UniversalEligibilityWizard = ({
 
   return (
     <div
-      className="card animate-fade-in"
+      className="card animate-fade-in eligibility-wizard"
       style={{
         padding: '2rem',
         borderRadius: '1.25rem',

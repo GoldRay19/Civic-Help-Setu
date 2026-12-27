@@ -70,6 +70,8 @@ export const CASE_TYPES = Object.freeze({
   inheritance: { label: 'Inheritance', items: ['Death record, if relevant', 'Available family or succession evidence', 'Existing revenue extract'] },
   sale: { label: 'Sale', items: ['Registered sale deed copy, if available', 'Existing revenue extract', 'Registration acknowledgement, if available'] },
   gift: { label: 'Gift', items: ['Registered gift deed copy, if available', 'Existing revenue extract', 'Registration acknowledgement, if available'] },
+  partition: { label: 'Partition', items: ['Current joint record', 'Partition deed or order, if applicable', 'Separate parcel map, if available'] },
+  court: { label: 'Court-directed change', items: ['Court order and parcel schedule', 'Confirm which directions are in force with the issuing court', 'Existing revenue extract'] },
   clerical: { label: 'Clerical correction', items: ['Current record showing the entry', 'Earlier record or source document showing the difference', 'Any previous correction acknowledgement'] },
   map: { label: 'Map or boundary correction' },
   title: { label: 'Title or ownership dispute' },
@@ -78,7 +80,7 @@ export const CASE_TYPES = Object.freeze({
 
 export const EVENT_TYPES = Object.freeze({
   receipt: 'Application receipt', notice: 'Notice', objection: 'Objection',
-  hearing: 'Hearing', order: 'Order',
+  hearing: 'Hearing', order: 'Order', extract: 'Updated extract compared',
 });
 
 export function buildPreparation(state, type) {
@@ -94,7 +96,10 @@ export function buildPreparation(state, type) {
     status: region ? 'scoped' : 'unverified', region, sources,
     route: region?.office || 'Local routing is not verified for this state or territory. Confirm the office and procedure with the state revenue department.',
     review: type !== 'clerical' ? region?.review : undefined,
-    items: CASE_TYPES[type].items,
+    items: [...CASE_TYPES[type].items,
+      'Compare name spellings across records', 'Check survey and subdivision numbers',
+      'Compare boundaries against the parcel map', 'Compare area and units before comparing totals'],
+
   };
 }
 
@@ -132,7 +137,7 @@ export function cleanPreparation(value) {
   return { state, type, checked, events };
 }
 
-export function preparationText(workspace) {
+export function preparationText(workspace, records = []) {
   const clean = cleanPreparation(workspace);
   if (!clean) return '';
   const plan = buildPreparation(clean.state, clean.type);
@@ -140,15 +145,56 @@ export function preparationText(workspace) {
     'Land record preparation summary', `State: ${clean.state || 'Not selected'}`,
     `Request: ${CASE_TYPES[clean.type]?.label || 'Not selected'}`,
     'Mutation is not proof of title. This worksheet does not determine ownership or submit a request.',
-    plan.route || 'Select a state and request type.',
+    records.length && plan.status === 'unverified' ? 'Check the local scope in the references below.' : plan.route || 'Select a state and request type.',
     ...(plan.region ? [`Local terminology: ${plan.region.terminology}`] : []),
     ...(plan.review ? [`Review route: ${plan.review} Source: ${MUTATION_SOURCES.upLaw.url}`] : []),
+    'If a record is missing, ask the office for a certified copy. Compare both versions before requesting correction.',
     'Preparation checklist (suggestions, not mandatory requirements)',
     ...plan.items.map((item, i) => `${clean.checked.includes(i) ? '[x]' : '[ ]'} ${item}`),
+    'Keep this summary private. Remove personal details before sharing.',
+    ...records.map(r => [r.title, r.citation, r.url, r.guidance].join(' | ')),
     'User-entered events', ...clean.events.map((event) => `${event.date} — ${EVENT_TYPES[event.type]}`),
     'Official sources', ...plan.sources.map((id) => {
       const source = MUTATION_SOURCES[id];
-      return `${source.title} | ${source.authority} | checked ${source.verified} | ${source.url}`;
+      return `${source.title} | ${source.authority} | checked ${source.verified} (${sourceFreshness(source)}) | ${source.url}`;
     }),
   ].join('\n');
+}
+
+const dependencyHosts = {
+  Assam: ['basundhara.assam.gov.in', 'dlrs.assam.gov.in'],
+  Delhi: ['dmsouth.delhi.gov.in'],
+};
+
+export function dependencyRecords(rows, state, type, today) {
+  if (!Array.isArray(rows)) throw Error('Missing dependency index');
+  const versions = new Map();
+  for (const row of rows) {
+    const url = new URL(row.url);
+    const prior = versions.get(row.id);
+    if (!row.id?.trim() || !row.title?.trim() || !row.authority?.trim() || !row.overview?.trim()
+      || url.protocol !== 'https:' || url.username || url.password
+      || !dependencyHosts[row.jurisdiction]?.includes(url.host)
+      || !validDay(row.verified) || ![row.published, row.effective].every(d => d === null || validDay(d))
+      || row.version !== (prior?.version ?? 0) + 1
+      || (prior && (prior.jurisdiction !== row.jurisdiction || prior.verified > row.verified))
+      || !['reviewed', 'corrected', 'conflicting', 'superseded', 'unavailable'].includes(row.status)
+      || row.published > row.verified || (row.notice !== undefined && typeof row.notice !== 'string')
+      || !row.cases || Array.isArray(row.cases) || typeof row.cases !== 'object'
+      || !Object.entries(row.cases).every(([key, text]) => Object.hasOwn(CASE_TYPES, key) && text.trim())
+    ) throw Error('Invalid dependency record');
+    versions.set(row.id, row);
+  }
+  return rows.filter(r => r.jurisdiction === state).map(r => {
+    const status = versions.get(r.id) === r ? r.status : 'superseded';
+    const freshness = sourceFreshness(r, today);
+    const usable = ['reviewed', 'corrected'].includes(status) && freshness === 'current'
+      && (!r.effective || r.effective <= (today ?? new Date().toISOString().slice(0, 10)));
+    const guidance = usable ? [r.overview, r.cases[type],
+      r.cases[type] && r.notice].filter(Boolean).join(' ') : 'Needs editorial review. Verify directly with the issuing office.';
+    const citation = [r.jurisdiction, r.authority, 'v' + r.version, status, freshness,
+      'published ' + (r.published || 'unknown'), 'effective ' + (r.effective || 'unknown'),
+      'reviewed ' + r.verified].join(' · ');
+    return { ...r, usable, guidance, citation };
+  });
 }

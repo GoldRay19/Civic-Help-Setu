@@ -110,6 +110,13 @@ describe('ServiceDetails', () => {
     expect(html).toContain('Dedicated Verifiable Evidence Bundles &amp; Cryptographic Ledger Hub');
     expect(html).toContain('Launch Evidence Workspace');
 
+  });
+
+  it('shows the police verification coordinator only for passport applications', () => {
+    expect(render('/services/passport')).toContain('Open revisit coordinator');
+    expect(render('/services/aadhaar-card')).not.toContain('Open revisit coordinator');
+  });
+
   it('renders the dedicated Public Toilet Directory entry card when viewing the public-toilet-directory service (#758)', () => {
     const html = render('/services/public-toilet-directory');
     expect(html).toContain('Public Toilet Availability, Accessibility &amp; Maintenance Status');

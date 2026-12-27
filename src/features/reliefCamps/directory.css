@@ -1,0 +1,35 @@
+.shelter-access.relief-directory {
+  background: #f5fafc;
+  color: #172f43;
+  box-sizing: border-box;
+  padding: 1rem;
+}
+.relief-directory :is(article, aside, fieldset) {
+  background: #fff;
+}
+.relief-directory :is(h1, h2, p, summary, label, dt, dd, legend, strong) {
+  color: #172f43;
+}
+.relief-directory a {
+  color: #104982;
+}
+.shelter-access.relief-directory :is(button, select) {
+  background: #fff;
+  color: #103b5e;
+  box-sizing: border-box;
+  max-width: calc(100% - 0.5rem);
+}
+.relief-directory details {
+  padding: 0.6rem 0;
+}
+.relief-directory dd {
+  margin-inline-start: 1rem;
+}
+@media print {
+  body:has(.relief-directory)
+    *:has(.relief-directory)
+    > *:not(:has(.relief-directory), .relief-directory),
+  .relief-directory label {
+    display: none !important;
+  }
+}

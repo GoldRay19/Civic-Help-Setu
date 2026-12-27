@@ -37,8 +37,16 @@ const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes cache
  */
 export async function fetchLiveContributors(options = {}) {
   const fetchFn = options.fetchImpl || (typeof window !== 'undefined' ? window.fetch : null);
-  const storage = options.storage || (typeof window !== 'undefined' ? window.localStorage : null);
+  let storage = options.storage || null;
+  if (!storage && typeof window !== 'undefined') {
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+  }
   const forceRefresh = Boolean(options.forceRefresh);
+  const timeoutMs = Number.isFinite(options.timeoutMs) ? Math.max(1000, options.timeoutMs) : 8000;
 
   if (!fetchFn) {
     return {
@@ -67,11 +75,15 @@ export async function fetchLiveContributors(options = {}) {
     }
   }
 
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = setTimeout(() => controller?.abort(), timeoutMs);
+
   try {
     const response = await fetchFn(GITHUB_API_URL, {
       headers: {
         Accept: 'application/vnd.github.v3+json'
-      }
+      },
+      ...(controller ? { signal: controller.signal } : {}),
     });
 
     const rateRemainingHeader = response.headers?.get?.('x-ratelimit-remaining');
@@ -148,8 +160,12 @@ export async function fetchLiveContributors(options = {}) {
     return {
       status: 'error',
       contributors: [],
-      errorMessage: err?.message || 'Network connection failed while querying GitHub'
+      errorMessage: controller?.signal.aborted
+        ? 'GitHub contributor data timed out. The rest of this page remains available; try refreshing later.'
+        : 'GitHub contributor data is temporarily unavailable. The rest of this page remains available.',
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

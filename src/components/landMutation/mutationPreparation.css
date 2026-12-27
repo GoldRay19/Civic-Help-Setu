@@ -30,3 +30,10 @@
   body.mutation-printing .mutation-print-sheet { display: block; width: 100%; }
   .mutation-print-sheet pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 }
+.mutation-preparation-body { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.mutation-preparation article { border-inline-start: .25rem solid #5286ac; padding-inline-start: .8rem; margin-block: 1rem; }
+.mutation-preparation article h3 { font-size: 1.05rem; }
+.mutation-preparation :is(select, input[type="date"]) { width: 100%; }
+.mutation-preparation { background: #fff; color: #0f172a; }
+.mutation-preparation :is(summary, h2, h3, p, label, legend, li, strong) { color: #0f172a; }
+.mutation-preparation a { color: #124582; }

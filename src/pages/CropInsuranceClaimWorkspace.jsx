@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import SurveyNavigator from '../features/cropSurvey/SurveyNavigator';
 import { Link } from 'react-router-dom';
 
 const WORKSPACE = {
@@ -200,7 +201,7 @@ function FieldControl({ field, value, onChange, index }) {
 }
 
 function SourceLink({ url, index }) {
-  let host = url;
+  let host;
   try {
     host = new URL(url).hostname.replace(/^www\./, '');
   } catch {
@@ -344,6 +345,7 @@ export default function CropInsuranceClaimWorkspace() {
   const [notes, setNotes] = useState('');
   const [timelineText, setTimelineText] = useState('');
   const [timeline, setTimeline] = useState([]);
+  const [surveyKey, setSurveyKey] = useState(0);
   const [activeTab, setActiveTab] = useState('overview');
   const [status, setStatus] = useState('');
   const [showErrors, setShowErrors] = useState(false);
@@ -388,6 +390,7 @@ export default function CropInsuranceClaimWorkspace() {
   }
 
   function resetWorkspace() {
+    setSurveyKey(0);
     setForm({ ...EMPTY_FORM });
     setChecked({});
     setNotes('');
@@ -426,6 +429,7 @@ export default function CropInsuranceClaimWorkspace() {
   }
 
   function handleTabChange(tab) {
+    if (tab === 'survey' && !surveyKey) setSurveyKey(1);
     setActiveTab(tab);
     setStatus('');
   }
@@ -473,7 +477,8 @@ export default function CropInsuranceClaimWorkspace() {
           ['overview', 'Overview'],
           ['details', 'Details'],
           ['checklist', 'Checklist'],
-          ['followup', 'Follow-up']
+          ['followup', 'Follow-up'],
+          ['survey', 'Survey delay navigator']
         ].map(([tab, label]) => (
           <button
             key={tab}
@@ -486,6 +491,11 @@ export default function CropInsuranceClaimWorkspace() {
           </button>
         ))}
       </nav>
+
+      {surveyKey > 0 && <div hidden={activeTab !== 'survey'}>
+        <SurveyNavigator key={surveyKey} reset={() => setSurveyKey(k => k + 1)} />
+      </div>}
+      {activeTab !== 'survey' && <>
 
       <section className="civic-panel">
         <div className="civic-section-heading">
@@ -723,6 +733,7 @@ export default function CropInsuranceClaimWorkspace() {
           office jurisdiction and available facilities through the official authority.
         </p>
       </section>
+      </>}
     </main>
   );
 }

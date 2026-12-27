@@ -1,5 +1,6 @@
 import { useToast } from '../../context/ToastContext';
 import ToastItem from './ToastItem';
+import './ToastContainer.responsive.css';
 
 const ToastContainer = () => {
   const { toasts, dismissToast } = useToast();

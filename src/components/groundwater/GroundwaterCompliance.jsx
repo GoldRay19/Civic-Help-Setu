@@ -1,3 +1,4 @@
+import PermitNotices from '../../features/permitNotices/PermitNotices';
 import { useContext, useState } from 'react';
 import { LanguageContext } from '../../context/LanguageContext';
 import { useOptionalAuth } from '../../context/AuthContext';
@@ -665,6 +666,7 @@ export default function GroundwaterCompliance({
         <h1>{COPY.title[lang] || COPY.title.en}</h1>
         <p>{COPY.subtitle[lang] || COPY.subtitle.en}</p>
       </header>
+      <PermitNotices offline={offline} />
 
       <div className="gw-toolbar">
         <div className="gw-lang-group" role="group" aria-label="Language selector">

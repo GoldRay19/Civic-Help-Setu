@@ -1,3 +1,4 @@
+import { campHandler } from './relief-camps.js';
 import { getFirestoreAdmin } from '../firebaseAdmin.js';
 import { authorizeToiletModerator as authorizeAdmin } from '../toiletModerator.js';
 import { clientKey, createRateLimiter } from '../abuseGuard.js';
@@ -7,8 +8,10 @@ const limiter = createRateLimiter({ limit: 10, windowMs: 60000 });
 const known = (dict, key) => typeof key === 'string' && Object.hasOwn(dict, key);
 
 export function createHandler(database = getFirestoreAdmin, authorize = authorizeAdmin, rate = limiter) {
+  const relief = campHandler(database, authorize, rate);
   return async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    if (req.query?.view === 'relief') return relief(req, res);
     const fail = code => res.status(code).json({ ok: false });
     const body = req.body || {};
     const { site, origin, concern, decision, id } = body;

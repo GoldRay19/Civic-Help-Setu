@@ -1,3 +1,4 @@
+import RtiOrganizer from '../features/rtiOrganizer/RtiOrganizer';
 import { useState, useMemo } from 'react';
 import {
   RTI_RULE_PROFILES,
@@ -93,6 +94,7 @@ export default function RtiCaseManagerWorkspace() {
           First Appeal deadlines with explicit legal-rule uncertainty notices.
         </p>
       </header>
+      <RtiOrganizer />
 
       {activeRule && (
         <section

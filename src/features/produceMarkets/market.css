@@ -1,0 +1,84 @@
+.produce-market.section {
+  background: #f2f8f3;
+  color: #172f28;
+  overflow-wrap: anywhere;
+}
+.produce-market .container {
+  max-width: 64rem;
+  min-width: 0;
+}
+.produce-market :is(.card, figure) {
+  display: block;
+  color: #172f28;
+  background: #fff;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 0.6rem;
+}
+.produce-market.section
+  :is(h1, h2, h3, label, p, li, strong, legend, figcaption, th, td) {
+  color: #172f28;
+}
+.produce-market.section a {
+  color: #144881;
+  text-decoration: underline;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.65rem;
+}
+.produce-market label {
+  min-width: 0;
+  display: block;
+  padding: 0.6rem 0;
+}
+.produce-market select {
+  display: block;
+  font: inherit;
+  width: 100%;
+  background: white;
+  color: #172f28;
+  padding: 0.55rem;
+  border: 1px solid #475e52;
+  border-radius: 0.4rem;
+}
+.produce-market button {
+  background: #125539;
+  color: white;
+  padding: 0.65rem 1rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.produce-market :focus-visible {
+  outline: 3px solid #125eac;
+  outline-offset: 3px;
+}
+.produce-market meter {
+  width: 100%;
+  display: block;
+  height: 1.35rem;
+}
+.produce-market fieldset {
+  min-width: 0;
+}
+.market-table {
+  overflow: auto;
+  max-width: 100%;
+  margin: 1rem 0;
+}
+.market-table table {
+  width: 100%;
+  min-width: 54rem;
+  background: white;
+  border-collapse: collapse;
+}
+.market-table :is(th, td) {
+  text-align: left;
+  border: 1px solid #bccfc5;
+  padding: 0.6rem;
+  vertical-align: top;
+}
+.market-table th {
+  background: #deeee6;
+}

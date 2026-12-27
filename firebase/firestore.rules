@@ -873,6 +873,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // School midday meal quality & delivery oversight portal (#4289 / #4309): server API only.
+    // Private citizen drafts remain strictly browser-local per user scope (zero student PII or raw files).
+    match /schoolMealOversightReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /schoolMealCorrections/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /schoolMealAudit/{auditId} {
+      allow read, write: if false;
+    }
+
     // ---------- everything else ----------
     match /{document=**} {
       allow read, write: if false;

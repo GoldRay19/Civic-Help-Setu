@@ -1,3 +1,4 @@
+import Directory from '../../features/reliefCamps/Directory';
 import { useEffect, useState } from 'react';
 import { sites, needs, concerns, plan, contacts, state, matches } from './model';
 import './access.css';
@@ -40,6 +41,18 @@ function Report({ site, lang }) {
 }
 
 export default function ShelterAccess() {
+  const [camps, toggle] = useState(false);
+  return <>
+    <div className="container shelter-access">
+      <button aria-pressed={camps} onClick={() => toggle(!camps)}>
+        {camps ? 'Back to shelter access / वापस' : 'Relief camps and supplies / राहत शिविर'}
+      </button>
+    </div>
+    {camps ? <Directory /> : <AccessChecks />}
+  </>;
+}
+
+function AccessChecks() {
   const [lang, setLang] = useState(0);
   const [filters, setFilters] = useState([]);
   const [map, setMap] = useState(false);

@@ -13,3 +13,19 @@
 @media (max-width: 899px) {
   .nav-header-actions { gap: .4rem !important; }
 }
+/* Mobile header layout keeps brand text, utility controls and menu action distinct. */
+.nav-container{min-width:0;gap:clamp(.35rem,1vw,.8rem)}
+.nav-brand{min-width:0;max-width:min(48vw,20rem)}
+.nav-brand :where(span,strong){min-width:0;overflow-wrap:anywhere}
+.nav-mobile-actions{display:flex;align-items:center;gap:.4rem;min-width:0}
+@media(max-width:700px){
+ .nav-container{align-items:center;flex-wrap:nowrap}
+ .nav-brand{flex:1 1 auto;max-width:calc(100% - 7rem)}
+ .nav-mobile-actions{flex:0 0 auto;margin-inline-start:auto}
+ .nav-mobile-actions :where(button,a){min-width:2.75rem;min-height:2.75rem}
+}
+@media(max-width:380px){
+ .nav-brand{font-size:1.05rem!important;gap:.35rem!important}
+ .nav-brand__logo{width:2rem!important;height:2rem!important}
+ .nav-container{padding-inline:.7rem!important}
+}

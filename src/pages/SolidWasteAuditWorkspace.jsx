@@ -1,3 +1,4 @@
+import CompostGuide from '../features/compostGuide/CompostGuide';
 import { useState } from 'react';
 import {
   Recycle,
@@ -26,6 +27,15 @@ import {
   exportAuditTextSlip,
 } from '../services/solidWasteStorage.js';
 
+const readSolidWasteAuditsSafely = () => {
+  try {
+    const records = listSolidWasteAudits();
+    return Array.isArray(records) ? records : [];
+  } catch {
+    return [];
+  }
+};
+
 export default function SolidWasteAuditWorkspace() {
   const [activeTab, setActiveTab] = useState('bwg-audit');
   const [notification, setNotification] = useState(null);
@@ -48,7 +58,7 @@ export default function SolidWasteAuditWorkspace() {
     rwa_resolution_copy: false,
   });
 
-  const [savedAudits, setSavedAudits] = useState(() => listSolidWasteAudits());
+  const [savedAudits, setSavedAudits] = useState(readSolidWasteAuditsSafely);
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
@@ -68,7 +78,7 @@ export default function SolidWasteAuditWorkspace() {
         ...auditPayload,
         evidenceChecklist: checklistState,
       });
-      setSavedAudits(listSolidWasteAudits());
+      setSavedAudits(readSolidWasteAuditsSafely());
       showNotification(`Audit dossier sealed with SHA-256 and saved (${saved.id.slice(0, 10)}...)`);
     } catch (err) {
       showNotification(`Failed to save audit: ${err.message}`, 'error');
@@ -216,8 +226,29 @@ export default function SolidWasteAuditWorkspace() {
             Rule 15/16 Municipal Notice &amp; NGT Section 14 Application
           </span>
         </div>
+        <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <a
+            href="/bwg-compliance-tracker"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              padding: '0.45rem 0.85rem',
+              borderRadius: '0.5rem',
+              border: '1px solid rgba(16, 185, 129, 0.5)',
+              color: '#34d399',
+              background: 'rgba(16, 185, 129, 0.12)',
+              textDecoration: 'none',
+            }}
+          >
+            Open BWG Compliance Guidance &amp; Notice Tracker &rarr;
+          </a>
+        </div>
       </div>
 
+      <CompostGuide />
       {/* Tabs Navigation */}
       <div
         role="tablist"

@@ -1,0 +1,66 @@
+.civic-workspace .crop-survey {
+  background: #fff;
+  color: #162a3d;
+  overflow-wrap: anywhere;
+}
+.crop-survey :is(h2, h3, p, label, li, legend) {
+  color: #162a3d;
+}
+.crop-survey a {
+  color: #164781;
+  text-decoration: underline;
+}
+.crop-survey label {
+  display: block;
+  padding: 0.6rem 0;
+  min-width: 0;
+}
+.crop-survey :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  background: white;
+  color: #162a3d;
+  padding: 0.6rem;
+  border: 1px solid #536879;
+  border-radius: 0.4rem;
+}
+.crop-survey fieldset {
+  min-width: 0;
+}
+.crop-survey button {
+  margin: 0.35rem;
+  padding: 0.6rem;
+  cursor: pointer;
+  background: #164781;
+  color: white;
+  border-radius: 0.4rem;
+}
+.crop-survey button:disabled {
+  background: #526477;
+  cursor: default;
+}
+.crop-survey :focus-visible {
+  outline: 3px solid #1664ac;
+  outline-offset: 3px;
+}
+.survey-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #edf5fa;
+  color: #162a3d;
+  padding: 1rem;
+  font: inherit;
+}
+@media print {
+  body:has(.crop-survey:where(:not([hidden] *)))
+    *:has(.survey-summary)
+    > *:not(:has(.survey-summary), .survey-summary) {
+    display: none !important;
+  }
+  .civic-workspace .crop-survey {
+    break-inside: auto;
+  }
+}

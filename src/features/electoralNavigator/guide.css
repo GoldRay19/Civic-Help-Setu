@@ -1,0 +1,89 @@
+.electoral-navigator-guide.card {
+  display: block;
+  background: white;
+  color: #192f41;
+  border: 1px solid #9babb9;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  min-width: 0;
+}
+.electoral-navigator-guide :is(h2, h3, h4, p, label, li, strong, span) {
+  color: #192f41;
+  margin-block: 0.65rem;
+}
+.electoral-navigator-guide h2 {
+  font-size: 1.3rem;
+}
+.electoral-navigator-guide h3 {
+  font-size: 1.15rem;
+}
+.electoral-navigator-guide article {
+  padding: 0.8rem;
+  border-left: 4px solid #146056;
+  background: #eff7f6;
+  margin-block: 0.75rem;
+}
+.electoral-navigator-guide a {
+  color: #144c87;
+  text-decoration: underline;
+}
+.electoral-navigator-guide label {
+  display: block;
+}
+.electoral-navigator-guide
+  :is(button.btn, select, input:not([type='checkbox'])) {
+  padding: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 0.5rem;
+  border: 1px solid #29536a;
+  background: white;
+  color: #163b50;
+  font: inherit;
+  white-space: normal;
+}
+.electoral-navigator-guide button.btn {
+  background: #164c61;
+  color: white;
+  cursor: pointer;
+  margin: 0.25rem 0.25rem 0.25rem 0;
+}
+.electoral-navigator-guide :is(select, input:not([type='checkbox'])) {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+}
+.electoral-navigator-guide input[type='checkbox'] {
+  margin-right: 0.6rem;
+}
+.electoral-navigator-guide :focus-visible {
+  outline: 3px solid #a54000;
+  outline-offset: 3px;
+}
+.electoral-navigator-guide .paper {
+  display: none;
+}
+@media print {
+  body.print-electoral-navigator:has(.electoral-navigator-guide)
+    > :not(.electoral-navigator-guide):not(:has(.electoral-navigator-guide)),
+  body.print-electoral-navigator
+    *:has(.electoral-navigator-guide)
+    > :not(.electoral-navigator-guide):not(:has(.electoral-navigator-guide)),
+  body.print-electoral-navigator
+    .electoral-navigator-guide
+    :is(button, form, input, .electoral-navigator-controls) {
+    display: none !important;
+  }
+  body.print-electoral-navigator .electoral-navigator-guide .paper {
+    display: inline;
+  }
+  body.print-electoral-navigator .electoral-navigator-guide a::after {
+    content: ' (' attr(href) ')';
+  }
+  body.print-electoral-navigator .electoral-navigator-guide article {
+    break-inside: avoid;
+  }
+}
