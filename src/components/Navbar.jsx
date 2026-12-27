@@ -1204,6 +1204,10 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                   <img
                     src={user.imageUrl}
                     alt=""
+                    onError={(event) => {
+                      event.currentTarget.hidden = true;
+                      event.currentTarget.setAttribute('data-image-fallback', 'true');
+                    }}
                     style={{
                       width: '42px',
                       height: '42px',
