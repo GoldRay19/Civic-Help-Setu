@@ -500,6 +500,7 @@ const EXPLORE_LINKS = [
   { to: '/public-veterinary-hospital-vaccination-camp-guide', label: 'Public Veterinary Hospital Service and Livestock Vaccination Camp Enquiry', icon: HeartPulse },
   { to: '/unorganised-worker-profile-update', label: 'Unorganised Worker Profile Update', icon: BookOpen },
   { to: '/unorganised-worker-welfare', labelKey: 'workerWelfareJourney.navLabel', fallback: 'Worker Welfare Pathway Guide', icon: BookOpen },
+  { to: '/unorganised-worker-scheme-resolution', label: 'Worker Scheme Enrollment & Duplicate Resolution', icon: BookOpen },
   { to: '/noise-pollution-workspace', label: 'Noise Pollution & Curfew', icon: Volume2 },
   { to: '/solid-waste-workspace', label: 'Solid Waste & NGT', icon: Recycle },
   { to: '/msw-route-reconciliation', label: 'MSW Collection Route Reconciliation & Missed-Pickup', icon: Recycle },

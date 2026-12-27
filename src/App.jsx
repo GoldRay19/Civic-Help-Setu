@@ -84,6 +84,7 @@ const EWasteCollectionLocatorPage = lazy(() => import('./pages/EWasteCollectionL
 const BiomedicalWasteAuthorisationGuidePage = lazy(() => import('./pages/BiomedicalWasteAuthorisationGuidePage'));
 const ConstructionWorkerWelfareGuide = lazy(() => import('./pages/ConstructionWorkerWelfareGuide'));
 const UnorganisedWorkerWelfareGapAnalyzerPage = lazy(() => import('./pages/UnorganisedWorkerWelfareGapAnalyzerPage'));
+const UnorganisedWorkerSchemeResolutionPage = lazy(() => import('./pages/UnorganisedWorkerSchemeResolutionPage'));
 const BirthRecordParentDetailWorkspace = lazy(() => import('./pages/BirthRecordParentDetailWorkspace'));
 const NoisePermissionInformationPage = lazy(() => import('./pages/NoisePermissionInformationPage'));
 const ConstructionDustEvidenceGuidePage = lazy(() => import('./pages/ConstructionDustEvidenceGuidePage'));
@@ -1061,6 +1062,7 @@ function AppRoot() {
                             <Route path="/student-support/hostel-deposit-mess-billing" element={<StudentHostelDepositBillingGuidePage />} />
                             <Route path="/unorganised-worker-profile-update" element={<UnorganisedWorkerProfileUpdateWorkspace />} />
                             <Route path="/unorganised-worker-welfare" element={<UnorganisedWorkerWelfareGapAnalyzerPage />} />
+                            <Route path="/unorganised-worker-scheme-resolution" element={<UnorganisedWorkerSchemeResolutionPage />} />
                             <Route path="/notice-decoder" element={<CivicLanguageDecoderPage />} />
                             <Route path="/caregiver-checklist" element={<CaregiverChecklistWorkspace />} />
                             <Route path="/caregiver-benefits" element={<CaregiverBenefitsDirectory />} />

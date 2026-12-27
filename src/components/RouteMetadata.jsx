@@ -37,6 +37,7 @@ const ROUTE_METADATA = [
   { test: /^\/(?:benefit-payment-reversal|failed-credit-reconciliation|dbt-payment-reversal)\/?$/, title: 'Benefit Payment Reversal & Failed Credit Assistant | Civic Help Setu', description: 'Prepare a cross-scheme DBT payment reversal evidence checklist and find official grievance channels.' },
   { test: /^\/(?:public-childcare-explorer|childcare-facility-explorer|services\/public-childcare-explorer)\/?$/, title: 'Public Childcare Service Quality, Capacity & Inspection Explorer | Civic Help Setu', description: 'Compare publicly supported childcare facilities using verified capacity, age range, accessibility, official inspection links, moderated feedback, and complaint pathways.' },
   { test: /^\/(?:lpg-delivery-subsidy-guide|lpg-subsidy-troubleshooting)\/?$/, title: 'LPG Delivery Exception & Subsidy Status Troubleshooting Guide | Civic Help Setu', description: 'Separate LPG delivery, booking, e-KYC account validation, and subsidy issues using plain-language checklists, jurisdiction-separated sources, and official channels.' },
+  { test: /^\/unorganised-worker-scheme-resolution\/?$/, title: 'Unorganised Worker Scheme Enrollment & Duplicate Profile Resolution | Civic Help Setu', description: 'Understand published unorganised worker registration steps, compare non-sensitive profile snapshots for duplicate risk, review jurisdiction-separated sources, and print a redacted summary.' },
 ];
 
 const WORKSPACE_ROUTE_LABELS = Object.freeze({

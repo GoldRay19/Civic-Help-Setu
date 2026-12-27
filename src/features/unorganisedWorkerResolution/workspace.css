@@ -1,0 +1,332 @@
+.uwres-page {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+  line-height: 1.55;
+  color: var(--text-primary, inherit);
+  overflow-wrap: anywhere;
+}
+
+.uwres-back-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.uwres-back-links a,
+.uwres-link {
+  color: var(--accent-main, #0b57d0);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.uwres-eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-main, #0b57d0);
+}
+
+.uwres-header h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+  line-height: 1.22;
+}
+
+.uwres-lead {
+  margin: 0 0 0.9rem;
+  max-width: 66ch;
+  color: var(--text-secondary, inherit);
+}
+
+.uwres-banner {
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.35));
+  border-inline-start-width: 5px;
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  margin-block: 0.65rem;
+  background: var(--bg-surface, rgba(128, 128, 128, 0.06));
+}
+
+.uwres-banner--info {
+  border-inline-start-color: #2563eb;
+}
+
+.uwres-banner--warn {
+  border-inline-start-color: #d97706;
+}
+
+.uwres-banner--danger {
+  border-inline-start-color: #dc2626;
+}
+
+.uwres-banner--ok {
+  border-inline-start-color: #059669;
+}
+
+.uwres-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.25rem 0 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-main, rgba(128, 128, 128, 0.3));
+}
+
+.uwres-tab {
+  appearance: none;
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.35));
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg-card, transparent);
+  color: var(--text-primary, inherit);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uwres-tab[aria-selected='true'] {
+  border-color: var(--accent-main, #0b57d0);
+  background: var(--bg-surface, rgba(37, 99, 235, 0.12));
+  box-shadow: inset 0 -2px 0 var(--accent-main, #0b57d0);
+}
+
+.uwres-card {
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.28));
+  border-radius: 0.75rem;
+  padding: 1.15rem;
+  margin-block: 1rem;
+  background: var(--bg-card, transparent);
+}
+
+.uwres-card h2,
+.uwres-card h3 {
+  margin-top: 0;
+}
+
+.uwres-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: 0.9rem;
+  align-items: end;
+}
+
+.uwres-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.uwres-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.uwres-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.45));
+  border-radius: 0.45rem;
+  background: var(--bg-surface, transparent);
+  color: var(--text-primary, inherit);
+  font: inherit;
+}
+
+.uwres-textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.uwres-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  align-items: center;
+}
+
+.uwres-btn {
+  appearance: none;
+  border: 1px solid var(--accent-main, #0b57d0);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--accent-main, #0b57d0);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uwres-btn--secondary {
+  background: transparent;
+  color: var(--text-primary, inherit);
+  border-color: var(--border-main, rgba(128, 128, 128, 0.5));
+}
+
+.uwres-btn--small {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.uwres-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.uwres-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.4rem;
+}
+
+.uwres-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.uwres-badge--ok {
+  color: #047857;
+}
+
+.uwres-badge--warn {
+  color: #b45309;
+}
+
+.uwres-badge--danger {
+  color: #b91c1c;
+}
+
+.uwres-badge--muted {
+  color: var(--text-secondary, #475569);
+}
+
+.uwres-progress-track {
+  width: 100%;
+  height: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.4));
+  overflow: hidden;
+  margin-block: 0.45rem;
+}
+
+.uwres-progress-fill {
+  height: 100%;
+  background: var(--accent-main, #0b57d0);
+  transition: width 0.2s ease;
+}
+
+.uwres-steps {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.uwres-step-item {
+  border-bottom: 1px solid var(--border-main, rgba(128, 128, 128, 0.2));
+  padding-bottom: 0.75rem;
+}
+
+.uwres-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--border-main, rgba(128, 128, 128, 0.18));
+}
+
+.uwres-check-row input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+}
+
+.uwres-record-list {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0;
+  list-style: none;
+  margin: 0.85rem 0 0;
+}
+
+.uwres-record {
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.28));
+  border-radius: 0.6rem;
+  padding: 0.9rem;
+}
+
+.uwres-empty {
+  padding: 0.9rem;
+  border: 1px dashed var(--border-main, rgba(128, 128, 128, 0.4));
+  border-radius: 0.55rem;
+  color: var(--text-secondary, inherit);
+}
+
+.uwres-history {
+  margin-top: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.uwres-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.6rem;
+}
+
+.uwres-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.uwres-glossary div {
+  border: 1px solid var(--border-main, rgba(128, 128, 128, 0.22));
+  border-radius: 0.5rem;
+  padding: 0.7rem;
+}
+
+.uwres-glossary dt {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.uwres-glossary dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.uwres-page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--accent-main, #0b57d0);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uwres-progress-fill {
+    transition: none;
+  }
+}
+
+@media print {
+  .uwres-no-print {
+    display: none !important;
+  }
+
+  .uwres-card,
+  .uwres-record {
+    break-inside: avoid;
+    border-color: #999;
+  }
+}

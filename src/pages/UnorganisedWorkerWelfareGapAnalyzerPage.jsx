@@ -177,6 +177,7 @@ export default function UnorganisedWorkerWelfareGapAnalyzerPage() {
       <section className="card" aria-labelledby="worker-welfare-next-heading">
         <h2 id="worker-welfare-next-heading">{copy(t, 'nextHeading', 'Related journeys')}</h2>
         <ul>
+          <li><Link to="/unorganised-worker-scheme-resolution">Unorganised worker scheme enrollment and duplicate profile resolution</Link></li>
           <li><Link to="/unorganised-worker-profile-update">{copy(t, 'profileUpdate', 'Unorganised worker profile update preparation')}</Link></li>
           <li><Link to="/gig-worker-registration-journey">{copy(t, 'gigRoute', 'Platform and gig worker registration journey')}</Link></li>
           <li><Link to="/street-vendor-certificate">{copy(t, 'streetRoute', 'Street-vendor certificate guide')}</Link></li>
