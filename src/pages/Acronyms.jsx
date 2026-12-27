@@ -13,6 +13,7 @@ import {
 import { CIVIC_ACRONYMS } from '../data/civicAcronyms.js';
 import AcronymMeaning from '../components/glossary/AcronymMeaning';
 import ContextualTermSuggestions from '../components/glossary/ContextualTermSuggestions';
+import './Acronyms.search.css';
 
 /**
  * Acronyms Directory (#263, #430)
@@ -71,7 +72,7 @@ const Acronyms = () => {
   const isFiltered = Boolean(searchTerm.trim() || selectedCategory !== ACRONYM_CATEGORIES.ALL || selectedLetter);
 
   return (
-    <div className="section animate-fade-in" style={{ paddingBottom: '3rem' }}>
+    <div className="section animate-fade-in acronym-directory" style={{ paddingBottom: '3rem' }}>
       <div className="container" style={{ maxWidth: '880px' }}>
         {/* Header */}
         <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
