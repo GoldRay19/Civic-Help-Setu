@@ -21,6 +21,8 @@ import ContextualTermSuggestions from '../components/glossary/ContextualTermSugg
  * with letter indexing, category pills, clipboard citation export, and deep links
  * back to related service catalogue records.
  */
+const ACRONYM_DATA = Array.isArray(CIVIC_ACRONYMS) ? CIVIC_ACRONYMS : [];
+
 const Acronyms = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
@@ -31,7 +33,7 @@ const Acronyms = () => {
   // Dynamic alphabet list based on present acronyms
   const availableLetters = useMemo(() => {
     const letters = new Set();
-    CIVIC_ACRONYMS.forEach((entry) => {
+    ACRONYM_DATA.forEach((entry) => {
       const char = (entry.acronym || '').charAt(0).toUpperCase();
       if (char) letters.add(char);
     });
