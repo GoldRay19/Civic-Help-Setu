@@ -1,0 +1,10 @@
+.accessibility-toolbar { padding: .25rem; border-radius: 1rem; }
+.accessibility-toolbar > button,
+.accessibility-toolbar button { min-width: 2.75rem; min-height: 2.75rem; }
+.accessibility-toolbar button:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-main)); outline-offset: 4px; }
+.accessibility-toolbar button:disabled { cursor: not-allowed; opacity: .65; }
+@media (max-width: 600px) {
+  .accessibility-toolbar { inset-inline-end: max(.75rem, env(safe-area-inset-right)) !important; inset-block-end: calc(5rem + env(safe-area-inset-bottom)) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .accessibility-toolbar button { transition: none !important; } }
+@media (forced-colors: active) { .accessibility-toolbar button:focus-visible { outline: 3px solid Highlight; } }
