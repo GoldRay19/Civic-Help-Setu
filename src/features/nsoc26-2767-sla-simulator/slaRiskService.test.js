@@ -48,6 +48,7 @@ const makePolicy = (overrides = {}) => ({
   ...overrides,
 });
 const makeRecord = (overrides = {}) => ({
+  recordId: 'aggregate-case-01',
   assetId: 'ward-office-01',
   serviceType: 'grievance',
   receivedAt: now - 10 * 86400000,
@@ -135,6 +136,10 @@ describe('aggregate grievance schema and data minimisation', () => {
     expect(validateAggregateGrievance(makeRecord({ tokenNumber: 'T-100' })).ok).toBe(false);
     expect(validateAggregateGrievance(makeRecord({ grievanceText: 'My personal details' })).ok).toBe(false);
     expect(validateAggregateGrievance(makeRecord({ applicationId: 'APP-10' })).ok).toBe(false);
+  });
+
+  it('requires a unique non-identifying aggregate record code', () => {
+    expect(validateAggregateGrievance(makeRecord({ recordId: 'bad id with spaces' })).ok).toBe(false);
   });
 
   it('rejects negative capacity, invalid rate and invalid workload trend', () => {
