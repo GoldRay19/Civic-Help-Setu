@@ -22,7 +22,7 @@ describe('CremationBurialDirectory page', () => {
   it('shows fee policy without inventing amounts or effective dates', () => {
     const html = renderToStaticMarkup(<CremationBurialDirectory />);
     expect(html).toContain('Fee policy');
-    expect(html).toContain('No current amounts');
+    expect(html).toContain('current amounts and effective date were not published');
     expect(html).toContain('No current amount is published online');
   });
 
