@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import CremationBurialDirectory from './CremationBurialDirectory';
@@ -51,6 +52,20 @@ describe('CremationBurialDirectory page', () => {
     expect(html).toContain('हिन्दी');
     expect(html).not.toContain('Family member name</label>');
     expect(html).not.toContain('Death certificate number</label>');
+  });
+
+  it('shows the 41-entry historical SDMC scope and not a complete Delhi-wide claim', () => {
+    const html = renderToStaticMarkup(<CremationBurialDirectory />);
+    expect(html).toContain('Historical SDMC entries: 41');
+    expect(html).toContain('not a complete current Delhi-wide directory');
+    expect(html).toContain('Central Zone');
+    expect(html).toContain('Najafgarh Zone');
+  });
+
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/cremation-burial-fee-facility-directory.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'cremation-burial-fee-facility-directory'");
+    expect(registry).toContain("import('../../features/nsoc26-3150-cremation-directory/CremationBurialDirectory.jsx')");
   });
 
   it('does not expose ratings, public reviews or personal case details', () => {
