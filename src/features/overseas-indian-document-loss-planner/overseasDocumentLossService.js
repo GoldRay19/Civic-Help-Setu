@@ -214,7 +214,7 @@ export function getDocumentCountry(id) {
 
 export function getDocumentSources(countryId, documentType) {
   return DOCUMENT_OFFICIAL_SOURCES.filter((source) => {
-    const countryMatches = source.countryId === 'all' || countryId === 'other' || source.countryId === countryId;
+    const countryMatches = source.countryId === 'all' || source.countryId === countryId;
     const typeMatches = source.documentTypes.includes(documentType);
     return countryMatches && typeMatches;
   });
