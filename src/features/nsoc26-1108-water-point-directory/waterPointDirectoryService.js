@@ -5,6 +5,7 @@
 
 export const WATER_REPORT_KEY = 'civic-help-setu.water-point-reports.v1';
 export const WATER_AUDIT_KEY = 'civic-help-setu.water-point-audit.v1';
+export const WATER_CORRECTION_KEY = 'civic-help-setu.water-point-corrections.v1';
 export const WATER_AMENITIES = Object.freeze([
   'step-free-approach',
   'accessible-tap-height',
@@ -236,6 +237,47 @@ export function updateWaterFollowUp(report, { actorRole, status, reason, at = Da
     ok: true,
     record: { ...report, followUpStatus: status, followUpReason: String(reason).trim().slice(0, 200), followUpBy: actorRole, followUpAt: at },
   };
+}
+
+export function createWaterCorrectionRequest(input = {}, id = 'water-correction-' + Date.now()) {
+  const errors = {};
+  if (!/^[a-zA-Z0-9_-]{2,64}$/.test(String(input.pointId || ''))) errors.pointId = 'Select a listed water point.';
+  if (!['name', 'locality', 'facilityType', 'operationalStatus', 'accessibility', 'maintenanceContact', 'sourceUrl'].includes(input.field)) errors.field = 'Choose a directory field to correct.';
+  if (String(input.proposedValue || '').trim().length < 2 || String(input.proposedValue || '').length > 160) errors.proposedValue = 'Provide a proposed value between 2 and 160 characters.';
+  if (String(input.reason || '').trim().length < 8) errors.reason = 'Explain why the directory entry needs correction.';
+  if (PII_PATTERN.test([input.proposedValue, input.reason].join(' '))) errors.reason = 'Do not include personal contact or identity information.';
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return {
+    ok: true,
+    record: {
+      id,
+      pointId: input.pointId,
+      field: input.field,
+      proposedValue: String(input.proposedValue).trim(),
+      reason: String(input.reason).trim().slice(0, 200),
+      sourceType: 'citizen-correction',
+      moderationStatus: 'pending-review',
+      createdAt: Date.now(),
+    },
+  };
+}
+
+export function readWaterCorrections(storage = globalThis.localStorage) {
+  try {
+    const value = JSON.parse(storage?.getItem(WATER_CORRECTION_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((item) => item?.sourceType === 'citizen-correction').slice(0, MAX_REPORTS) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWaterCorrections(records, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(WATER_CORRECTION_KEY, JSON.stringify(records.slice(0, MAX_REPORTS)));
+    return { ok: true };
+  } catch {
+    return { ok: false, message: 'Correction request could not be saved in this browser.' };
+  }
 }
 
 export function createWaterAuditEvent({ reportId, actorRole, action, reason, at = Date.now() }) {
