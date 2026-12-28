@@ -666,7 +666,6 @@ const ComplaintTriageWorkspace = lazy(() => import('./pages/ComplaintTriageWorks
 const DocumentVerificationWorkspace = lazy(() => import('./pages/DocumentVerificationWorkspace'));
 const DocumentIssuerWorkspace = lazy(() => import('./pages/DocumentIssuerWorkspace'));
 const DuplicateGrievanceWorkspace = lazy(() => import('./pages/DuplicateGrievanceWorkspace'));
-const CivicGrievanceRedactionAssistant = lazy(() => import('./features/nsoc26-2800-grievance-redaction/CivicGrievanceRedactionAssistant'));
 const PublicAssetDamageWorkspace = lazy(() => import('./pages/PublicAssetDamageWorkspace'));
 const ToiletInspectionWorkspace = lazy(() => import('./pages/ToiletInspectionWorkspace'));
 const HandwrittenIntakeWorkspace = lazy(() => import('./pages/HandwrittenIntakeWorkspace'));
@@ -1901,7 +1900,6 @@ function AppRoot() {
                             <Route path="/public-crematorium-booking" element={<PublicCrematoriumBooking />} />
                             <Route path="/public-cemetery-burial-record-maintenance-guide" element={<PublicCemeteryRecordsGuide />} />
                             <Route path="/birth-registration-correction" element={<BirthRegistrationCorrectionGuide />} />
-                            <Route path="/civic-grievance-redaction-assistant" element={<CivicGrievanceRedactionAssistant />} />
                             <Route path="/faq" element={<FAQPage />} />
                             <Route path="*" element={<NotFound />} />
                           </Routes>
