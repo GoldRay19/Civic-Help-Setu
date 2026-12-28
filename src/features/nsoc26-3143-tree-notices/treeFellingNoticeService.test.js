@@ -6,6 +6,11 @@ import {
   daysUntilDeadline,
   findTreeNoticeConflicts,
   getDeadlineState,
+  getTreeCitizenParticipationNotice,
+  getTreeJurisdictionProfile,
+  getTreeJurisdictionSourceState,
+  TREE_JURISDICTION_PROFILES,
+  TREE_STATES_AND_UTS,
   validateAttachmentFile,
   validateTreeNotice,
 } from './treeFellingNoticeService';
@@ -59,6 +64,43 @@ describe('tree-felling notice and deadline handling', () => {
     const otherJurisdiction = createTreeNotice({ ...noticeInput, jurisdiction: 'Other City', objectionDeadline: '2027-01-05' }, 'notice-3').notice;
     expect(findTreeNoticeConflicts([first, conflict])).toHaveLength(1);
     expect(findTreeNoticeConflicts([first, otherJurisdiction])).toHaveLength(0);
+  });
+});
+
+describe('State-specific tree protection laws and appeal routes', () => {
+  it('provides distinct Delhi, Maharashtra, Karnataka and Tamil Nadu hill-area legal profiles', () => {
+    expect(TREE_JURISDICTION_PROFILES.map((item) => item.state)).toEqual(['Delhi', 'Maharashtra', 'Karnataka', 'Tamil Nadu']);
+    expect(getTreeJurisdictionProfile('Delhi').statute).toContain('Delhi Preservation of Trees Act');
+    expect(getTreeJurisdictionProfile('Maharashtra').statute).toContain('Maharashtra (Urban Areas)');
+    expect(getTreeJurisdictionProfile('Karnataka').statute).toContain('Karnataka Preservation of Trees Act');
+    expect(getTreeJurisdictionProfile('Tamil Nadu').status).toBe('limited-scope');
+    expect(getTreeJurisdictionProfile('Tamil Nadu').caution).toContain('scheduled hill areas');
+  });
+
+  it('describes jurisdiction-specific objection and appeal routes without blending deadlines', () => {
+    expect(getTreeCitizenParticipationNotice('Delhi')).toContain('50+ trees');
+    expect(getTreeCitizenParticipationNotice('Maharashtra')).toContain('seven-day');
+    expect(getTreeCitizenParticipationNotice('Karnataka')).toContain('more than 50 trees');
+    expect(getTreeCitizenParticipationNotice('Tamil Nadu')).toContain('does not provide a universal public objection window');
+    expect(getTreeJurisdictionProfile('Delhi').appealRoute).toContain('30 days');
+    expect(getTreeJurisdictionProfile('Maharashtra').appealRoute).toContain('15 days');
+    expect(getTreeJurisdictionProfile('Karnataka').appealRoute).toContain('30 days');
+    expect(getTreeJurisdictionProfile('Tamil Nadu').appealRoute).toContain('two months');
+  });
+
+  it('covers all States and UTs and marks unverified jurisdictions without inventing law', () => {
+    expect(TREE_STATES_AND_UTS).toHaveLength(36);
+    const unknown = getTreeJurisdictionProfile('Odisha');
+    expect(unknown.status).toBe('not-verified');
+    expect(unknown.appealRoute).toContain('No appeal deadline is preloaded');
+  });
+
+  it('links official law and forest department sources and labels limited-scope data', () => {
+    for (const profile of TREE_JURISDICTION_PROFILES) {
+      expect(profile.sources.length).toBeGreaterThan(0);
+      expect(profile.sources.every((source) => source.url.startsWith('https://'))).toBe(true);
+      expect(getTreeJurisdictionSourceState(profile).label.length).toBeGreaterThan(0);
+    }
   });
 });
 
