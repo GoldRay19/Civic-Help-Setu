@@ -15,6 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { can } from '../../services/accessControl';
 import {
   buildFindingContext,
+  getRedactionConfidenceDescription,
   getRedactionDataHandlingNotice,
   getRedactionLimitations,
   REDACTION_CATEGORIES,
@@ -31,6 +32,7 @@ import {
 import {
   createSourceProvenance,
   findSourceVersionConflicts,
+  getSourceGovernanceNotice,
   getSourceFreshness,
   SOURCE_RECORD_TYPES,
   createSourceConflictDecision,
@@ -49,6 +51,8 @@ import {
 } from './redactionReviewWorkflow';
 import {
   createPublicationPackage,
+  getPublicationBoundaryNotice,
+  PUBLICATION_CHECKLIST,
   validatePublicationReadiness,
 } from './redactionPublicationChecklist';
 import './CivicGrievanceRedactionAssistant.css';
@@ -159,7 +163,7 @@ function FindingCard({ finding, text, allFindings, onToggleSelected, onToggleRev
       </div>
       <p className="cgra-masked-value">{finding.maskedValue}</p>
       {context && <p className="cgra-context"><span>{context.before}</span><mark>{context.maskedMatch}</mark><span>{context.after}</span></p>}
-      <p className="cgra-explanation">{finding.origin === 'user-defined-term' ? 'Matched a user-defined term.' : 'Matched a deterministic pattern. Inspect the context; pattern matches may be false positives.'}</p>
+      <p className="cgra-explanation">{getRedactionConfidenceDescription(finding.confidence)}</p>
       <div className="cgra-finding-actions">
         <label><input type="checkbox" checked={Boolean(finding.selected)} onChange={() => onToggleSelected(finding.id)}/> Redact this span</label>
         <label><input type="checkbox" checked={Boolean(finding.reviewed)} onChange={() => onToggleReviewed(finding.id)}/> Human-reviewed</label>
@@ -651,7 +655,7 @@ export default function CivicGrievanceRedactionAssistant() {
           <div><small>Step 4 · Provenance and effective dates</small><h2 id="cgra-source-title">Portal and source registry</h2></div>
           <Info size={23} aria-hidden="true"/>
         </div>
-        <p className="cgra-muted">Every draft must be linked to a public source, jurisdiction and effective period. Entered links are not automatically verified.</p>
+        <p className="cgra-muted">Every draft must be linked to a public source, jurisdiction and effective period. {getSourceGovernanceNotice()}</p>
         <SourceForm onSave={saveSource}/>
         {sources.length > 0 && <div className="cgra-source-list">
           <Field label="Active source record">
@@ -748,6 +752,8 @@ export default function CivicGrievanceRedactionAssistant() {
           <ClipboardCheck size={23} aria-hidden="true"/>
         </div>
         <p className="cgra-muted">The redacted output is scanned again for residual supported patterns. Passing this check is not a guarantee that all personal data has been removed.</p>
+        <ol className="cgra-checklist">{PUBLICATION_CHECKLIST.map((item) => <li key={item}>{item}</li>)}</ol>
+        <p className="cgra-muted">{getPublicationBoundaryNotice()}</p>
         <button type="button" onClick={checkPublicationReadiness} disabled={!draft || !redactedText}>Check publication readiness</button>
         {readiness && <div className={readiness.ready ? 'cgra-readiness cgra-readiness--ready' : 'cgra-readiness'}>
           <strong>{readiness.status}</strong>
