@@ -5,12 +5,9 @@ import {
   QUEUE_MODEL_VERSION,
   QUEUE_RULE_VERSION,
   QUEUE_SERVICE_CATEGORIES,
-  assessFreshness,
   buildQueueCsv,
-  calculateDeterministicWait,
   createAuditEntry,
   evaluateBaseline,
-  evaluateForecastError,
   evaluateQueueForecast,
   generateDemonstrationEvents,
   normalizeCivicAsset,
@@ -81,14 +78,15 @@ function QueueWaitForecastDashboard() {
 
   const role = String(user?.role || '').toLowerCase();
   const supervisor = ['admin', 'super_admin', 'superadmin', 'queue-supervisor'].includes(role);
-  const forecast = useMemo(() => evaluateQueueForecast({
-    asset,
+  const normalizedAsset = useMemo(() => normalizeCivicAsset(asset), [asset]);
+  const forecast = useMemo(() => normalizedAsset.ok ? evaluateQueueForecast({
+    asset: normalizedAsset.value,
     category,
     events,
     now,
     override: overrides.filter((item) => item.status === 'approved').slice(-1)[0] || null,
     rules,
-  }), [asset, category, events, now, overrides, rules]);
+  }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [normalizedAsset, category, events, now, overrides, rules]);
   const baseline = useMemo(() => evaluateBaseline(events, category), [events, category]);
   const quality = useMemo(() => summarizeDataQuality(events, now), [events, now]);
   const conflictCount = useMemo(() => {
