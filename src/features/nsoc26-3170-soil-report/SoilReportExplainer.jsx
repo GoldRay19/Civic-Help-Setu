@@ -33,7 +33,7 @@ export default function SoilReportExplainer() {
   const [reportForm, setReportForm] = useState({ labName: '', reportDate: new Date().toISOString().slice(0, 10), reportVersion: 'Original', labSourceUrl: '', labAuthorizationRef: '' });
   const [report, setReport] = useState(null);
   const [reportErrors, setReportErrors] = useState([]);
-  const [valueForm, setValueForm] = useState({ parameterId: 'N', value: '', unit: 'kg/ha', method: '', recommendation: '' });
+  const [valueForm, setValueForm] = useState({ parameterId: 'N', value: '', unit: '', method: '', recommendation: '' });
   const [valueErrors, setValueErrors] = useState([]);
   const [values, setValues] = useState([]);
   const [versionForm, setVersionForm] = useState({ version: '', date: new Date().toISOString().slice(0, 10), reason: '' });
@@ -158,7 +158,7 @@ export default function SoilReportExplainer() {
           <div className="sre-form-grid">
             <Field label="Parameter"><select value={valueForm.parameterId} onChange={(event) => {
               const id = event.target.value;
-              setValueForm((current) => ({ ...current, parameterId: id, unit: id === 'pH' ? 'pH' : id === 'EC' ? 'dS/m' : 'kg/ha' }));
+              setValueForm((current) => ({ ...current, parameterId: id, unit: id === 'pH' ? 'pH' : '' }));
             }}>{SOIL_PARAMETERS.map((item) => <option key={item.id} value={item.id}>{item.id} — {item.label}</option>)}</select></Field>
             <Field label="Reported value (leave blank if missing)"><input value={valueForm.value} onChange={(event) => updateValue('value', event.target.value)} placeholder="As printed on the report"/></Field>
             <Field label="Reported unit"><select value={valueForm.unit} onChange={(event) => updateValue('unit', event.target.value)}><option value="">Missing / not printed</option>{availableUnits.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></Field>
