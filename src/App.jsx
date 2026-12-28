@@ -68,6 +68,7 @@ const PublicFerryDisruptionBoardPage = lazy(() => import('./pages/PublicFerryDis
 const PdsInspectionDisclosureViewer = lazy(() => import('./pages/PdsInspectionDisclosureViewer'));
 const SeniorPensionLifeCertificateGuide = lazy(() => import('./pages/SeniorPensionLifeCertificateGuide'));
 const DisabilityResearchFellowshipGuide = lazy(() => import('./pages/DisabilityResearchFellowshipGuide'));
+const DisabilityScholarshipFinder = lazy(() => import('./pages/DisabilityScholarshipFinder'));
 const NSOC26GuideCatalogue = lazy(() => import('./pages/NSOC26GuideCatalogue'));
 const HeritageSiteNavigator = lazy(() => import('./features/nsoc26-4883-public-heritage-site-access-navigator/components/HeritageSiteNavigator'));
 const EcourtsCauseListNavigator = lazy(() => import('./features/nsoc26-3260-ecourts-cause-list-navigator/components/EcourtsCauseListNavigator'));
@@ -1930,8 +1931,9 @@ function AppRoot() {
                             <Route path="/public-evacuation-accessibility-audit" element={<ShelterReadiness />} />
                             <Route path="/public-crematorium-booking" element={<PublicCrematoriumBooking />} />
                             <Route path="/public-cemetery-burial-record-maintenance-guide" element={<PublicCemeteryRecordsGuide />} />
-                            <Route path="/disability-research-fellowship-guide" element={<DisabilityResearchFellowshipGuide />} />
+                            <Route path="/disability-scholarship-finder" element={<DisabilityScholarshipFinder />} />
                             <Route path="/birth-registration-correction" element={<BirthRegistrationCorrectionGuide />} />
+                            <Route path="/disability-research-fellowship-guide" element={<DisabilityResearchFellowshipGuide />} />
                             <Route path="/public-park-maintenance-directory" element={<PublicParkDirectory />} />
                             <Route path="/faq" element={<FAQPage />} />
                             <Route path="*" element={<NotFound />} />

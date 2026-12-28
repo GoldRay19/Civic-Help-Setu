@@ -600,7 +600,7 @@ const DemolitionInventoryExplorer = () => {
         );
       })}
     </div>
-  ) : null);
+  ) : null;
 
   return (
     <div className="demolition-inventory-explorer" aria-labelledby="explorer-title">

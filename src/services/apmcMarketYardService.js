@@ -6,6 +6,7 @@ import {
   TRADER_LICENCE_CATEGORIES,
   VERIFICATION_MARK_STATUSES,
   SOURCE_REVIEW_STATES,
+  OFFICIAL_SOURCES,
 } from '../data/apmcMarketYardData.js';
 import { safeHttpUrl } from '../utils/safeContent.js';
 import { roleOf, checkPermission } from '../services/accessControl.js';
@@ -327,6 +328,11 @@ export function exportTransactionChecklist({
 
   return lines.join('\n');
 }
+
+// Directory-facing aliases retained for the APMC workspace.
+export const MARKET_AUCTION_SOURCES = Object.freeze(OFFICIAL_SOURCES.map((source) => ({ ...source, canonicalUrl: source.url, lastVerifiedAt: source.lastCheckedAt })));
+export const MARKET_STATES_UTS = Object.freeze([...new Set(OFFICIAL_SOURCES.map((source) => source.jurisdiction))]);
+export const MARKET_TOPICS = Object.freeze(['fee-heads', 'trader-licence', 'weighbridge-calibration', 'late-renewal', 'category-change', 'arrears', 'user-reported-charge']);
 
 // Export the core constants and helpers for use in components and tests
 export {

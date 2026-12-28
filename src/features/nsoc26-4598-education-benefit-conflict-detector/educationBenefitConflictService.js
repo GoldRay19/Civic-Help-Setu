@@ -1,4 +1,5 @@
 export const CATALOG_VERSION = '0.1.0';
+export const CATALOGUE_VERSION = CATALOG_VERSION;
 export const CATALOG_REVIEW_STATE = 'human-validation-required';
 export const CATALOG_UPDATED_AT = '2026-12-28';
 

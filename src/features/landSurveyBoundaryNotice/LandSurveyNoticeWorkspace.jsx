@@ -26,11 +26,7 @@ import {
   buildNeutralSummaryPacket,
   buildNoticeChronology,
   buildPreparedChecklist,
-  evaluateBoundaryDemarcation,
-  evaluateAreaCorrection,
   evaluateNoticeRecord,
-  evaluateRecordMutation,
-  evaluateSubdivision,
   normalizeNoticeRecord,
 } from './surveyEngine';
 import './workspace.css';

@@ -222,3 +222,37 @@ export function getRedactionLimitations() {
 export function getRedactionDataHandlingNotice() {
   return 'Source text and detected values remain in page memory only. They are not sent to a server or saved in browser storage. Export contains redacted text and non-sensitive review metadata only.';
 }
+
+
+export function buildFindingContext(text, finding, radius = 32, allFindings = []) {
+  const source = normalizeRedactionText(text);
+  if (!finding || !Number.isInteger(finding.start) || !Number.isInteger(finding.end)) return null;
+  const start = Math.max(0, finding.start);
+  const end = Math.min(source.length, finding.end);
+  if (end <= start) return null;
+  const beforeStart = Math.max(0, start - Math.max(0, radius));
+  const afterEnd = Math.min(source.length, end + Math.max(0, radius));
+  const overlapping = (allFindings || []).filter((item) =>
+    item.id !== finding.id && item.start < afterEnd && item.end > beforeStart
+  );
+  const maskRange = (segmentStart, segmentEnd) => {
+    let output = '';
+    let cursor = segmentStart;
+    const ranges = [
+      ...overlapping.map((item) => ({ start: Math.max(segmentStart, item.start), end: Math.min(segmentEnd, item.end) })),
+      { start, end },
+    ].filter((item) => item.end > item.start).sort((left, right) => left.start - right.start);
+    for (const range of ranges) {
+      if (range.start > cursor) output += source.slice(cursor, range.start);
+      output += '•'.repeat(range.end - Math.max(cursor, range.start));
+      cursor = Math.max(cursor, range.end);
+    }
+    if (cursor < segmentEnd) output += source.slice(cursor, segmentEnd);
+    return output;
+  };
+  return {
+    before: maskRange(beforeStart, start),
+    maskedMatch: '•'.repeat(end - start),
+    after: maskRange(end, afterEnd),
+  };
+}

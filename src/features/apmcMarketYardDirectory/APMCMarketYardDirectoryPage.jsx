@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Search, Printer, Filter, Sort, CheckCircle, Clock, AlertCircle, Info } from 'lucide-react';
+import { ExternalLink, Search, Printer, Filter, ArrowUpDown, CheckCircle, Clock, AlertCircle, Info } from 'lucide-react';
 import StandardPageHeader from '../../components/common/StandardPageHeader';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -200,7 +200,7 @@ export default function APMCMarketYardDirectoryPage() {
                 ))}
               </select>
             </label>
-            <button className="secondary" type="button" onClick={resetFilters}><Sort size={15} aria-hidden="true" /> {copy('resetFilters', 'Reset filters')}</button>
+            <button className="secondary" type="button" onClick={resetFilters}><ArrowUpDown size={15} aria-hidden="true" /> {copy('resetFilters', 'Reset filters')}</button>
           </div>
 
           {results.length ? (
