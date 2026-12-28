@@ -8,12 +8,14 @@ import {
   getFacilityFeeNote,
   getFacilityRecordLabel,
   getFacilitySourceState,
+  getMcdClosureNoticeState,
   getMcdFacilityAvailabilityState,
   getRespectfulDocumentGuidance,
   MCD_ACCESSIBILITY_POLICY,
   MCD_DOCUMENT_NOTE,
   MCD_FEE_POLICY,
   MCD_FACILITY_SOURCE,
+  MCD_OFFICIAL_CLOSURE_NOTICES,
   MCD_OFFICIAL_CONTACT,
   MCD_OFFICIAL_FACILITY_RECORDS,
   readCremationWorkspace,
@@ -181,6 +183,7 @@ export default function CremationBurialDirectory() {
           <article><strong>{copy.contact}</strong><p>{MCD_OFFICIAL_CONTACT.label}: {MCD_OFFICIAL_CONTACT.phone}</p><a href={MCD_OFFICIAL_CONTACT.url} target="_blank" rel="noreferrer">MCD official contact page <ExternalLink size={12}/></a><p>{copy.afterHours}</p></article>
         </div>
         <p className="cbd-muted">Seeded official entries: {MCD_OFFICIAL_FACILITY_RECORDS.length}. All are marked “availability not verified”; no fee amount or opening-hours claim is inferred.</p>
+        <p className="cbd-muted">MCD fee-policy source date: 21 April 2025. {getMcdClosureNoticeState().label}. <a href={MCD_OFFICIAL_CLOSURE_NOTICES.sourceUrl} target="_blank" rel="noreferrer">Check MCD cremation status page <ExternalLink size={12}/></a></p>
       </section>
       <section className="cbd-panel" aria-labelledby="cbd-directory-title"><div className="cbd-heading"><div><small>Source-backed directory workspace</small><h2 id="cbd-directory-title">{copy.facilities}</h2></div><button type="button" onClick={() => setPanel('add')}>{copy.add}</button></div><p className="cbd-muted">Facility availability, service hours, contact details and notified fees may change. The authority source and effective date should be checked before travel or payment.</p><div className="cbd-filters"><Field label="Search facility / district"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or district"/></Field><Field label="Service type"><select value={service} onChange={(event) => setService(event.target.value)}><option value="">All services</option>{SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Operating status"><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Any status</option><option value="open">Open</option><option value="temporarily-closed">Temporarily closed</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></Field></div>{facilities.length ? <div className="cbd-grid">{facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} language={language}/>)}</div> : <p className="cbd-empty">{copy.empty}</p>}</section>
       {panel === 'add' && <section className="cbd-panel"><FacilityForm onSave={save} onCancel={() => setPanel('')}/></section>}
