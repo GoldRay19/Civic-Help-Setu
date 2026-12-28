@@ -40,10 +40,9 @@ describe('SoilReportExplainer page', () => {
     expect(html).toContain('District Agriculture Officer');
   });
 
-  it('registers the route and Explore navigation entry', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/soil-report-explainer" element={<SoilReportExplainer />} />');
-    expect(navbar).toContain("to: '/soil-report-explainer'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/soil-report-explainer.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'soil-report-explainer'");
+    expect(registry).toContain("import('../../features/nsoc26-3170-soil-report/SoilReportExplainer.jsx')");
   });
 });
