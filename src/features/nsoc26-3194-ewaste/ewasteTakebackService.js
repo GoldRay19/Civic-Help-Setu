@@ -160,6 +160,11 @@ export const FACILITY_CORRECTION_STEPS = Object.freeze([
 ]);
 
 const normaliseText = (value) => String(value ?? '').trim().replace(/\s+/g, ' ');
+const isValidIsoDate = (value) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
 const normaliseKey = (value) => normaliseText(value).toLocaleLowerCase('en-IN').replace(/[^a-z0-9]+/g, ' ').trim();
 
 export function normaliseBrandAlias(value) {
@@ -219,8 +224,8 @@ export function validateFacilityRecord(input) {
   const status = ['unverified', 'verified', 'expired', 'closed', 'disputed'].includes(input?.status) ? input.status : 'unverified';
   const verifiedAt = input?.verifiedAt ? normaliseText(input.verifiedAt) : '';
   const expiresAt = input?.expiresAt ? normaliseText(input.expiresAt) : '';
-  if (verifiedAt && (!/^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) || !Number.isFinite(Date.parse(verifiedAt)))) errors.push('Verification date must use YYYY-MM-DD.');
-  if (expiresAt && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresAt) || !Number.isFinite(Date.parse(expiresAt)))) errors.push('Authorization expiry date must use YYYY-MM-DD.');
+  if (verifiedAt && !isValidIsoDate(verifiedAt)) errors.push('Verification date must use YYYY-MM-DD.');
+  if (expiresAt && !isValidIsoDate(expiresAt)) errors.push('Authorization expiry date must use YYYY-MM-DD.');
   if (verifiedAt && expiresAt && expiresAt < verifiedAt) errors.push('Authorization expiry cannot be earlier than the verification date.');
   const registrationNumber = normaliseText(input?.registrationNumber);
   if (registrationNumber.length > 100) errors.push('Registration reference must be 100 characters or fewer.');
@@ -346,7 +351,7 @@ export function validateReceipt(input) {
   const categoryId = normaliseText(input?.categoryId);
   const quantity = Number(input?.quantity);
   const unit = normaliseText(input?.unit);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(handoverDate) || !Number.isFinite(Date.parse(handoverDate))) errors.push('Enter a valid handover date.');
+  if (!isValidIsoDate(handoverDate)) errors.push('Enter a valid handover date.');
   if (facilityName.length < 2 || facilityName.length > 140) errors.push('Enter the receiving facility or producer channel.');
   if (!getRole(roleId)) errors.push('Choose the receiving role.');
   if (reference.length < 1 || reference.length > MAX_RECEIPT_REFERENCE_LENGTH) errors.push('Receipt reference must be 1 to 80 characters.');
