@@ -95,7 +95,7 @@ describe('marriage registration pathway navigator', () => {
 
   it('does not invent a nationwide fee and limits routing to non-sensitive fields', () => {
     expect(getMarriageFeeNotice()).toContain('does not hard-code a fee');
-    expect(getMarriagePrivacyNotice()).toContain('does not ask for those details');
+    expect(getMarriagePrivacyNotice()).toContain('Do not enter names, religion, relationship details');
   });
 
   it('stores only non-sensitive appointment follow-up notes', () => {
