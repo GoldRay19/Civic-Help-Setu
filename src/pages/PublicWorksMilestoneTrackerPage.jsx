@@ -1,3 +1,4 @@
+import WorksRecords from '../features/worksRecords/WorksRecords';
 import { useContext, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -400,6 +401,8 @@ export default function PublicWorksMilestoneTrackerPage({
         <h1 className="pwt-title">{msg('page.title')}</h1>
         <p className="pwt-subtitle">{msg('page.subtitle')}</p>
       </header>
+
+      <WorksRecords />
 
       {/* Accessibility, Language & Low-Bandwidth Controls */}
       <section className="pwt-toolbar" aria-label="Language, plain-language, and bandwidth controls">
