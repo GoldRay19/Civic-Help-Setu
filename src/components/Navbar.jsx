@@ -803,6 +803,7 @@ const EXPLORE_LINKS = [
   { to: '/pds-inspection-disclosure', label: 'Public Distribution Shop Inspection & Stock Disclosure', icon: FileText },
   { to: '/international-support', label: 'International Support Navigator', icon: Globe2 },
   { to: '/nsoc26-guides', label: 'Guide', icon: BookOpen },
+  { to: '/cdw-waste-booking-directory', label: 'C&D Waste Booking', icon: Recycle },
 ];
 
 const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
