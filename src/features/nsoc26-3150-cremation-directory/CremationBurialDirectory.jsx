@@ -5,8 +5,17 @@ import {
   createFeeRecord,
   evaluatePublishedFee,
   filterFacilities,
+  getFacilityFeeNote,
+  getFacilityRecordLabel,
   getFacilitySourceState,
+  getMcdFacilityAvailabilityState,
   getRespectfulDocumentGuidance,
+  MCD_ACCESSIBILITY_POLICY,
+  MCD_DOCUMENT_NOTE,
+  MCD_FEE_POLICY,
+  MCD_FACILITY_SOURCE,
+  MCD_OFFICIAL_CONTACT,
+  MCD_OFFICIAL_FACILITY_RECORDS,
   readCremationWorkspace,
   SERVICE_TYPES,
   writeCremationWorkspace,
@@ -17,11 +26,18 @@ const COPY = {
   en: {
     title: 'Public Cremation and Burial Ground Service Fee and Facility Rules Directory',
     subtitle: 'Find source-backed local facility information, understand notified fees and confirm operating arrangements.',
-    warning: 'No live municipal facility or fee registry is connected. The directory starts empty; do not rely on an unverified listing.',
+    warning: 'MCD facility records below come from a historical official list. Current operation, availability and fees are not live-verified; confirm with MCD before travel or payment.',
     facilities: 'Facilities and services',
     add: 'Add source-backed facility',
     empty: 'No facility records are loaded. Ask the municipal or local authority for its current official directory.',
     unknown: 'Not verified',
+    mcdTitle: 'MCD official directory coverage — Delhi',
+    mcdData: 'The seeded facility names and locality descriptions come from an MCD list published in 2021. The source link was checked on 28 December 2026, but the underlying facility data is historical and marked stale. It is not a live availability list.',
+    feePolicy: 'Fee policy',
+    accessibilityPolicy: 'Accessibility policy',
+    documentPolicy: 'Document guidance',
+    contact: 'MCD Call Centre',
+    afterHours: 'After-hours contact is not published in this source.',
   },
   hi: {
     title: 'सार्वजनिक श्मशान और कब्रिस्तान सेवा शुल्क एवं सुविधा नियम निर्देशिका',
@@ -31,6 +47,13 @@ const COPY = {
     add: 'स्रोत सहित सुविधा जोड़ें',
     empty: 'कोई सुविधा रिकॉर्ड उपलब्ध नहीं है। वर्तमान आधिकारिक सूची के लिए नगर निकाय या स्थानीय प्राधिकरण से संपर्क करें।',
     unknown: 'सत्यापित नहीं',
+    mcdTitle: 'MCD आधिकारिक निर्देशिका — दिल्ली',
+    mcdData: 'सुविधाओं के नाम और स्थान-विवरण MCD की 2021 में प्रकाशित सूची से लिए गए हैं। स्रोत लिंक 28 दिसंबर 2026 को जाँचा गया, लेकिन मूल सुविधा डेटा पुराना है और इसे पुराना चिह्नित किया गया है। यह लाइव उपलब्धता सूची नहीं है।',
+    feePolicy: 'शुल्क नीति',
+    accessibilityPolicy: 'सुगम्यता नीति',
+    documentPolicy: 'दस्तावेज़ मार्गदर्शन',
+    contact: 'MCD कॉल सेंटर',
+    afterHours: 'इस स्रोत में कार्यालय समय के बाद का संपर्क प्रकाशित नहीं है.',
   },
 };
 
@@ -116,10 +139,13 @@ function FacilityForm({ onSave, onCancel }) {
   );
 }
 
-function FacilityCard({ facility }) {
+function FacilityCard({ facility, language = 'en' }) {
   const source = getFacilitySourceState(facility.source);
   const fee = facility.fees?.[0] ? evaluatePublishedFee(facility.fees[0]) : null;
-  return <article className="cbd-facility"><header><div><small>Community-entered source record</small><h3>{facility.name}</h3><p><MapPin size={14} aria-hidden="true"/> {facility.address}, {facility.district}</p></div><span>{facility.status.replaceAll('-', ' ')}</span></header><p className="cbd-source-status">{source.label} · {source.detail}</p><div className="cbd-services">{facility.services.map((item) => <span key={item}>{SERVICE_TYPES.find((service) => service.value === item)?.label || item}</span>)}</div><dl><div><dt>Official contact</dt><dd>{facility.officialContact || 'Not published'}</dd></div><div><dt>After-hours contact</dt><dd>{facility.afterHoursContact || 'Not published'}</dd></div><div><dt>Document guidance</dt><dd>{facility.documents || 'Confirm with local authority'}</dd></div><div><dt>Accessibility</dt><dd>{facility.accessibility || 'Not published'}</dd></div><div><dt>Fee</dt><dd>{fee ? fee.label + ': ' + fee.status : 'Not published'}</dd></div></dl>{facility.fees?.map((item) => <p className="cbd-fee" key={item.id}>{item.label}: {item.currency} {item.amount} / {item.unit} · effective {item.effectiveFrom} · {evaluatePublishedFee(item).detail}</p>)}<a href={facility.source.url} target="_blank" rel="noreferrer">{facility.source.authority} official source <ExternalLink size={13} aria-hidden="true"/></a><p className="cbd-note">Confirm availability, charges and required documents directly with the authority. Do not use this page to share details of an individual family case.</p></article>;
+  const availability = getMcdFacilityAvailabilityState(facility);
+  const recordLabel = getFacilityRecordLabel(facility);
+  const labels = language === 'hi' ? { contact: 'आधिकारिक संपर्क', afterHours: 'कार्यालय समय के बाद', documents: 'दस्तावेज़ मार्गदर्शन', accessibility: 'सुगम्यता', fee: 'शुल्क', availability: 'उपलब्धता' } : { contact: 'Official contact', afterHours: 'After-hours contact', documents: 'Document guidance', accessibility: 'Accessibility', fee: 'Fee', availability: 'Availability' };
+  return <article className="cbd-facility"><header><div><small>{recordLabel}</small><h3>{facility.name}</h3><p><MapPin size={14} aria-hidden="true"/> {facility.address}, {facility.district}</p></div><span>{facility.status.replaceAll('-', ' ')}</span></header><p className="cbd-source-status">{source.label} · {source.detail}</p><p className="cbd-source-status">{labels.availability}: {availability.label} · {availability.detail}</p><div className="cbd-services">{facility.services.map((item) => <span key={item}>{SERVICE_TYPES.find((service) => service.value === item)?.label || item}</span>)}</div><dl><div><dt>{labels.contact}</dt><dd>{facility.officialContact || 'Not published'}</dd></div><div><dt>{labels.afterHours}</dt><dd>{facility.afterHoursContact || 'Not published'}</dd></div><div><dt>{labels.documents}</dt><dd>{facility.documents || 'Confirm with local authority'}</dd></div><div><dt>{labels.accessibility}</dt><dd>{facility.accessibility || 'Not published'}</dd></div><div><dt>{labels.fee}</dt><dd>{fee ? fee.label + ': ' + fee.status : getFacilityFeeNote(facility)}</dd></div></dl>{facility.fees?.map((item) => <p className="cbd-fee" key={item.id}>{item.label}: {item.currency} {item.amount} / {item.unit} · effective {item.effectiveFrom} · {evaluatePublishedFee(item).detail}</p>)}<a href={facility.source.url} target="_blank" rel="noreferrer">{facility.source.authority} official source <ExternalLink size={13} aria-hidden="true"/></a><p className="cbd-note">Confirm availability, charges and required documents directly with the authority. Do not use this page to share details of an individual family case.</p></article>;
 }
 
 export default function CremationBurialDirectory() {
@@ -145,7 +171,18 @@ export default function CremationBurialDirectory() {
   return (
     <main className="cbd-page">
       <header className="cbd-hero"><div className="cbd-language"><span>Language / भाषा</span><button type="button" className={language === 'en' ? 'is-active' : ''} onClick={() => setLanguage('en')}>English</button><button type="button" className={language === 'hi' ? 'is-active' : ''} onClick={() => setLanguage('hi')}>हिन्दी</button></div><small>NSOC26 · Public memorial services</small><h1>{copy.title}</h1><p>{copy.subtitle}</p><div className="cbd-warning"><Info size={18} aria-hidden="true"/><span>{copy.warning}</span></div></header>
-      <section className="cbd-panel" aria-labelledby="cbd-directory-title"><div className="cbd-heading"><div><small>Source-backed directory workspace</small><h2 id="cbd-directory-title">{copy.facilities}</h2></div><button type="button" onClick={() => setPanel('add')}>{copy.add}</button></div><p className="cbd-muted">Facility availability, service hours, contact details and notified fees may change. The authority source and effective date should be checked before travel or payment.</p><div className="cbd-filters"><Field label="Search facility / district"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or district"/></Field><Field label="Service type"><select value={service} onChange={(event) => setService(event.target.value)}><option value="">All services</option>{SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Operating status"><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Any status</option><option value="open">Open</option><option value="temporarily-closed">Temporarily closed</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></Field></div>{facilities.length ? <div className="cbd-grid">{facilities.map((facility) => <FacilityCard key={facility.id} facility={facility}/>)}</div> : <p className="cbd-empty">{copy.empty}</p>}</section>
+      <section className="cbd-panel cbd-official-coverage" aria-labelledby="cbd-mcd-title">
+        <h2 id="cbd-mcd-title">{copy.mcdTitle}</h2>
+        <p className="cbd-muted">{copy.mcdData}</p>
+        <div className="cbd-policy-grid">
+          <article><strong>{copy.feePolicy}</strong><p>{MCD_FEE_POLICY}</p><a href={MCD_FACILITY_SOURCE.feePolicyUrl} target="_blank" rel="noreferrer">Open MCD operator terms <ExternalLink size={12}/></a></article>
+          <article><strong>{copy.accessibilityPolicy}</strong><p>{MCD_ACCESSIBILITY_POLICY}</p></article>
+          <article><strong>{copy.documentPolicy}</strong><p>{MCD_DOCUMENT_NOTE}</p></article>
+          <article><strong>{copy.contact}</strong><p>{MCD_OFFICIAL_CONTACT.label}: {MCD_OFFICIAL_CONTACT.phone}</p><a href={MCD_OFFICIAL_CONTACT.url} target="_blank" rel="noreferrer">MCD official contact page <ExternalLink size={12}/></a><p>{copy.afterHours}</p></article>
+        </div>
+        <p className="cbd-muted">Seeded official entries: {MCD_OFFICIAL_FACILITY_RECORDS.length}. All are marked “availability not verified”; no fee amount or opening-hours claim is inferred.</p>
+      </section>
+      <section className="cbd-panel" aria-labelledby="cbd-directory-title"><div className="cbd-heading"><div><small>Source-backed directory workspace</small><h2 id="cbd-directory-title">{copy.facilities}</h2></div><button type="button" onClick={() => setPanel('add')}>{copy.add}</button></div><p className="cbd-muted">Facility availability, service hours, contact details and notified fees may change. The authority source and effective date should be checked before travel or payment.</p><div className="cbd-filters"><Field label="Search facility / district"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or district"/></Field><Field label="Service type"><select value={service} onChange={(event) => setService(event.target.value)}><option value="">All services</option>{SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Operating status"><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Any status</option><option value="open">Open</option><option value="temporarily-closed">Temporarily closed</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></Field></div>{facilities.length ? <div className="cbd-grid">{facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} language={language}/>)}</div> : <p className="cbd-empty">{copy.empty}</p>}</section>
       {panel === 'add' && <section className="cbd-panel"><FacilityForm onSave={save} onCancel={() => setPanel('')}/></section>}
       <section className="cbd-panel cbd-guidance"><h2>Respectful service preparation / सम्मानजनक सेवा तैयारी</h2><p>{getRespectfulDocumentGuidance()}</p><ul><li>Confirm the current notified fee and ask for a printed or digital receipt.</li><li>Ask the authority which services and accessibility arrangements are available at the selected facility.</li><li>Use only official contact details published by the responsible authority.</li><li>Do not publish names, identity details, family circumstances or private contact information.</li></ul></section>
       {error && <p className="cbd-error" role="alert">{error}</p>}{notice && <p className="cbd-success" role="status">{notice}</p>}{workspace.error && <p className="cbd-error" role="alert">{workspace.error}</p>}
