@@ -398,7 +398,7 @@ export default function CivicGrievanceRedactionAssistant() {
     }
     const next = [...correctionRequests, result.appeal];
     setCorrectionRequests(next);
-    setDraft((current) => current ? { ...current, correctionRequests: next } : current);
+    setDraft((current) => current ? { ...current, correctionRequests: next, status: decision === 'accepted' ? 'needs-correction' : current.status, publicationStatus: decision === 'accepted' ? 'not-published' : current.publicationStatus } : current);
     setCorrectionReason('');
     setNotice('Correction request submitted for human review.');
     logEvent('correction-request-submitted', { findingCount: 0 });
