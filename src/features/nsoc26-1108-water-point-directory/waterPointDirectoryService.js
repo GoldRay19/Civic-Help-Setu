@@ -136,7 +136,9 @@ export function filterWaterPoints(points = [], filters = {}) {
 }
 
 export function calculateDistanceKm(origin, destination) {
-  const values = [origin?.latitude, origin?.longitude, destination?.latitude, destination?.longitude].map(Number);
+  const rawValues = [origin?.latitude, origin?.longitude, destination?.latitude, destination?.longitude];
+  if (rawValues.some((value) => value == null || value === '')) return null;
+  const values = rawValues.map(Number);
   if (!values.every(Number.isFinite)) return null;
   const [lat1, lon1, lat2, lon2] = values;
   if (Math.abs(lat1) > 90 || Math.abs(lat2) > 90 || Math.abs(lon1) > 180 || Math.abs(lon2) > 180) return null;
