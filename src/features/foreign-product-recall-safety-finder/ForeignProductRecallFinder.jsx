@@ -7,7 +7,6 @@ import {
   getRecallEmptyState,
   getRecallEvidenceNotice,
   getRecallScopeNotice,
-  getRecallSource,
   getRecallSourceFreshness,
   getRecallSafetyNotice,
   PRODUCT_CATEGORIES,
