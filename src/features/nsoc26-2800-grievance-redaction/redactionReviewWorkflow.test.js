@@ -50,6 +50,7 @@ describe('human redaction review workflow', () => {
     const draft = createRedactionDraft(draftInput, 'draft-3').draft;
     setCurrentActor({ id: 'admin-1', role: 'admin', username: 'Privacy Reviewer' });
     expect(reviewRedactionDraft(draft, 'approved-for-publication', '').ok).toBe(false);
+    expect(reviewRedactionDraft(draft, 'approved-for-publication', 'Phone 9876543210 was removed.').ok).toBe(false);
     const approved = reviewRedactionDraft(draft, 'approved-for-publication', 'Reviewed complete redacted text.');
     expect(approved.ok).toBe(true);
     expect(canPublishRedactionDraft(approved.draft)).toBe(true);
