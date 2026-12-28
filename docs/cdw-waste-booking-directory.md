@@ -35,7 +35,7 @@ Handover receipts are stored in page memory only and can be exported as plain te
 The correction form prepares a local draft for a closed facility, wrong location, incorrect material category, outdated fee schedule or unverified authorization claim. It is not submitted automatically.
 
 ## Navigation
-Explore → C&D Waste Booking, or visit `/cdw-waste-booking-directory`.
+Explore → C&D Waste Booking, or visit `/learn/cdw-waste-booking-directory`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3193-cd-waste`
