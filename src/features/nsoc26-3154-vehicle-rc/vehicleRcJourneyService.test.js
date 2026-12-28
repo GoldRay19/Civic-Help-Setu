@@ -177,6 +177,11 @@ describe('transaction draft and receipt privacy', () => {
     expect(validateVehicleReceipt(validReceipt({ status: 'paid-to-agent' })).ok).toBe(false);
   });
 
+  it('rejects impossible receipt dates and private email contact details', () => {
+    expect(validateVehicleReceipt(validReceipt({ date: '2026-02-31' })).ok).toBe(false);
+    expect(validateVehicleReceipt(validReceipt({ note: 'Contact owner@example.com for the RC update.' })).ok).toBe(false);
+  });
+
   it('defines all application status steps from draft through RC update', () => {
     expect(VEHICLE_RECEIPT_STATUSES).toContain('documents-under-review');
     expect(VEHICLE_RECEIPT_STATUSES).toContain('deficiency-raised');
