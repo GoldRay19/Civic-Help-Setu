@@ -1,0 +1,502 @@
+/*
+ * School Management Committee Meeting Notice, Minutes and Parent Participation Tracker
+ * Feature #3178 - NSOC26 Level 3
+ * CSS styles following the project's design system
+ */
+
+/* ==================== Base & Layout ==================== */
+
+.smc-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+.cg-page {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* ==================== Header ==================== */
+
+.cg-hero {
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid #e9ecef;
+}
+
+.cg-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #6c757d;
+  margin-bottom: 0.5rem;
+}
+
+.cg-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+  line-height: 1.3;
+  color: #212529;
+}
+
+.cg-hero p {
+  margin: 0;
+  font-size: 1rem;
+  color: #6c757d;
+}
+
+/* ==================== Filters ==================== */
+
+.cg-filters {
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.cg-filter-group {
+  min-width: 200px;
+  flex: 1;
+}
+
+.cg-filter-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: #495057;
+}
+
+.cg-filters select,
+.cg-filters input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.cg-filters select:focus,
+.cg-filters input:focus {
+  outline: none;
+  border-color: #80bdff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* ==================== Main Content ==================== */
+
+.cg-main {
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.cg-records-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.cg-record-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Responsive grid */
+@media (min-width: 640px) {
+  .cg-record-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .cg-record-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ==================== Record Cards ==================== */
+
+.cg-record-card {
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: box-shadow 0.2s;
+}
+
+.cg-record-card:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.cg-record-status {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 3px;
+  margin-bottom: 0.75rem;
+}
+
+.cg-record-status.verified {
+  background: #d4edda;
+  color: #155724;
+}
+
+.cg-record-status.partial {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.cg-record-status.unverified {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.cg-record-status.conflicting {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.cg-record-status.expired {
+  background: #f5c6cb;
+  color: #721c24;
+}
+
+.cg-record-status.missing {
+  background: #d5a6bd;
+  color: #5a2d3a;
+}
+
+.cg-record-status.not-found {
+  background: #ccc;
+  color: #6c757d;
+}
+
+.cg-record-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: #212529;
+}
+
+.cg-record-title a {
+  color: #0d6efd;
+  text-decoration: none;
+}
+
+.cg-record-title a:hover {
+  text-decoration: underline;
+}
+
+.cg-record-meta {
+  font-size: 0.875rem;
+  color: #6c757d;
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.cg-record-meta span {
+  white-space: nowrap;
+}
+
+.cg-record-desc {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: #495057;
+  line-height: 1.5;
+}
+
+.cg-record-warning {
+  font-size: 0.75rem;
+  color: #856404;
+  margin-top: 0.5rem;
+  display: block;
+}
+
+/* ==================== Actions ==================== */
+
+.cg-record-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.cg-btn-icon {
+  background: none;
+  border: none;
+  padding: 0.25rem 0.5rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: #6c757d;
+  border-radius: 4px;
+}
+
+.cg-btn-icon:hover {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.cg-btn-primary,
+.cg-btn-secondary {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid #0d6efd;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #0d6efd;
+  color: #fff;
+  text-align: center;
+}
+
+.cg-btn-primary:hover,
+.cg-btn-secondary:hover {
+  background: #0b5ed7;
+}
+
+.cg-btn-secondary {
+  border-color: #6c757d;
+  background: #fff;
+  color: #6c757d;
+}
+
+/* ==================== Pagination ==================== */
+
+.cg-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: #6c757d;
+
+  button {
+    display: inline-block;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border: 1px solid #e9ecef;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+
+    &:hover {
+      border-color: #ced4da;
+    }
+  }
+
+  span {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* ==================== Details (details element) ==================== */
+
+.cg-details-body {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e9ecef;
+
+  .cg-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+
+    .cg-detail-label {
+      font-weight: 500;
+      color: #495057;
+      font-size: 0.875rem;
+    }
+
+    .cg-detail-value {
+      color: #212529;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+/* ==================== Template Form ==================== */
+
+.cg-template-box {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.cg-agenda-form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.cg-form-row {
+  display: grid;
+  gap: 0.5rem;
+
+  > label {
+    grid-column: 1;
+    font-weight: 500;
+    color: #495057;
+    font-size: 0.875rem;
+  }
+
+  > input,
+  > textarea,
+  > select {
+    grid-column: 2;
+    padding: 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    box-sizing: border-box;
+  }
+
+  > textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  > small {
+    grid-column: 2 / span 2;
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+  }
+}
+
+.cg-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.cg-template-notes {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e9ecef;
+
+  h3 {
+    margin-top: 0;
+    font-size: 1rem;
+    color: #212529;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: #495057;
+
+    li {
+      margin-bottom: 0.25rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+/* ==================== Participation View ==================== */
+
+.cg-record-card.participation-card {
+  border-left: 3px solid #0d6efd;
+}
+
+/* ==================================================== */
+
+/* Accessibility improvements */
+
+.cg-page [role="button"],
+.cg-page button,
+.cg-page [tabindex] {
+  cursor: pointer;
+}
+
+.cg-page a {
+  color: #0d6efd;
+  text-decoration: none;
+
+  &:hover,
+  &:focus {
+    text-decoration: underline;
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+  }
+}
+
+/* Focus visible for keyboard navigation */
+
+.cg-page :focus-visible {
+  outline: 2px solid #0d6efd;
+  outline-offset: 2px;
+}
+
+/* Reduce motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-record-card,
+  .cg-details-body {
+    transition: none;
+  }
+}
+
+/* High contrast mode */
+
+@media (forced-colors: active) {
+  .cg-record-status {
+    forced-color-adjust: fix;
+  }
+  .cg-record-card {
+    forced-color-adjust: fix;
+  }
+}
+
+/* ==================== Mobile responsiveness ==================== */
+
+@media (max-width: 480px) {
+  .smc-page {
+    padding: 1rem;
+  }
+
+  .cg-hero {
+    padding: 1.5rem;
+  }
+
+  .cg-filters {
+    padding: 1rem;
+  }
+
+  .cg-main {
+    padding: 1rem;
+  }
+
+  .cg-record-card {
+    padding: 1rem;
+  }
+
+  .cg-pagination {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .cg-pagination span {
+    order: -1;
+  }
+}

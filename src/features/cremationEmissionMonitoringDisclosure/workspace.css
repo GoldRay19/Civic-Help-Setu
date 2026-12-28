@@ -1,0 +1,438 @@
+.cemd-root {
+  width: 100%;
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #f8fafc);
+  box-sizing: border-box;
+}
+
+.cemd-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.cemd-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.cemd-lang-group {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.cemd-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cemd-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  padding-bottom: 0.5rem;
+}
+
+.cemd-tab {
+  appearance: none;
+  background: var(--glass-bg, rgba(30, 41, 59, 0.55));
+  color: var(--text-primary, #f8fafc);
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cemd-tab--active {
+  background: var(--accent-main, #0ea5e9);
+  color: #0b1120;
+  border-color: var(--accent-main, #0ea5e9);
+}
+
+.cemd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cemd-callout {
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  background: var(--glass-bg, rgba(30, 41, 59, 0.5));
+  line-height: 1.5;
+}
+
+.cemd-callout p {
+  margin: 0.35rem 0 0;
+}
+
+.cemd-callout ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.cemd-callout--warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.cemd-callout--info {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.cemd-callout--error {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.cemd-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.cemd-stat-card {
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: var(--glass-bg, rgba(30, 41, 59, 0.45));
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cemd-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.cemd-stat-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.cemd-filters,
+.cemd-form {
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  border-radius: 0.65rem;
+  padding: 1rem;
+  background: var(--glass-bg, rgba(30, 41, 59, 0.38));
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cemd-filters legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.cemd-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.cemd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cemd-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cemd-field input,
+.cemd-field select,
+.cemd-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 0.45rem;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.45));
+  background: var(--bg-surface, rgba(15, 23, 42, 0.85));
+  color: var(--text-primary, #f8fafc);
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+}
+
+.cemd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cemd-btn {
+  appearance: none;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.45));
+  background: var(--glass-bg, rgba(30, 41, 59, 0.65));
+  color: var(--text-primary, #f8fafc);
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cemd-btn--small {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.83rem;
+}
+
+.cemd-btn--primary {
+  background: var(--accent-main, #0ea5e9);
+  color: #0b1120;
+  border-color: var(--accent-main, #0ea5e9);
+}
+
+.cemd-btn--danger {
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
+}
+
+.cemd-facility-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cemd-facility-card {
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.35));
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  background: var(--glass-bg, rgba(30, 41, 59, 0.48));
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cemd-card-header,
+.cemd-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.cemd-card-header h2,
+.cemd-card-header h3,
+.cemd-record-head h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.cemd-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cemd-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.4));
+}
+
+.cemd-badge--ok {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.cemd-badge--warn {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+
+.cemd-badge--error {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.cemd-badge--info {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.cemd-badge--user {
+  background: rgba(168, 85, 247, 0.16);
+  border-color: rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+}
+
+.cemd-badge--neutral,
+.cemd-badge--muted {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.cemd-record-list,
+.cemd-timeline,
+.cemd-steps,
+.cemd-glossary {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cemd-record-item,
+.cemd-timeline-item {
+  border: 1px solid var(--border-main, rgba(148, 163, 184, 0.28));
+  border-radius: 0.55rem;
+  padding: 0.75rem 0.9rem;
+  background: rgba(15, 23, 42, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cemd-record-item p,
+.cemd-timeline-item p {
+  margin: 0;
+  line-height: 1.48;
+}
+
+.cemd-record-item--sample {
+  border-style: dashed;
+}
+
+.cemd-meta,
+.cemd-muted,
+.cemd-footnote {
+  font-size: 0.86rem;
+  color: var(--text-secondary, #cbd5e1);
+  margin: 0;
+}
+
+.cemd-neutral-note {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.cemd-summary-line {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cemd-warning-inline {
+  font-size: 0.86rem;
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 3px solid #f59e0b;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.25rem;
+}
+
+.cemd-subdetail {
+  font-size: 0.86rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.35rem;
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.cemd-link-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  word-break: break-word;
+}
+
+.cemd-source-link {
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.cemd-simple-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.cemd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cemd-root :focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.cemd-root--compact .cemd-facility-card,
+.cemd-root--compact .cemd-record-item,
+.cemd-root--compact .cemd-filters {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .cemd-root {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .cemd-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cemd-root * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .cemd-tablist,
+  .cemd-filters,
+  .cemd-toolbar,
+  .cemd-actions,
+  .cemd-card-footer {
+    display: none !important;
+  }
+
+  .cemd-root,
+  .cemd-facility-card,
+  .cemd-record-item {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #999 !important;
+  }
+}

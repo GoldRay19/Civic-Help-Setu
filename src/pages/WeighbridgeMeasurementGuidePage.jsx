@@ -1,3 +1,4 @@
+import MetrologyDirectory from '../features/metrologyDirectory/MetrologyDirectory';
 import { useMemo, useRef, useState } from 'react';
 import {
   CERTIFICATE_STATUS_OPTIONS,
@@ -272,6 +273,8 @@ export default function WeighbridgeMeasurementGuidePage({
           </div>
         </dl>
       </header>
+
+      <MetrologyDirectory />
 
       {/* Safety, Non-Confrontation & Non-Inference Notice */}
       <div

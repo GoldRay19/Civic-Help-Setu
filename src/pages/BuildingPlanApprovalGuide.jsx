@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import guide from '../data/nsoc26-guides/4748';
 
 export default function BuildingPlanApprovalGuide() {
@@ -43,6 +43,7 @@ export default function BuildingPlanApprovalGuide() {
     >
       <small>NSOC26 · Issue #4748 · Level 2</small>
       <h1>Municipal Building Plan Approval Status Guide</h1>
+      <a href="/learn/building-certificate-verification">Check a sanctioned plan, completion certificate or occupancy record</a>
       <p>{guide.summary}</p>
       <p>{guide.jurisdictionNote}</p>
 

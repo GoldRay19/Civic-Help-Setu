@@ -61,6 +61,8 @@ export const PERMISSIONS = {
   'ownership.read': { roles: ['admin'], resource: 'civicbridge_service_ownership_v1', description: 'Read who is assigned to review each service guide, with private notes' },
   'ownership.manage': { roles: ['admin'], resource: 'civicbridge_service_ownership_v1', description: 'Assign, reassign or clear the reviewer of a service guide' },
   'civicWorks.moderate': { roles: ['admin'], resource: 'civicbridge_civic_works_reports_v1', description: 'Moderate ward-level civic work reports, cluster duplicates, record official acknowledgements and verify completion evidence' },
+  'parks.moderate': { roles: ['admin'], resource: 'civicbridge_public_park_directory_v1', description: 'Approve, reject, or request corrections for public park records and maintenance reports' },
+  'grievanceRedaction.review': { roles: ['admin'], resource: 'civicbridge_grievance_redaction_v1', description: 'Approve redacted grievance drafts, resolve source conflicts and review correction appeals before publication' },
 
   'civictranslationmemory.write': { roles: ['admin'], resource: 'civic_translation_memory', description: 'Submit, rollback or manage translation memory entries' },
   'civictranslationmemory.review': { roles: ['admin'], resource: 'civic_translation_memory', description: 'Approve or reject translation memory proposals' },
@@ -155,6 +157,8 @@ export const PERMISSIONS = {
   'mediationDirectory.audit': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Inspect mediation directory moderation and correction audit logs' },
   'schoolBuildingSafety.review': { roles: ['admin'], resource: 'chs_gov_school_building_safety_v1', description: 'Approve, correct, flag stale/conflicting, or retire government school building safety source records and resolve user corrections' },
   'schoolBuildingSafety.audit': { roles: ['admin'], resource: 'chs_gov_school_building_safety_v1', description: 'Inspect government school building safety source governance audit trail' },
+  'antiRaggingNavigator.review': { roles: ['admin'], resource: 'chs_gov_college_anti_ragging_v1', description: 'Verify, amend, flag stale/conflicting, supersede, or resolve correction flags for government college anti-ragging source records' },
+  'antiRaggingNavigator.audit': { roles: ['admin'], resource: 'chs_gov_college_anti_ragging_v1', description: 'Inspect append-only anti-ragging source moderation and correction audit history' },
   'bwgCompliance.review': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Draft, amend, verify, or flag public BWG compliance and notice guidance records' },
   'bwgCompliance.audit': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Inspect auditable change history for public BWG compliance records' },
 };

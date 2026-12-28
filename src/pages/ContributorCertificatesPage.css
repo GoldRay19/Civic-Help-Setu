@@ -697,3 +697,47 @@
  .ccp-established-certificate-modal { width:100%;padding:0;background:#fff;border:0; }
  .ccp-established-certificate-modal .cc-certificate { max-width:none;width:100%; }
 }
+
+
+/* Hall of Fame podium and collectible commit milestone badges */
+.ccp-podium-section { margin: 1.4rem 0 2rem; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid rgba(125,211,252,.2); border-radius: 22px; background: radial-gradient(ellipse at 50% 0%, rgba(14,116,144,.2), transparent 62%), linear-gradient(145deg, rgba(15,23,42,.94), rgba(10,15,28,.96)); }
+.ccp-podium-heading { text-align: center; margin-bottom: 1.4rem; }
+.ccp-podium-heading h2 { margin: .35rem 0; color: #f8fafc; font-family: var(--font-heading, 'Outfit', sans-serif); font-size: clamp(1.35rem, 3vw, 2rem); }
+.ccp-podium-heading p { margin: 0; color: #aab9cc; font-size: .88rem; }
+.ccp-podium-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: end; gap: 1rem; max-width: 850px; margin: 0 auto; }
+.ccp-podium-card { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 1.25rem .8rem; border: 1px solid rgba(148,163,184,.28); border-radius: 18px; background: linear-gradient(160deg, rgba(30,41,59,.9), rgba(15,23,42,.96)); text-align: center; box-shadow: 0 14px 34px rgba(0,0,0,.2); }
+.ccp-podium-place-1 { order: 0; padding-top: 1.65rem; padding-bottom: 1.65rem; border-color: rgba(250,204,21,.62); background: radial-gradient(circle at 50% 0%, rgba(234,179,8,.2), transparent 55%), linear-gradient(160deg, #3b3219, #172033 78%); box-shadow: 0 0 35px rgba(234,179,8,.09); }
+.ccp-podium-place-2 { order: -1; border-color: rgba(203,213,225,.52); }
+.ccp-podium-place-3 { order: 1; border-color: rgba(217,119,6,.48); }
+.ccp-podium-rank { display: inline-flex; align-items: center; gap: .35rem; color: #cbd5e1; font-size: .65rem; font-weight: 950; letter-spacing: .13em; }
+.ccp-podium-place-1 .ccp-podium-rank { color: #fde68a; }
+.ccp-podium-place-2 .ccp-podium-rank { color: #e2e8f0; }
+.ccp-podium-place-3 .ccp-podium-rank { color: #fdba74; }
+.ccp-podium-avatar { width: 76px; height: 76px; margin: .9rem 0 .6rem; object-fit: cover; border: 3px solid rgba(203,213,225,.65); border-radius: 50%; box-shadow: 0 0 0 5px rgba(148,163,184,.1); }
+.ccp-podium-place-1 .ccp-podium-avatar { width: 92px; height: 92px; border-color: #facc15; box-shadow: 0 0 0 6px rgba(250,204,21,.12), 0 0 28px rgba(250,204,21,.15); }
+.ccp-podium-place-3 .ccp-podium-avatar { border-color: #d97706; }
+.ccp-podium-name { max-width: 100%; overflow-wrap: anywhere; color: #f8fafc; font-size: .9rem; font-weight: 850; text-decoration: none; }
+.ccp-podium-name:hover { color: #7dd3fc; }
+.ccp-podium-count { margin-top: .7rem; color: #fff; font-family: var(--font-heading, 'Outfit', sans-serif); font-size: 2rem; line-height: 1; }
+.ccp-podium-place-1 .ccp-podium-count { color: #fde68a; font-size: 2.35rem; }
+.ccp-podium-caption { margin-top: .25rem; color: #94a3b8; font-size: .65rem; }
+.ccp-podium-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; margin-top: .85rem; }
+.ccp-earned-badge { display: inline-flex; align-items: center; gap: .28rem; padding: .28rem .48rem; border: 1px solid rgba(125,211,252,.24); border-radius: 999px; color: #dbeafe; background: rgba(14,116,144,.16); font-size: .65rem; font-weight: 800; }
+.ccp-badge-first-commit { color: #fed7aa; border-color: rgba(251,146,60,.35); background: rgba(194,65,12,.13); }
+.ccp-badge-rising-star { color: #c4b5fd; border-color: rgba(167,139,250,.35); background: rgba(109,40,217,.14); }
+.ccp-badge-builder { color: #bae6fd; border-color: rgba(56,189,248,.35); background: rgba(3,105,161,.16); }
+.ccp-badge-champion, .ccp-badge-champion-50 { color: #fde68a; border-color: rgba(250,204,21,.4); background: rgba(161,98,7,.17); }
+.ccp-badge-steward { color: #a7f3d0; border-color: rgba(52,211,153,.35); background: rgba(5,150,105,.14); }
+.ccp-badge-guardian-100 { color: #fbcfe8; border-color: rgba(244,114,182,.35); background: rgba(190,24,93,.14); }
+.ccp-badge-legend-250 { color: #ddd6fe; border-color: rgba(196,181,253,.4); background: rgba(109,40,217,.2); }
+.ccp-badge-pioneer-500 { color: #fef3c7; border-color: rgba(251,191,36,.55); background: linear-gradient(110deg, rgba(180,83,9,.24), rgba(120,53,15,.22)); }
+.ccp-badge-rule { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.ccp-badge-rule:hover { transform: translateY(-3px); border-color: rgba(125,211,252,.48); box-shadow: 0 10px 25px rgba(0,0,0,.18); }
+@media (max-width: 640px) {
+  .ccp-podium-grid { grid-template-columns: 1fr; max-width: 360px; }
+  .ccp-podium-place-1, .ccp-podium-place-2, .ccp-podium-place-3 { order: initial; }
+  .ccp-podium-place-1 { order: -1; }
+  .ccp-podium-avatar { width: 66px; height: 66px; }
+  .ccp-podium-place-1 .ccp-podium-avatar { width: 78px; height: 78px; }
+}
+@media (prefers-reduced-motion: reduce) { .ccp-badge-rule { transition: none; } .ccp-badge-rule:hover { transform: none; } }

@@ -1,3 +1,4 @@
+import BidRelease from '../features/bidRelease/BidRelease';
 import { useState, useMemo } from 'react';
 import {
   listTenderWatchlist,
@@ -108,6 +109,8 @@ export default function TenderWatchlistWorkspace({ initialTenders = null }) {
           factual field diffs and cited source documents. No automated bidder scoring or allegations.
         </p>
       </header>
+
+      <BidRelease />
 
       <section
         aria-label="Watchlist filters"

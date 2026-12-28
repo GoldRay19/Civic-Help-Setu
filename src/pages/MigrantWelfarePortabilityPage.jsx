@@ -674,6 +674,7 @@ export default function MigrantWelfarePortabilityPage({
         </div>
 
         <h1 className="mwp-title">{plainLanguage ? copy.plainTitle : copy.title}</h1>
+        <a href="/learn/welfare-continuity">Plan welfare services and address updates after an interstate move</a>
         <p className="mwp-subtitle">{copy.subtitle}</p>
 
         <div className="mwp-controls-bar">

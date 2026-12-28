@@ -1,3 +1,4 @@
+import SocietyAudit from '../features/societyAudit/SocietyAudit';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -437,10 +438,10 @@ function CooperativeHousingWorkspaceInner({
         completedStepIds: auditCompletedSteps,
         checkedEvidence: auditCheckedEvidence,
         userEntries: auditUserEntries,
-        records: auditRecords,
+        records: auditFiltered.records,
         asOfDate: referenceDate,
       }),
-    [auditStateKey, auditCompletedSteps, auditCheckedEvidence, auditUserEntries, auditRecords, referenceDate]
+    [auditStateKey, auditCompletedSteps, auditCheckedEvidence, auditUserEntries, auditFiltered, referenceDate]
   );
 
   const auditPrintableSummary = useMemo(
@@ -464,7 +465,7 @@ function CooperativeHousingWorkspaceInner({
           intake,
           checkedItemIds,
           attachments,
-          summaryDraft: activeSummaryText,
+          summaryDraft,
           reviewedByUser,
           auditGuide: {
             stateKey: auditStateKey,
@@ -488,7 +489,7 @@ function CooperativeHousingWorkspaceInner({
       intake,
       checkedItemIds,
       attachments,
-      activeSummaryText,
+      summaryDraft,
       reviewedByUser,
       auditStateKey,
       auditTierFilter,
@@ -607,9 +608,12 @@ function CooperativeHousingWorkspaceInner({
       return;
     }
     const hadPii = hasForbiddenCooperativePII(trimmed);
-    const safeNote = redactSensitiveAuditText(trimmed);
+    const safeNote = redactSensitiveAuditText(trimmed).replace(
+      /\b(?:otp|password|passcode|mpin|cvv|biometric|aadhaar|pan)\b\s*[:=#-]?\s*\[REDACTED\]/gi,
+      '[REDACTED]'
+    );
     const entry = {
-      id: `note-${Date.now()}-${auditUserEntries.length + 1}`,
+      id: `note-${Date.now().toString(36)}-${auditUserEntries.length + 1}`,
       date: newUserEntryDate || referenceDate,
       note: safeNote,
       sourceKind: 'user_entered',
@@ -987,6 +991,7 @@ function CooperativeHousingWorkspaceInner({
       )}
 
       <main id="chs-coop-main" tabIndex={-1}>
+        <SocietyAudit />
         <nav className="chs-coop-tablist" role="tablist" aria-label="Cooperative housing workspace sections">
           {TABS.map((tab, idx) => {
             const selected = activeTab === tab.id;
@@ -2176,7 +2181,7 @@ function CooperativeHousingWorkspaceInner({
                     id="chs-coop-audit-tier"
                     className="chs-coop-select"
                     value={auditTierFilter}
-                    onChange={(e) => setAuditTierFilter(e.target.value)}
+                    onChange={(e) => { setAuditTierFilter(e.target.value); setAuditSummaryReviewed(false); }}
                   >
                     <option value="all">All 5 Tiers (National, State, District, Municipal, Agency)</option>
                     {AUDIT_JURISDICTION_TIERS.map((tier) => (
@@ -2193,7 +2198,7 @@ function CooperativeHousingWorkspaceInner({
                     className="chs-coop-input"
                     value={auditQuery}
                     placeholder="e.g., Form O, CRCS, structural, superseded..."
-                    onChange={(e) => setAuditQuery(e.target.value)}
+                    onChange={(e) => { setAuditQuery(e.target.value); setAuditSummaryReviewed(false); }}
                   />
                 </div>
               </div>

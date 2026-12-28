@@ -7,7 +7,7 @@ import {
 } from '../../services/portalChangeMonitorService';
 import DestinationReview from './DestinationReview';
 import { evidence } from './evidence';
-import { buildHistory, probe, readDraft } from './model';
+import { buildHistory, guideChanges, probe, readDraft } from './model';
 
 const [delhi, central] = DEFAULT_MONITORED_PORTALS;
 const sample = evidence[0];
@@ -79,7 +79,7 @@ it('recovers private choices, queues a certificate flag and prints only the sele
   const view = render(<DestinationReview portal={central} online refresh={refresh} />);
   fireEvent.click(screen.getByText(/Review destination/));
   const select = await screen.findByLabelText('Observed issue');
-  expect(document.activeElement).toBe(select);
+  expect(document.activeElement).toBe(screen.getByLabelText(/Which office/));
   expect(screen.queryByText('Run health check')).toBeNull();
   fireEvent.change(select, { target: { value: 'certificate' } });
   const button = screen.getByText('Flag for local review');
@@ -103,4 +103,55 @@ it('recovers private choices, queues a certificate flag and prints only the sele
   fireEvent.click(screen.getByText('Clear draft'));
   expect(sessionStorage.length).toBe(0);
   expect(() => readDraft('{"reason":"admin","checks":[]}')).toThrow();
+});
+
+it('compares consecutive public snapshots without treating a slash as a change', () => {
+  const history = buildHistory(delhi.sourceId, evidence, checked);
+  expect(guideChanges(history)).toEqual([
+    'v1 → v2 · listed address, citing authority, verification status',
+    'v2 → v3 · listed address, citing authority',
+  ]);
+  const next = { ...sample, version: 2, destination: sample.destination.slice(0, -1) };
+  expect(guideChanges([sample, next])).toEqual([]);
+  expect(guideChanges([sample, { ...next, ruleVersion: 'R2' }])).toEqual(['v1 → v2 · rule version']);
+  expect(() => buildHistory(delhi.sourceId, [{ ...sample, ruleVersion: {} }], checked)).toThrow();
+});
+
+it('keeps jurisdiction and stage choices private and clears stale advice', async () => {
+  const write = vi.spyOn(Storage.prototype, 'setItem');
+  const send = vi.spyOn(globalThis, 'fetch');
+  render(<DestinationReview portal={delhi} online />);
+  fireEvent.click(screen.getByText(/Review destination/));
+  const office = await screen.findByLabelText(/Which office/);
+  expect(screen.getByText(/Source differences/)).toBeTruthy();
+  expect(within(office.closest("article")).getAllByText(/Rule version · Not recorded/)).toHaveLength(3);
+  expect(within(office.closest("article")).getByText(sample.citation)).toBeTruthy();
+  for (const [value, advice] of [
+    ['state', /state or union territory department/], ['district', /subdivision for the service/],
+    ['local', /municipality/], ['central', /responsible ministry/],
+  ]) {
+    fireEvent.change(office, { target: { value } });
+    expect(screen.getByText(advice)).toBeTruthy();
+    const stage = screen.getByLabelText(/What stage/);
+    expect(stage.value).toBe('');
+    for (const [step, message] of [
+      ['prepare', /required proofs/], ['pending', /confirms receipt/],
+      ['correction', /correction notice/], ['delay', /written update/],
+    ]) {
+      fireEvent.change(stage, { target: { value: step } });
+      expect(screen.getByText(message)).toBeTruthy();
+    }
+  }
+  fireEvent.change(office, { target: { value: 'unsure' } });
+  expect(screen.queryByLabelText(/What stage/)).toBeNull();
+  expect(write).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+});
+
+it('shows an offline single snapshot without a clickable destination', async () => {
+  render(<DestinationReview portal={central} online={false} />);
+  fireEvent.click(screen.getByText(/Review destination/));
+  await screen.findByText(/One snapshot only/);
+  expect(screen.getByText(/Only saved references/)).toBeTruthy();
+  expect(screen.queryByRole('link')).toBeNull();
 });

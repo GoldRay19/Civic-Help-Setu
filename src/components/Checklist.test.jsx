@@ -95,6 +95,29 @@ describe('Checklist requirement states and empty state', () => {
     expect(empty).toContain('No documents are listed for this service yet');
     expect(empty).not.toContain('<ul');
   });
+
+  it('uses written labels and distinct non-colour marks for each requirement state', () => {
+    const html = renderToStaticMarkup(
+      <Checklist
+        items={['Required item', 'Conditional item', 'Optional item', 'Unknown item']}
+        requirements={{
+          'Required item': { type: 'required' },
+          'Conditional item': { type: 'conditional', condition: 'the applicant is a tenant' },
+          'Optional item': { type: 'optional' },
+          'Unknown item': { type: 'unverified' },
+        }}
+        label="Requirement states"
+      />
+    );
+    expect(html).toContain('Official requirement');
+    expect(html).toContain('Conditional requirement');
+    expect(html).toContain('Optional suggestion');
+    expect(html).toContain('Not verified');
+    expect(html).toContain('●');
+    expect(html).toContain('◐');
+    expect(html).toContain('○');
+    expect(html).toContain('Applies when: the applicant is a tenant');
+  });
 });
 
 describe('Checklist storage explanation, resume, and failure banners (#1938)', () => {

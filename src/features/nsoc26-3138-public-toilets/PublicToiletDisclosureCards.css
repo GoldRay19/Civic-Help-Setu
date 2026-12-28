@@ -1,0 +1,358 @@
+.ptd-page {
+  width: min(1180px, calc(100% - 2rem));
+  margin: auto;
+  padding: 2rem 0 4rem;
+  color: var(--text-primary, #172033);
+}
+
+.ptd-page h1 {
+  max-width: 960px;
+  margin: .3rem 0 .7rem;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  line-height: 1.12;
+}
+
+.ptd-page h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.ptd-page h3 {
+  margin: .2rem 0;
+  font-size: 1.05rem;
+}
+
+.ptd-page small {
+  color: var(--accent-main, #2563eb);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.ptd-hero > p {
+  max-width: 850px;
+  color: var(--text-secondary, #526174);
+  line-height: 1.6;
+}
+
+.ptd-language {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: 1rem;
+}
+
+.ptd-language span {
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+}
+
+.ptd-page button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.4rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--accent-main, #2563eb);
+  border-radius: .55rem;
+  background: var(--accent-main, #2563eb);
+  color: white;
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ptd-page button:focus-visible,
+.ptd-page input:focus-visible,
+.ptd-page select:focus-visible,
+.ptd-page textarea:focus-visible {
+  outline: 3px solid var(--accent-main, #2563eb);
+  outline-offset: 2px;
+}
+
+.ptd-language button {
+  min-height: 2rem;
+  padding: .3rem .55rem;
+  border-color: var(--border-main, #d7dee8);
+  background: transparent;
+  color: var(--text-primary, #172033);
+}
+
+.ptd-language button.is-active {
+  border-color: var(--accent-main, #2563eb);
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.ptd-panel {
+  margin: 1.2rem 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 1rem;
+  background: var(--bg-card, #fff);
+}
+
+.ptd-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+
+.ptd-warning {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .8rem .9rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+  background: var(--bg-secondary, #f8fafc);
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.ptd-warning svg {
+  flex: none;
+}
+
+.ptd-page .ptd-secondary {
+  border-color: var(--border-main, #d7dee8);
+  background: transparent;
+  color: var(--text-primary, #172033);
+}
+
+.ptd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  gap: .9rem;
+  margin-top: 1rem;
+}
+
+.ptd-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .8rem;
+}
+
+.ptd-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+
+.ptd-card header > span {
+  padding: .25rem .55rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 99px;
+  font-size: .72rem;
+  font-weight: 750;
+}
+
+.ptd-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.ptd-card header p {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+}
+
+.ptd-meta,
+.ptd-muted {
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.ptd-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .8rem;
+}
+
+.ptd-amenities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .45rem;
+  margin: .7rem 0;
+}
+
+.ptd-amenity {
+  min-width: 0;
+  padding: .55rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .5rem;
+}
+
+.ptd-amenity > div {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+}
+
+.ptd-amenity strong {
+  font-size: .77rem;
+}
+
+.ptd-amenity p {
+  margin: .3rem 0 0;
+  color: var(--text-secondary, #526174);
+  font-size: .7rem;
+  line-height: 1.4;
+}
+
+.ptd-state {
+  align-self: flex-start;
+  padding: .18rem .4rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 99px;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+.ptd-state--expired,
+.ptd-state--unknown,
+.ptd-state--invalid {
+  border-style: dashed;
+}
+
+.ptd-conflict {
+  display: flex;
+  gap: .45rem;
+  align-items: flex-start;
+  padding: .65rem;
+  border: 1px dashed var(--border-main, #d7dee8);
+  border-radius: .55rem;
+  font-size: .78rem;
+}
+
+.ptd-conflict svg {
+  flex: none;
+}
+
+.ptd-actions {
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+  margin-top: .8rem;
+}
+
+.ptd-empty {
+  padding: .9rem;
+  border: 1px dashed var(--border-main, #d7dee8);
+  border-radius: .6rem;
+  color: var(--text-secondary, #526174);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.ptd-form {
+  display: grid;
+  gap: .75rem;
+}
+
+.ptd-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .7rem;
+}
+
+.ptd-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.ptd-page input,
+.ptd-page select,
+.ptd-page textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .55rem;
+  background: var(--bg-primary, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.ptd-report {
+  margin-top: .55rem;
+  padding: .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .6rem;
+}
+
+.ptd-report p {
+  margin: .2rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+}
+
+.ptd-error {
+  color: #b91c1c;
+  font-size: .84rem;
+}
+
+.ptd-success {
+  padding: .7rem 1rem;
+  border: 1px solid #86efac;
+  border-radius: .6rem;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.ptd-footer {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  margin-top: 1.4rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .75rem;
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+}
+
+.ptd-footer svg {
+  flex: none;
+}
+
+.ptd-footer p {
+  margin: 0;
+}
+
+@media (max-width: 620px) {
+  .ptd-page {
+    width: calc(100% - 1rem);
+    padding-top: 1rem;
+  }
+
+  .ptd-panel {
+    padding: .85rem;
+  }
+
+  .ptd-form-grid,
+  .ptd-amenities {
+    grid-template-columns: 1fr;
+  }
+
+  .ptd-actions > button {
+    width: 100%;
+  }
+}
