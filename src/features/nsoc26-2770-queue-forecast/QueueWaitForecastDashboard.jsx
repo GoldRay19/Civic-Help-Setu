@@ -7,6 +7,7 @@ import {
   QUEUE_SERVICE_CATEGORIES,
   buildQueueCsv,
   createAuditEntry,
+  detectConflictingOverrides,
   evaluateBaseline,
   evaluateForecastError,
   evaluateQueueForecast,
@@ -82,7 +83,11 @@ function QueueWaitForecastDashboard() {
   const supervisor = ['admin', 'super_admin', 'superadmin', 'queue-supervisor'].includes(role);
   const normalizedAsset = useMemo(() => normalizeCivicAsset(asset), [asset]);
   const assetMatchesFilters = (!wardFilter || asset.ward.toLowerCase().includes(wardFilter.toLowerCase())) && (!districtFilter || asset.district.toLowerCase().includes(districtFilter.toLowerCase()));
-  const forecast = useMemo(() => !assetMatchesFilters
+  const overrideConflicts = useMemo(() => detectConflictingOverrides(overrides), [overrides]);
+  const hasOverrideConflict = overrideConflicts.some((item) => item.key === asset.id + ':' + category);
+  const forecast = useMemo(() => hasOverrideConflict
+    ? { status: 'unavailable', reason: 'Conflicting approved supervisor overrides exist for this facility and service. Resolve the conflict before showing a wait estimate.' }
+    : !assetMatchesFilters
     ? { status: 'unavailable', reason: 'The selected facility does not match the active ward / district filters.' }
     : normalizedAsset.ok ? evaluateQueueForecast({
     asset: normalizedAsset.value,
@@ -91,7 +96,7 @@ function QueueWaitForecastDashboard() {
     now,
     override: overrides.filter((item) => item.status === 'approved').slice(-1)[0] || null,
     rules,
-  }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [assetMatchesFilters, normalizedAsset, category, events, now, overrides, rules]);
+  }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [hasOverrideConflict, assetMatchesFilters, normalizedAsset, category, events, now, overrides, rules]);
   const baseline = useMemo(() => evaluateBaseline(events, category), [events, category]);
   const evaluation = useMemo(() => evaluateForecastError(
     actualWaitSamples.split(',').map((value) => value.trim()).filter(Boolean),
@@ -390,6 +395,7 @@ function QueueWaitForecastDashboard() {
           <label>Reason for correction<input value={overrideDraft.reason} onChange={(event) => setOverrideDraft({ ...overrideDraft, reason: event.target.value })} minLength="12" maxLength="500" placeholder="e.g. temporary counter closure" required/></label>
           <div className="qwf-form-actions"><button className="qwf-button" type="submit">Submit for supervisor review</button></div>
         </form>
+        {overrideConflicts.length > 0 && <div className="qwf-alert qwf-alert-error" role="alert"><strong>Override conflict:</strong> {overrideConflicts.map((item) => item.message).join(' ')}</div>}
         {overrides.length > 0 && <div className="qwf-table-wrap"><table><thead><tr><th>Proposed wait</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody>
           {overrides.map((item) => <tr key={item.id}><td>{item.waitMinutes} min</td><td>{item.reason}</td><td><StatusPill status={item.status === 'approved' ? 'good' : 'partial'}>{item.status}</StatusPill></td><td>{item.status === 'pending' && supervisor ? <button type="button" className="qwf-text-button" onClick={() => approveOverride(item.id)}>Approve</button> : '—'}</td></tr>)}
         </tbody></table></div>}
