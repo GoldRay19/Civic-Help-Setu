@@ -1,122 +1,164 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CalendarClock, ExternalLink, FileText, HeartHandshake, Info, ShieldCheck } from 'lucide-react';
+import { ExternalLink, FileCheck2, HandHeart, Search, ShieldAlert, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import {
-  createPrivateFollowUp,
-  createStateProfile,
-  filterStateProfiles,
-  getStateRecordState,
-  INDIAN_STATES_AND_UTS,
-  readDomesticWorkerWorkspace,
-  REGISTRATION_STATES,
-  WORKER_GUIDANCE,
-  writeDomesticWorkerWorkspace,
+  DOMESTIC_WORKER_OFFICIAL_SOURCES,
+  DOMESTIC_WORKER_STATES,
+  filterDomesticWorkerStates,
+  getDomesticWorkerState,
+  getEshramBoundaryNotice,
+  getRegistrationPrivacyNotice,
+  getStateSchemeBoundaryNotice,
+  getStateStatusSummary,
+  getWorkerSafetyNotice,
+  validateNonIdentifyingLabourQuery,
+  WELFARE_BENEFIT_CATEGORIES,
+  WORK_AGREEMENT_CHECKLIST,
+  WORKER_REGISTRATION_PREPARATION,
 } from './domesticWorkerWelfareService';
 import './DomesticWorkerWelfareGuide.css';
+
+function Panel({ eyebrow, title, children }) {
+  return <section className="dww-panel"><div className="dww-panel-heading"><div><small>{eyebrow}</small><h2>{title}</h2></div></div>{children}</section>;
+}
 
 function Field({ label, children }) {
   return <label className="dww-field"><span>{label}</span>{children}</label>;
 }
 
-function StateProfileForm({ state, onSave, onCancel }) {
-  const [registrationStatus, setRegistrationStatus] = useState('unknown');
-  const [eligibility, setEligibility] = useState('Not published — confirm with the State authority.');
-  const [renewal, setRenewal] = useState('Not published — confirm with the State authority.');
-  const [benefits, setBenefits] = useState('Not published — confirm with the State authority.');
-  const [complaintRoute, setComplaintRoute] = useState('Not published — confirm with the State authority.');
-  const [department, setDepartment] = useState('');
-  const [url, setUrl] = useState('');
-  const [checkedAt, setCheckedAt] = useState('');
-  const [error, setError] = useState('');
-  const submit = (event) => {
-    event.preventDefault();
-    const result = createStateProfile({
-      state,
-      registrationStatus,
-      eligibility,
-      renewal,
-      benefits,
-      complaintRoute,
-      source: { department, url, checkedAt },
-    });
-    if (!result.ok) { setError(result.errors.join(' ')); return; }
-    onSave(result.profile);
-  };
-  return (
-    <form className="dww-form" onSubmit={submit}>
-      <div className="dww-heading"><div><small>State source record</small><h3>Add official domestic-worker information</h3></div><button type="button" className="dww-secondary" onClick={onCancel}>Close</button></div>
-      <p className="dww-warning">Only enter information from a current State labour department or notified welfare-board source. The record remains a community-entered candidate pending review.</p>
-      <Field label="Registration mechanism status"><select value={registrationStatus} onChange={(event) => setRegistrationStatus(event.target.value)}>{REGISTRATION_STATES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
-      <Field label="Eligibility (max 500 characters)"><textarea value={eligibility} onChange={(event) => setEligibility(event.target.value)} maxLength={500} rows={2}/></Field>
-      <Field label="Renewal (max 300 characters)"><textarea value={renewal} onChange={(event) => setRenewal(event.target.value)} maxLength={300} rows={2}/></Field>
-      <Field label="Benefits (max 500 characters)"><textarea value={benefits} onChange={(event) => setBenefits(event.target.value)} maxLength={500} rows={2}/></Field>
-      <Field label="Wage dispute / complaint route (max 500 characters)"><textarea value={complaintRoute} onChange={(event) => setComplaintRoute(event.target.value)} maxLength={500} rows={2}/></Field>
-      <div className="dww-form-grid">
-        <Field label="Labour department / welfare board"><input value={department} onChange={(event) => setDepartment(event.target.value)} maxLength={120} required/></Field>
-        <Field label="Official source URL"><input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" required/></Field>
-        <Field label="Last checked date"><input type="date" value={checkedAt} onChange={(event) => setCheckedAt(event.target.value)} required/></Field>
-      </div>
-      {error && <p className="dww-error" role="alert">{error}</p>}
-      <button type="submit">Save State source candidate</button>
-    </form>
-  );
-}
-
 export default function DomesticWorkerWelfareGuide() {
-  const [workspace, setWorkspace] = useState(() => readDomesticWorkerWorkspace());
-  const [selectedState, setSelectedState] = useState('Delhi');
+  const [selectedState, setSelectedState] = useState('maharashtra');
   const [query, setQuery] = useState('');
-  const [panel, setPanel] = useState('');
-  const [eventDate, setEventDate] = useState(new Date().toISOString().slice(0, 10));
-  const [event, setEvent] = useState('');
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
-  const filtered = useMemo(() => filterStateProfiles(workspace.profiles, query), [workspace.profiles, query]);
-  const profile = workspace.profiles.find((item) => item.state === selectedState) || null;
-  const state = getStateRecordState(profile);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [queryForm, setQueryForm] = useState({ stateId: 'maharashtra', issueType: 'registration', date: new Date().toISOString().slice(0, 10), details: '' });
+  const [queryErrors, setQueryErrors] = useState([]);
+  const [queryDraft, setQueryDraft] = useState(null);
+  const [checkedSteps, setCheckedSteps] = useState([]);
+  const states = useMemo(() => filterDomesticWorkerStates(query, statusFilter), [query, statusFilter]);
+  const state = getDomesticWorkerState(selectedState);
+  const summary = getStateStatusSummary();
 
-  const persist = (next, message) => {
-    setWorkspace(next);
-    const result = writeDomesticWorkerWorkspace(next);
-    setError(result.ok ? '' : result.message);
-    setNotice(message);
+  const createQueryDraft = (event) => {
+    event.preventDefault();
+    const result = validateNonIdentifyingLabourQuery(queryForm);
+    if (!result.ok) {
+      setQueryErrors(result.errors);
+      setQueryDraft(null);
+      return;
+    }
+    setQueryDraft(result.draft);
+    setQueryErrors([]);
   };
 
-  const saveProfile = (record) => {
-    persist({ ...workspace, profiles: [record, ...workspace.profiles.filter((item) => item.state !== record.state)] }, 'State information saved locally as pending review.');
-    setPanel('');
+  const toggleStep = (index, checked) => {
+    setCheckedSteps((current) => checked ? [...new Set([...current, index])] : current.filter((item) => item !== index));
   };
 
-  const saveFollowUp = (eventObject) => {
-    eventObject.preventDefault();
-    const result = createPrivateFollowUp({ state: selectedState, date: eventDate, event });
-    if (!result.ok) { setError(result.error); return; }
-    persist({ ...workspace, followUps: [result.entry, ...workspace.followUps] }, 'Private follow-up note saved in this browser.');
-    setEvent('');
+  const downloadChecklist = () => {
+    const lines = [
+      'Domestic worker registration and welfare access preparation checklist',
+      'State / UT: ' + state.name,
+      '',
+      ...WORKER_REGISTRATION_PREPARATION.map((item, index) => (checkedSteps.includes(index) ? '[x] ' : '[ ] ') + item),
+      '',
+      'Do not store Aadhaar, bank details, UAN, mobile number or identity documents in this guide.',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'domestic-worker-registration-checklist.txt';
+    anchor.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <main className="dww-page">
-      <header className="dww-hero"><small>NSOC26 · Worker welfare access</small><h1>Domestic Worker Registration and State Welfare-Service Access Guide</h1><p>Check whether a State-specific registration or welfare route is documented, and prepare safe wage-dispute or workplace-support referrals.</p><div className="dww-warning"><AlertCircle size={18} aria-hidden="true"/><span>State schemes and registration systems vary. No State-specific scheme database is preloaded. Missing or unverified information is shown as unknown rather than inferred from another State.</span></div></header>
+      <header className="dww-hero">
+        <div className="dww-kicker"><HandHeart size={16}/> NSOC26 · Worker welfare and social security</div>
+        <h1>Domestic Worker Registration and State Welfare-Service Access Guide</h1>
+        <p>Find the central e-Shram registration route, check State / UT domestic-worker welfare-board coverage, prepare for registration and understand how to contact the Labour Department without sharing private identity or bank details here.</p>
+        <div className="dww-privacy"><ShieldCheck size={19}/><p>{getRegistrationPrivacyNotice()}</p></div>
+      </header>
 
-      <section className="dww-panel" aria-labelledby="dww-state-title">
-        <div className="dww-heading"><div><small>State-by-State discovery</small><h2 id="dww-state-title">Select a State or Union Territory</h2></div><HeartHandshake size={22} aria-hidden="true"/></div>
-        <div className="dww-state-select"><Field label="State / UT"><select value={selectedState} onChange={(event) => { setSelectedState(event.target.value); setError(''); }} >{INDIAN_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field><button type="button" onClick={() => setPanel('profile')}>Add / update official source</button></div>
-        <div className={`dww-state-card dww-state-card--${state.status}`}><div><small>Registration mechanism</small><strong>{state.label}</strong><p>{state.detail}</p></div>{profile && <><dl><div><dt>Eligibility</dt><dd>{profile.eligibility}</dd></div><div><dt>Renewal</dt><dd>{profile.renewal}</dd></div><div><dt>Benefits</dt><dd>{profile.benefits}</dd></div><div><dt>Complaint route</dt><dd>{profile.complaintRoute}</dd></div></dl><p className="dww-source">{profile.source.department} · checked {profile.source.checkedAt}</p><a href={profile.source.url} target="_blank" rel="noreferrer">Open official source <ExternalLink size={13} aria-hidden="true"/></a><p className="dww-note">Community-entered source candidate — pending review, not a government confirmation.</p></>}</div>
-        {!profile && <p className="dww-empty">No official source record is loaded for {selectedState}. Registration status, eligibility, renewal and benefits are unknown.</p>}
-      </section>
+      <Panel eyebrow="Central registration route" title="e-Shram includes domestic workers in the unorganised-worker database">
+        <div className="dww-central-card">
+          <div><strong>e-Shram — National Database of Unorganised Workers</strong><p>Central registration and UAN identification for eligible unorganised workers, including domestic workers. Use the official portal or assisted CSC / SSK route.</p></div>
+          <a href="https://eshram.gov.in/" target="_blank" rel="noreferrer">Open e-Shram <ExternalLink size={13}/></a>
+        </div>
+        <div className="dww-notice"><ShieldAlert size={18}/><p>{getEshramBoundaryNotice()}</p></div>
+        <div className="dww-eligibility-grid">
+          <article><strong>Age</strong><span>16 years or older, subject to the current e-Shram eligibility rules.</span></article>
+          <article><strong>Coverage</strong><span>Unorganised worker, including domestic work, not covered by the specified organised-sector social-security schemes.</span></article>
+          <article><strong>Registration fee</strong><span>e-Shram registration is published as free. Do not pay an agent for a UAN.</span></article>
+          <article><strong>Documents</strong><span>Official portal lists Aadhaar, Aadhaar-linked mobile and bank details. Enter them only on the official portal / authorised CSC.</span></article>
+        </div>
+        <div className="dww-caveat">e-Shram registration is not the same as State welfare-board membership and does not itself guarantee a cash benefit. Check each scheme's separate eligibility and enrolment process.</div>
+      </Panel>
 
-      {panel === 'profile' && <section className="dww-panel"><StateProfileForm state={selectedState} onSave={saveProfile} onCancel={() => setPanel('')}/></section>}
+      <Panel eyebrow="State-by-state coverage" title="Select your State / UT and verify the current registration route">
+        <p className="dww-muted">{getStateSchemeBoundaryNotice()}</p>
+        <div className="dww-coverage-summary">
+          <div><strong>{DOMESTIC_WORKER_STATES.length}</strong><span>States and UTs listed</span></div>
+          <div><strong>{summary['registration-portal-published'] || 0}</strong><span>Dedicated registration portal published</span></div>
+          <div><strong>{summary['welfare-schemes-listed'] || 0}</strong><span>Welfare schemes listed; route needs confirmation</span></div>
+          <div><strong>{summary['not-verified'] || 0}</strong><span>Not verified by this guide</span></div>
+        </div>
+        <div className="dww-state-tools">
+          <Field label="Search State / UT"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by state name"/></Field>
+          <Field label="Coverage status"><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="">All statuses</option><option value="registration-portal-published">Registration portal published</option><option value="welfare-schemes-listed">Welfare schemes listed</option><option value="no-dedicated-route-verified">No dedicated route verified</option><option value="not-verified">Not verified</option></select></Field>
+        </div>
+        <div className="dww-state-list">
+          {states.map((item) => <button type="button" key={item.id} className={selectedState === item.id ? 'dww-state dww-state--active' : 'dww-state'} onClick={() => {
+            setSelectedState(item.id);
+            setQueryForm((current) => ({ ...current, stateId: item.id }));
+          }} aria-pressed={selectedState === item.id}>
+            <strong>{item.name}</strong><span className={'dww-status dww-status--' + item.status}>{item.statusLabel}</span>
+          </button>)}
+        </div>
+        {state && <article className="dww-state-detail">
+          <div className="dww-state-detail-heading"><div><small>Selected jurisdiction</small><h3>{state.name}</h3></div><span className={'dww-status dww-status--' + state.status}>{state.statusLabel}</span></div>
+          <p>{state.summary}</p>
+          <p className="dww-caution">{state.caution}</p>
+          <a className="dww-state-primary-link" href={state.registrationUrl} target="_blank" rel="noreferrer">Open official registration / department route <ExternalLink size={13}/></a>
+          <div className="dww-source-list">{state.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} <ExternalLink size={12}/></a>)}</div>
+        </article>}
+      </Panel>
 
-      <section className="dww-panel" aria-labelledby="dww-guidance-title"><div className="dww-heading"><div><small>Safe service journey</small><h2 id="dww-guidance-title">Worker guidance</h2></div><ShieldCheck size={22} aria-hidden="true"/></div><div className="dww-guidance-grid">{WORKER_GUIDANCE.map((item) => <article key={item.id}><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div><p className="dww-warning"><Info size={16} aria-hidden="true"/> If there is immediate danger, prioritize safety and contact local emergency services or a trusted support organization. This guide does not replace emergency support.</p></section>
+      <Panel eyebrow="Registration preparation" title="Prepare safely before using the official portal">
+        <div className="dww-checklist-heading"><p className="dww-muted">Tick items as you confirm them. The checklist is stored in page memory and can be downloaded for offline reference.</p><button type="button" className="dww-button dww-button--quiet" onClick={downloadChecklist}><FileCheck2 size={15}/> Download checklist</button></div>
+        <div className="dww-checklist">{WORKER_REGISTRATION_PREPARATION.map((item, index) => <label key={index} className="dww-check-item"><input type="checkbox" checked={checkedSteps.includes(index)} onChange={(event) => toggleStep(index, event.target.checked)}/><span>{item}</span></label>)}</div>
+        <div className="dww-warning">Never give an intermediary your Aadhaar OTP, bank PIN, UAN password or original documents. Complete registration only through the official portal or authorised service centre.</div>
+      </Panel>
 
-      <section className="dww-panel" aria-labelledby="dww-followup-title"><div className="dww-heading"><div><small>Private local notes</small><h2 id="dww-followup-title">Registration / welfare follow-up chronology</h2></div><CalendarClock size={22} aria-hidden="true"/></div><form className="dww-form" onSubmit={saveFollowUp}><div className="dww-form-grid"><Field label="Date"><input type="date" value={eventDate} onChange={(event) => setEventDate(event.target.value)}/></Field><Field label="Event / follow-up note (max 180 characters)"><input value={event} onChange={(event) => setEvent(event.target.value)} maxLength={180} placeholder="Asked labour office about registration window" required/></Field></div><button type="submit">Save private follow-up note</button></form>{workspace.followUps.filter((item) => item.state === selectedState).map((item) => <article className="dww-followup" key={item.id}><strong>{new Date(item.date).toLocaleDateString()}</strong><p>{item.event}</p></article>)}</section>
+      <Panel eyebrow="Welfare service categories" title="Benefits vary by State board and current scheme">
+        <div className="dww-benefit-grid">{WELFARE_BENEFIT_CATEGORIES.map((item) => <article key={item.id}><strong>{item.title}</strong><p>{item.description}</p></article>)}</div>
+        <p className="dww-muted">These are categories found in some State welfare-board schemes, not a list of guaranteed nationwide benefits. Confirm the exact scheme, contribution, waiting period, age, income, renewal and claim evidence with the selected State board.</p>
+      </Panel>
 
-      <section className="dww-panel"><div className="dww-heading"><div><small>Local source workspace</small><h2>Saved State source records</h2></div><FileText size={22} aria-hidden="true"/></div><Field label="Search saved State / department"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search State or labour authority"/></Field>{filtered.length ? filtered.map((item) => <button key={item.id} type="button" className="dww-profile-link" onClick={() => setSelectedState(item.state)}>{item.state} · {getStateRecordState(item).label}</button>) : <p className="dww-empty">No matching State source records.</p>}</section>
+      <Panel eyebrow="Employment terms and safety" title="Keep a clear record of agreed work conditions">
+        <div className="dww-guidance-grid">
+          <article><h3>Work terms checklist</h3><ul>{WORK_AGREEMENT_CHECKLIST.map((item) => <li key={item}>{item}</li>)}</ul></article>
+          <article><h3>Worker safety and dignity</h3><p>{getWorkerSafetyNotice()}</p><ul><li>Keep copies of any written agreement and wage records.</li><li>Do not accept forced unpaid work or deductions that were not agreed.</li><li>Seek support from the District Labour Office, worker support organisation or legal-aid service if a dispute cannot be resolved safely.</li></ul></article>
+        </div>
+      </Panel>
 
-      {error && <p className="dww-error" role="alert">{error}</p>}
-      {notice && <p className="dww-success" role="status">{notice}</p>}
-      {workspace.error && <p className="dww-error" role="alert">{workspace.error}</p>}
-      <footer className="dww-footer"><ShieldCheck size={18} aria-hidden="true"/><p>This workspace does not ask for worker identity documents, employer addresses or household details. Confirm registration and welfare routes with the relevant State labour authority.</p></footer>
+      <Panel eyebrow="Contact and grievance preparation" title="Prepare a non-identifying query for the Labour Department">
+        <p className="dww-muted">This form creates a local draft only. Do not enter a worker name, employer name, phone, Aadhaar, UAN, bank details or home address.</p>
+        <form className="dww-form" onSubmit={createQueryDraft}>
+          <div className="dww-form-grid">
+            <Field label="State / UT"><select value={queryForm.stateId} onChange={(event) => setQueryForm((current) => ({ ...current, stateId: event.target.value }))}>{DOMESTIC_WORKER_STATES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+            <Field label="Query type"><select value={queryForm.issueType} onChange={(event) => setQueryForm((current) => ({ ...current, issueType: event.target.value }))}><option value="registration">Registration</option><option value="renewal">Renewal</option><option value="benefit-claim">Welfare benefit claim</option><option value="delayed-payment">Delayed benefit payment</option><option value="workplace-safety">Workplace safety / dignity</option><option value="wage-dispute">Wage / payment dispute</option><option value="other">Other</option></select></Field>
+            <Field label="Date"><input type="date" required value={queryForm.date} onChange={(event) => setQueryForm((current) => ({ ...current, date: event.target.value }))}/></Field>
+          </div>
+          <Field label="Describe the issue without personal identifiers (10–500 characters)"><textarea rows={3} maxLength={500} value={queryForm.details} onChange={(event) => setQueryForm((current) => ({ ...current, details: event.target.value }))} placeholder="Example: Please confirm whether new domestic-worker welfare-board registrations are currently being accepted in this district."/></Field>
+          {queryErrors.length > 0 && <ul className="dww-errors" role="alert">{queryErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
+          <button type="submit" className="dww-button"><Search size={15}/> Prepare labour-service query</button>
+        </form>
+        {queryDraft && <article className="dww-query-draft"><strong>{getDomesticWorkerState(queryDraft.stateId)?.name} · {queryDraft.issueType}</strong><p>{queryDraft.details}</p><small>{queryDraft.notice}</small></article>}
+        <div className="dww-contact-links">{DOMESTIC_WORKER_OFFICIAL_SOURCES.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noreferrer"><strong>{source.title}</strong><span>{source.summary}</span><small>Open official source <ExternalLink size={12}/></small></a>)}</div>
+      </Panel>
+
+      <footer className="dww-footer"><UserRoundCheck size={18}/><p>State welfare schemes, registration status, fees, renewal, and benefit conditions change. Verify current instructions with the State Labour Department / District Labour Officer before applying or paying. This guide does not submit registrations or benefit claims.</p></footer>
     </main>
   );
 }
