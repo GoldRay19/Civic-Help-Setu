@@ -128,6 +128,7 @@ const UTILITY_LINKS = [
   { to: '/university-affiliation-monitor', label: 'University affiliation & course intake monitor' },
   { to: '/inland-port-customs-directory', label: 'Inland port customs facilitation directory & notice tracker' },
   { to: '/agricultural-procurement-dispute', label: 'Agricultural procurement dispute preparation' },
+  { to: '/crop-loss-compensation-tracker', label: 'Agricultural Crop-Loss Compensation Evidence & Multi-Agency Claim Tracker' },
   { to: '/utility-meter-evidence', label: 'Meter reading & bill correction evidence' },
   { to: '/planned-shutdown-monitor', label: 'Planned shutdown & restoration monitor' },
   { to: '/benefit-payment-reversal', label: 'Benefit payment reversal & failed credit assistant' },

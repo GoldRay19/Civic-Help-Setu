@@ -97,6 +97,11 @@ const PATH_ALIASES = {
     '/deposit-dispute-ledger',
     '/rent-authority-routes',
   ],
+  '/crop-loss-compensation-tracker': [
+    '/crop-loss-compensation-tracker',
+    '/crop-loss-evidence-tracker',
+    '/multi-agency-crop-claim-tracker',
+  ],
   '/irrigation-canal': [
     '/irrigation-canal',
     '/canal-rotation-schedule',
@@ -513,6 +518,7 @@ const EXPLORE_LINKS = [
   { to: '/street-vendor-hygiene-directory', labelKey: 'nav.streetFoodHygieneDirectory', fallback: 'Street Food Hygiene & Support', icon: Store },
   { to: '/inland-port-customs-directory', labelKey: 'nav.inlandPortCustoms', fallback: 'Inland Port Customs Directory', icon: Landmark },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
+  { to: '/crop-loss-compensation-tracker', label: 'Crop-Loss Compensation & Claim Tracker', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
   { to: '/tenant-deposit-dispute', labelKey: 'nav.tenantDepositDispute', fallback: 'Tenant Deposit Dispute & Legal Aid', icon: Scale },
