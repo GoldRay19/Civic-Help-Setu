@@ -24,7 +24,11 @@ const BADGE_MILESTONES = [
   { id: 'rising-star', count: 3, label: 'Rising Contributor', detail: 'Three commit contributions', icon: Sparkles },
   { id: 'builder', count: 5, label: 'Civic Builder', detail: 'Five commit contributions', icon: Medal },
   { id: 'champion', count: 10, label: 'Project Champion', detail: 'Ten commit contributions', icon: Trophy },
-  { id: 'steward', count: 20, label: 'Community Steward', detail: 'Twenty commit contributions', icon: ShieldCheck }
+  { id: 'steward', count: 20, label: 'Community Steward', detail: 'Twenty commit contributions', icon: ShieldCheck },
+  { id: 'champion-50', count: 50, label: 'Civic Champion', detail: 'Fifty commit contributions', icon: Trophy },
+  { id: 'guardian-100', count: 100, label: 'Public Good Guardian', detail: 'One hundred commit contributions', icon: BadgeCheck },
+  { id: 'legend-250', count: 250, label: 'Civic Legend', detail: 'Two hundred and fifty commit contributions', icon: Award },
+  { id: 'pioneer-500', count: 500, label: 'Impact Pioneer', detail: 'Five hundred commit contributions', icon: Sparkles }
 ];
 
 function isHumanLogin(login = '') {
@@ -101,6 +105,7 @@ export default function ContributorCertificatesPage() {
 
   const totalCommits = leaderboard.reduce((total, item) => total + item.commits, 0);
   const eligibleCount = leaderboard.filter((item) => item.tier).length;
+  const podiumContributors = leaderboard.slice(0, 3);
   const totalPagesFetched = snapshot.pagesFetched || 0;
   const isVerifiedSnapshot = ['success', 'empty'].includes(snapshot.status) && !snapshot.incomplete;
   const hasPartialData = leaderboard.length > 0 && !isVerifiedSnapshot;
@@ -146,6 +151,38 @@ export default function ContributorCertificatesPage() {
           <article className="ccp-stat-card"><span className="ccp-stat-icon"><BadgeCheck size={19} /></span><strong>{isVerifiedSnapshot ? leaderboard.length.toLocaleString() : '—'}</strong><span>Human contributors recognized</span></article>
           <article className="ccp-stat-card"><span className="ccp-stat-icon"><Trophy size={19} /></span><strong>{isVerifiedSnapshot ? eligibleCount.toLocaleString() : '—'}</strong><span>Certificate milestones reached</span></article>
         </section>
+
+        {isVerifiedSnapshot && podiumContributors.length > 0 && (
+          <section className="ccp-podium-section" aria-label="Top contributors">
+            <div className="ccp-podium-heading">
+              <span className="ccp-section-kicker">COMMUNITY HALL OF FAME</span>
+              <h2>Outstanding civic contributors</h2>
+              <p>Celebrating the people whose verified commits keep Civic Help Setu moving forward.</p>
+            </div>
+            <div className="ccp-podium-grid">
+              {[1, 0, 2].filter((rank) => podiumContributors[rank]).map((rank) => {
+                const contributor = podiumContributors[rank];
+                const place = rank + 1;
+                const PlaceIcon = place === 1 ? Trophy : place === 2 ? Medal : Award;
+                return (
+                  <article className={`ccp-podium-card ccp-podium-place-${place}`} key={contributor.login}>
+                    <span className="ccp-podium-rank"><PlaceIcon size={17} /> {place === 1 ? '1ST PLACE' : place === 2 ? '2ND PLACE' : '3RD PLACE'}</span>
+                    <img src={contributor.avatar_url} alt="" className="ccp-podium-avatar" loading="lazy" />
+                    <a className="ccp-podium-name" href={contributor.html_url || `https://github.com/${encodeURIComponent(contributor.login)}`} target="_blank" rel="noreferrer">@{contributor.login}</a>
+                    <strong className="ccp-podium-count">{contributor.commits.toLocaleString()}</strong>
+                    <span className="ccp-podium-caption">verified commit contributions</span>
+                    <div className="ccp-podium-badges">
+                      {contributor.badges.slice(-3).map((badge) => {
+                        const BadgeIcon = badge.icon;
+                        return <span className={`ccp-earned-badge ccp-badge-${badge.id}`} key={badge.id}><BadgeIcon size={12} />{badge.label}</span>;
+                      })}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         <section className="ccp-live-section">
           <div className="ccp-section-heading">
