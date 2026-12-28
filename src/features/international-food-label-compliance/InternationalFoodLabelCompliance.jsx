@@ -75,6 +75,7 @@ export default function InternationalFoodLabelCompliance() {
         <div className="iflc-source-grid">{sources.map((source) => <article key={source.id}>
           <div className="iflc-source-top"><strong>{source.title}</strong><span className={'iflc-freshness iflc-freshness--' + getFoodSourceFreshness(source).state}>{getFoodSourceFreshness(source).label}</span></div>
           <small>{source.authority} · Last reviewed {source.lastVerified}</small>
+          <small>Official guidance scope</small>
           <p>{source.officialScope}</p>
           <ul>{source.marketNotes.map((item) => <li key={item}>{item}</li>)}</ul>
           <a href={source.url} target="_blank" rel="noreferrer">Open official guidance <ExternalLink size={13}/></a>
