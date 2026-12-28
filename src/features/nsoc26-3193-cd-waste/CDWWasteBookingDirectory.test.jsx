@@ -42,10 +42,9 @@ describe('CDWWasteBookingDirectory page', () => {
     expect(html).toContain('does not reserve a vehicle');
   });
 
-  it('registers the route and Explore navigation link', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/cdw-waste-booking-directory" element={<CDWWasteBookingDirectory />} />');
-    expect(navbar).toContain("to: '/cdw-waste-booking-directory'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/cdw-waste-booking-directory.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'cdw-waste-booking-directory'");
+    expect(registry).toContain("import('../../features/nsoc26-3193-cd-waste/CDWWasteBookingDirectory.jsx')");
   });
 });
