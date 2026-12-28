@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -490,6 +490,34 @@ export default function CivicGrievanceRedactionAssistant() {
     setNotice('Session cleared. Source text and detected values were removed from page memory.');
     setError('');
   };
+
+
+  useEffect(() => {
+    const expireSession = () => {
+      const age = Date.now() - Date.parse(sessionCreatedAt);
+      if (!Number.isFinite(age) || age < REDACTION_RETENTION_HOURS * 3600000) return;
+      setSourceText('');
+      setIntake(null);
+      setFindings([]);
+      setCustomTerms([]);
+      setCustomTerm('');
+      setRedactedText('');
+      setSources([]);
+      setActiveSourceId('');
+      setSourceConflictDecisions([]);
+      setDraft(null);
+      setCorrectionRequests([]);
+      setAuditEvents([]);
+      setManualReviewCompleted(false);
+      setReviewerChecklistCompleted(false);
+      setReadiness(null);
+      setSessionCreatedAt(new Date().toISOString());
+      setNotice('The 24-hour session retention period elapsed. In-memory source and detection data were cleared.');
+      setError('');
+    };
+    const interval = window.setInterval(expireSession, 60 * 1000);
+    return () => window.clearInterval(interval);
+  }, [sessionCreatedAt]);
 
   return (
     <main className="cgra-page">
