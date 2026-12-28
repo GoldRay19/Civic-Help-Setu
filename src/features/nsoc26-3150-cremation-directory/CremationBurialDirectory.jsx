@@ -28,13 +28,13 @@ const COPY = {
   en: {
     title: 'Public Cremation and Burial Ground Service Fee and Facility Rules Directory',
     subtitle: 'Find source-backed local facility information, understand notified fees and confirm operating arrangements.',
-    warning: 'MCD facility records below come from a historical official list. Current operation, availability and fees are not live-verified; confirm with MCD before travel or payment.',
+    warning: 'Facility entries below come from a historical South Delhi Municipal Corporation (SDMC) official list. Current operation, availability and fees are not live-verified; confirm with MCD before travel or payment.',
     facilities: 'Facilities and services',
     add: 'Add source-backed facility',
     empty: 'No facility records are loaded. Ask the municipal or local authority for its current official directory.',
     unknown: 'Not verified',
-    mcdTitle: 'MCD official directory coverage — Delhi',
-    mcdData: 'The seeded facility names and locality descriptions come from an MCD list published in 2021. The source link was checked on 28 December 2026, but the underlying facility data is historical and marked stale. It is not a live availability list.',
+    mcdTitle: 'Historical SDMC facility list — South Delhi, Delhi',
+    mcdData: 'The 41 seeded facility names and locality descriptions come from a South Delhi Municipal Corporation Public Health Department list published in 2021. The source link was checked on 28 December 2026, but the underlying facility data is historical and marked stale. It is not a live availability list.',
     feePolicy: 'Fee policy',
     accessibilityPolicy: 'Accessibility policy',
     documentPolicy: 'Document guidance',
@@ -50,7 +50,7 @@ const COPY = {
     empty: 'कोई सुविधा रिकॉर्ड उपलब्ध नहीं है। वर्तमान आधिकारिक सूची के लिए नगर निकाय या स्थानीय प्राधिकरण से संपर्क करें।',
     unknown: 'सत्यापित नहीं',
     mcdTitle: 'MCD आधिकारिक निर्देशिका — दिल्ली',
-    mcdData: 'सुविधाओं के नाम और स्थान-विवरण MCD की 2021 में प्रकाशित सूची से लिए गए हैं। स्रोत लिंक 28 दिसंबर 2026 को जाँचा गया, लेकिन मूल सुविधा डेटा पुराना है और इसे पुराना चिह्नित किया गया है। यह लाइव उपलब्धता सूची नहीं है।',
+    mcdData: 'सुविधाओं के नाम और स्थान-विवरण दक्षिण दिल्ली नगर निगम के जन स्वास्थ्य विभाग की 2021 में प्रकाशित सूची से लिए गए हैं। स्रोत लिंक 28 दिसंबर 2026 को जाँचा गया, लेकिन मूल सुविधा डेटा पुराना है और इसे पुराना चिह्नित किया गया है। यह लाइव उपलब्धता सूची नहीं है।',
     feePolicy: 'शुल्क नीति',
     accessibilityPolicy: 'सुगम्यता नीति',
     documentPolicy: 'दस्तावेज़ मार्गदर्शन',
@@ -182,10 +182,10 @@ export default function CremationBurialDirectory() {
           <article><strong>{copy.documentPolicy}</strong><p>{MCD_DOCUMENT_NOTE}</p></article>
           <article><strong>{copy.contact}</strong><p>{MCD_OFFICIAL_CONTACT.label}: {MCD_OFFICIAL_CONTACT.phone}</p><a href={MCD_OFFICIAL_CONTACT.url} target="_blank" rel="noreferrer">MCD official contact page <ExternalLink size={12}/></a><p>{copy.afterHours}</p></article>
         </div>
-        <p className="cbd-muted">Seeded official entries: {MCD_OFFICIAL_FACILITY_RECORDS.length}. All are marked “availability not verified”; no fee amount or opening-hours claim is inferred.</p>
+        <p className="cbd-muted">Historical SDMC entries: {MCD_OFFICIAL_FACILITY_RECORDS.length}. This is not a complete current Delhi-wide directory. All are marked “availability not verified”; no fee amount or opening-hours claim is inferred.</p>
         <p className="cbd-muted">MCD fee-policy source date: 21 April 2025. {getMcdClosureNoticeState().label}. <a href={MCD_OFFICIAL_CLOSURE_NOTICES.sourceUrl} target="_blank" rel="noreferrer">Check MCD cremation status page <ExternalLink size={12}/></a></p>
       </section>
-      <section className="cbd-panel" aria-labelledby="cbd-directory-title"><div className="cbd-heading"><div><small>Source-backed directory workspace</small><h2 id="cbd-directory-title">{copy.facilities}</h2></div><button type="button" onClick={() => setPanel('add')}>{copy.add}</button></div><p className="cbd-muted">Facility availability, service hours, contact details and notified fees may change. The authority source and effective date should be checked before travel or payment.</p><div className="cbd-filters"><Field label="Search facility / district"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or district"/></Field><Field label="Service type"><select value={service} onChange={(event) => setService(event.target.value)}><option value="">All services</option>{SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Operating status"><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Any status</option><option value="open">Open</option><option value="temporarily-closed">Temporarily closed</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></Field></div>{facilities.length ? <div className="cbd-grid">{facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} language={language}/>)}</div> : <p className="cbd-empty">{copy.empty}</p>}</section>
+      <section className="cbd-panel" aria-labelledby="cbd-directory-title"><div className="cbd-heading"><div><small>Source-backed directory workspace</small><h2 id="cbd-directory-title">{copy.facilities}</h2></div><button type="button" onClick={() => setPanel('add')}>{copy.add}</button></div><p className="cbd-muted">Facility availability, service hours, contact details and notified fees may change. The authority source and effective date should be checked before travel or payment.</p><div className="cbd-filters"><Field label="Search facility / zone"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name or zone"/></Field><Field label="Service type"><select value={service} onChange={(event) => setService(event.target.value)}><option value="">All services</option>{SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Operating status"><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Any status</option><option value="open">Open</option><option value="temporarily-closed">Temporarily closed</option><option value="closed">Closed</option><option value="unknown">Unknown</option></select></Field></div>{facilities.length ? <div className="cbd-grid">{facilities.map((facility) => <FacilityCard key={facility.id} facility={facility} language={language}/>)}</div> : <p className="cbd-empty">{copy.empty}</p>}</section>
       {panel === 'add' && <section className="cbd-panel"><FacilityForm onSave={save} onCancel={() => setPanel('')}/></section>}
       <section className="cbd-panel cbd-guidance"><h2>Respectful service preparation / सम्मानजनक सेवा तैयारी</h2><p>{getRespectfulDocumentGuidance()}</p><ul><li>Confirm the current notified fee and ask for a printed or digital receipt.</li><li>Ask the authority which services and accessibility arrangements are available at the selected facility.</li><li>Use only official contact details published by the responsible authority.</li><li>Do not publish names, identity details, family circumstances or private contact information.</li></ul></section>
       {error && <p className="cbd-error" role="alert">{error}</p>}{notice && <p className="cbd-success" role="status">{notice}</p>}{workspace.error && <p className="cbd-error" role="alert">{workspace.error}</p>}
