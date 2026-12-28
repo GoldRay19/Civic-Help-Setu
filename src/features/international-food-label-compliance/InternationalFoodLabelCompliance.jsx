@@ -78,6 +78,7 @@ export default function InternationalFoodLabelCompliance() {
           <small>Official guidance scope</small>
           <p>{source.officialScope}</p>
           <ul>{source.marketNotes.map((item) => <li key={item}>{item}</li>)}</ul>
+          {source.timeSensitive && <p className="iflc-time-sensitive">Time-sensitive: confirm the current official requirements before approving artwork or shipping.</p>}
           <a href={source.url} target="_blank" rel="noreferrer">Open official guidance <ExternalLink size={13}/></a>
         </article>)}</div>
       </section>
