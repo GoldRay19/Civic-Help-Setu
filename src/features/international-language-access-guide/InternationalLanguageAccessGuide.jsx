@@ -9,7 +9,6 @@ import {
   getLanguageEvidenceChecklist,
   getLanguageLoadingState,
   getLanguagePrivacyNotice,
-  getLanguageService,
   getLanguageSourceFreshness,
   INTERPRETATION_MODES,
   LANGUAGE_ACCESS_SERVICES,
