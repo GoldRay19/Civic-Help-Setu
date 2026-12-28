@@ -186,7 +186,6 @@ export default function CivicGrievanceRedactionAssistant() {
   const [correctionCategory, setCorrectionCategory] = useState('missed-private-data');
   const [correctionReason, setCorrectionReason] = useState('');
   const [correctionRequests, setCorrectionRequests] = useState([]);
-  const [correctionDecision, setCorrectionDecision] = useState('accepted');
   const [correctionDecisionReason, setCorrectionDecisionReason] = useState('');
   const [manualReviewCompleted, setManualReviewCompleted] = useState(false);
   const [reviewerChecklistCompleted, setReviewerChecklistCompleted] = useState(false);
