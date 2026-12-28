@@ -322,6 +322,7 @@ export function getPostAdoptionFollowUpSchedule(pathwayId, residence, placementD
     ok: true,
     residence,
     pathwayId,
+    startDateLabel: residence === 'habitually-abroad' ? 'Date of the child’s arrival in the receiving country' : 'Pre-adoption foster placement date',
     milestones,
     source: 'Adoption Regulations, 2022 — Regulation 14 / 20 / 21 and Schedule XII',
     notice: 'These are planning reminders calculated from the date entered. Confirm the exact report due date, responsible agency and current procedure with CARA / the authorised agency. This tool does not submit follow-up reports.',
