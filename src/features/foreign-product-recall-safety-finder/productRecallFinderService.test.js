@@ -18,7 +18,7 @@ import {
 describe('international recall source discovery', () => {
   it('includes official recall databases across the major markets', () => {
     expect(RECALL_SOURCES.map((item) => item.id)).toEqual(expect.arrayContaining([
-      'us-cpsc', 'us-fda', 'canada-health', 'uk-opss', 'eu-safety-gate',
+      'us-cpsc', 'us-fda', 'us-nhtsa', 'canada-health', 'uk-opss', 'eu-safety-gate',
       'australia-accc', 'singapore-cpso', 'oecd-global', 'india-nch',
     ]));
   });
