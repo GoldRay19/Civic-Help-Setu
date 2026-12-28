@@ -166,6 +166,27 @@ export function validateStateNightExemption(input) {
   return [...new Set(errors)];
 }
 
+export function createStateNightExemptionRecord(input, id = 'noise-state-exemption-' + Date.now()) {
+  const errors = validateStateNightExemption(input);
+  if (errors.length) return { ok: false, errors };
+  return {
+    ok: true,
+    record: {
+      id,
+      state: input.state,
+      authority: input.authority.trim(),
+      eventDates: [...input.eventDates].sort(),
+      startTime: input.startTime,
+      endTime: input.endTime,
+      conditions: String(input.conditions || '').trim(),
+      source: { ...input.source },
+      origin: 'user-entered-official-order',
+      reviewStatus: 'pending-independent-review',
+      createdAt: new Date().toISOString(),
+    },
+  };
+}
+
 export function evaluateNightLoudspeakerUse(input, now = Date.now()) {
   const time = String(input?.time || '');
   const minutes = parseTimeToMinutes(time);
@@ -355,7 +376,7 @@ export function buildNeutralNoiseReportChecklist() {
 export function readNoiseWorkspace(storage = globalThis.localStorage) {
   try {
     const value = JSON.parse(storage?.getItem(NOISE_GUIDE_STORAGE_KEY) || '{}');
-    return { permissions: Array.isArray(value.permissions) ? value.permissions : [], observations: Array.isArray(value.observations) ? value.observations : [] };
+    return { permissions: Array.isArray(value.permissions) ? value.permissions : [], observations: Array.isArray(value.observations) ? value.observations : [], exemptions: Array.isArray(value.exemptions) ? value.exemptions : [] };
   } catch {
     return { permissions: [], observations: [], error: 'Saved noise guide data could not be read.' };
   }
