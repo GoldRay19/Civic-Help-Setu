@@ -207,6 +207,7 @@ export function validatePreparationCase(input) {
   if (!input?.caseLabel?.trim() || input.caseLabel.length > 60) errors.push('Use a private case label of 60 characters or fewer.');
   if (/\b(?:aadhaar|passport number|phone number|full name|partner name|relationship details)\b/i.test(input.caseLabel) || /\b\d{8,}\b/.test(input.caseLabel)) errors.push('Do not include identity numbers, names or relationship details in the case label.');
   if ((input?.notes || '').length > 300) errors.push('Notes must be 300 characters or fewer.');
+  if (/\\b(?:aadhaar|passport number|phone number|full name|partner name|relationship details|religion|date of birth|dob)\\b/i.test(input?.notes || '') || /\\b\\d{8,}\\b/.test(input?.notes || '')) errors.push('Do not include names, religion, identity numbers or relationship details in private notes.');
   if (input?.source) errors.push(...validateOfficialMarriageSource(input.source));
   return [...new Set(errors)];
 }
