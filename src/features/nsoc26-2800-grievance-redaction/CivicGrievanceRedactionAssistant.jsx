@@ -26,6 +26,7 @@ import {
   createPasteIntake,
   getDocumentIntakeLimitations,
   readLocalTextFile,
+  validateSourceText,
 } from './redactionDocumentIntake';
 import {
   createSourceProvenance,
@@ -181,6 +182,7 @@ export default function CivicGrievanceRedactionAssistant() {
   const [sourceConflictDecisions, setSourceConflictDecisions] = useState([]);
   const [draft, setDraft] = useState(null);
   const [reviewReason, setReviewReason] = useState('');
+  const [sourceConflictReason, setSourceConflictReason] = useState('');
   const [correctionCategory, setCorrectionCategory] = useState('missed-private-data');
   const [correctionReason, setCorrectionReason] = useState('');
   const [correctionRequests, setCorrectionRequests] = useState([]);
@@ -253,11 +255,12 @@ export default function CivicGrievanceRedactionAssistant() {
   };
 
   const runScan = () => {
-    if (!sourceText.trim()) {
-      setError('Paste or import text before scanning.');
+    const validatedText = validateSourceText(sourceText);
+    if (!validatedText.ok) {
+      setError(validatedText.error);
       return;
     }
-    const next = scanForSensitiveInformation(sourceText, customTerms);
+    const next = scanForSensitiveInformation(validatedText.text, customTerms);
     setFindings(next);
     setRedactedText('');
     setDraft(null);
@@ -319,6 +322,7 @@ export default function CivicGrievanceRedactionAssistant() {
   const saveSource = (source) => {
     setSources((current) => [source, ...current]);
     setActiveSourceId(source.id);
+    setDraft(null);
     setReadiness(null);
     setNotice('Source provenance added. Verify the URL, authority and effective period before relying on it.');
     logEvent('source-provenance-added', { sourceId: source.id });
@@ -329,13 +333,13 @@ export default function CivicGrievanceRedactionAssistant() {
       setError('Only an administrator can resolve source-version conflicts.');
       return;
     }
-    const result = createSourceConflictDecision(conflict, decision, reviewReason);
+    const result = createSourceConflictDecision(conflict, decision, sourceConflictReason);
     if (!result.ok) {
       setError(result.error);
       return;
     }
     setSourceConflictDecisions((current) => [...current, result.decision]);
-    setReviewReason('');
+    setSourceConflictReason('');
     setError('');
     setNotice('Source conflict decision recorded with reviewer identity and reason.');
     logEvent('source-conflict-resolved', { sourceId: conflict.firstSourceId });
@@ -586,7 +590,7 @@ export default function CivicGrievanceRedactionAssistant() {
         <SourceForm onSave={saveSource}/>
         {sources.length > 0 && <div className="cgra-source-list">
           <Field label="Active source record">
-            <select value={activeSourceId} onChange={(event) => { setActiveSourceId(event.target.value); setReadiness(null); }}>
+            <select value={activeSourceId} onChange={(event) => { setActiveSourceId(event.target.value); setDraft(null); setReadiness(null); }}>
               {sources.map((source) => <option key={source.id} value={source.id}>{source.portalName} · {source.jurisdiction} · {source.sourceVersion || 'version not stated'}</option>)}
             </select>
           </Field>
@@ -604,6 +608,7 @@ export default function CivicGrievanceRedactionAssistant() {
             return <article key={conflict.id}>
               <strong>{conflict.portalName} · {conflict.jurisdiction}</strong>
               <p>{resolved ? 'Decision: ' + resolved.decision + ' — ' + resolved.reason : 'Conflicting versions overlap in effective dates. A reviewer must identify the controlling source.'}</p>
+              {!resolved && canReview && <Field label="Source conflict decision reason"><input value={sourceConflictReason} onChange={(event) => setSourceConflictReason(event.target.value)} maxLength={500}/></Field>}
               {!resolved && canReview && <div className="cgra-actions">
                 <button type="button" onClick={() => resolveSourceConflict(conflict, 'first-source-current')}>First source current</button>
                 <button type="button" className="cgra-secondary" onClick={() => resolveSourceConflict(conflict, 'second-source-current')}>Second source current</button>
