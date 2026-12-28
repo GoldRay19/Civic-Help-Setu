@@ -110,8 +110,10 @@ export function validateCaseNote(input) {
   const errors = [];
   if (!input?.pathway || !getPathway(input.pathway)) errors.push('Choose a record pathway.');
   if (!input?.caseLabel?.trim() || input.caseLabel.length > 60) errors.push('Enter a private case label of 60 characters or fewer.');
+  else if (!validatePrivacySafeCaseLabel(input.caseLabel).ok) errors.push(validatePrivacySafeCaseLabel(input.caseLabel).message);
   if (!input?.authorityLevel || !['school', 'block', 'district', 'board', 'multiple', 'unknown'].includes(input.authorityLevel)) errors.push('Choose the authority level you are contacting.');
   if ((input?.notes || '').length > 500) errors.push('Notes must be 500 characters or fewer.');
+  if (input?.source) errors.push(...validateAuthoritySource(input.source));
   return errors;
 }
 
@@ -127,6 +129,7 @@ export function createCaseNote(input, id = 'school-case-' + Date.now()) {
       authorityLevel: input.authorityLevel,
       stateOrBoard: String(input.stateOrBoard || '').trim().slice(0, 120),
       notes: String(input.notes || '').trim(),
+      source: input.source ? { ...input.source } : null,
       createdAt: new Date().toISOString(),
       privacy: 'parent-held-local-only',
     },
