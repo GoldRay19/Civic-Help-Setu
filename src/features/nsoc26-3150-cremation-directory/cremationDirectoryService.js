@@ -386,7 +386,10 @@ export function getRespectfulDocumentGuidance() {
 export function readCremationWorkspace(storage = globalThis.localStorage) {
   try {
     const value = JSON.parse(storage?.getItem(CREMATION_DIRECTORY_KEY) || '{}');
-    return { facilities: Array.isArray(value.facilities) ? value.facilities : [] };
+    const saved = Array.isArray(value.facilities) ? value.facilities : [];
+    const savedIds = new Set(saved.map((facility) => facility.id));
+    const missingOfficial = MCD_OFFICIAL_FACILITY_RECORDS.filter((facility) => !savedIds.has(facility.id));
+    return { facilities: [...missingOfficial, ...saved] };
   } catch {
     return { facilities: [...MCD_OFFICIAL_FACILITY_RECORDS], error: 'Saved facility directory data could not be read.' };
   }
