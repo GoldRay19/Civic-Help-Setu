@@ -44,10 +44,9 @@ describe('PublicLibraryServiceGuide page', () => {
     expect(html).toContain('does not collect membership applications');
   });
 
-  it('registers the route and Explore navigation entry', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/public-library-service-guide" element={<PublicLibraryServiceGuide />} />');
-    expect(navbar).toContain("to: '/public-library-service-guide'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/public-library-service-guide.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'public-library-service-guide'");
+    expect(registry).toContain("import('../../features/nsoc26-3179-library/PublicLibraryServiceGuide.jsx')");
   });
 });
