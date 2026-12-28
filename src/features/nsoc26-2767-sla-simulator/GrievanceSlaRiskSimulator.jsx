@@ -311,6 +311,8 @@ function GrievanceSlaRiskSimulator() {
     }
     setRecords((previous) => previous.filter((item) => item.recordId !== recordId));
     setReviews((previous) => previous.filter((item) => item.recordId !== recordId));
+    setAppeals((previous) => previous.filter((item) => item.recordId !== recordId));
+    setNotifications((previous) => previous.filter((item) => item.recordId !== recordId));
     setAudit((previous) => [...previous, createSlaAuditEvent({
       actorRole: role,
       action: 'session-record-deleted',
@@ -457,7 +459,7 @@ function GrievanceSlaRiskSimulator() {
 
       <section className="sla-panel">
         <div className="sla-heading"><div><span>08 · REPORT / RETENTION</span><h2>Export aggregate report and manage session retention</h2></div><Download size={22}/></div>
-        <div className="sla-actions"><button type="button" className="sla-button" onClick={exportReport} disabled={!records.length}>Export aggregate CSV</button><button type="button" className="sla-button sla-secondary" onClick={() => { setRecords([]); setReviews([]); setAppeals([]); setNotifications([]); setNotice('Local session data cleared. No records were submitted to a server.'); }}>Clear all session data</button></div>
+        <div className="sla-actions"><button type="button" className="sla-button" onClick={exportReport} disabled={!records.length}>Export aggregate CSV</button><button type="button" className="sla-button sla-secondary" onClick={() => { setRecords([]); setReviews([]); setAppeals([]); setNotifications([]); setAudit([]); setPolicy(null); setNotice('Local session data cleared. No records were submitted to a server.'); }}>Clear all session data</button></div>
         <p className="sla-muted">Configured prototype retention target: {SLA_POLICY_VERSION} · {SLA_RETENTION_DAYS} days. Session data is held in memory only and is cleared on reload. Production systems must implement and audit deletion across primary storage, backups and processors.</p>
         {records.map((item) => <small className="sla-retention-line" key={item.recordId}>{item.recordId}: expiry target {formatDate(calculateRetentionExpiry(item.observedAt))}</small>)}
       </section>
