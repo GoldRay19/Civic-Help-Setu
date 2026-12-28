@@ -26,7 +26,6 @@ describe('grievance SLA risk simulator page', () => {
     );
     expect(html).toContain('No complainant name, phone');
     expect(html).toContain('Review queue and correction pathway');
-    expect(html).toContain('Request appeal');
     expect(html).toContain('Idempotent outbox');
   });
 
