@@ -209,7 +209,7 @@ export default function CivicGrievanceRedactionAssistant() {
     setAuditEvents((current) => [
       ...current,
       createLocalAuditEvent(action, {
-        actor: user?.username || user?.fullName || 'Current session user',
+        actor: user ? 'Authenticated user' : 'Guest session',
         findingCount: details.findingCount ?? selectedCount,
         categories: details.categories || [],
         sourceId: details.sourceId || activeSourceId || null,
@@ -358,7 +358,7 @@ export default function CivicGrievanceRedactionAssistant() {
       redactedText,
       findings: findings.filter((item) => item.selected),
       policyVersion: REDACTION_POLICY_VERSION,
-      submitter: user?.username || user?.fullName || 'Current session user',
+      submitter: user ? 'Authenticated user' : 'Guest session',
     });
     if (!result.ok) {
       setError(result.error);
