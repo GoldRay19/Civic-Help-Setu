@@ -204,6 +204,14 @@ export default function CivicGrievanceRedactionAssistant() {
   const reviewedCount = findings.filter((item) => item.reviewed).length;
   const retention = getRetentionState(sessionCreatedAt);
   const sourceFreshness = activeSource ? getSourceFreshness(activeSource) : null;
+  const activeSourceSuperseded = Boolean(activeSource && sourceConflictDecisions.some((decision) => {
+    const conflict = sourceConflicts.find((item) => item.id === decision.conflictId);
+    if (!conflict) return false;
+    if (decision.decision === 'first-source-current') return conflict.secondSourceId === activeSource.id;
+    if (decision.decision === 'second-source-current') return conflict.firstSourceId === activeSource.id;
+    if (decision.decision === 'both-superseded') return [conflict.firstSourceId, conflict.secondSourceId].includes(activeSource.id);
+    return false;
+  }));
 
   const logEvent = (action, details = {}) => {
     setAuditEvents((current) => [
@@ -426,6 +434,7 @@ export default function CivicGrievanceRedactionAssistant() {
       manualReviewCompleted,
       reviewerChecklistCompleted,
       unresolvedSourceConflicts: unresolvedConflicts.length,
+      sourceSuperseded: activeSourceSuperseded,
       unreviewedFindings: findings.filter((item) => item.selected && !item.reviewed).length,
     });
     setReadiness(result);
