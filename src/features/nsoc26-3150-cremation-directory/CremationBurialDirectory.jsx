@@ -18,6 +18,7 @@ import {
   MCD_OFFICIAL_CLOSURE_NOTICES,
   MCD_OFFICIAL_CONTACT,
   MCD_OFFICIAL_FACILITY_RECORDS,
+  MCD_RBD_REGISTRATION_URL,
   readCremationWorkspace,
   SERVICE_TYPES,
   writeCremationWorkspace,
@@ -179,7 +180,7 @@ export default function CremationBurialDirectory() {
         <div className="cbd-policy-grid">
           <article><strong>{copy.feePolicy}</strong><p>{MCD_FEE_POLICY}</p><a href={MCD_FACILITY_SOURCE.feePolicyUrl} target="_blank" rel="noreferrer">Open MCD operator terms <ExternalLink size={12}/></a></article>
           <article><strong>{copy.accessibilityPolicy}</strong><p>{MCD_ACCESSIBILITY_POLICY}</p></article>
-          <article><strong>{copy.documentPolicy}</strong><p>{MCD_DOCUMENT_NOTE}</p></article>
+          <article><strong>{copy.documentPolicy}</strong><p>{MCD_DOCUMENT_NOTE}</p><a href={MCD_RBD_REGISTRATION_URL} target="_blank" rel="noreferrer">Open MCD death-registration checklist <ExternalLink size={12}/></a></article>
           <article><strong>{copy.contact}</strong><p>{MCD_OFFICIAL_CONTACT.label}: {MCD_OFFICIAL_CONTACT.phone}</p><a href={MCD_OFFICIAL_CONTACT.url} target="_blank" rel="noreferrer">MCD official contact page <ExternalLink size={12}/></a><p>{copy.afterHours}</p></article>
         </div>
         <p className="cbd-muted">Historical SDMC entries: {MCD_OFFICIAL_FACILITY_RECORDS.length}. This is not a complete current Delhi-wide directory. All are marked “availability not verified”; no fee amount or opening-hours claim is inferred.</p>
