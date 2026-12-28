@@ -23,14 +23,14 @@ describe('SoilReportExplainer page', () => {
   it('does not prefill a guessed nutrient unit', () => {
     const html = renderToStaticMarkup(<SoilReportExplainer />);
     expect(html).toContain('Missing / not printed');
-    expect(html).toContain('A value with a missing / unsupported unit must be flagged');
+    expect(html).toContain('does not fill missing units by guesswork');
   });
 
   it('provides safe unit conversion and OCR manual-review tools', () => {
     const html = renderToStaticMarkup(<SoilReportExplainer />);
     expect(html).toContain('Convert only compatible units');
     expect(html).toContain('Correct extracted text against the original');
-    expect(html).toContain('manually verify');
+    expect(html).toContain('manual verification');
   });
 
   it('provides retest guidance and an agronomic safety disclaimer', () => {
