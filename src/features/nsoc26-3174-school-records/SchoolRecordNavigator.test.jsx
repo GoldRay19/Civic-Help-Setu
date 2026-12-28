@@ -48,10 +48,9 @@ describe('SchoolRecordNavigator page', () => {
     expect(html).toContain('Do not enter a child');
   });
 
-  it('registers the route and Explore navigation entry', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/school-record-navigator" element={<SchoolRecordNavigator />} />');
-    expect(navbar).toContain("to: '/school-record-navigator'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/school-record-navigator.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'school-record-navigator'");
+    expect(registry).toContain("import('../../features/nsoc26-3174-school-records/SchoolRecordNavigator.jsx')");
   });
 });
