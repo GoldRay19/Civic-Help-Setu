@@ -1,27 +1,31 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Bell, CheckCircle2, Clock3, Download, FileCheck2, ShieldCheck, Scale } from 'lucide-react';
+import { AlertTriangle, Bell, Clock3, Download, FileCheck2, ShieldCheck, Scale } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
-  SLA_MODEL_VERSION,
   SLA_POLICY_VERSION,
   SLA_SERVICE_TYPES,
   buildSlaRiskExport,
-  calculateRetentionExpiry,
   compareSlaRiskBaseline,
-  createFallbackRunbook,
-  createSlaAuditEvent,
-  enqueueSlaNotification,
-  evaluateSlaModelMetrics,
   evaluateSlaRecord,
   safeSlaCsv,
-  scheduleNotificationRetry,
   validateAggregateGrievance,
+} from './slaRiskService';
+import { validateSlaPolicy } from './slaPolicyEngine';
+import { SLA_MODEL_VERSION, evaluateSlaModelMetrics, verifySignedModelManifest } from './slaPredictionModel';
+import {
+  calculateRetentionExpiry,
+  canTransitionReview,
+  createSlaAuditEvent,
   validateCorrectionAppeal,
   validateRetentionRequest,
   validateReviewDecision,
-  validateSlaPolicy,
-  verifySignedModelManifest,
-} from './slaRiskService';
+} from './slaReviewWorkflow';
+import {
+  createFallbackRunbook,
+  enqueueSlaNotification,
+  isNotificationReady,
+  scheduleNotificationRetry,
+} from './slaNotificationOutbox';
 import './GrievanceSlaRiskSimulator.css';
 
 const formatDate = (value) => value ? new Date(value).toLocaleString() : 'Not verified';
@@ -184,6 +188,11 @@ function GrievanceSlaRiskSimulator() {
 
   const reviewRecord = (recordId, status) => {
     if (!reviewer) return;
+    const current = reviews.find((item) => item.recordId === recordId);
+    if (!canTransitionReview(current?.status, status)) {
+      setErrors(['This review status transition is not permitted.']);
+      return;
+    }
     const result = validateReviewDecision({
       recordId,
       status,
@@ -248,6 +257,7 @@ function GrievanceSlaRiskSimulator() {
   const retryNotification = (id) => {
     setNotifications((previous) => previous.map((item) => {
       if (item.id !== id) return item;
+      if (!isNotificationReady(item, Date.now())) return item;
       const result = scheduleNotificationRetry(item, Date.now());
       return result.ok ? result.value : item;
     }));
