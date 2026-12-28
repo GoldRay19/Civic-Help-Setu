@@ -3,8 +3,15 @@ import {
   buildMarriageChecklist,
   createAppointmentNote,
   createPreparationCase,
+  getMarriageFeeNotice,
+  getMarriageJurisdictionGuidance,
+  getMarriagePrivacyNotice,
   getMarriageSourceState,
+  getMarriageStatutoryRoute,
+  MARRIAGE_OFFICIAL_SOURCES,
   MARRIAGE_PATHWAYS,
+  MARRIAGE_STATUTORY_ROUTES,
+  MARRIAGE_STATES_AND_UTS,
   validatePreparationCase,
 } from './marriageRegistrationService';
 
@@ -34,6 +41,8 @@ describe('marriage registration pathway navigator', () => {
   it('creates a private preparation case without identity or relationship details', () => {
     const input = {
       pathway: 'civil-solemnization',
+      statutoryRoute: 'special-marriage-solemnization',
+      residenceDays: '30-or-more',
       state: 'Example State',
       district: 'Example District',
       registrar: 'District Marriage Officer',
@@ -52,6 +61,41 @@ describe('marriage registration pathway navigator', () => {
     const items = buildMarriageChecklist('civil-solemnization');
     expect(items.some((item) => item.label.includes('notice period'))).toBe(true);
     expect(items.some((item) => item.label.includes('witness requirements'))).toBe(true);
+  });
+
+  it('covers the Special Marriage Act Chapter II and Chapter III routes separately', () => {
+    const chapterTwo = getMarriageStatutoryRoute('special-marriage-solemnization');
+    const chapterThree = getMarriageStatutoryRoute('special-marriage-registration');
+    expect(chapterTwo.sections).toContain('4–13');
+    expect(chapterTwo.jurisdiction).toContain('30 days');
+    expect(chapterTwo.timeline).toContain('30 days');
+    expect(chapterTwo.witnesses).toContain('three witnesses');
+    expect(chapterThree.sections).toContain('15–18');
+    expect(chapterThree.caution).toContain('Section 15');
+  });
+
+  it('distinguishes Hindu Marriage Act Section 8 and State-specific registration rules', () => {
+    const hma = getMarriageStatutoryRoute('hindu-marriage-act-section8');
+    expect(hma.sections).toBe('Section 8');
+    expect(hma.timeline).toContain('no single nationwide 30-day notice period');
+    expect(getMarriageStatutoryRoute('state-other-law').timeline).toContain('No nationwide waiting period');
+  });
+
+  it('lists all States and UTs and links official India Code / government directories', () => {
+    expect(MARRIAGE_STATES_AND_UTS).toHaveLength(36);
+    expect(MARRIAGE_OFFICIAL_SOURCES.some((item) => item.url.includes('indiacode.nic.in'))).toBe(true);
+    expect(MARRIAGE_OFFICIAL_SOURCES.some((item) => item.url.includes('services.india.gov.in'))).toBe(true);
+  });
+
+  it('routes Special Marriage Act jurisdiction by residence duration without asking personal details', () => {
+    expect(getMarriageJurisdictionGuidance('special-marriage-solemnization', 'under-30')).toContain('may not yet be met');
+    expect(getMarriageJurisdictionGuidance('special-marriage-solemnization', '30-or-more')).toContain('at least one party');
+    expect(getMarriageJurisdictionGuidance('hindu-marriage-act-section8', 'unknown')).toContain('State / UT rules');
+  });
+
+  it('does not invent a nationwide fee and limits routing to non-sensitive fields', () => {
+    expect(getMarriageFeeNotice()).toContain('does not hard-code a fee');
+    expect(getMarriagePrivacyNotice()).toContain('does not ask for those details');
   });
 
   it('stores only non-sensitive appointment follow-up notes', () => {
