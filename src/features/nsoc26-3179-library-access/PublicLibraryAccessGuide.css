@@ -1,0 +1,352 @@
+.pla-page {
+  width: min(1160px, calc(100% - 2rem));
+  margin: auto;
+  padding: 2rem 0 4rem;
+  color: var(--text-primary, #172033);
+}
+
+.pla-page h1 {
+  max-width: 920px;
+  margin: .3rem 0 .7rem;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  line-height: 1.12;
+}
+
+.pla-page h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.pla-page h3 {
+  margin: .2rem 0;
+  font-size: 1.05rem;
+}
+
+.pla-page small {
+  color: var(--accent-main, #2563eb);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.pla-hero > p {
+  max-width: 840px;
+  color: var(--text-secondary, #526174);
+  line-height: 1.6;
+}
+
+.pla-panel {
+  margin: 1.2rem 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 1rem;
+  background: var(--bg-card, #fff);
+}
+
+.pla-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .8rem;
+  flex-wrap: wrap;
+}
+
+.pla-warning {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  padding: .8rem .9rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+  background: var(--bg-secondary, #f8fafc);
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.pla-warning svg {
+  flex: none;
+}
+
+.pla-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.4rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--accent-main, #2563eb);
+  border-radius: .55rem;
+  background: var(--accent-main, #2563eb);
+  color: white;
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pla-page .pla-secondary {
+  border-color: var(--border-main, #d7dee8);
+  background: transparent;
+  color: var(--text-primary, #172033);
+}
+
+.pla-page button:focus-visible,
+.pla-page input:focus-visible,
+.pla-page select:focus-visible,
+.pla-page textarea:focus-visible {
+  outline: 3px solid var(--accent-main, #2563eb);
+  outline-offset: 2px;
+}
+
+.pla-muted {
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.pla-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+  margin: .7rem 0;
+  font-size: .84rem;
+  font-weight: 650;
+}
+
+.pla-page input,
+.pla-page select,
+.pla-page textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .55rem;
+  background: var(--bg-primary, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.pla-page input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  accent-color: var(--accent-main, #2563eb);
+}
+
+.pla-library-grid,
+.pla-catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: .85rem;
+  margin: 1rem 0;
+}
+
+.pla-library-card,
+.pla-catalogue-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .75rem;
+}
+
+.pla-library-card h3,
+.pla-catalogue-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.pla-library-card > p,
+.pla-catalogue-card > p {
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pla-library-card > strong,
+.pla-catalogue-card > strong {
+  display: block;
+  margin: .5rem 0;
+  font-size: .82rem;
+}
+
+.pla-library-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .45rem;
+}
+
+.pla-library-card dl div {
+  min-width: 0;
+  padding: .5rem;
+  border-radius: .45rem;
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.pla-library-card dt {
+  font-size: .7rem;
+  font-weight: 750;
+}
+
+.pla-library-card dd {
+  margin: .2rem 0 0;
+  font-size: .77rem;
+  overflow-wrap: anywhere;
+}
+
+.pla-actions,
+.pla-filters {
+  display: flex;
+  gap: .65rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+
+.pla-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  margin: 1rem 0;
+}
+
+.pla-actions button {
+  flex: 0 1 auto;
+}
+
+.pla-form {
+  display: grid;
+  gap: .75rem;
+}
+
+.pla-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .7rem;
+}
+
+.pla-form fieldset {
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+}
+
+.pla-form legend {
+  padding: 0 .3rem;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.pla-check-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+}
+
+.pla-check-grid label {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.pla-format {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin: .4rem 0;
+  padding: .25rem .5rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .45rem;
+  font-size: .75rem;
+}
+
+.pla-empty {
+  padding: 1rem;
+  border: 1px dashed var(--border-main, #d7dee8);
+  border-radius: .65rem;
+  color: var(--text-secondary, #526174);
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.pla-request-draft {
+  margin-top: .8rem;
+  padding: .8rem;
+  border: 1px dashed var(--border-main, #d7dee8);
+  border-radius: .65rem;
+}
+
+.pla-request-draft p {
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+
+.pla-error {
+  color: #b91c1c;
+  font-size: .84rem;
+}
+
+.pla-success {
+  padding: .7rem 1rem;
+  border: 1px solid #86efac;
+  border-radius: .6rem;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.pla-footer {
+  display: flex;
+  gap: .6rem;
+  align-items: flex-start;
+  margin-top: 1.4rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .75rem;
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+}
+
+.pla-footer svg {
+  flex: none;
+}
+
+.pla-footer p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .pla-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pla-filters .pla-field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .pla-page {
+    width: calc(100% - 1rem);
+    padding-top: 1rem;
+  }
+
+  .pla-panel {
+    padding: .85rem;
+  }
+
+  .pla-form-grid,
+  .pla-check-grid,
+  .pla-library-card dl,
+  .pla-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .pla-actions button,
+  .pla-form > button {
+    width: 100%;
+  }
+}
