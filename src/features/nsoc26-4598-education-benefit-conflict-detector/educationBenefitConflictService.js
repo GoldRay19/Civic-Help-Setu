@@ -281,6 +281,8 @@ export function classifyComparison(rules, input, asOf = new Date().toISOString()
     ok: true,
     status,
     label: DECISION_LABELS[status],
+    schemeA: input.schemeA.trim(),
+    schemeB: input.schemeB.trim(),
     rules: matching,
     currentRules: current,
     pendingRules: pending,
