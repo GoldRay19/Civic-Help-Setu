@@ -28,6 +28,8 @@ describe('source provenance and effective dates', () => {
     expect(validateSourceProvenance(sourceInput)).toEqual([]);
     expect(validateSourceProvenance({ ...sourceInput, sourceUrl: 'http://example.gov.in' }).join(' ')).toContain('HTTPS');
     expect(validateSourceProvenance({ ...sourceInput, jurisdiction: '' }).join(' ')).toContain('Jurisdiction');
+    expect(validateSourceProvenance({ ...sourceInput, sourceUrl: 'https://example.gov.in?access_token=secret' }).join(' ')).toContain('tracking tokens');
+    expect(validateSourceProvenance({ ...sourceInput, caseReference: '9876543210' }).join(' ')).toContain('personal identifiers');
   });
 
   it('creates a source record with an explicit unverified provenance state', () => {
