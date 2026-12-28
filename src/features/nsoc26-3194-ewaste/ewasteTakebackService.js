@@ -249,7 +249,7 @@ export function validateFacilityRecord(input) {
       provenance: normaliseText(input.provenance) || 'User-submitted candidate; not independently verified',
       publicPhone: normaliseText(input.publicPhone).slice(0, 30),
       publicEmail: normaliseText(input.publicEmail).slice(0, 120),
-      notes: normaliseText(input.notes).slice(0, 240),
+      notes: note,
     },
   };
 }
@@ -351,6 +351,7 @@ export function validateReceipt(input) {
   const categoryId = normaliseText(input?.categoryId);
   const quantity = Number(input?.quantity);
   const unit = normaliseText(input?.unit);
+  const note = normaliseText(input?.notes);
   if (!isValidIsoDate(handoverDate)) errors.push('Enter a valid handover date.');
   if (facilityName.length < 2 || facilityName.length > 140) errors.push('Enter the receiving facility or producer channel.');
   if (!getRole(roleId)) errors.push('Choose the receiving role.');
@@ -359,6 +360,8 @@ export function validateReceipt(input) {
   if (!getCategory(categoryId)) errors.push('Choose the equipment category.');
   if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 100000) errors.push('Enter a positive quantity up to 100,000.');
   if (!['items', 'kg', 'boxes'].includes(unit)) errors.push('Choose items, kilograms or boxes as the unit.');
+  if (note.length > 240) errors.push('Receipt notes must be 240 characters or fewer.');
+  if (/\\b(?:aadhaar|pan|passport|date of birth|dob|password|otp|account number)\\b/i.test(note) || /\\b\\d{10,12}\\b/.test(note)) errors.push('Do not enter identity, health or account details in receipt notes.');
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
