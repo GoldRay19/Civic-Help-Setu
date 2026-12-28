@@ -262,6 +262,17 @@ export function createWaterCorrectionRequest(input = {}, id = 'water-correction-
   };
 }
 
+export function moderateWaterCorrection(request, { actorRole, decision, reason, at = Date.now() } = {}) {
+  if (!request || request.sourceType !== 'citizen-correction') return { ok: false, error: 'Only a citizen directory correction can be moderated.' };
+  if (!['admin', 'water-maintainer'].includes(actorRole)) return { ok: false, error: 'Only an authorised maintainer may moderate corrections.' };
+  if (!['approved', 'rejected'].includes(decision)) return { ok: false, error: 'Choose approve or reject.' };
+  if (String(reason || '').trim().length < 8) return { ok: false, error: 'Provide a moderation reason.' };
+  return {
+    ok: true,
+    record: { ...request, moderationStatus: decision, moderatedBy: actorRole, moderationReason: String(reason).trim().slice(0, 200), moderatedAt: at },
+  };
+}
+
 export function readWaterCorrections(storage = globalThis.localStorage) {
   try {
     const value = JSON.parse(storage?.getItem(WATER_CORRECTION_KEY) || '[]');
