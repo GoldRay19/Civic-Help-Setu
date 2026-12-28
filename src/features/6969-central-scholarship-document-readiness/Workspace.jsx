@@ -1,0 +1,28 @@
+import {useEffect,useMemo,useState} from 'react';
+import {FEATURE,EMPTY_SOURCE} from './data.js';
+import {filterTasks,getProgress,validateSource,freshness,summary} from './engine.js';
+import './workspace.css';
+const KEY='central-scholarship-document-readiness:v1';
+function load(){try{const x=JSON.parse(window.localStorage.getItem(KEY)||'{}');return {checked:Array.isArray(x.checked)?x.checked:[],sources:Array.isArray(x.sources)?x.sources:[],notes:typeof x.notes==='string'?x.notes:''};}catch{return {checked:[],sources:[],notes:''};}}
+function saveFile(name,content,type='text/plain;charset=utf-8'){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+export default function Workspace(){
+ const [draft,setDraft]=useState(load);
+ const [query,setQuery]=useState('');
+ const [group,setGroup]=useState('all');
+ const [source,setSource]=useState(EMPTY_SOURCE);
+ const [errors,setErrors]=useState([]);
+ const [notice,setNotice]=useState('');
+ const [sourceOpen,setSourceOpen]=useState(false);
+ const progress=getProgress(FEATURE.tasks,draft.checked);
+ const tasks=useMemo(()=>filterTasks(FEATURE.tasks,query,group),[query,group]);
+ useEffect(()=>{try{window.localStorage.setItem(KEY,JSON.stringify(draft));}catch{setNotice('Browser storage is unavailable. Export your notes before leaving.');}},[draft]);
+ function toggle(id){setDraft((d)=>({...d,checked:d.checked.includes(id)?d.checked.filter((x)=>x!==id):[...d.checked,id]}));}
+ function addSource(e){e.preventDefault();const result=validateSource(source);setErrors(result.errors);if(!result.valid)return;setDraft((d)=>({...d,sources:[...d.sources,{...source,id:crypto.randomUUID()}]}));setSource(EMPTY_SOURCE);setErrors([]);setSourceOpen(false);setNotice('Source saved in this browser draft.');}
+ return <main className="central-scholarship">
+  <header><p>Civic Help Setu · Preparation workspace</p><h1>{FEATURE.title}</h1><p>{FEATURE.summary}</p><aside>{FEATURE.warning}</aside></header>
+  <section className="central-scholarship__panel" aria-label="Checklist progress"><strong>{progress.complete} of {progress.total} checks complete</strong><div className="central-scholarship__track" role="progressbar" aria-valuenow={progress.percent} aria-valuemin="0" aria-valuemax="100"><span style={{width:progress.percent+'%'}}/></div><p>{progress.requiredComplete} of {progress.required} required checks complete.</p></section>
+  <section className="central-scholarship__panel"><h2>Application readiness checklist</h2><label>Search <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search eligibility, documents, verification…"/></label><label>Section <select value={group} onChange={e=>setGroup(e.target.value)}><option value="all">All sections</option>{FEATURE.groups.map(x=><option key={x}>{x}</option>)}</select></label><div className="central-scholarship__tasks">{tasks.map(task=><label key={task.id} className="central-scholarship__task"><input type="checkbox" checked={draft.checked.includes(task.id)} onChange={()=>toggle(task.id)}/><span><strong>{task.label}</strong><small>{task.group} · {task.required?'Required':'Additional'}</small></span></label>)}{tasks.length===0&&<p>No checklist items match.</p>}</div></section>
+  <section className="central-scholarship__panel"><div className="central-scholarship__heading"><h2>Official source register</h2><button type="button" onClick={()=>setSourceOpen(x=>!x)}>{sourceOpen?'Close':'Add source'}</button></div><p>Record the issuing authority, jurisdiction and date checked. A source is not current merely because it has a URL.</p>{sourceOpen&&<form className="central-scholarship__form" onSubmit={addSource}>{[['authority','Issuing authority'],['jurisdiction','Jurisdiction'],['title','Source title'],['url','HTTPS URL'],['publishedAt','Publication date'],['verifiedAt','Last checked'],['section','Relevant section']].map(([key,label])=><label key={key}>{label}<input type={key.endsWith('At')?'date':key==='url'?'url':'text'} value={source[key]} onChange={e=>setSource({...source,[key]:e.target.value})} required={['authority','jurisdiction','title','url','verifiedAt'].includes(key)}/></label>)}{errors.length>0&&<ul role="alert">{errors.map(x=><li key={x}>{x}</li>)}</ul>}<button type="submit">Save source</button></form>}<ul className="central-scholarship__sources">{draft.sources.map(s=><li key={s.id}><strong>{s.title}</strong><span>{s.authority} · {s.jurisdiction} · {s.verifiedAt} · {freshness(s)}</span><a href={s.url} target="_blank" rel="noreferrer">{s.url}</a><button type="button" onClick={()=>setDraft(d=>({...d,sources:d.sources.filter(x=>x.id!==s.id)}))}>Remove</button></li>)}{draft.sources.length===0&&<li>No sources recorded; keep unsupported details unverified.</li>}</ul></section>
+  <section className="central-scholarship__panel"><h2>Private notes</h2><textarea rows="4" maxLength="1500" value={draft.notes} onChange={e=>setDraft(d=>({...d,notes:e.target.value}))} placeholder="Add non-sensitive reminders; do not enter student identifiers or financial details."/><div className="central-scholarship__buttons"><button type="button" onClick={()=>saveFile('central-scholarship-preparation-summary.txt',summary(FEATURE,draft))}>Export preparation summary</button><button type="button" onClick={()=>window.print()}>Print checklist</button><button type="button" onClick={()=>{setDraft({checked:[],sources:[],notes:''});setNotice('Local draft cleared.');}}>Clear local draft</button></div><p role="status" aria-live="polite">{notice}</p></section>
+ </main>;
+}
