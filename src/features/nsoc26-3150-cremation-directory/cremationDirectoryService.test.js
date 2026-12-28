@@ -3,7 +3,18 @@ import {
   createFacilityRecord,
   createFeeRecord,
   evaluatePublishedFee,
+  getFacilityFeeNote,
+  getFacilityRecordLabel,
   getFacilitySourceState,
+  getMcdClosureNoticeState,
+  getMcdFacilityAvailabilityState,
+  MCD_ACCESSIBILITY_POLICY,
+  MCD_DOCUMENT_NOTE,
+  MCD_FEE_POLICY,
+  MCD_OFFICIAL_CLOSURE_NOTICES,
+  MCD_OFFICIAL_CONTACT,
+  MCD_OFFICIAL_FACILITY_RECORDS,
+  readCremationWorkspace,
   validateFacilityRecord,
 } from './cremationDirectoryService';
 
@@ -44,6 +55,46 @@ describe('public cremation and burial service directory', () => {
     expect(getFacilitySourceState(null).status).toBe('unknown');
     expect(getFacilitySourceState({ ...source, checkedAt: '2020-01-01' }).status).toBe('stale');
     expect(getFacilitySourceState({ ...source, checkedAt: '2030-01-01' }).status).toBe('invalid');
+  });
+
+  it('preloads a source-linked official MCD directory with historical-data labels', () => {
+    const workspace = readCremationWorkspace({ getItem: () => null });
+    expect(workspace.facilities.length).toBeGreaterThanOrEqual(12);
+    expect(workspace.facilities.every((facility) => facility.origin === 'official-mcd-seed')).toBe(true);
+    expect(workspace.facilities.every((facility) => facility.status === 'unknown')).toBe(true);
+    expect(getFacilityRecordLabel(workspace.facilities[0])).toContain('historical list');
+    expect(getFacilitySourceState(workspace.facilities[0].source).status).toBe('stale');
+  });
+
+  it('does not invent online fee amounts or effective dates for MCD facilities', () => {
+    const facility = MCD_OFFICIAL_FACILITY_RECORDS[0];
+    expect(facility.fees).toEqual([]);
+    expect(getFacilityFeeNote(facility)).toContain('No current amount');
+    expect(MCD_FEE_POLICY).toContain('not published');
+    expect(MCD_FACILITY_SOURCE.feePolicyPublishedAt).toBe('2025-04-21');
+  });
+
+  it('shows MCD-wide contact without claiming a facility direct or after-hours number', () => {
+    expect(MCD_OFFICIAL_CONTACT.phone).toBe('155305');
+    expect(MCD_OFFICIAL_CONTACT.label).toContain('authority-wide');
+    expect(MCD_OFFICIAL_FACILITY_RECORDS[0].afterHoursContact).toBe('');
+  });
+
+  it('states accessibility obligations without claiming site-level verification', () => {
+    expect(MCD_ACCESSIBILITY_POLICY).toContain('not confirmation that every listed facility');
+    expect(MCD_OFFICIAL_FACILITY_RECORDS[0].accessibility).toContain('Site-level availability');
+  });
+
+  it('distinguishes death-registration documents from facility-entry requirements', () => {
+    expect(MCD_DOCUMENT_NOTE).toContain('not a universal facility-entry checklist');
+    expect(MCD_OFFICIAL_FACILITY_RECORDS[0].documents).toContain('confirm facility requirements');
+  });
+
+  it('never treats absent closure notices or missing slot timestamps as proof of availability', () => {
+    expect(MCD_OFFICIAL_CLOSURE_NOTICES.notices).toEqual([]);
+    expect(getMcdClosureNoticeState().status).toBe('unknown');
+    expect(getMcdFacilityAvailabilityState(MCD_OFFICIAL_FACILITY_RECORDS[0]).status).toBe('unknown');
+    expect(getMcdFacilityAvailabilityState(MCD_OFFICIAL_FACILITY_RECORDS[0]).detail).toContain('Do not assume');
   });
 
   it('requires fee currency, unit, effective date and source', () => {
