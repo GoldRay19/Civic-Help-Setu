@@ -71,6 +71,23 @@ describe('redacted publication readiness', () => {
     expect(result.residualScan.count).toBe(0);
   });
 
+  it('blocks a source version marked superseded during conflict review', () => {
+    const draft = approvedDraft();
+    const result = validatePublicationReadiness({
+      draft,
+      source,
+      selectedDate: '2026-12-28',
+      sourceSuperseded: true,
+      redactedText: 'Public record.',
+      manualReviewCompleted: true,
+      reviewerChecklistCompleted: true,
+      unresolvedSourceConflicts: 0,
+      unreviewedFindings: 0,
+    });
+    expect(result.ready).toBe(false);
+    expect(result.issues.join(' ')).toContain('marked superseded');
+  });
+
   it('blocks when source conflicts or unreviewed findings remain', () => {
     const draft = approvedDraft();
     const result = validatePublicationReadiness({
