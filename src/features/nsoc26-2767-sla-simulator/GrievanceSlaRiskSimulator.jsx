@@ -59,6 +59,8 @@ const DEFAULT_RECORD = {
   workloadTrend: '0.2',
   sourceId: 'operator-aggregate-feed',
   sourceQuality: 'partial',
+  ward: 'Ward 12',
+  district: 'Sample district',
 };
 
 function Status({ value, children }) {
@@ -309,6 +311,7 @@ function GrievanceSlaRiskSimulator() {
     if (filters.ward && !record.ward.toLowerCase().includes(filters.ward.toLowerCase())) return false;
     if (filters.district && !record.district.toLowerCase().includes(filters.district.toLowerCase())) return false;
     if (filters.serviceTypes.length && !filters.serviceTypes.includes(record.serviceType)) return false;
+    if (filters.risk !== 'all' && record.assessment?.prediction?.risk !== filters.risk) return false;
     return filters.status === 'all' || filters.status === review.status;
   });
 
@@ -367,6 +370,8 @@ function GrievanceSlaRiskSimulator() {
           <label>Workload trend (-1 to +1)<input type="number" min="-1" max="1" step="0.1" value={recordDraft.workloadTrend} onChange={(event) => updateRecord('workloadTrend', event.target.value)} required/></label>
           <label>Aggregate source ID<input value={recordDraft.sourceId} onChange={(event) => updateRecord('sourceId', event.target.value)} maxLength={64} required/></label>
           <label>Source quality<select value={recordDraft.sourceQuality} onChange={(event) => updateRecord('sourceQuality', event.target.value)}><option value="verified">Verified</option><option value="partial">Partially verified</option><option value="estimated">Estimated</option></select></label>
+          <label>Ward (aggregate grouping)<input value={recordDraft.ward} onChange={(event) => updateRecord('ward', event.target.value)} maxLength={80}/></label>
+          <label>District (aggregate grouping)<input value={recordDraft.district} onChange={(event) => updateRecord('district', event.target.value)} maxLength={80}/></label>
           <div className="sla-actions"><button className="sla-button" type="submit">Calculate SLA risk</button></div>
         </form>
         <p className="sla-privacy"><ShieldCheck size={16}/> No complainant name, phone, application ID, token number, identity number or grievance text is accepted. Enter only cohort-level workload features.</p>
@@ -390,6 +395,8 @@ function GrievanceSlaRiskSimulator() {
           <label>Ward filter<input value={filters.ward} onChange={(event) => setFilters({ ...filters, ward: event.target.value })}/></label>
           <label>District filter<input value={filters.district} onChange={(event) => setFilters({ ...filters, district: event.target.value })}/></label>
           <label>Review status<select value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}><option value="all">All statuses</option><option value="pending">Pending</option><option value="in-review">In review</option><option value="corrected">Corrected</option><option value="appealed">Appealed</option><option value="closed">Closed</option></select></label>
+          <label>Service category<select value={filters.serviceTypes[0] || 'all'} onChange={(event) => setFilters({ ...filters, serviceTypes: event.target.value === 'all' ? [] : [event.target.value] })}><option value="all">All service types</option>{SLA_SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+          <label>Predicted risk<select value={filters.risk} onChange={(event) => setFilters({ ...filters, risk: event.target.value })}><option value="all">All risk levels</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option></select></label>
         </div>
         {filteredReviews.length ? <div className="sla-table-wrap"><table><thead><tr><th>Record</th><th>Service</th><th>Review state</th><th>Human action</th></tr></thead><tbody>
           {filteredReviews.map((item) => {
