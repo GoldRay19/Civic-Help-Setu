@@ -125,7 +125,7 @@ describe('privacy, error states and loss situations', () => {
     const states = getDocumentErrorStates();
     expect(states.offline).toContain('offline');
     expect(states.unsupported).toContain('not covered');
-    expect(states.conflict).toContain('conflicting');
+    expect(states.conflict).toContain('different parts');
     expect(states.stale).toContain('old');
   });
 
