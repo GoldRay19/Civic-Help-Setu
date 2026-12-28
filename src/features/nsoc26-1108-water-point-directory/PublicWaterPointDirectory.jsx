@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Download, Droplets, Info, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Download, Info, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
   DEMO_WATER_POINTS,
