@@ -803,7 +803,6 @@ const EXPLORE_LINKS = [
   { to: '/pds-inspection-disclosure', label: 'Public Distribution Shop Inspection & Stock Disclosure', icon: FileText },
   { to: '/international-support', label: 'International Support Navigator', icon: Globe2 },
   { to: '/nsoc26-guides', label: 'Guide', icon: BookOpen },
-  { to: '/cara-adoption-navigator', label: 'CARA Adoption Navigator', icon: HeartHandshake },
 ];
 
 const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
