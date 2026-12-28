@@ -26,7 +26,7 @@ The page does not invent or extrapolate a fee amount from an old notice.
 The linked operator terms describe wheelchair / stretcher access, drinking water, bathrooms, urinals and toilets as service obligations. This is a general contractual requirement, not a facility-by-facility inspection or guarantee that each amenity is currently functioning. Confirm the exact facility before travel.
 
 ## Documents
-No universal facility-entry checklist was published in the historical facility list. The MCD death-registration process separately lists a cremation / burial slip as supporting evidence for death registration. That is not a universal facility-entry requirement. Ask the facility / MCD which local documents are needed before arrival.
+No universal facility-entry checklist was published in the historical facility list. For separate death registration, the MCD RBD portal lists a cremation / burial ground receipt and informant / deceased evidence; late registration may require additional orders. This is not a facility-entry requirement. Confirm the current RBD checklist on the official portal: https://mcdonline.nic.in/rbdedmc/web/citizen/registration
 
 ## Official contact
 MCD Call Centre: 155305
