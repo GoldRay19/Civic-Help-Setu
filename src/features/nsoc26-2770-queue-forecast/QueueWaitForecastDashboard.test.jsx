@@ -31,6 +31,19 @@ describe('queue wait forecast dashboard integration', () => {
     expect(html).toContain('Export CSV');
   });
 
+  it('renders independent baseline calibration metrics', () => {
+    const html = renderToStaticMarkup(
+      <AuthProvider>
+        <QueueWaitForecastDashboard />
+      </AuthProvider>,
+    );
+    expect(html).toContain('Evaluate against independently observed waits');
+    expect(html).toContain('Actual wait samples in minutes');
+    expect(html).toContain('Mean absolute error');
+    expect(html).toContain('Median absolute error');
+    expect(html).toContain('Within 10 minutes');
+  });
+
   it('exposes manual corrections as pending supervisor review rather than automatic changes', () => {
     const html = renderToStaticMarkup(
       <AuthProvider>
