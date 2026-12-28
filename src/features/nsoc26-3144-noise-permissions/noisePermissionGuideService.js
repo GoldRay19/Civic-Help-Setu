@@ -149,18 +149,20 @@ export function validateStateNightExemption(input) {
   const authority = String(input?.authority || '').trim();
   const dates = Array.isArray(input?.eventDates) ? input.eventDates : [];
   const start = parseTimeToMinutes(input?.startTime);
-  const end = parseTimeToMinutes(input?.endTime);
+  const end = parseRuleEndTime(input?.endTime);
   if (!NOISE_STATES_AND_UTS.includes(state)) errors.push('Choose a State / UT.');
   if (authority.length < 3 || authority.length > 160) errors.push('Enter the State Government / authorised District Authority shown on the order.');
   if (!dates.length || dates.length > 15) errors.push('The published exemption must list between 1 and 15 dates in the calendar year.');
-  if (dates.some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)))) errors.push('Enter valid event dates from the official order.');
+  if (dates.some((date) => !isValidNoiseDate(date))) errors.push('Enter valid event dates from the official order.');
   if (new Set(dates).size !== dates.length) errors.push('Event dates must be unique.');
   if (dates.length && new Set(dates.map((date) => date.slice(0, 4))).size !== 1) errors.push('The exemption dates must belong to one calendar year.');
   if (start === null || end === null || start < 1320 || end > 1440 || end <= start) errors.push('A Rule 5(3) exemption window must fall between 22:00 and midnight.');
+  if (!authority) errors.push('The issuing State Government / authorised District Authority is required.');
   if (!input?.source?.url || !/^https:\/\//i.test(input.source.url)) errors.push('An official HTTPS State Government / authorised District Authority order URL is required.');
   if (!input?.source?.checkedAt || !Number.isFinite(Date.parse(input.source.checkedAt))) errors.push('Enter the date the official order was last checked.');
-  if (!input?.source?.effectiveFrom || !Number.isFinite(Date.parse(input.source.effectiveFrom))) errors.push('Enter the order effective-from date.');
-  if (input?.source?.effectiveTo && !Number.isFinite(Date.parse(input.source.effectiveTo))) errors.push('Enter a valid effective-to date.');
+  if (!input?.source?.effectiveFrom || !isValidNoiseDate(input.source.effectiveFrom)) errors.push('Enter the order effective-from date.');
+  if (input?.source?.effectiveTo && !isValidNoiseDate(input.source.effectiveTo)) errors.push('Enter a valid effective-to date.');
+  if (input?.source?.effectiveFrom && dates.some((date) => date < input.source.effectiveFrom || (input.source.effectiveTo && date > input.source.effectiveTo))) errors.push('Every event date must fall within the official order effective period.');
   return [...new Set(errors)];
 }
 
@@ -177,9 +179,9 @@ export function evaluateNightLoudspeakerUse(input, now = Date.now()) {
     const sourceState = getNoiseSourceState(exemption.source, now);
     const sameDate = (exemption.eventDates || []).includes(input?.date);
     const start = parseTimeToMinutes(exemption.startTime);
-    const end = parseTimeToMinutes(exemption.endTime);
+    const end = parseRuleEndTime(exemption.endTime);
     if (!errors.length && sourceState.status === 'current' && sameDate && minutes >= start && minutes < end) {
-      return { status: 'state-exemption-recorded', label: 'State exemption source recorded for this date and time', detail: 'This is a user-entered official-order record pending independent verification. Confirm written loudspeaker permission and all conditions with the authority.' };
+      return { status: 'state-exemption-recorded', label: 'State exemption source recorded for this date and time', detail: 'This is a user-entered official-order record pending independent verification. Confirm written loudspeaker permission and all conditions with the authority. Also check the cumulative State calendar-year total across all orders; this record alone does not establish the total 15-day allowance.' };
     }
   }
   return { status: 'restricted-night-time', label: 'Night-time restriction applies', detail: 'From 22:00 to 06:00, loudspeaker / PA and specified sound instruments are restricted unless a narrow rule exception or a valid State Government Rule 5(3) permission applies. A festival date alone is not an exemption.' };
@@ -204,12 +206,23 @@ export function isTimeWithinWindow(time, start, end) {
   return current >= from || current < until;
 }
 
+function isValidNoiseDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function parseRuleEndTime(value) {
+  return value === '24:00' ? 1440 : parseTimeToMinutes(value);
+}
+
 export function validateNoiseSource(source) {
   const errors = [];
   if (!source?.authority?.trim()) errors.push('Issuing authority is required.');
   if (!source?.url || !/^https:\/\//i.test(source.url)) errors.push('Official source URL must use HTTPS.');
   if (!source?.checkedAt || !Number.isFinite(Date.parse(source.checkedAt))) errors.push('Source last-checked date is required.');
-  if (!source?.effectiveFrom || !Number.isFinite(Date.parse(source.effectiveFrom))) errors.push('Source effective-from date is required.');
+  if (!source?.effectiveFrom || !isValidNoiseDate(source.effectiveFrom)) errors.push('Source effective-from date is required.');
+  if (source?.effectiveTo && !isValidNoiseDate(source.effectiveTo)) errors.push('Source effective-to date must be valid.');
   return errors;
 }
 
@@ -220,6 +233,8 @@ export function getNoiseSourceState(source, now = Date.now()) {
   const checked = Date.parse(source.checkedAt);
   if (!Number.isFinite(checked) || checked > now + 60000) return { status: 'invalid', label: 'Source date invalid', detail: 'Check the source last-checked date.' };
   if (now - checked > 90 * 86400000) return { status: 'stale', label: 'Source needs rechecking', detail: 'Confirm the current rule or permission with the issuing authority.' };
+  if (source.effectiveFrom && Date.parse(source.effectiveFrom) > now) return { status: 'future', label: 'Source is not yet effective', detail: 'Do not rely on this permission before its effective date.' };
+  if (source.effectiveTo && Date.parse(source.effectiveTo) < now) return { status: 'expired', label: 'Source has expired', detail: 'The source effective period has ended.' };
   return { status: 'current', label: 'Source details entered', detail: 'This is a user-entered source record, not independent legal verification.' };
 }
 
@@ -298,7 +313,7 @@ export function findPermissionSourceConflicts(records) {
 }
 
 export function createNoiseObservation(input, id = 'noise-observation-' + Date.now()) {
-  if (!input?.date || !Number.isFinite(Date.parse(input.date))) return { ok: false, error: 'Enter a valid observation date.' };
+  if (!isValidNoiseDate(input?.date)) return { ok: false, error: 'Enter a valid observation date.' };
   if (!input?.time || parseTimeToMinutes(input.time) === null) return { ok: false, error: 'Enter a valid local time in 24-hour format.' };
   if (!input?.jurisdiction?.trim()) return { ok: false, error: 'Enter a broad public locality or jurisdiction.' };
   if (input.jurisdiction.length > 120) return { ok: false, error: 'Keep the locality within 120 characters.' };
