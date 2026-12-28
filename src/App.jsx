@@ -27,6 +27,7 @@ const StudentCoachingCentreTransferGuide = lazy(() => import('./pages/StudentCoa
 const ResearchFellowshipCertificateGuide = lazy(() => import('./pages/ResearchFellowshipCertificateGuide'));
 const FootpathObstructionComplaintGuide = lazy(() => import('./pages/FootpathObstructionComplaintGuide'));
 const PublicLibraryAccessGuide = lazy(() => import('./pages/PublicLibraryAccessGuide'));
+const EWasteTakebackTracker = lazy(() => import('./features/nsoc26-3194-ewaste/EWasteTakebackTracker'));
 const StreetVendorRenewalGuide = lazy(() => import('./pages/StreetVendorRenewalGuide'));
 const CremationGroundRulesGuide = lazy(() => import('./pages/CremationGroundRulesGuide'));
 const AssistiveDeviceRepairGuide = lazy(() => import('./pages/AssistiveDeviceRepairGuide'));
@@ -1900,6 +1901,7 @@ function AppRoot() {
                             <Route path="/public-crematorium-booking" element={<PublicCrematoriumBooking />} />
                             <Route path="/public-cemetery-burial-record-maintenance-guide" element={<PublicCemeteryRecordsGuide />} />
                             <Route path="/birth-registration-correction" element={<BirthRegistrationCorrectionGuide />} />
+                            <Route path="/ewaste-takeback-tracker" element={<EWasteTakebackTracker />} />
                             <Route path="/faq" element={<FAQPage />} />
                             <Route path="*" element={<NotFound />} />
                           </Routes>
