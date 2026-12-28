@@ -489,6 +489,7 @@ export default function CivicGrievanceRedactionAssistant() {
       manualReviewCompleted,
       reviewerChecklistCompleted,
       unresolvedSourceConflicts: unresolvedConflicts.length,
+      sourceSuperseded: activeSourceSuperseded,
       unreviewedFindings: findings.filter((item) => item.selected && !item.reviewed).length,
     });
     if (!result.ok) {
