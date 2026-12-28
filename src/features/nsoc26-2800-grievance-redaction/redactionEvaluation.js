@@ -32,9 +32,10 @@ export function evaluateDetectionSet(predicted = [], expected = []) {
   const tp = truePositives.length;
   const fp = falsePositives.length;
   const fn = falseNegatives.length;
-  const precision = tp + fp === 0 ? 1 : tp / (tp + fp);
-  const recall = tp + fn === 0 ? 1 : tp / (tp + fn);
-  const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+  const noLabeledSpans = tp + fp + fn === 0;
+  const precision = noLabeledSpans ? null : (tp + fp === 0 ? 0 : tp / (tp + fp));
+  const recall = noLabeledSpans ? null : (tp + fn === 0 ? 0 : tp / (tp + fn));
+  const f1 = noLabeledSpans || precision + recall === 0 ? null : (2 * precision * recall) / (precision + recall);
 
   return {
     truePositives: tp,
@@ -46,6 +47,7 @@ export function evaluateDetectionSet(predicted = [], expected = []) {
     falsePositiveSpans: falsePositives,
     falseNegativeSpans: falseNegatives,
     exactSpanMatching: true,
+    noLabeledSpans,
   };
 }
 
@@ -100,18 +102,20 @@ export function aggregateEvaluationResults(results = []) {
     falsePositives: total.falsePositives + item.summary.falsePositives,
     falseNegatives: total.falseNegatives + item.summary.falseNegatives,
   }), { truePositives: 0, falsePositives: 0, falseNegatives: 0 });
-  const precision = summary.truePositives + summary.falsePositives === 0
-    ? 1
-    : summary.truePositives / (summary.truePositives + summary.falsePositives);
-  const recall = summary.truePositives + summary.falseNegatives === 0
-    ? 1
-    : summary.truePositives / (summary.truePositives + summary.falseNegatives);
+  const noLabeledSpans = results.length === 0 || summary.truePositives + summary.falsePositives + summary.falseNegatives === 0;
+  const precision = noLabeledSpans ? null : (summary.truePositives + summary.falsePositives === 0
+    ? 0
+    : summary.truePositives / (summary.truePositives + summary.falsePositives));
+  const recall = noLabeledSpans ? null : (summary.truePositives + summary.falseNegatives === 0
+    ? 0
+    : summary.truePositives / (summary.truePositives + summary.falseNegatives));
   return {
     ...summary,
     precision,
     recall,
-    f1: precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall),
+    f1: noLabeledSpans || precision + recall === 0 ? null : (2 * precision * recall) / (precision + recall),
     caseCount: results.length,
+    noLabeledSpans,
   };
 }
 
