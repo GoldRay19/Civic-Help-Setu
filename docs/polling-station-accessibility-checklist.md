@@ -27,7 +27,7 @@ The checklist can be downloaded as a plain-text file for printing or offline ref
 Never record or share voter identity, disability diagnosis, phone number, vote choice, ballot or EVM information, marked voter slips or other voters' images. This guide does not determine the assigned polling station and does not receive data from the ECI lookup page.
 
 ## Navigation
-Explore → Polling Accessibility, or visit `/polling-station-accessibility`.
+Explore → Polling Accessibility, or visit `/learn/polling-station-accessibility`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3184-polling-station`
