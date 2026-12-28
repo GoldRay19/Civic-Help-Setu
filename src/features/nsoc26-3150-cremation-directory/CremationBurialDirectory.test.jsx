@@ -6,14 +6,14 @@ describe('CremationBurialDirectory page', () => {
   it('renders seeded Delhi MCD cremation and burial facility records', () => {
     const html = renderToStaticMarkup(<CremationBurialDirectory />);
     expect(html).toContain('M.B. Road Cremation Ground');
-    expect(html).toContain('Madanpur Khader Burial Ground');
+    expect(html).toContain('Madan Pur Khadar Burial Ground');
     expect(html).toContain('Sarai Kale Khan Electric Crematorium');
-    expect(html).toContain('Dwarka Sector 24 Cremation / Burial / Cemetery Grounds');
+    expect(html).toContain('Dwarka Sector 24 Burial Ground');
   });
 
   it('clearly marks the official facility list as historical and not live availability', () => {
     const html = renderToStaticMarkup(<CremationBurialDirectory />);
-    expect(html).toContain('MCD official directory coverage');
+    expect(html).toContain('Historical SDMC facility list');
     expect(html).toContain('published in 2021');
     expect(html).toContain('availability not verified');
     expect(html).toContain('Live availability not verified');
