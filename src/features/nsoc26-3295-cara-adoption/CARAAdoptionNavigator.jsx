@@ -18,6 +18,7 @@ import {
   getSourceFreshness,
   getSourcesForPathway,
   OFFICIAL_CARA_SOURCES,
+  PAP_ELIGIBILITY_REFERENCES,
   POST_ADOPTION_SUPPORT_CHECKLIST,
   saveProgressNote,
   updateProgressStage,
@@ -132,7 +133,7 @@ export default function CARAAdoptionNavigator() {
       <Section eyebrow="Step 2 · Eligibility and document preparation" title="Prepare with the current official rules">
         <div className="cara-warning"><AlertTriangle size={18} aria-hidden="true"/><p>{getAdoptionEligibilityNotice()}</p></div>
         <div className="cara-source-grid">
-          {OFFICIAL_CARA_SOURCES.filter((item) => ['cara-regulations', 'carings-portal', 'cara-faq', 'wcd-cara'].includes(item.id)).map((source) => <article className="cara-source-card" key={source.id}>
+          {OFFICIAL_CARA_SOURCES.filter((item) => ['cara-home', 'cara-regulations', 'carings-portal', 'cara-faq', 'wcd-cara', 'jj-act'].includes(item.id)).map((source) => <article className="cara-source-card" key={source.id}>
             <strong>{source.title}</strong><p>{source.summary}</p><span>Last link check: {source.verifiedAt}</span><a href={source.url} target="_blank" rel="noreferrer">Open official source <ExternalLink size={13} aria-hidden="true"/></a>
           </article>)}
         </div>
@@ -141,10 +142,7 @@ export default function CARAAdoptionNavigator() {
           <ul>{ADOPTION_DOCUMENT_PREPARATION.map((item) => <li key={item}>{item}</li>)}</ul>
         </div>
         <div className="cara-reference-grid">
-          {[
-            { title: 'Section 57 — eligibility reference', url: 'https://cara.wcd.gov.in/PDF/JJ%20Amendment%20Act%20-2021_27.pdf' },
-            { title: 'Regulation 5 and Schedule VI — Adoption Regulations, 2022', url: 'https://cara.wcd.gov.in/PDF/adoption_regulations_2022_2709.pdf' },
-          ].map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer">{item.title} <ExternalLink size={13} aria-hidden="true"/></a>)}
+          {PAP_ELIGIBILITY_REFERENCES.map((item) => <a key={item.title} href={item.url} target="_blank" rel="noreferrer"><span>{item.title}</span><small>{item.note}</small><ExternalLink size={13} aria-hidden="true"/></a>)}
         </div>
       </Section>
 
