@@ -7,6 +7,10 @@ import {
   findTreeNoticeConflicts,
   getAttachmentPrivacyNotice,
   getDeadlineState,
+  getTreeCitizenParticipationNotice,
+  getTreeJurisdictionProfile,
+  getTreeJurisdictionSourceState,
+  TREE_STATES_AND_UTS,
   readTreeWorkspace,
   validateAttachmentFile,
   writeTreeWorkspace,
@@ -34,7 +38,8 @@ async function sanitizeImageToPng(file) {
 }
 
 function NoticeForm({ onSave, onCancel }) {
-  const [jurisdiction, setJurisdiction] = useState('');
+  const [state, setState] = useState('Delhi');
+  const [localAuthority, setLocalAuthority] = useState('');
   const [applicationReference, setApplicationReference] = useState('');
   const [treeDescription, setTreeDescription] = useState('');
   const [locationDescription, setLocationDescription] = useState('');
@@ -48,7 +53,7 @@ function NoticeForm({ onSave, onCancel }) {
   const submit = (event) => {
     event.preventDefault();
     const result = createTreeNotice({
-      jurisdiction, applicationReference, treeDescription, locationDescription,
+      jurisdiction: state + ' — ' + localAuthority, applicationReference, treeDescription, locationDescription,
       objectionDeadline, purpose,
       source: { authority, url, publishedAt, checkedAt },
     });
@@ -60,7 +65,8 @@ function NoticeForm({ onSave, onCancel }) {
       <div className="tng-heading"><div><small>Public notice record</small><h3>Add tree-felling permission notice</h3></div><button type="button" className="tng-secondary" onClick={onCancel}>Close</button></div>
       <p className="tng-warning">Use the public notice or official application record. Do not enter private resident names or exact home addresses.</p>
       <div className="tng-form-grid">
-        <Field label="State / city / local jurisdiction"><input value={jurisdiction} onChange={(event) => setJurisdiction(event.target.value)} maxLength={120} required/></Field>
+        <Field label="State / Union Territory"><select value={state} onChange={(event) => setState(event.target.value)}>{TREE_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field>
+        <Field label="Local authority / district / ward"><input value={localAuthority} onChange={(event) => setLocalAuthority(event.target.value)} maxLength={120} required/></Field>
         <Field label="Application / notice reference"><input value={applicationReference} onChange={(event) => setApplicationReference(event.target.value)} maxLength={100} required/></Field>
         <Field label="Tree description"><input value={treeDescription} onChange={(event) => setTreeDescription(event.target.value)} maxLength={300} required placeholder="Species / count if stated in notice"/></Field>
         <Field label="Public location description"><input value={locationDescription} onChange={(event) => setLocationDescription(event.target.value)} maxLength={240} required placeholder="Park / public road / ward"/></Field>
@@ -93,10 +99,13 @@ export default function TreeFellingNoticeGuide() {
   const [attachment, setAttachment] = useState(null);
   const [attachmentUrl, setAttachmentUrl] = useState('');
   const [notice, setNotice] = useState('');
+  const [selectedState, setSelectedState] = useState('Delhi');
   const [error, setError] = useState('');
   const selected = workspace.notices.find((item) => item.id === selectedId) || null;
   const conflicts = useMemo(() => findTreeNoticeConflicts(workspace.notices), [workspace.notices]);
   const deadline = selected ? getDeadlineState(selected.objectionDeadline) : null;
+  const jurisdictionProfile = getTreeJurisdictionProfile(selectedState);
+  const jurisdictionSourceState = getTreeJurisdictionSourceState(jurisdictionProfile);
 
   useEffect(() => () => {
     if (attachmentUrl) URL.revokeObjectURL(attachmentUrl);
@@ -188,7 +197,20 @@ export default function TreeFellingNoticeGuide() {
 
   return (
     <main className="tng-page">
-      <header className="tng-hero"><small>NSOC26 · Urban tree protection</small><h1>Urban Tree-Felling Permission Notice and Citizen Objection Preparation Guide</h1><p>Understand the notice authority, application reference and objection deadline, then prepare a factual response.</p><div className="tng-warning"><AlertCircle size={18} aria-hidden="true"/><span>No urban tree-felling notice database is connected. Missing notices, permission rules and objection routes remain unknown until verified from an official source.</span></div></header>
+      <header className="tng-hero"><small>NSOC26 · Urban tree protection</small><h1>Urban Tree-Felling Permission Notice and Citizen Objection Preparation Guide</h1><p>Understand the notice authority, application reference and objection deadline, then prepare a factual response.</p><div className="tng-warning"><AlertCircle size={18} aria-hidden="true"/><span>Only selected State profiles are source-backed below; other State / UT routes remain unverified. No complete live notice database is connected, so an empty notice list does not mean that no permission exists.</span></div></header>
+
+      <section className="tng-panel" aria-labelledby="tng-jurisdiction-title">
+        <div className="tng-heading"><div><small>State / UT law and local authority</small><h2 id="tng-jurisdiction-title">Jurisdiction-specific permission, objection and appeal routes</h2></div><TreeDeciduous size={22} aria-hidden="true"/></div>
+        <Field label="Select State / Union Territory"><select value={selectedState} onChange={(event) => setSelectedState(event.target.value)}>{TREE_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field>
+        <div className="tng-jurisdiction-status"><strong>{jurisdictionProfile.statute}</strong><span>{jurisdictionSourceState.label}</span></div>
+        <p><strong>Responsible authority:</strong> {jurisdictionProfile.authority}</p>
+        <p><strong>Permission process:</strong> {jurisdictionProfile.permissionRoute}</p>
+        <p><strong>Citizen objection / participation:</strong> {getTreeCitizenParticipationNotice(selectedState)}</p>
+        <p><strong>Appeal route:</strong> {jurisdictionProfile.appealRoute}</p>
+        <p><strong>Evidence to preserve:</strong> {jurisdictionProfile.evidenceRoute}</p>
+        <p className="tng-warning">{jurisdictionProfile.caution}</p>
+        <div className="tng-source-links">{jurisdictionProfile.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} <ExternalLink size={12} aria-hidden="true"/></a>)}</div>
+      </section>
 
       <section className="tng-panel" aria-labelledby="tng-notices-title"><div className="tng-heading"><div><small>Source-linked notice records</small><h2 id="tng-notices-title">Tree-felling notices</h2></div><button type="button" onClick={() => setPanel('add')}><TreeDeciduous size={15} aria-hidden="true"/> Add notice</button></div>{workspace.notices.length ? <div className="tng-notice-list">{workspace.notices.map((item) => { const due = getDeadlineState(item.objectionDeadline); return <button type="button" key={item.id} className={selectedId === item.id ? 'is-selected' : ''} onClick={() => { setSelectedId(item.id); setDraft(null); }}><strong>{item.applicationReference}</strong><span>{item.treeDescription} · {item.jurisdiction}</span><small>{due.label} · revision {item.revision}</small></button>; })}</div> : <p className="tng-empty">No public notices loaded. Check the local tree authority / municipal notice board; do not assume that no permission exists.</p>}{conflicts.length > 0 && <p className="tng-conflict" role="status"><AlertCircle size={16} aria-hidden="true"/> {conflicts.length} source conflict(s) found for repeated application references. Verify amendments with the issuing authority.</p>}</section>
 
