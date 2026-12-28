@@ -175,6 +175,28 @@
   line-height: 1.5;
 }
 
+.srn-board-branch {
+  display: grid;
+  gap: .35rem;
+  margin-top: .8rem;
+  padding: .85rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.srn-board-branch p {
+  margin: .2rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.srn-board-branch small {
+  color: #92400e;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
 .srn-source-list {
   display: grid;
   gap: .55rem;
