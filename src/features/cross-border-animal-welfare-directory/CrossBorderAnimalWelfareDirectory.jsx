@@ -49,7 +49,6 @@ export default function CrossBorderAnimalWelfareDirectory() {
   const validation = validateAnimalFilters(filters);
   const services = useMemo(() => filterAnimalServices(filters), [destinationId, caseType, query]);
   const selected = services.find((item) => item.id === selectedId) || null;
-  const destination = selected ? getAnimalDestination(selected.destinationId) : null;
 
   const resetFilters = () => {
     setDestinationId('all');
