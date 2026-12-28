@@ -946,6 +946,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Per-user isolated footpath link-by-link sketch, detour accessibility checks, checklist state, and stripped-evidence metadata inventory (zero national IDs, PAN, phones, personal emails, passwords, OTPs, or raw image bytes)'
   },
+  'chs_pension_family_transition_v1': {
+    owner: 'Features/PensionFamilyTransition',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated per-user/guest local storage; supports immediate clear and consent-withdrawal purge',
+    consentRequired: true,
+    description: 'Per-user isolated pension family transition document readiness checklist, non-official reminders, follow-up chronology, and locally metadata-stripped file inventory (zero Aadhaar, PAN, PPO/UAN/PRAN, bank account/IFSC, phones, emails, OTPs, or raw bytes)'
+  },
   'chs_streetlight_monitor_v1': {
     owner: 'Features/StreetlightRepairMonitor',
     storageType: 'localStorage',

@@ -608,6 +608,7 @@ const PropertyTaxReassessmentPlannerPage = lazy(() => import('./pages/PropertyTa
 const VoterRollAssistantWorkspace = lazy(() => import('./pages/VoterRollAssistantWorkspace'));
 const BirthDeathCorrectionWorkspace = lazy(() => import('./pages/BirthDeathCorrectionWorkspace'));
 const PensionLifeCertificateWorkspace = lazy(() => import('./pages/PensionLifeCertificateWorkspace'));
+const PensionFamilyTransitionPage = lazy(() => import('./pages/PensionFamilyTransitionPage'));
 const CertificateReadinessWorkspace = lazy(() => import('./pages/CertificateReadinessWorkspace'));
 const FormOcrReviewWorkspace = lazy(() => import('./pages/FormOcrReviewWorkspace'));
 const UdidJourneyNavigatorWorkspace = lazy(() => import('./pages/UdidJourneyNavigatorWorkspace'));
@@ -1229,6 +1230,8 @@ function AppRoot() {
                             <Route path="/civil-record-correction" element={<BirthDeathCorrectionWorkspace />} />
                             <Route path="/pension-life-certificate" element={<PensionLifeCertificateWorkspace />} />
                             <Route path="/jeevan-pramaan" element={<PensionLifeCertificateWorkspace />} />
+                            <Route path="/pension-family-transition" element={<PensionFamilyTransitionPage />} />
+                            <Route path="/services/pension-family-transition" element={<PensionFamilyTransitionPage />} />
                             <Route path="/certificate-readiness" element={<CertificateReadinessWorkspace />} />
                             <Route path="/readiness-checker" element={<CertificateReadinessWorkspace />} />
                             <Route path="/form-ocr-review" element={<FormOcrReviewWorkspace />} />

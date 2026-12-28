@@ -120,6 +120,7 @@
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
+    "pensionFamilyTransition": "Pension Family Benefit Transition",
     "trafficChallanReview": "Traffic E-Challan Review",
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
@@ -1270,6 +1271,18 @@
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
+    }
+  },
+  "pensionFamilyTransition": {
+    "eyebrow": "Pension Transition & Family Readiness Workspace (#5233)",
+    "title": "Public Government Pension Family Benefit Transition & Document Readiness Planner",
+    "subtitle": "Step-by-step private planner for families after a pensioner’s death: separate death notification, family pension claims, bank account closure, and arrears follow-up without collecting sensitive IDs.",
+    "tabs": {
+      "finder": "1. Authority & Scheme Finder",
+      "workflows": "2. Separated Transition Steps",
+      "readiness": "3. Document Readiness & Reminders",
+      "corrections": "4. Corrections & Update History",
+      "handoff": "5. Official Channels & Export"
     }
   },
   "footpathResolution": {

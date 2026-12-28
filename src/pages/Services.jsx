@@ -106,6 +106,7 @@ const UTILITY_LINKS = [
   { to: '/anganwadi-supply-navigator', label: 'Anganwadi Service Delivery & Nutrition Supply Navigator' },
   { to: '/school-midday-meal-oversight', label: 'School Midday Meal Quality & Delivery Oversight Portal' },
   { to: '/footpath-resolution', label: 'Footpath Encroachment & Accessible Walking Route Resolution Planner' },
+  { to: '/pension-family-transition', label: 'Public Government Pension Family Benefit Transition & Document Readiness Planner' },
   { to: '/traffic-echallan-review', label: 'Traffic E-Challan Evidence Review & Grievance Preparation Workspace' },
   { to: '/cemetery-navigator', label: 'Cemetery Land Record & Grievance Navigator' },
   { to: '/data-quality-lineage', label: 'Data Quality & Version Lineage' },

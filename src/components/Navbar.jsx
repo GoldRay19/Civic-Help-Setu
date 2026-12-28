@@ -209,6 +209,11 @@ const PATH_ALIASES = {
     '/services/footpath-resolution',
     '/learn/footpath-resolution',
   ],
+  '/pension-family-transition': [
+    '/pension-family-transition',
+    '/services/pension-family-transition',
+    '/learn/5233-public-government-pension-family-benefit-transition',
+  ],
   '/traffic-echallan-review': [
     '/traffic-echallan-review',
     '/echallan-evidence-review',
@@ -476,6 +481,7 @@ const EXPLORE_LINKS = [
   { to: '/guides/senior-citizen-maintenance-tribunal', label: 'Senior Citizen Tribunal Guide', icon: Scale },
   { to: '/utility-bill-correction', activeTarget: '/utility-bill-correction', label: 'Utility Bill Correction', icon: ReceiptText },
   { to: '/disability-pension-verification', activeTarget: '/disability-pension-verification', label: 'Disability Pension Verification', icon: HeartPulse },
+  { to: '/pension-family-transition', labelKey: 'nav.pensionFamilyTransition', fallback: 'Pension Family Benefit Transition', icon: HeartHandshake },
   { to: '/student-document-attestation', activeTarget: '/student-document-attestation', label: 'Student Document Attestation', icon: Globe2 },
   { to: '/senior-citizen-home-visits', activeTarget: '/senior-citizen-home-visits', label: 'Senior Citizen Home Visits', icon: Home },
   { to: '/accessible-building-report', activeTarget: '/accessible-building-report', label: 'Accessible Building Reports', icon: Building2 },
@@ -2530,6 +2536,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/footpath-resolution',
                 label: t('nav.footpathResolution', 'Footpath & Walking Route Planner'),
                 icon: Navigation,
+              })}
+
+              {renderNavLink({
+                to: '/pension-family-transition',
+                activeTarget: '/pension-family-transition',
+                label: t('nav.pensionFamilyTransition', 'Pension Family Benefit Transition'),
+                icon: HeartHandshake,
               })}
 
               {renderNavLink({

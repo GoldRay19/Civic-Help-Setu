@@ -958,6 +958,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Public Government Pension Family Benefit Transition & Document Readiness Planner (#5233): server API only.
+    // Private family checklists, reminders, follow-up chronology, and local file metadata stay browser-local.
+    match /pensionFamilyTransitionRecords/{recordId} {
+      allow read, write: if false;
+    }
+    match /pensionFamilyTransitionObservations/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /pensionFamilyTransitionAudit/{auditId} {
+      allow read, write: if false;
+    }
+
     // ---------- everything else ----------
     match /{document=**} {
       allow read, write: if false;
