@@ -81,6 +81,7 @@ import shareByEmail from "./_lib/handlers/share-by-email.js";
 import tenderCorrections from "./_lib/handlers/tender-corrections.js";
 import tenderTimeline from "./_lib/handlers/tender-timeline.js";
 import transitConcessions from "./_lib/handlers/transit-concessions.js";
+import transitInterchangeSourceReviews from "./_lib/handlers/transit-interchange-source-reviews.js";
 import busPassNavigator from "./_lib/handlers/bus-pass-navigator.js";
 import fareRevisionExplainer from "./_lib/handlers/fare-revision-explainer.js";
 import veterinaryReports from "./_lib/handlers/veterinary-reports.js";
@@ -466,6 +467,7 @@ const baseHandlers = {
   "verifiable-evidence-bundles": verifiableEvidenceBundles,
   "ward-analytics": wardAnalytics,
   "transit-concessions": transitConcessions,
+  "transit-interchange-source-reviews": transitInterchangeSourceReviews,
   "bus-pass-navigator": busPassNavigator,
   "fare-revision-explainer": fareRevisionExplainer,
   "veterinary-reports": veterinaryReports,
@@ -942,6 +944,7 @@ export function createApiDispatcher({
       // Private veterinary moderation must never enter shared cache or replay storage.
       if (routeHandler === veterinaryReports) return await veterinaryReports(req, res);
       if (routeHandler === hospitalReferralPolicies) return await hospitalReferralPolicies(req, res);
+      if (routeHandler === transitInterchangeSourceReviews) return await transitInterchangeSourceReviews(req, res);
       // Recognition review queues, notifications, and audit logs must never enter shared cache.
       if (routeHandler === contributorRecognitionNominations) {
         return await contributorRecognitionNominations(req, res);
