@@ -1,0 +1,46 @@
+.office-history {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: #162f45;
+  background: #fff;
+}
+.office-history :is(h2, h3, h4, p, label) {
+  display: block;
+  margin-block: 0.7rem;
+  color: #162f45;
+}
+.office-history :is(h3, h4) {
+  font-weight: 700;
+}
+.office-history article {
+  background: #edf7f5;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid #006755;
+  margin-block: 1rem;
+}
+.office-history a[href] {
+  color: #084a80;
+  text-decoration: underline;
+}
+.office-history :is(select, input, button) {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  min-height: 44px;
+  font: inherit;
+  background: white;
+  color: #172e40;
+  border: 1px solid #53677a;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+}
+.office-history button {
+  background: #154e68;
+  color: white;
+  cursor: pointer;
+  width: auto;
+}
+.office-history :focus-visible {
+  outline: 3px solid #ad4300;
+  outline-offset: 3px;
+}

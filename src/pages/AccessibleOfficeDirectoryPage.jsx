@@ -1,3 +1,4 @@
+import BuildingAudit from '../features/buildingAudit/BuildingAudit';
 import VisitRoute from '../features/officeVisit/VisitRoute';
 import DdrsDirectory from '../components/ddrs/DdrsDirectory';
 import SipdaGuide from '../components/sipda/SipdaGuide';
@@ -37,6 +38,7 @@ export default function AccessibleOfficeDirectoryPage() {
           before you travel. Your filters are not saved or sent anywhere.
         </p>
 
+        <BuildingAudit />
         <VisitRoute />
         <SipdaGuide />
 

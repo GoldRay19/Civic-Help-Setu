@@ -728,7 +728,7 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Only stored with explicit user consent; cleared on reset or consent withdrawal',
     consentRequired: true,
-    description: 'Consent-gated, redacted local draft, checklist progress, user-entered incident chronology, and review overlay for Animal Bite First-Response and Care Locator (no passwords, OTPs, national IDs/PAN, phone numbers, emails, or bank details)',
+    description: 'Consent-gated, redacted local draft, checklist progress, user-entered incident chronology, and review overlay for Animal Bite First-Response and Care Locator (no passwords, OTPs, national IDs/PAN, phone numbers, emails, or bank details)'
   },
   'chs_utility_meter_evidence_v1': {
     owner: 'Civic/UtilityMeterEvidenceWorkspace',
@@ -866,6 +866,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Private local tenant deposit dispute evidence ledger metadata, masked application references, notice/response/appeal chronology, checklist progress, and device-only private notes (zero OTPs, passwords, national IDs, PAN, phone, email, bank account/IFSC, or document scans)'
   },
+  'chs_crop_loss_compensation_v1': {
+    owner: 'Civic/CropLossCompensationTracker',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated local device storage; supports deletion and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Private local crop-loss inventory, evidence ledger metadata, masked application references, notice/inspection/appeal chronology, checklist progress, and device-only private notes (zero OTPs, passwords, national IDs, PAN, phone, email, KCC/loan IDs, exact GPS coordinates, bank account/IFSC, or document scans)'
+  },
   'chs_medicine_price_control_progress_v1': {
     owner: 'Civic/MedicinePriceControlComparison',
     storageType: 'localStorage',
@@ -946,6 +954,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Per-user isolated footpath link-by-link sketch, detour accessibility checks, checklist state, and stripped-evidence metadata inventory (zero national IDs, PAN, phones, personal emails, passwords, OTPs, or raw image bytes)'
   },
+  'chs_pension_family_transition_v1': {
+    owner: 'Features/PensionFamilyTransition',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated per-user/guest local storage; supports immediate clear and consent-withdrawal purge',
+    consentRequired: true,
+    description: 'Per-user isolated pension family transition document readiness checklist, non-official reminders, follow-up chronology, and locally metadata-stripped file inventory (zero Aadhaar, PAN, PPO/UAN/PRAN, bank account/IFSC, phones, emails, OTPs, or raw bytes)'
+  },
   'chs_streetlight_monitor_v1': {
     owner: 'Features/StreetlightRepairMonitor',
     storageType: 'localStorage',
@@ -970,14 +986,21 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     consentRequired: true,
     description: 'Per-user isolated public toilet 6-dimension audit checklist, neutral observation notes, editable summary, and sanitized local evidence metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, or raw image bytes)'
   },
-
+  'chs_traffic_signal_junction_safety_v1': {
+    owner: 'Features/TrafficSignalJunctionSafety',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Stored locally per user/guest scope; supports immediate per-user clear and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Per-user isolated time-bounded signal failure & junction arm observations, safety checks, checklist state, and stripped-evidence metadata inventory (zero Aadhaar, PAN, vehicle registration plates, phones, personal emails, passwords, OTPs, or raw image bytes)'
+  },
   'chs_traffic_challan_review_v1': {
     owner: 'Features/TrafficChallanReviewWorkspace',
     storageType: 'localStorage',
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Stored locally per user/guest scope; supports JSON export, immediate per-user clear, and full purge on consent withdrawal',
     consentRequired: true,
-    description: 'Per-user isolated e-challan observation checklist, signage/location/payment comparison notes, editable summary, and stripped-evidence metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, bank/UPI credentials, or raw image bytes)',
+    description: 'Per-user isolated e-challan observation checklist, signage/location/payment comparison notes, editable summary, and stripped-evidence metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, bank/UPI credentials, or raw image bytes)'
   },
   'civicbridge_parking_dispute_draft_v1': {
     owner: 'Features/ParkingDispute',
@@ -985,7 +1008,23 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
     retention: 'Stored locally per user/guest scope (keyed with :userId or :guest); supports immediate clear and consent-withdrawal purge',
     consentRequired: true,
-    description: 'Per-user isolated municipal parking receipt comparison draft, evidence checklist, redacted chronology, and sanitized file metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, or raw image bytes)',
+    description: 'Per-user isolated municipal parking receipt comparison draft, evidence checklist, redacted chronology, and sanitized file metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, or raw image bytes)'
+  },
+  'chs_msw_facility_compliance_v1': {
+    owner: 'Features/MswFacilityComplianceExplorer',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Only stored when explicit device-local consent is enabled; supports immediate clear and consent-withdrawal purge',
+    consentRequired: true,
+    description: 'Consent-gated local evidence checklist, private non-official reminders, sanitized file metadata, and draft observations/corrections for MSW Processing Facility Compliance Explorer (zero raw bytes, Aadhaar, PAN, phone, email, or credentials)'
+  },
+  'chs_gov_college_anti_ragging_v1': {
+    owner: 'Features/GovernmentCollegeAntiRaggingNavigator',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated local draft scoped per user/guest; supports JSON export, immediate clear, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Per-user isolated anti-ragging process state, confidentiality preference, personal reminders, sanitized evidence metadata inventory, and redacted notes (zero student/accused names, room numbers, Aadhaar, PAN, phones, emails, passwords, OTPs, or raw file bytes)'
   }
 };
 

@@ -418,7 +418,7 @@ export function validateRotationScheduleRecord(record = {}, asOfDate = DEFAULT_R
 
   const recordType = String(record.recordType || '').trim();
   if (!VALID_RECORD_TYPES.has(recordType)) {
-    errors.push('Record type must be registration, rotation_schedule, roster_notice, or farmer_notice.');
+    errors.push('Record type must be registration, rotation_schedule, distributary_notice, roster_notice, or farmer_notice.');
   }
 
   const title = sanitizePlainText(String(record.title || '').trim(), { max: 180 });

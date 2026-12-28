@@ -1,0 +1,465 @@
+.pft-workspace {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.pft-container {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.pft-breadcrumb {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  color: var(--text-secondary, #475569);
+}
+
+.pft-hero {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.pft-eyebrow {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1d4ed8;
+  margin: 0 0 0.35rem;
+}
+
+.pft-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.65rem;
+  line-height: 1.25;
+}
+
+.pft-subtitle {
+  margin: 0 0 1rem;
+  color: var(--text-secondary, #334155);
+}
+
+.pft-notice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.pft-notice-banner {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.pft-notice-warn {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+
+.pft-notice-privacy {
+  background: #ecfdf5;
+  border: 1px solid #10b981;
+  color: #064e3b;
+}
+
+.pft-consent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-main, #e2e8f0);
+}
+
+.pft-consent-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.pft-status-banner,
+.pft-alert-banner,
+.pft-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.pft-status-banner {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+}
+
+.pft-offline-banner {
+  background: #fefce8;
+  border-color: #eab308;
+  color: #713f12;
+}
+
+.pft-alert-banner,
+.pft-alert {
+  background: #fef2f2;
+  border: 1px solid #ef4444;
+  color: #7f1d1d;
+}
+
+.pft-sr-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pft-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.pft-tab {
+  padding: 0.6rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--bg-surface, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pft-tab.is-active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.pft-panel {
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.pft-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0;
+}
+
+.pft-workspace label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pft-workspace label.pft-check-item,
+.pft-workspace label.pft-consent-toggle {
+  flex-direction: row;
+  align-items: flex-start;
+  font-weight: 500;
+}
+
+.pft-workspace :is(input:not([type='checkbox']), select, textarea) {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.pft-workspace :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.pft-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.pft-count-pill {
+  font-weight: 600;
+  color: var(--text-secondary, #334155);
+}
+
+.pft-card-grid,
+.pft-tracks-grid,
+.pft-handoff-grid,
+.pft-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pft-record-card,
+.pft-subcard,
+.pft-track-card,
+.pft-fieldset,
+.pft-heirship-box {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--bg-card, #ffffff);
+}
+
+.pft-record-card.is-selected {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+}
+
+.pft-record-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.pft-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.pft-badge.is-ok {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.pft-badge.is-warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pft-meta-line {
+  font-size: 0.9rem;
+  margin: 0.35rem 0;
+}
+
+.pft-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.9rem;
+}
+
+.pft-partial-flag {
+  font-size: 0.85rem;
+  color: #92400e;
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pft-conflict-list {
+  margin: 0.5rem 0;
+  padding-left: 1rem;
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.pft-match-reasons {
+  font-size: 0.85rem;
+  background: #f1f5f9;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  margin: 0.6rem 0;
+}
+
+.pft-btn-primary,
+.pft-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.pft-btn-primary {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.pft-btn-secondary {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.pft-btn-primary:disabled,
+.pft-btn-secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pft-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.pft-active-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border-main, #e2e8f0);
+  padding-bottom: 1rem;
+}
+
+.pft-state-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  max-width: 380px;
+}
+
+.pft-claim-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.pft-claim-official,
+.pft-claim-guidance {
+  border-radius: 8px;
+  padding: 0.9rem;
+  border: 1px solid #cbd5e1;
+}
+
+.pft-claim-official {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.pft-claim-guidance {
+  background: #f8fafc;
+}
+
+.pft-track-notify {
+  border-top: 4px solid #b45309;
+}
+
+.pft-track-benefit {
+  border-top: 4px solid #1d4ed8;
+}
+
+.pft-track-closure {
+  border-top: 4px solid #7c3aed;
+}
+
+.pft-track-followup {
+  border-top: 4px solid #047857;
+}
+
+.pft-track-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+  margin: 0 0 0.5rem;
+}
+
+.pft-heirship-box {
+  margin-top: 1rem;
+  background: #fffbeb;
+  border-color: #fbbf24;
+}
+
+.pft-progress-header {
+  margin-bottom: 1rem;
+}
+
+.pft-progress-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.4rem;
+}
+
+.pft-progress-track > span {
+  display: block;
+  height: 100%;
+  background: #047857;
+}
+
+.pft-check-item {
+  gap: 0.55rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.pft-check-item small {
+  display: block;
+  color: #475569;
+}
+
+.pft-stack-form,
+.pft-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.pft-evidence-list,
+.pft-timeline {
+  padding-left: 1.15rem;
+  margin: 0.75rem 0;
+}
+
+.pft-evidence-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.pft-empty-box {
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1px dashed #94a3b8;
+  border-radius: 10px;
+}
+
+@media print {
+  .pft-tablist,
+  .pft-breadcrumb,
+  .pft-consent-bar,
+  button {
+    display: none !important;
+  }
+}
