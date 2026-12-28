@@ -413,6 +413,7 @@ export function createFallbackRunbook({ policyUrl, responsibleOffice, manualChan
 
 export async function verifySignedModelManifest({ manifest, signature, publicKey, cryptoProvider = globalThis.crypto } = {}) {
   if (!manifest || !signature || !publicKey) return { verified: false, status: 'missing-material', explanation: 'A manifest, signature and trusted public key are required.' };
+  if (!manifest.modelVersion || !manifest.keyVersion) return { verified: false, status: 'incomplete-manifest', explanation: 'The signed manifest must declare modelVersion and keyVersion.' };
   if (!cryptoProvider?.subtle) return { verified: false, status: 'unsupported', explanation: 'Web Crypto verification is unavailable in this environment.' };
   try {
     const decode = (value) => Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
