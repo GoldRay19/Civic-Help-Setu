@@ -7,13 +7,13 @@ import {
   WATER_REPORT_ISSUES,
   WATER_FOLLOW_UP_STATES,
   buildWaterReportExport,
-  calculateDistanceKm,
   createWaterAuditEvent,
   createWaterCorrectionRequest,
   createWaterReport,
   filterWaterPoints,
   formatOperationalStatus,
   moderateWaterReport,
+  moderateWaterCorrection,
   readWaterAudit,
   readWaterCorrections,
   readWaterReports,
@@ -53,6 +53,8 @@ function WaterPointCard({ point, onReport, onCorrection }) {
         </div>
       </div>
 
+      {point.distanceKm != null && <p className="water-point-distance">Approximately {point.distanceKm.toFixed(1)} km from selected location</p>}
+      <p className="water-point-report-count">{point.reportCount || 0} approved maintenance report(s)</p>
       <dl>
         <div><dt>Facility type</dt><dd>{point.facilityType}</dd></div>
         <div><dt>Maintenance contact</dt><dd>{point.maintenanceContact || 'Not published'}</dd></div>
@@ -214,6 +216,29 @@ export default function PublicWaterPointDirectory() {
     setNotice('Moderation decision saved. It does not certify water safety or change the laboratory test status.');
   };
 
+  const moderateCorrection = (correctionId, decision) => {
+    if (!maintainer) return;
+    const correction = corrections.find((item) => item.id === correctionId);
+    const result = moderateWaterCorrection(correction, {
+      actorRole: role,
+      decision,
+      reason: decision === 'approved' ? 'Maintainer verified the suggested directory correction.' : 'Maintainer could not verify the proposed change.',
+    });
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    const next = corrections.map((item) => item.id === correctionId ? result.record : item);
+    const saved = saveWaterCorrections(next);
+    if (!saved.ok) {
+      setError(saved.message);
+      return;
+    }
+    setCorrections(next);
+    addAudit(correctionId, 'correction-' + decision, result.record.moderationReason);
+    setNotice('Correction moderation saved. This local prototype does not alter an official directory record.');
+  };
+
   const updateFollowUp = (reportId, status) => {
     if (!maintainer) return;
     const report = reports.find((item) => item.id === reportId);
@@ -357,7 +382,7 @@ export default function PublicWaterPointDirectory() {
             {maintainer && report.moderationStatus === 'approved' && <label>Maintenance status<select value={report.followUpStatus} onChange={(event) => updateFollowUp(report.id, event.target.value)}>{WATER_FOLLOW_UP_STATES.filter((item) => item !== 'not-submitted').map((item) => <option key={item}>{item}</option>)}</select></label>}
           </article>
         )) : <p className="water-point-empty">No maintenance reports have been submitted in this browser.</p>}
-        {corrections.length > 0 && <div className="water-point-correction-list"><strong>Directory corrections pending review</strong>{corrections.map((item) => <p key={item.id}>{item.pointId}: {item.field} → {item.proposedValue} · {item.moderationStatus}</p>)}</div>}
+        {corrections.length > 0 && <div className="water-point-correction-list"><strong>Directory corrections pending review</strong>{corrections.map((item) => <article key={item.id}><p>{item.pointId}: {item.field} → {item.proposedValue} · {item.moderationStatus}</p>{maintainer && item.moderationStatus === 'pending-review' && <div className="water-point-actions"><button type="button" onClick={() => moderateCorrection(item.id, 'approved')}>Approve correction</button><button type="button" className="water-point-secondary" onClick={() => moderateCorrection(item.id, 'rejected')}>Reject correction</button></div>}</article>)}</div>}
         <p className="water-point-muted">Reports and correction requests are stored in this browser only. They do not update official facility records or dispatch a repair.</p>
         {maintainer && <p className="water-point-muted">Maintainer role detected. Approval and follow-up controls are prototype UI gates and must be enforced by a backend in production.</p>}
       </section>
