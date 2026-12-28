@@ -59,6 +59,37 @@ export const RECORD_PATHWAYS = Object.freeze([
   },
 ]);
 
+export const BOARD_CORRECTION_BRANCHES = Object.freeze([
+  {
+    id: 'spelling-typographical',
+    label: 'Spelling / typographical correction',
+    guidance: 'Ask the school to compare the certificate with the original admission form, admission-and-withdrawal register and the board data submitted by the school. The board may require the application to be forwarded by the Head of Institution.',
+    caution: 'A correction should align with authoritative school records; a different name from those records may be treated as a substantive change.',
+  },
+  {
+    id: 'date-of-birth-typographical',
+    label: 'Date-of-birth typographical correction',
+    guidance: 'Ask the school and board to classify the issue as a genuine clerical / typographical error and identify the source record. CBSE bye-laws have specific restrictions and evidence requirements for date-of-birth corrections.',
+    caution: 'Do not assume a date of birth can be changed. Check the latest board bye-laws, amendments, applicable time limit and any court-order requirements before filing.',
+  },
+  {
+    id: 'substantive-name-change',
+    label: 'Substantive name / surname change',
+    guidance: 'This is different from correcting a spelling error. Ask the board for its current procedure and whether a court order, Government Gazette notification or other legal document is required.',
+    caution: 'Do not use the spelling-correction route for a legal name change or a change that is not supported by the existing school record.',
+  },
+  {
+    id: 'parent-guardian-name',
+    label: 'Parent / guardian name correction',
+    guidance: 'Ask the school to compare the original admission form and admission register, then check the current board rule for parent / guardian name corrections.',
+    caution: 'The evidence and permitted correction scope depend on the board and the nature of the discrepancy.',
+  },
+]);
+
+export function getBoardCorrectionBranch(branchId) {
+  return BOARD_CORRECTION_BRANCHES.find((branch) => branch.id === branchId) || null;
+}
+
 export const SCHOOL_RECORD_AUTHORITIES = Object.freeze([
   {
     id: 'cbse',
