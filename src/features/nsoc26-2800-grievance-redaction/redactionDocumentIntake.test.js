@@ -58,6 +58,23 @@ describe('local grievance text intake', () => {
     expect(context.after).toContain(' in this example.');
   });
 
+  it('masks adjacent detected identifiers in context previews', () => {
+    const text = 'The number is 9876543210 and email person@example.test';
+    const context = buildFindingContext(text, {
+      id: 'phone',
+      start: 14,
+      end: 24,
+      maskedValue: '98••••••10',
+    }, 32, [{
+      id: 'email',
+      start: 35,
+      end: 54,
+      maskedValue: 'pe••••••••••••st',
+    }]);
+    expect(context.after).not.toContain('person@example.test');
+    expect(context.after).toContain('pe••••••••••••st');
+  });
+
   it('documents unsupported document formats and no-OCR limitation', () => {
     const limitations = getDocumentIntakeLimitations().join(' ');
     expect(limitations).toContain('PDF');
