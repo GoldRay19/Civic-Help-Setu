@@ -97,12 +97,13 @@ export function addBusinessDays(startTimestamp, businessDays, holidays = []) {
   return remaining === 0 ? date.getTime() : null;
 }
 
-export function calculateOfficialDeadline({ receivedAt, policy, holidays = [] }) {
+export function calculateOfficialDeadline({ receivedAt, policy, holidays = [], now = Date.now() }) {
   const received = parseSlaDate(receivedAt);
   if (received == null || !policy || !Number.isInteger(policy.slaBusinessDays)) {
     return { status: 'unknown', dueAt: null, reason: 'A valid receipt timestamp and verified published SLA policy are required.' };
   }
   if (policy.verified !== true) return { status: 'unknown', dueAt: null, reason: 'The policy source has not been independently confirmed as an official, current SLA notice.' };
+  if (!Number.isFinite(policy.checkedAt) || now - policy.checkedAt > 90 * 86400000) return { status: 'unknown', dueAt: null, reason: 'The official policy source has not been checked within the last 90 days.' };
   if (!isPolicyEffective(policy, received)) {
     return { status: 'unknown', dueAt: null, reason: 'The selected policy is not verified as effective on the receipt date.' };
   }
@@ -266,7 +267,7 @@ export function estimateRiskUncertainty(record, prediction) {
 
 export function evaluateSlaRecord({ record, policy, now = Date.now(), maxAgeMinutes = 180, sampleCount = 0 }) {
   const freshness = assessSlaSourceFreshness(record.sourceTimestamp, now, maxAgeMinutes);
-  const officialDeadline = calculateOfficialDeadline({ receivedAt: record.receivedAt, policy });
+  const officialDeadline = calculateOfficialDeadline({ receivedAt: record.receivedAt, policy, now });
   const officialStatus = classifyOfficialSla(officialDeadline, now);
   if (freshness.status === 'stale' || freshness.status === 'unavailable' || freshness.status === 'invalid') {
     return { status: 'suppressed', reason: freshness.explanation, freshness, officialDeadline, officialStatus, modelVersion: SLA_MODEL_VERSION };
