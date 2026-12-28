@@ -269,6 +269,20 @@ export function getMcdFacilityAvailabilityState(facility, now = Date.now()) {
   return { status: 'recent', label: 'Recent status source; call to reconfirm', detail: 'The source is not a reservation or guarantee.' };
 }
 
+export const MCD_OFFICIAL_CLOSURE_NOTICES = Object.freeze({
+  checkedAt: '2026-12-28',
+  sourceUrl: MCD_FACILITY_SOURCE.availabilityUrl,
+  notices: [],
+  summary: 'No current facility-specific closure notice is verified in this directory. Absence of a notice does not confirm that a facility is open or accepting services.',
+});
+
+export function getMcdClosureNoticeState(now = Date.now()) {
+  const checked = Date.parse(MCD_OFFICIAL_CLOSURE_NOTICES.checkedAt);
+  if (!Number.isFinite(checked) || checked > now + 60000) return { status: 'unknown', label: 'Closure notice source date invalid' };
+  if (now - checked > 30 * 86400000) return { status: 'stale', label: 'Closure notice source needs rechecking' };
+  return { status: 'unknown', label: 'No current closure notice verified; operation is still unconfirmed' };
+}
+
 export function getFacilityFeeNote(facility) {
   return facility?.feeNote || 'No published fee amount is linked. Ask the responsible authority for the current notified fee and receipt.';
 }
