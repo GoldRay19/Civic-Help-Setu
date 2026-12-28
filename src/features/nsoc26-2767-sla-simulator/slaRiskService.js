@@ -134,7 +134,7 @@ export function validateAggregateGrievance(input = {}) {
   const serviceType = String(input.serviceType || '');
   const receivedAt = parseSlaDate(input.receivedAt);
   const now = parseSlaDate(input.observedAt);
-  const remainingHours = Number(input.remainingOfficialHours);
+  const remainingHours = input.remainingOfficialHours == null || input.remainingOfficialHours === '' ? null : Number(input.remainingOfficialHours);
   const queueAgeHours = Number(input.queueAgeHours);
   const pendingItems = Number(input.pendingItems);
   const staffedUnits = Number(input.staffedUnits);
@@ -145,7 +145,7 @@ export function validateAggregateGrievance(input = {}) {
   if (!/^[a-zA-Z0-9_-]{2,64}$/.test(String(input.assetId || ''))) errors.push('A non-identifying civic asset ID is required.');
   if (!SLA_SERVICE_TYPES.some((item) => item.value === serviceType)) errors.push('Choose a supported service type.');
   if (receivedAt == null || now == null || now < receivedAt) errors.push('Provide valid receipt and observation timestamps.');
-  if (!finite(remainingHours) || remainingHours < 0 || remainingHours > 24 * 3650) errors.push('Remaining official SLA hours must be non-negative.');
+  if (remainingHours != null && (!finite(remainingHours) || remainingHours < 0 || remainingHours > 24 * 3650)) errors.push('Remaining official SLA hours must be non-negative when supplied.');
   if (!finite(queueAgeHours) || queueAgeHours < 0 || queueAgeHours > 24 * 3650) errors.push('Queue age must be non-negative.');
   if (!Number.isInteger(pendingItems) || pendingItems < 0 || pendingItems > 1000000) errors.push('Pending workload must be a whole number from 0 to 1,000,000.');
   if (!Number.isInteger(staffedUnits) || staffedUnits < 0 || staffedUnits > 10000) errors.push('Staffed units must be a whole number from 0 to 10,000.');
@@ -164,7 +164,7 @@ export function validateAggregateGrievance(input = {}) {
       serviceType,
       receivedAt,
       observedAt: now,
-      remainingOfficialHours: Number(remainingHours),
+      remainingOfficialHours: remainingHours,
       queueAgeHours: Number(queueAgeHours),
       pendingItems,
       staffedUnits,
@@ -275,7 +275,8 @@ export function evaluateSlaRecord({ record, policy, now = Date.now(), maxAgeMinu
   if (officialDeadline.status !== 'verified-policy-deadline') {
     return { status: 'policy-unverified', reason: officialDeadline.reason, freshness, officialDeadline, officialStatus, modelVersion: SLA_MODEL_VERSION };
   }
-  const prediction = predictSlaBreachRisk({ ...record, sampleCount });
+  const policyDerivedRemainingHours = Math.max(0, (officialDeadline.dueAt - now) / 3600000);
+  const prediction = predictSlaBreachRisk({ ...record, remainingOfficialHours: policyDerivedRemainingHours, sampleCount });
   const uncertainty = estimateRiskUncertainty({ ...record, sampleCount }, prediction);
   return {
     status: 'available',
