@@ -7,6 +7,25 @@ export const SOURCE_RECORD_TYPES = Object.freeze([
   { value: 'other-public-source', label: 'Other public source — verify authority' },
 ]);
 
+function isSafePublicSourceUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) return false;
+    const sensitiveKeys = ['token', 'access_token', 'auth', 'session', 'sessionid', 'api_key', 'apikey', 'email', 'phone'];
+    return ![...url.searchParams.keys()].some((key) => sensitiveKeys.includes(key.toLocaleLowerCase()));
+  } catch {
+    return false;
+  }
+}
+
+function containsLikelyIdentifier(value) {
+  const text = String(value || '');
+  return /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(text)
+    || /\b(?:\d{4}[ -]?){2}\d{4}\b/.test(text)
+    || /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)
+    || /(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}\b/.test(text);
+}
+
 export function normalizeSourceValue(value) {
   return String(value || '').trim().normalize('NFKC').replace(/\s+/g, ' ').toLocaleLowerCase();
 }
@@ -16,7 +35,7 @@ export function validateSourceProvenance(input) {
   if (!input?.portalName?.trim() || input.portalName.length > 140) errors.push('Portal / issuing authority name is required.');
   if (!input?.jurisdiction?.trim() || input.jurisdiction.length > 120) errors.push('Jurisdiction is required.');
   if (!SOURCE_RECORD_TYPES.some((item) => item.value === input?.sourceType)) errors.push('Choose a supported public source type.');
-  if (!input?.sourceUrl || !/^https:\/\//i.test(input.sourceUrl)) errors.push('Source URL must use HTTPS.');
+  if (!input?.sourceUrl || !isSafePublicSourceUrl(input.sourceUrl)) errors.push('Source URL must be a public HTTPS link without embedded credentials or tracking tokens.');
   if (!input?.effectiveFrom || !Number.isFinite(Date.parse(input.effectiveFrom))) errors.push('Effective-from date is required.');
   if (input?.effectiveTo && !Number.isFinite(Date.parse(input.effectiveTo))) errors.push('Effective-to date is invalid.');
   if (!input?.lastVerifiedAt || !Number.isFinite(Date.parse(input.lastVerifiedAt))) errors.push('Last-verified date is required.');
@@ -24,6 +43,7 @@ export function validateSourceProvenance(input) {
     errors.push('Effective-to date cannot precede effective-from date.');
   }
   if ((input?.caseReference || '').length > 100) errors.push('Case / notice reference must be 100 characters or fewer.');
+  if (containsLikelyIdentifier(input?.caseReference)) errors.push('Do not include personal identifiers in a public case / notice reference.');
   if ((input?.sourceVersion || '').length > 60) errors.push('Source version must be 60 characters or fewer.');
   return [...new Set(errors)];
 }
