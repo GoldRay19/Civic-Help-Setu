@@ -34,6 +34,8 @@ export const LANGUAGE_ACCESS_SERVICES = Object.freeze([
     sourceUrl: 'https://www.nyc.gov/site/immigrants/language-needs/language-access-hub.page',
     feedbackUrl: 'https://portal.311.nyc.gov/article/?kanumber=KA-02630',
     lastVerified: '2026-12-28',
+    timeSensitive: true,
+    timeSensitiveReason: 'Agency schedules, service contacts, language lists and interpreter availability can change; confirm with the provider before the appointment.',
     officialRequirements: [
       'The City describes free over-the-phone interpretation at City agencies and translated commonly distributed documents in ten designated citywide languages.',
       'The City says a person may ask for language assistance when visiting or calling an agency and may show an “I Speak” card.',
@@ -71,6 +73,8 @@ export const LANGUAGE_ACCESS_SERVICES = Object.freeze([
     sourceUrl: 'https://www.schools.nyc.gov/school-life/school-environment/hello',
     feedbackUrl: 'https://www.schools.nyc.gov/school-life/school-environment/hello',
     lastVerified: '2026-12-28',
+    timeSensitive: true,
+    timeSensitiveReason: 'Agency schedules, service contacts, language lists and interpreter availability can change; confirm with the provider before the appointment.',
     officialRequirements: [
       'NYC Public Schools says families may request language assistance at a student’s school at any time.',
       'The school page describes a request route through the parent coordinator, principal or the Translation and Interpretation Services Request Form.',
@@ -106,6 +110,8 @@ export const LANGUAGE_ACCESS_SERVICES = Object.freeze([
     sourceUrl: 'https://www.nyc.gov/site/doh/about/about-doh/language-services.page',
     feedbackUrl: 'https://www.nyc.gov/site/immigrants/language-needs/language-access-hub.page',
     lastVerified: '2026-12-28',
+    timeSensitive: true,
+    timeSensitiveReason: 'Agency schedules, service contacts, language lists and interpreter availability can change; confirm with the provider before the appointment.',
     officialRequirements: [
       'The Health Department says language services are free at City offices and clinics and describes a right to services in a preferred language.',
       'The page says a visitor can show an “I Speak” card to staff to help arrange an interpreter.',
@@ -141,6 +147,8 @@ export const LANGUAGE_ACCESS_SERVICES = Object.freeze([
     sourceUrl: 'https://www.nycourts.gov/language-access-court-interpreters',
     feedbackUrl: 'https://www.nycourts.gov/help/representing-yourself-court/language-help-interpreters',
     lastVerified: '2026-12-28',
+    timeSensitive: true,
+    timeSensitiveReason: 'Agency schedules, service contacts, language lists and interpreter availability can change; confirm with the provider before the appointment.',
     officialRequirements: [
       'The New York State Courts describe court interpretation for court users with limited English proficiency at no expense to the person.',
       'The court system asks users to notify the Chief Clerk’s Office as early as possible and identify the language or dialect required.',
