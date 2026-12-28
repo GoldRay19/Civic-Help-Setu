@@ -8,7 +8,7 @@ export const ADOPTION_PATHWAYS = Object.freeze([
     description: 'For eligible resident Indian prospective adoptive parents pursuing the regulated process through CARINGS and recognised authorities.',
     registrationRoute: 'CARINGS portal',
     authorityRoute: 'CARA, State Adoption Resource Agency, Specialised Adoption Agency and District Child Protection Unit, as applicable.',
-    sourceIds: ['cara-regulations', 'carings-portal', 'cara-faq'],
+    sourceIds: ['cara-home', 'cara-regulations', 'carings-portal', 'cara-faq', 'jj-act'],
     stages: [
       'Read the current eligibility criteria under Section 57 of the Juvenile Justice Act and Regulation 5 of the Adoption Regulations.',
       'Register as a prospective adoptive parent on the official CARINGS portal and upload documents listed in Schedule VI.',
@@ -25,7 +25,7 @@ export const ADOPTION_PATHWAYS = Object.freeze([
     description: 'For eligible NRI, OCI or foreign prospective adoptive parents habitually residing abroad, using the receiving-country and Indian central-authority route.',
     registrationRoute: 'Authorised Foreign Adoption Agency, Central Authority or government department in the receiving country, as applicable.',
     authorityRoute: 'CARA as India’s Central Authority, the receiving-country Central Authority / authorised agency, Indian diplomatic mission and Specialised Adoption Agency, as applicable.',
-    sourceIds: ['cara-regulations', 'intercountry-oas-protocol', 'intercountry-relative-protocol', 'cara-faq'],
+    sourceIds: ['cara-home', 'cara-regulations', 'intercountry-oas-protocol', 'intercountry-relative-protocol', 'cara-faq', 'jj-act'],
     stages: [
       'Confirm the receiving country is a Hague Convention country or identify the applicable non-Hague procedure with its Central Authority.',
       'Contact the authorised foreign adoption agency or receiving-country Central Authority; do not use unrecognised brokers or intermediaries.',
@@ -43,7 +43,7 @@ export const ADOPTION_PATHWAYS = Object.freeze([
     description: 'A separate regulated route for an eligible relative, with required consent or Child Welfare Committee permission and the prescribed pre-approval process.',
     registrationRoute: 'CARINGS portal and the relative-adoption process specified in the current Adoption Regulations.',
     authorityRoute: 'CARA, District Child Protection Unit, Child Welfare Committee and the competent District Magistrate / authority, as applicable.',
-    sourceIds: ['cara-regulations', 'cara-faq', 'wcd-cara'],
+    sourceIds: ['cara-home', 'cara-regulations', 'cara-faq', 'wcd-cara', 'jj-act'],
     stages: [
       'Confirm that the relationship falls within the legal definition of “relative” in the Juvenile Justice Act.',
       'Register through CARINGS and follow the in-country or inter-country relative-adoption route, depending on residence.',
@@ -60,7 +60,7 @@ export const ADOPTION_PATHWAYS = Object.freeze([
     description: 'A separate route for a step-parent adopting the child of their spouse, with prescribed consent and Child Welfare Committee steps.',
     registrationRoute: 'CARINGS portal and the step-parent adoption protocol published by CARA.',
     authorityRoute: 'CARA, Child Welfare Committee, District Child Protection Unit and competent District Magistrate / authority, as applicable.',
-    sourceIds: ['cara-regulations', 'step-parent-protocol', 'cara-faq', 'wcd-cara'],
+    sourceIds: ['cara-home', 'cara-regulations', 'step-parent-protocol', 'cara-faq', 'wcd-cara', 'jj-act'],
     stages: [
       'Confirm that the case meets the legal definition of step-parent adoption and identify all required consent holders.',
       'If custody is under litigation, obtain legal advice and wait for the relevant court matter to conclude before proceeding, as applicable.',
@@ -88,6 +88,14 @@ export const OFFICIAL_CARA_SOURCES = Object.freeze([
     url: 'https://carings.wcd.gov.in/',
     sourceType: 'official-portal',
     summary: 'Designated portal for prospective adoptive parent registration and regulated process tracking.',
+    verifiedAt: CARA_SOURCE_VERIFIED_AT,
+  },
+  {
+    id: 'jj-act',
+    title: 'Juvenile Justice (Care and Protection of Children) Act, 2015 — India Code',
+    url: 'https://www.indiacode.nic.in/bitstream/123456789/13694/1/jjact_2015.pdf',
+    sourceType: 'official-statute',
+    summary: 'Official India Code copy of the Juvenile Justice Act; check amendments and current consolidated text before relying on it.',
     verifiedAt: CARA_SOURCE_VERIFIED_AT,
   },
   {
@@ -143,7 +151,7 @@ export const OFFICIAL_CARA_SOURCES = Object.freeze([
 export const PAP_ELIGIBILITY_REFERENCES = Object.freeze([
   {
     title: 'Juvenile Justice (Care and Protection of Children) Act, 2015, as amended — Section 57',
-    url: 'https://cara.wcd.gov.in/PDF/JJ%20Amendment%20Act%20-2021_27.pdf',
+    url: 'https://www.indiacode.nic.in/bitstream/123456789/13694/1/jjact_2015.pdf',
     note: 'Read the current consolidated law and relevant rules with the competent authority.',
   },
   {
