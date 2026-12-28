@@ -63,7 +63,7 @@ export default function InternationalLibraryAccessDirectory() {
   const filters = { destinationId, serviceType, query };
   const validation = validateDirectoryFilters(filters);
   const services = useMemo(() => filterLibraryServices(filters), [destinationId, serviceType, query]);
-  const selected = services.find((item) => item.id === selectedId) || getService(selectedId);
+  const selected = services.find((item) => item.id === selectedId) || null;
   const selectedDestination = selected ? getDestination(selected.destinationId) : null;
   const checklist = selected ? getServiceChecklist(selected.id) : [];
   const generalChecklist = selectedDestination ? buildDiscoveryChecklist(selectedDestination) : [];
