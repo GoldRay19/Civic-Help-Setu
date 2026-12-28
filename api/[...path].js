@@ -167,6 +167,8 @@ import agentToolRegistry from "./_lib/handlers/agent-tool-registry.js";
 import boardClaims from "./_lib/handlers/construction-worker-claims.js";
 import agentMemoryScope from "./_lib/handlers/agent-memory-scope.js";
 import footpathResolution from "./_lib/handlers/footpath-resolution.js";
+import ruralRoadSourceReviews from "./_lib/handlers/rural-road-source-reviews.js";
+import ruralRoadObservations from "./_lib/handlers/rural-road-observations.js";
 
 import pensionFamilyTransition from "./_lib/handlers/pension-family-transition.js";
 
@@ -340,6 +342,8 @@ const baseHandlers = {
   "construction-worker-claims": boardClaims,
   "agent-memory-scope": agentMemoryScope,
   "footpath-resolution": footpathResolution,
+  "rural-road-source-reviews": ruralRoadSourceReviews,
+  "rural-road-observations": ruralRoadObservations,
 
   "pension-family-transition": pensionFamilyTransition,
 
@@ -928,6 +932,8 @@ export function createApiDispatcher({
     }
 
     try {
+      if (routeHandler === ruralRoadSourceReviews) return await ruralRoadSourceReviews(req, res);
+      if (routeHandler === ruralRoadObservations) return await ruralRoadObservations(req, res);
       if (routeHandler === municipalChecklists) return await municipalChecklists(req, res);
 
       if (routeHandler === tenderTimeline) return await tenderTimeline(req, res);
