@@ -69,6 +69,7 @@ export function validateSlaPolicy(input = {}) {
       slaBusinessDays,
       version: String(input.version || 'unversioned'),
       calendar: input.calendar === 'calendar-days' ? 'calendar-days' : 'business-days',
+      verified: input.verified === true,
       notes: String(input.notes || '').slice(0, 300),
     },
   };
@@ -101,6 +102,7 @@ export function calculateOfficialDeadline({ receivedAt, policy, holidays = [] })
   if (received == null || !policy || !Number.isInteger(policy.slaBusinessDays)) {
     return { status: 'unknown', dueAt: null, reason: 'A valid receipt timestamp and verified published SLA policy are required.' };
   }
+  if (policy.verified !== true) return { status: 'unknown', dueAt: null, reason: 'The policy source has not been independently confirmed as an official, current SLA notice.' };
   if (!isPolicyEffective(policy, received)) {
     return { status: 'unknown', dueAt: null, reason: 'The selected policy is not verified as effective on the receipt date.' };
   }
