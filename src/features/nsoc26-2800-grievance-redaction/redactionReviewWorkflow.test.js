@@ -18,7 +18,7 @@ const draftInput = {
   sourceId: 'source-1',
   redactedText: 'Applicant [REDACTED:PHONE] requests a status update.',
   findings: [
-    { category: 'phone', start: 10, end: 20 },
+    { category: 'phone', start: 10, end: 20, value: '9876543210' },
     { category: 'email', start: 30, end: 50 },
   ],
   policyVersion: '2026.1',
@@ -34,6 +34,7 @@ describe('human redaction review workflow', () => {
     expect(result.draft.status).toBe('pending-review');
     expect(result.draft.redactionSummary.categories).toEqual({ phone: 1, email: 1 });
     expect(result.draft).not.toHaveProperty('originalText');
+    expect(JSON.stringify(result.draft)).not.toContain('9876543210');
   });
 
   it('rejects any attempt to persist original source text in a review record', () => {
