@@ -40,7 +40,7 @@ Users can prepare a factual correction draft for inaccurate availability, format
 - Catalogue export contains source-linked public catalogue references only.
 
 ## Navigation
-Explore → Public Library Services, or visit `/public-library-service-guide`.
+Explore → Public Library Services, or visit `/learn/public-library-service-guide`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3179-library`
