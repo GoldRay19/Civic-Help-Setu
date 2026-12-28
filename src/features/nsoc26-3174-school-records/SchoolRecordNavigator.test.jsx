@@ -26,11 +26,10 @@ describe('SchoolRecordNavigator page', () => {
     expect(html).toContain('cbse.gov.in');
   });
 
-  it('includes distinct board spelling and date-of-birth correction branches', () => {
+  it('offers a separate board-certificate correction pathway', () => {
     const html = renderToStaticMarkup(<SchoolRecordNavigator />);
-    expect(html).toContain('Spelling / typographical correction');
-    expect(html).toContain('Date-of-birth typographical correction');
-    expect(html).toContain('Substantive name / surname change');
+    expect(html).toContain('Correction in board-issued certificate');
+    expect(html).toContain('Board certificate correction type');
   });
 
   it('provides a parent-held draft and follow-up chronology without child identity inputs', () => {
