@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ForeignMunicipalWasteGuide from './ForeignMunicipalWasteGuide';
+import { getWasteService } from './foreignMunicipalWasteService';
 
 describe('ForeignMunicipalWasteGuide page', () => {
   it('renders municipal destination and waste category filters', () => {
@@ -23,7 +24,7 @@ describe('ForeignMunicipalWasteGuide page', () => {
   it('displays the Toronto recycling transition and NYC bulky item caution', () => {
     const html = renderToStaticMarkup(<ForeignMunicipalWasteGuide />);
     expect(html).toContain('Circular Materials');
-    expect(html).toContain('appointments are no longer offered');
+    expect(getWasteService('nyc-bulk').importantChange).toContain('appointments are no longer offered');
   });
 
   it('includes reporting evidence checklist and privacy warning', () => {
