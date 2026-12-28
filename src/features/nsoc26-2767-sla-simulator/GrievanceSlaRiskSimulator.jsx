@@ -38,7 +38,7 @@ const DEFAULT_POLICY = {
   jurisdiction: 'Enter State / district / service jurisdiction',
   serviceType: 'grievance',
   url: 'https://',
-  publishedAt: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
+  publishedAt: new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 10),
   effectiveFrom: new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10),
   effectiveTo: '',
   checkedAt: new Date().toISOString().slice(0, 10),
@@ -417,8 +417,8 @@ function GrievanceSlaRiskSimulator() {
           {filteredReviews.map((item) => {
             const record = records.find((entry) => entry.recordId === item.recordId);
             return <tr key={item.recordId}><td>{item.recordId}</td><td>{record?.serviceType}</td><td><Status value={item.status}>{item.status}</Status></td><td>
-              {reviewer && item.status !== 'closed' && <button type="button" className="sla-link-button" onClick={() => reviewRecord(item.recordId, item.status === 'in-review' ? 'corrected' : 'in-review')}>{item.status === 'in-review' ? 'Mark reviewed' : 'Start review'}</button>}
-              <button type="button" className="sla-link-button" onClick={() => createAppeal(item.recordId)}>Request appeal</button>
+              {reviewer && ['pending', 'in-review', 'appealed'].includes(item.status) && <button type="button" className="sla-link-button" onClick={() => reviewRecord(item.recordId, item.status === 'in-review' ? 'corrected' : 'in-review')}>{item.status === 'in-review' ? 'Mark reviewed' : 'Start review'}</button>}
+              {!['appealed', 'closed'].includes(item.status) && <button type="button" className="sla-link-button" onClick={() => createAppeal(item.recordId)}>Request appeal</button>}
               {retentionOfficer && <button type="button" className="sla-link-button" onClick={() => deleteSessionRecord(item.recordId)}>Delete session record</button>}
             </td></tr>;
           })}
