@@ -120,8 +120,15 @@
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
+
     "pensionFamilyTransition": "Pension Family Benefit Transition",
+
+
+    "trafficSignalSafety": "Signal Failure & Junction Safety",
+
+
     "trafficChallanReview": "Traffic E-Challan Review",
+
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
@@ -1318,6 +1325,22 @@
 
     }
   },
+
+  "trafficSignalSafety": {
+    "backServices": "All Services",
+    "outageQueueLink": "Municipal Signal Outage Queue",
+    "crossingHubLink": "Pedestrian Crossing Fault Hub",
+    "roadSafetyLink": "Road Safety Blackspots",
+    "eyebrow": "Junction Safety & Signal Coordination",
+    "badge": "No account required · Local-only evidence",
+    "title": "Traffic Signal Failure & Junction Safety Incident Coordination System",
+    "subtitle": "Coordinate time-bounded observations of non-functioning signals, unsafe crossings, conflicting traffic directions, and repair status across separated Central, State, District, Municipal, and Institutional authorities without auto-filing.",
+    "subtitlePlain": "Record dead signals, unsafe crossings, or clashing green lights with dates and time windows, check whether 112 or a local road/traffic office applies, strip photo metadata on your device, and keep personal or vehicle details private.",
+    "resetFilters": "Reset filters",
+    "tabs": {
+      "coordinator": "1. Junction Faults & Authority Map"
+    }
+  },
   "challanReview": {
     "back": "All learning tools",
     "backServices": "All Services",
@@ -1333,6 +1356,7 @@
     "reset": "Reset filters",
     "tabs": {
       "builder": "1. Notice & Authority Map",
+
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
