@@ -4,7 +4,6 @@ import {
   SLA_NOTIFICATION_STATES,
   SLA_POLICY_VERSION,
   SLA_RETENTION_DAYS,
-  SLA_REVIEW_STATUSES,
   SLA_SERVICE_TYPES,
   addBusinessDays,
   buildSlaRiskExport,
