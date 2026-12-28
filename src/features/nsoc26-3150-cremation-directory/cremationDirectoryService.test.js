@@ -16,6 +16,7 @@ import {
   MCD_OFFICIAL_CONTACT,
   MCD_OFFICIAL_FACILITY_RECORDS,
   readCremationWorkspace,
+  SERVICE_TYPES,
   validateFacilityRecord,
 } from './cremationDirectoryService';
 
@@ -60,11 +61,19 @@ describe('public cremation and burial service directory', () => {
 
   it('preloads a source-linked official MCD directory with historical-data labels', () => {
     const workspace = readCremationWorkspace({ getItem: () => null });
-    expect(workspace.facilities.length).toBeGreaterThanOrEqual(12);
+    expect(workspace.facilities.length).toBe(41);
     expect(workspace.facilities.every((facility) => facility.origin === 'official-mcd-seed')).toBe(true);
     expect(workspace.facilities.every((facility) => facility.status === 'unknown')).toBe(true);
     expect(getFacilityRecordLabel(workspace.facilities[0])).toContain('historical list');
     expect(getFacilitySourceState(workspace.facilities[0].source).status).toBe('stale');
+  });
+
+  it('covers the SDMC list service categories including CNG and infant burial', () => {
+    expect(SERVICE_TYPES.some((item) => item.value === 'cng-cremation')).toBe(true);
+    expect(SERVICE_TYPES.some((item) => item.value === 'infant-burial')).toBe(true);
+    expect(MCD_OFFICIAL_FACILITY_RECORDS.some((item) => item.services.includes('cng-cremation'))).toBe(true);
+    expect(MCD_OFFICIAL_FACILITY_RECORDS.some((item) => item.services.includes('infant-burial'))).toBe(true);
+    expect(MCD_OFFICIAL_FACILITY_RECORDS.some((item) => item.district === 'Najafgarh Zone')).toBe(true);
   });
 
   it('does not invent online fee amounts or effective dates for MCD facilities', () => {
