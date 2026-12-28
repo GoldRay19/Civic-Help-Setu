@@ -5,24 +5,18 @@ import {
   SLA_MODEL_VERSION,
   SLA_POLICY_VERSION,
   SLA_SERVICE_TYPES,
-  addBusinessDays,
   buildSlaRiskExport,
-  calculateOfficialDeadline,
   calculateRetentionExpiry,
-  classifyOfficialSla,
   compareSlaRiskBaseline,
   createFallbackRunbook,
-  createIdempotencyKey,
   createSlaAuditEvent,
   enqueueSlaNotification,
   evaluateSlaModelMetrics,
   evaluateSlaRecord,
-  predictSlaBreachRisk,
   safeSlaCsv,
   scheduleNotificationRetry,
   validateAggregateGrievance,
   validateCorrectionAppeal,
-  validateDashboardFilters,
   validateRetentionRequest,
   validateReviewDecision,
   validateSlaPolicy,
@@ -32,6 +26,7 @@ import './GrievanceSlaRiskSimulator.css';
 
 const formatDate = (value) => value ? new Date(value).toLocaleString() : 'Not verified';
 const percent = (value) => value == null ? '—' : value + '%';
+const parseNumberList = (value) => value.split(',').map((item) => item.trim()).filter(Boolean).map(Number);
 
 const DEFAULT_POLICY = {
   policyId: 'sample-policy-01',
@@ -39,8 +34,8 @@ const DEFAULT_POLICY = {
   jurisdiction: 'Enter State / district / service jurisdiction',
   serviceType: 'grievance',
   url: 'https://',
-  publishedAt: '',
-  effectiveFrom: new Date().toISOString().slice(0, 10),
+  publishedAt: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
+  effectiveFrom: new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10),
   effectiveTo: '',
   checkedAt: new Date().toISOString().slice(0, 10),
   slaBusinessDays: '30',
@@ -102,14 +97,13 @@ function GrievanceSlaRiskSimulator() {
     if (!latest || !policy) return null;
     return evaluateSlaRecord({ record: latest, policy, now: Date.now(), sampleCount: records.length });
   }, [latest, policy, records.length]);
+  const actualValues = useMemo(() => parseNumberList(actualOutcomes), [actualOutcomes]);
+  const predictedValues = useMemo(() => parseNumberList(predictedProbabilities), [predictedProbabilities]);
   const metrics = useMemo(() => compareSlaRiskBaseline(
-    actualOutcomes.split(',').map((value) => Number(value.trim())),
-    predictedProbabilities.split(',').map((value) => ({ probability: Number(value.trim()) })),
-  ), [actualOutcomes, predictedProbabilities]);
-  const modelMetrics = useMemo(() => evaluateSlaModelMetrics(
-    actualOutcomes.split(',').map((value) => Number(value.trim())),
-    predictedProbabilities.split(',').map((value) => Number(value.trim())),
-  ), [actualOutcomes, predictedProbabilities]);
+    actualValues.map((actualBreach) => ({ actualBreach })),
+    predictedValues.map((probability) => ({ probability })),
+  ), [actualValues, predictedValues]);
+  const modelMetrics = useMemo(() => evaluateSlaModelMetrics(actualValues, predictedValues), [actualValues, predictedValues]);
   const fallback = useMemo(() => createFallbackRunbook({
     policyUrl: policy?.url,
     responsibleOffice: policy?.authority,
@@ -309,7 +303,6 @@ function GrievanceSlaRiskSimulator() {
     setNotice('Session record deleted from this page state. Production deletion must also cover backups and downstream processors.');
   };
 
-  const filterResult = validateDashboardFilters(filters);
   const filteredReviews = reviews.filter((review) => {
     const record = records.find((item) => item.recordId === review.recordId);
     if (!record) return false;
