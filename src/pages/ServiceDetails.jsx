@@ -40,6 +40,7 @@ import NoticeBadge from '../components/notices/NoticeBadge';
 import ServiceAvailabilityNotice from '../components/services/ServiceAvailabilityNotice';
 import DeadlineCalendar from '../components/notices/DeadlineCalendar';
 import LowBandwidthShareModal from '../components/services/LowBandwidthShareModal';
+import ServiceEvidenceGuide from '../components/services/ServiceEvidenceGuide';
 import SourceConflictCautionBanner from '../components/services/SourceConflictCautionBanner';
 import FeeTransparencyCard from '../components/services/FeeTransparencyCard';
 import RelatedServicesPanel from '../components/services/RelatedServicesPanel';
@@ -922,6 +923,8 @@ const ServiceDetails = ({ previewService = null }) => {
           <SourceConflictCautionBanner
             serviceId={service.id}
           />
+
+          <ServiceEvidenceGuide key={service.id} service={service} />
 
           <ApplicabilityPanel service={service} />
 
