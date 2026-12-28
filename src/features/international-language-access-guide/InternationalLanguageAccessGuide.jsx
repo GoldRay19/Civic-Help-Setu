@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ClipboardCopy, ExternalLink, Globe2, Languages, MessageCircle, ShieldCheck } from 'lucide-react';
+import { CalendarClock, ClipboardCopy, ExternalLink, Globe2, Languages, MessageCircle, ShieldCheck } from 'lucide-react';
 import {
   ACCESS_TYPES,
   buildInterpreterRequest,
@@ -114,6 +114,7 @@ export default function InternationalLanguageAccessGuide() {
         <h3>Practical preparation guidance</h3>
         <ul className="ilag-guidance">{selected.generalGuidance.map((item) => <li key={item}>{item}</li>)}</ul>
         <div className="ilag-caution"><ShieldCheck size={16}/><p>{selected.caution}</p></div>
+        <div className="ilag-time-sensitive"><CalendarClock size={16}/><p><strong>Time-sensitive:</strong> {selected.timeSensitiveReason}</p></div>
         <h3>Request checklist</h3>
         <ol className="ilag-checklist">{selected.checklist.map((item) => <li key={item}>{item}</li>)}</ol>
         <h3>Official request and feedback links</h3>
