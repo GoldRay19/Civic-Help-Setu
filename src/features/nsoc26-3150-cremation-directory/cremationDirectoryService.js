@@ -97,11 +97,13 @@ export const MCD_OFFICIAL_CONTACT = Object.freeze({
   lastUpdatedAt: '2026-11-06',
 });
 
+export const MCD_RBD_REGISTRATION_URL = 'https://mcdonline.nic.in/rbdedmc/web/citizen/registration';
+
 export const MCD_ACCESSIBILITY_POLICY = 'MCD operator terms require wheelchair / stretcher facility, drinking water, bathrooms, urinals and toilets. This is a general operator requirement, not confirmation that every listed facility currently has each feature.';
 
 export const MCD_FEE_POLICY = 'MCD operator terms require the facility to display fuelwood, CNG / electric cremation, hearse van and other charges onsite. Fuelwood rates are set by MCD on a no-profit/no-loss basis and may be revised. The current amounts and effective date were not published in the linked online source.';
 
-export const MCD_DOCUMENT_NOTE = 'The MCD death-registration process lists a cremation / burial ground slip as supporting evidence for death registration. This is not a universal facility-entry checklist. Confirm any facility-specific documents with MCD before travel.';
+export const MCD_DOCUMENT_NOTE = 'No universal facility-entry checklist is published in the historical facility list. For separate death registration, the MCD RBD portal lists a cremation / burial ground receipt and informant / deceased evidence; late registration may require additional orders. This is not a facility-entry requirement. Confirm the current RBD checklist on the official portal.';
 
 export function getMcdFacilityAvailabilityState(facility, now = Date.now()) {
   const updatedAt = facility?.availabilityUpdatedAt;
