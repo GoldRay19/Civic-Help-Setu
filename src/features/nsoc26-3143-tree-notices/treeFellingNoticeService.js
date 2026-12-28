@@ -2,6 +2,124 @@ export const TREE_NOTICE_STORAGE_KEY = 'civic-help-setu.tree-felling-notices.v1'
 export const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
 export const SAFE_ATTACHMENT_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
 
+export const TREE_RULES_CHECKED_AT = '2026-12-28';
+
+export const TREE_STATES_AND_UTS = Object.freeze([
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+  'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya',
+  'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim',
+  'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
+  'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+  'Ladakh', 'Lakshadweep', 'Puducherry',
+]);
+
+export const TREE_JURISDICTION_PROFILES = Object.freeze([
+  {
+    state: 'Delhi',
+    status: 'source-backed',
+    statute: 'Delhi Preservation of Trees Act, 1994 and Delhi Preservation of Trees Rules, 1996',
+    authority: 'Tree Officer appointed under the Delhi Act; current Appellate Authority is appointed by Delhi Government notification.',
+    permissionRoute: 'Apply through the Delhi Forest Department / e-Forest tree-felling permission route. The 2025 SOP describes document scrutiny, local-body comments for larger proposals, inspection and a speaking order. The 2026 Forest Department advisory should also be checked for current pruning / felling instructions.',
+    objectionRoute: 'Under the 2025 SOP, where a proposal involves 50 or more trees, the local body is asked to submit comments / objections within two weeks. This is a local-body consultation step, not a universal public objection period for every individual tree. A citizen may send a factual representation to the Tree Officer using the official contact / grievance route; confirm whether the notice itself invites public comments.',
+    appealRoute: 'Section 14 provides an appeal within 30 days against specified Tree Officer orders / directions. File with the Appellate Authority currently appointed by Delhi Government; verify the latest notification and filing address before relying on an older notification.',
+    evidenceRoute: 'Keep the public notice / application reference, public location, tree species / count / girth if published, site plan, photographs and the official order. Do not publish a private home address or personal details.',
+    caution: 'The Delhi SOP states that the deemed-permission provision in Section 9(4) is not to be relied on while the Supreme Court stay applies. Do not assume permission because a response is delayed.',
+    sources: [
+      { title: 'Delhi Forest Department', url: 'https://forest.delhi.gov.in/' },
+      { title: 'Delhi e-Forest portal', url: 'https://eforest.delhi.gov.in/' },
+    ],
+    sourceCheckedAt: TREE_RULES_CHECKED_AT,
+  },
+  {
+    state: 'Maharashtra',
+    status: 'source-backed',
+    statute: 'Maharashtra (Urban Areas) Protection and Preservation of Trees Act, 1975',
+    authority: 'Tree Officer and Tree Authority for the relevant urban local authority; for limited cases / tree counts the Act assigns specified functions to the Municipal Commissioner / Chief Officer / CEO.',
+    permissionRoute: 'Apply to the Tree Officer with the prescribed tree details and site plan. Section 8 requires public notice in a local newspaper and notice affixed on the tree; objections / suggestions must be invited for at least seven days. The Tree Officer conducts inspection / inquiry and decides under the statutory process.',
+    objectionRoute: 'Submit a written, factual objection / suggestion within the period stated in the published notice; the Act provides a minimum seven-day objection / suggestion period after public notice. Keep the notice copy and acknowledgement.',
+    appealRoute: 'Section 14 provides an appeal to the Tree Authority within 15 days from communication / receipt of the Tree Officer order. The Act specifies an appeal fee and a decision period; confirm the current prescribed fee and filing procedure with the local Tree Authority before filing.',
+    evidenceRoute: 'Keep the notice, tree description, site plan, public photographs, objection acknowledgement and Tree Officer order. Do not enter private resident names or exact home addresses in public submissions.',
+    caution: 'This Act is an urban-area statute. Confirm that the relevant area and local authority are covered and check amendments / current rules. Heritage-tree provisions and compensatory-plantation conditions may add requirements.',
+    sources: [
+      { title: 'Maharashtra Law and Judiciary Department', url: 'https://lj.maharashtra.gov.in/' },
+      { title: 'Maharashtra Forest Department', url: 'https://mahaforest.gov.in/' },
+    ],
+    sourceCheckedAt: TREE_RULES_CHECKED_AT,
+  },
+  {
+    state: 'Karnataka',
+    status: 'source-backed',
+    statute: 'Karnataka Preservation of Trees Act, 1976, as amended',
+    authority: 'Tree Officer and Tree Authority under the Act. The Act’s provisions commence on appointed days notified for different areas; verify the notification applicable to the specific local authority.',
+    permissionRoute: 'Apply in writing to the Tree Officer with the prescribed site / survey details, tree species, number, girth, reason and owner / occupier consent as required. Check the current local appointed-day notification and species exemptions.',
+    objectionRoute: 'For a proposal to fell more than 50 trees for a public purpose, Section 8 provides a public-notice / objection process. This threshold does not create a general objection window for every private tree application.',
+    appealRoute: 'Section 14 provides an appeal to the Tree Authority within 30 days of the Tree Officer order, with the prescribed appeal fee. Confirm the current fee, form and applicable Tree Authority with the local authority.',
+    evidenceRoute: 'Keep the notice, survey sketch / site plan, tree species and count, public-location photographs, written objection and acknowledgement.',
+    caution: 'The Act contains area-specific commencement notifications and species exemptions. Do not assume that every provision or the same species list applies uniformly in every local authority.',
+    sources: [
+      { title: 'Karnataka Preservation of Trees Act, 1976 — India Code', url: 'https://www.indiacode.nic.in/bitstream/123456789/7008/1/76_of_1976_%28e%29.pdf' },
+      { title: 'Karnataka Forest Department', url: 'https://aranya.gov.in/' },
+    ],
+    sourceCheckedAt: TREE_RULES_CHECKED_AT,
+  },
+  {
+    state: 'Tamil Nadu',
+    status: 'limited-scope',
+    statute: 'Tamil Nadu Hill Areas (Preservation of Trees) Act, 1955',
+    authority: 'Committee constituted under the Act for the scheduled hill area; Government of Tamil Nadu is the appeal authority under Section 6.',
+    permissionRoute: 'The Act requires prior written permission from the Committee for cutting / uprooting / burning trees in areas to which the Act applies. It is a hill-area law, not a statewide urban tree-felling statute.',
+    objectionRoute: 'The Act does not set out a universal public objection period. Ask the relevant Committee whether a public notice, local consultation or other State / municipal process applies.',
+    appealRoute: 'Section 6 provides an appeal to the State Government within two months against refusal of permission. Confirm the current Committee jurisdiction and appeal filing channel.',
+    evidenceRoute: 'Keep the Committee application, location / land description, tree details, permission or refusal order and acknowledgement.',
+    caution: 'The Act applies to scheduled hill areas and areas added / modified by Government notification. Do not apply it to all of Tamil Nadu or assume it replaces other local tree / forest laws.',
+    sources: [
+      { title: 'Tamil Nadu Hill Areas (Preservation of Trees) Act, 1955 — India Code', url: 'https://www.indiacode.nic.in/bitstream/123456789/13274/1/02_tamilnadu_hill_area_%28pt%29_act_1955.pdf' },
+      { title: 'Tamil Nadu Forest Department', url: 'https://forests.tn.gov.in/' },
+    ],
+    sourceCheckedAt: TREE_RULES_CHECKED_AT,
+  },
+]);
+
+export function getTreeJurisdictionProfile(state) {
+  const profile = TREE_JURISDICTION_PROFILES.find((item) => item.state === state);
+  if (profile) return profile;
+  return {
+    state,
+    status: 'not-verified',
+    statute: 'State / UT-specific tree preservation law, municipal by-law, forest notification or development-control rule must be identified.',
+    authority: 'Confirm the Tree Officer / Tree Authority / local body officer designated under the current State / UT law and Gazette notification.',
+    permissionRoute: 'Do not assume a uniform national tree-felling application route. Ask the State Forest Department and local municipal / urban authority which statute and designated Tree Officer apply to this land and tree species.',
+    objectionRoute: 'No public objection period is preloaded for this jurisdiction. Follow the notice text and current State / UT rules; request the official notice and acknowledgement route.',
+    appealRoute: 'No appeal deadline is preloaded. Read the order and applicable statute for the correct appellate authority and limitation period; seek legal advice if the deadline is close.',
+    evidenceRoute: 'Keep the official notice, tree details, public-location photographs, site plan if public, submission acknowledgement and final order.',
+    caution: 'Jurisdiction-specific rule and appeal route not independently verified in this guide. Do not rely on a deadline or authority from another State.',
+    sources: [
+      { title: 'State / UT Government official directory', url: 'https://igod.gov.in/' },
+      { title: 'India Code — State Acts and Rules', url: 'https://www.indiacode.nic.in/' },
+    ],
+    sourceCheckedAt: TREE_RULES_CHECKED_AT,
+  };
+}
+
+export function getTreeJurisdictionSourceState(profile, now = Date.now()) {
+  if (!profile?.sourceCheckedAt) return { status: 'unknown', label: 'Jurisdiction source check date unavailable' };
+  const checked = Date.parse(profile.sourceCheckedAt);
+  if (!Number.isFinite(checked) || checked > now + 60000) return { status: 'invalid', label: 'Jurisdiction source date invalid' };
+  if (now - checked > 180 * 86400000) return { status: 'stale', label: 'Recheck current State law / notification' };
+  return { status: profile.status, label: profile.status === 'source-backed' ? 'State law and official department sources linked' : profile.status === 'limited-scope' ? 'Official law linked; scope is limited to scheduled hill areas' : 'State-specific law / appeal route not verified' };
+}
+
+export function getTreeCitizenParticipationNotice(state) {
+  const profile = getTreeJurisdictionProfile(state);
+  if (state === 'Delhi') return 'Delhi SOP consultation for 50+ trees is directed to local bodies within two weeks; it is not a general citizen objection deadline. Check the public notice and Tree Officer route for citizen representations.';
+  if (state === 'Maharashtra') return 'The urban tree law requires public notice and a minimum seven-day objection / suggestion period. Submit within the deadline stated in the notice and retain acknowledgement.';
+  if (state === 'Karnataka') return 'The Act provides public notice / objection for proposals involving more than 50 trees for a public purpose. Do not assume that threshold applies to every proposal.';
+  if (state === 'Tamil Nadu') return 'The Hill Areas Act does not provide a universal public objection window. Ask the local Committee whether the notice invites public comments.';
+  return profile.objectionRoute;
+}
+
 export function normalizeTreeText(value) {
   return String(value || '').trim().normalize('NFKC').replace(/\s+/g, ' ').toLocaleLowerCase();
 }
