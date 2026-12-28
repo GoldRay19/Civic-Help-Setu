@@ -4,7 +4,7 @@ import qrcode from 'qrcode-generator';
 import NSOC26GuideWorkflow from '../components/NSOC26GuideWorkflow';
 import { Link, useParams } from 'react-router-dom';
 
-const GUIDE_MODULES = import.meta.glob('../data/nsoc26-guides/*.js', { eager: true, import: 'default' });
+const GUIDE_MODULES = import.meta.glob(['../data/nsoc26-guides/*.js', '!../data/nsoc26-guides/*.test.js'], { eager: true, import: 'default' });
 const GUIDES = Object.values(GUIDE_MODULES)
   .filter((guide) => guide && typeof guide === 'object' && guide.id && guide.title)
   .map((guide) => ({

@@ -7,6 +7,7 @@
  * official vs community status channels with strict zero-child-health-data protection.
  */
 
+import AnganwadiFollowUp from '../features/anganwadiFollowUp/AnganwadiFollowUp';
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -105,7 +106,7 @@ export default function AnganwadiCalendarWorkspace() {
                 Review Anganwadi services and nutrition supply
               </a>
               <p style={{ marginTop: '0.4rem', opacity: 0.85 }}>
-                Source-backed Anganwadi timings, Nutrition-Day (VHSND) schedules, official escalation contacts, and stale-status expiry with zero child-level health data.
+                Check district guidance and record interruptions privately. The separate Lucknow calendar below uses sample records.
               </p>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -117,7 +118,7 @@ export default function AnganwadiCalendarWorkspace() {
                 <option value="hi">हिन्दी (Hindi)</option>
               </select>
               <span className="badge" data-origin="official_record">
-                <FileCheck2 size={14} aria-hidden="true" /> Official Centre Record
+                <FileCheck2 size={14} aria-hidden="true" /> Sample · Official Centre Record format
               </span>
               <span className="badge" data-origin="citizen_entered_fact">
                 <UserCheck size={14} aria-hidden="true" /> Community Status Channel
@@ -129,10 +130,12 @@ export default function AnganwadiCalendarWorkspace() {
           </div>
         </header>
 
+        <AnganwadiFollowUp />
+
         {isOffline && (
           <div role="status" aria-live="polite" className="glass-panel" style={{ padding: '0.9rem 1.2rem', marginBottom: '1rem', borderLeft: '4px solid #f59e0b', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <WifiOff size={18} aria-hidden="true" />
-            <span><strong>Offline Mode:</strong> Cached Anganwadi schedules and escalation contacts are available offline.</span>
+            <span><strong>Offline Mode:</strong> Sample schedules may be available. Official links require a connection.</span>
           </div>
         )}
 
@@ -163,11 +166,11 @@ export default function AnganwadiCalendarWorkspace() {
             <section className="glass-panel" aria-labelledby="awc-dir-heading" style={{ padding: '1.25rem', marginBottom: '1.25rem', overflowX: 'auto' }}>
               <h2 id="awc-dir-heading" style={{ marginTop: 0, fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Calendar size={18} aria-hidden="true" />
-                Verified Anganwadi Centre Directory ({centres.length})
+                Sample Anganwadi Centre Directory ({centres.length})
               </h2>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <caption style={{ textAlign: 'left', marginBottom: '0.5rem', opacity: 0.8 }}>
-                  Official centre timings, nutrition-day schedules, and stale-status freshness.
+                  Illustrative timings, nutrition days and simulated verification labels. Confirm actual dates with the centre.
                 </caption>
                 <thead>
                   <tr>
@@ -191,7 +194,7 @@ export default function AnganwadiCalendarWorkspace() {
                           </span>
                         ) : (
                           <span>
-                            {c.officialProvenance.freshnessStatus} ({c.officialProvenance.source})
+                            Sample · {c.officialProvenance.freshnessStatus} ({c.officialProvenance.source})
                           </span>
                         )}
                       </td>

@@ -1,0 +1,418 @@
+/* Government Student Hostel Facility Rules, Inspection Disclosure and Complaint Route Directory
+   NSOC26 Level 3 Feature #3176
+   Styles following the civic-help-setu design system */
+
+/* ============================================================
+   Hostel Table & Grid Layout
+   ============================================================ */
+
+.ghoe-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.ghoe-table caption {
+  caption-side: bottom;
+  padding-bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.ghoe-table thead {
+  background-color #f8f9fa;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.ghoe-table th,
+.ghoe-table td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dee2e6;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ghoe-table th {
+  white-space: nowrap;
+  font-weight: 600;
+  color: #343a40;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.ghoe-table td {
+  color: #495057;
+}
+
+.ghoe-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.ghoe-table tbody tr:hover {
+  background-color: #f0f4f8;
+}
+
+.ghoe-table tbody tr.ghoe-row-selected {
+  background-color: #e9ecef;
+}
+
+/* ============================================================
+   Badges & Status Chips
+   ============================================================ */
+
+.ghoe-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 0.25rem;
+  margin-right: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.ghoe-badge--verified {
+  background-color: #28a745;
+}
+
+.ghoe-badge--stale {
+  background-color: #ffc107;
+  color: #000;
+}
+
+.ghoe-badge--unavailable {
+  background-color: #6c757d;
+}
+
+.ghoe-badge--conflict {
+  background-color: #dc3545;
+}
+
+.ghoe-badge--info {
+  background-color: #17a2b8;
+}
+
+/* ============================================================
+   Filters & Form Controls
+   ============================================================ */
+
+.ghoe-filters {
+  background-color: #fff;
+  padding: 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.ghoe-field {
+  margin-right: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.ghoe-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.ghoe-field select,
+.ghoe-field input,
+.ghoe-field textarea {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #495057;
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ghoe-field select:focus,
+.ghoe-field input:focus,
+.ghoe-field textarea:focus {
+  outline: 0;
+  border-color: #80bdff;
+  box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+}
+
+.ghoe-field small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.ghoe-actions {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ghoe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #212529;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ghoe-btn:hover {
+  color: #212529;
+  background-color: #e2e6ea;
+}
+
+.ghoe-btn:focus-visible {
+  outline: 2px solid #80bdff;
+  outline-offset: 2px;
+}
+
+.ghoe-btn--primary {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+  color: #fff;
+}
+
+.ghoe-btn--primary:hover {
+  background-color: #0b5ed7;
+  border-color: #0a58ca;
+}
+
+.ghoe-btn--secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: #fff;
+}
+
+.ghoe-btn--secondary:hover {
+  background-color: #5a6268;
+}
+
+.ghoe-btn--success {
+  background-color: #28a745;
+  border-color: #28a745;
+  color: #fff;
+}
+
+.ghoe-btn--danger {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #fff;
+}
+
+.ghoe-btn--sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.ghoe-btn--danger:hover {
+  background-color: #c82333;
+  border-color: #bd2130;
+}
+
+.ghoe-btn--secondary {
+  color: #212529;
+  background-color: #fff;
+  border-color: #6c757d;
+}
+
+.ghoe-btn--secondary:hover {
+  color: #212529;
+  background-color: #f8f9fa;
+}
+
+/* ============================================================
+   Tablist / Tab Navigation
+   ============================================================ */
+
+.ghoe-tablist {
+  display: flex;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem 0.35rem 0 0;
+  margin: 0 -1rem 1rem -1rem;
+  padding: 0.5rem 1rem;
+}
+
+.ghoe-tablist .ghoe-tab {
+  flex: 1;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #495057;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.ghoe-tablist .ghoe-tab:hover {
+  background-color: #f8f9fa;
+}
+
+.ghoe-tablist .ghoe-tab[data-state='active'] {
+  color: #0d6efd;
+  border-bottom: 2px solid #0d6efd;
+}
+
+.ghoe-tablist .ghoe-tab[data-state='inactive'] {
+  color: #6c757d;
+}
+
+/* ============================================================
+   States: Loading, Error, Empty
+   ============================================================ */
+
+.ghoe-card {
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.ghoe-state-box {
+  padding: 2rem;
+  text-align: center;
+  color: #6c757d;
+}
+
+.ghoe-banner {
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.ghoe-banner--warn {
+  background-color: #fff8e1;
+  border: 1px solid #ffd54f;
+  color: #856404;
+}
+
+.ghoe-banner--error {
+  background-color: #f8d7da;
+  border: 1px solid #f1a9a0;
+  color: #842029;
+}
+
+.ghoe-banner--privacy {
+  background-color: #e3f2fd;
+  border: 1px solid #bbdefb;
+  color: #0d6efd;
+}
+
+/* ============================================================
+   Checklist Styles
+   ============================================================ */
+
+.ghoe-check-item {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ghoe-check-item.ghoe-check-item--done .ghoe-checkitem-grey {
+  text-decoration: line-through;
+  color: #28a745;
+}
+
+.ghoe-checkitem-grey {
+  margin-right: 0.5rem;
+  color: #6c757d;
+  font-weight: normal;
+}
+
+.ghoe-progress-track {
+  height: 0.8rem;
+  background-color: #e9ecef;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.ghoe-progress-fill {
+  height: 100%;
+  background-color: #0d6efd;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* ==========================================================__
+   Language & Accessibility
+   ============================================================ */
+
+.ghoe-lang-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ghoe-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Print-only banner
+   ============================================================ */
+
+.ghoe-print-only {
+  padding: 0.5rem 1rem;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.35rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: #495057;
+}
+
+/* ============================================================
+   Responsive: stack filters vertically narrow
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .ghoe-filters .ghoe-field {
+    margin-right: 0;
+    margin-bottom: 0.75rem;
+    flex: 100%;
+  }
+
+  .ghoe-tablist {
+    flex-direction: column;
+  }
+
+  .ghoe-tablist .ghoe-tab {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 0.25rem;
+  }
+}

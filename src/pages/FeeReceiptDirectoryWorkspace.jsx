@@ -1,3 +1,4 @@
+import MineralGuide from '../features/mineralGuide/MineralGuide';
 import { useState, useMemo } from 'react';
 import {
   DISCREPANCY_TYPES,
@@ -107,6 +108,8 @@ export default function FeeReceiptDirectoryWorkspace({ initialServices = null })
           receipt requirements. Never pay via personal UPI or unreceipted cash channels.
         </p>
       </header>
+
+      <MineralGuide />
 
       <div
         role="note"

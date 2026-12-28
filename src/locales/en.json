@@ -79,6 +79,7 @@
     "roadSafety": "Road Safety Blackspots",
     "schoolZoneSafety": "School Zone Safety",
     "governmentSchoolBuildingSafety": "School Building Safety Audit",
+    "governmentCollegeAntiRaggingNavigator": "Government College Anti-Ragging Navigator",
     "streetFoodHygieneDirectory": "Street Food Hygiene & Support",
     "urbanTreeCensusRegister": "Urban Tree Census & Objection Register",
     "abcCoverageMap": "ABC Coverage & Sterilization Map",
@@ -120,7 +121,15 @@
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
+
+    "pensionFamilyTransition": "Pension Family Benefit Transition",
+
+
+    "trafficSignalSafety": "Signal Failure & Junction Safety",
+
+
     "trafficChallanReview": "Traffic E-Challan Review",
+
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
@@ -1139,6 +1148,91 @@
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
     }
   },
+
+  "apmcMarketYardDirectory": {
+    "eyebrow": "APMC market-yard directory",
+    "badge": "Official sources · State rules kept distinct",
+    "title": "APMC Market-Yard Fee, Weighbridge and Trader-Licence Information Directory",
+    "subtitle": "Find official market fee schedules, trader licence guidelines, weighbridge verification rules, and prepare a neutral record when a published procedure or charge needs clarification.",
+    "scopeNotice": "Fee schedules, licence requirements, and charges can vary by state and market yard. This hub does not decide whether a trader is licensed, a charge is lawful, or a fee is correctly applied. It presents published data only and explicitly separates official tariff data from user-reported charges.",
+    "portalsHeading": "Official market data and platform references",
+    "portalsIntro": "Live arrival and price data is opened at the issuing portal. The hub does not cache market figures or present a portal price as a guaranteed sale price.",
+    "agmarknetScope": "Open the official market data portal for market/date/commodity arrivals and prices. Check the selected market and reporting date on the portal.",
+    "enamScope": "Platform guidance is distinct from the state trader licence, local auction procedure, and market-yard fee schedule.",
+    "openAgmarknet": "Open AGMARKNET",
+    "openEnamTrader": "Open official e-NAM trader information",
+    "portalChecked": "Source last verified",
+    "recordsHeading": "Published information and source register",
+    "recordsIntro": "Filter verified statements by topic, record status, and jurisdiction. Results sort by title and stable ID.",
+    "searchLabel": "Search records and sources",
+    "topicFilter": "Topic",
+    "allTopics": "All topics",
+    "allStatuses": "All statuses",
+    "officialPublished": "Official published tariff",
+    "unverifiedSubmission": "Unverified submission",
+    "stale": "Stale (exceeds review interval)",
+    "resetFilters": "Reset filters",
+    "jurisdictionLabel": "Jurisdiction",
+    "authorityLevelLabel": "Authority scope",
+    "recordVersion": "Record version",
+    "publicationDate": "Publication date",
+    "effectiveDate": "Effective date",
+    "lastVerified": "Last verified",
+    "notStated": "Not stated by source",
+    "emptyRecords": "No verified records match these filters. Reset filters or check the official source directly; missing records do not mean a rule or notice does not exist.",
+    "stateCoverageTitle": "State and local coverage",
+    "stateCoverageBody": "This build has no verified state/local auction notices, fee schedules, or trader registers. It will not fill those gaps with national assumptions.",
+    "prepareHeading": "Prepare a procedural clarification record",
+    "prepareIntro": "The worksheet is kept in this page session only. It does not upload files, save a profile, submit a complaint, or contact a market authority.",
+    "stateLabel": "State or Union Territory",
+    "chooseState": "Choose a jurisdiction",
+    "topicLabel": "Topic",
+    "observedDate": "Notice or observation date (optional)",
+    "notesLabel": "Short factual notes (optional)",
+    "notesHint": "Describe the published record or procedure you want clarified. Do not name a trader or allege wrongdoing.",
+    "checklistHeading": "Preparation checklist — references only",
+    "privacyHeading": "Privacy reminder",
+    "privacyBody": "Do not enter Aadhaar/PAN, bank details, phone/email, OTPs, passwords, trader licence numbers, private addresses, or personal names. This page does not need credentials or identity documents.",
+    "sensitiveWarning": "Sensitive-looking details were detected. Remove them before preparing or sharing a summary.",
+    "validationHeading": "Please review:",
+    "buildSummary": "Build and review summary",
+    "printPage": "Print page",
+    "summaryReady": "Draft ready for your review. Nothing was sent.",
+    "summaryHeading": "Editable preparation summary",
+    "summaryEditorLabel": "Review and edit before printing or downloading",
+    "summaryDisclaimer": "The draft remains under your control and has not been submitted to an authority. Dated source citations are included.",
+    "downloadSummary": "Download text summary",
+    "downloaded": "A redacted preparation summary was downloaded.",
+    "routingHeading": "Where to verify and report a procedural question",
+    "routingLocal": "For a local market-yard, fee, or licence question, use the current notice or contact details published by the relevant state Marketing Department or APMC. The hub does not select a competent local office.",
+    "routingEnam": "For an e-NAM platform or trader-account process, use the official e-NAM trader information and help links. Account credentials stay on e-NAM, never in this hub.",
+    "routingData": "For arrivals and price publications, check the exact market, commodity, unit, and reporting date shown by AGMARKNET.",
+    "noFiling": "External actions remain user-controlled. Civic Help Setu does not file reports or decide whether a procedure was irregular.",
+    "officialNextStep": "Open the official e-NAM trader information page",
+    "reviewHeading": "Human review and corrections",
+    "reviewBody": "Official source records are versioned and changed only after maintainer review against a dated primary source. Public observations are not imported into these records. To suggest a correction, keep the source URL, issuing authority, publication/effective date, and exact changed field; do not include trader/customer personal data.",
+    "reviewLimits": "This version provides a user-controlled preparation summary and links to official channels; it has no public reporting backend or automatic source ingestion. No submission or approval is implied.",
+    "freshness": { "unknown": "Verification date unknown", "future-dated": "Verification date needs review", "stale": "Source review overdue" },
+    "topics": {
+      "fee-heads": "Fee Heads & Rates",
+      "trader-licence": "Trader Licensing",
+      "weighbridge-calibration": "Weighbridge Calibration",
+      "late-renewal": "Late Renewal",
+      "category-change": "Category Change",
+      "arrears": "Prior-Period Arrears",
+      "user-reported-charge": "User-Reported Charge"
+    },
+    "checklist": {
+      "fee-market": "Market Fee (Regular)",
+      "fee-weighbridge": "Weighbridge Calibration / Stamping Fee",
+      "fee-licence-renewal": "Trader Licence Renewal Fee",
+      "fee-category-change": "Category / Scope Change Fee",
+      "fee-late-penalty": "Late Renewal Penalty / Surcharge",
+      "fee-arrears": "Prior-Period Arrears",
+      "fee-sample-refund": "Sample Refund Deposit",
+      "fee-inspection": "Inspection Fee"
+    }
+  },
   "urbanTreeCensus": {
     "eyebrow": "Urban Canopy · Tree Protection & Public Notices",
     "title": "Urban Tree Census, Pruning Permission & Citizen Objection Register",
@@ -1272,6 +1366,18 @@
       "summary": "4. Editable Summary & Export"
     }
   },
+  "pensionFamilyTransition": {
+    "eyebrow": "Pension Transition & Family Readiness Workspace (#5233)",
+    "title": "Public Government Pension Family Benefit Transition & Document Readiness Planner",
+    "subtitle": "Step-by-step private planner for families after a pensioner’s death: separate death notification, family pension claims, bank account closure, and arrears follow-up without collecting sensitive IDs.",
+    "tabs": {
+      "finder": "1. Authority & Scheme Finder",
+      "workflows": "2. Separated Transition Steps",
+      "readiness": "3. Document Readiness & Reminders",
+      "corrections": "4. Corrections & Update History",
+      "handoff": "5. Official Channels & Export"
+    }
+  },
   "footpathResolution": {
     "backServices": "All Services",
     "barrierMapLink": "Interactive Pedestrian Barrier Map",
@@ -1305,6 +1411,22 @@
 
     }
   },
+
+  "trafficSignalSafety": {
+    "backServices": "All Services",
+    "outageQueueLink": "Municipal Signal Outage Queue",
+    "crossingHubLink": "Pedestrian Crossing Fault Hub",
+    "roadSafetyLink": "Road Safety Blackspots",
+    "eyebrow": "Junction Safety & Signal Coordination",
+    "badge": "No account required · Local-only evidence",
+    "title": "Traffic Signal Failure & Junction Safety Incident Coordination System",
+    "subtitle": "Coordinate time-bounded observations of non-functioning signals, unsafe crossings, conflicting traffic directions, and repair status across separated Central, State, District, Municipal, and Institutional authorities without auto-filing.",
+    "subtitlePlain": "Record dead signals, unsafe crossings, or clashing green lights with dates and time windows, check whether 112 or a local road/traffic office applies, strip photo metadata on your device, and keep personal or vehicle details private.",
+    "resetFilters": "Reset filters",
+    "tabs": {
+      "coordinator": "1. Junction Faults & Authority Map"
+    }
+  },
   "challanReview": {
     "back": "All learning tools",
     "backServices": "All Services",
@@ -1320,9 +1442,15 @@
     "reset": "Reset filters",
     "tabs": {
       "builder": "1. Notice & Authority Map",
+
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
     }
+  },
+  "antiRaggingNavigator": {
+    "eyebrow": "Higher Education Safety · Confidential Information Navigator",
+    "title": "Public Government College Anti-Ragging Complaint Process and Support Referral Navigator",
+    "subtitle": "Find verified official anti-ragging reporting channels, emergency safety guidance, supported confidentiality rules, counselling and legal-aid referrals, and a device-local preparation checklist."
   }
 }

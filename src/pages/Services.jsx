@@ -106,7 +106,14 @@ const UTILITY_LINKS = [
   { to: '/anganwadi-supply-navigator', label: 'Anganwadi Service Delivery & Nutrition Supply Navigator' },
   { to: '/school-midday-meal-oversight', label: 'School Midday Meal Quality & Delivery Oversight Portal' },
   { to: '/footpath-resolution', label: 'Footpath Encroachment & Accessible Walking Route Resolution Planner' },
+
+  { to: '/pension-family-transition', label: 'Public Government Pension Family Benefit Transition & Document Readiness Planner' },
+
+  { to: '/traffic-signal-junction-safety', label: 'Traffic Signal Failure & Junction Safety Incident Coordination System' },
+
+
   { to: '/traffic-echallan-review', label: 'Traffic E-Challan Evidence Review & Grievance Preparation Workspace' },
+
   { to: '/cemetery-navigator', label: 'Cemetery Land Record & Grievance Navigator' },
   { to: '/data-quality-lineage', label: 'Data Quality & Version Lineage' },
   { to: '/product-safety-workspace', label: 'Product Safety & Regulator Routing' },
@@ -128,13 +135,16 @@ const UTILITY_LINKS = [
   { to: '/university-affiliation-monitor', label: 'University affiliation & course intake monitor' },
   { to: '/inland-port-customs-directory', label: 'Inland port customs facilitation directory & notice tracker' },
   { to: '/agricultural-procurement-dispute', label: 'Agricultural procurement dispute preparation' },
+  { to: '/crop-loss-compensation-tracker', label: 'Agricultural Crop-Loss Compensation Evidence & Multi-Agency Claim Tracker' },
   { to: '/utility-meter-evidence', label: 'Meter reading & bill correction evidence' },
   { to: '/planned-shutdown-monitor', label: 'Planned shutdown & restoration monitor' },
   { to: '/benefit-payment-reversal', label: 'Benefit payment reversal & failed credit assistant' },
   { to: '/waterbody-safety-directory', label: 'Waterbody Safety & Access Notices' },
   { to: '/government-school-building-safety', label: 'Government School Building Safety & Essential Facilities Audit' },
+  { to: '/government-college-anti-ragging-navigator', label: 'Public Government College Anti-Ragging Complaint Process and Support Referral Navigator' },
   { to: '/community-pond-encroachment', label: 'Community Pond Encroachment Evidence & Restoration Follow-Up' },
   { to: '/apprenticeship-compliance-explorer', label: 'Apprenticeship Compliance & Evidence Explorer' },
+  { to: '/msw-facility-compliance', label: 'MSW Processing Facility Compliance Disclosure Explorer' },
   { to: '/streetlight-repair-monitor', label: 'Streetlight Failure Mapping & Repair Service-Level Monitor' },
 ];
 

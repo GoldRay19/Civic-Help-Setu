@@ -33,6 +33,7 @@ import bottleneckFeedback from "./_lib/handlers/bottleneck-feedback.js";
 import accessibilityAccommodation from "./_lib/handlers/accessibility-accommodation.js";
 import deviceSourceReview from "./_lib/handlers/device-source-review.js";
 import civilSourceReview from "./_lib/handlers/civil-source-review.js";
+import acquisitionReview from "./_lib/handlers/land-acquisition.js";
 import birthDeathCorrection from "./_lib/handlers/birth-death-correction.js";
 import grievanceDepartmentRouting from "./_lib/handlers/grievance-department-routing.js";
 import complaintTriage from "./_lib/handlers/complaint-triage.js";
@@ -116,12 +117,14 @@ import studentJourney from "./_lib/handlers/student-journey.js";
 import workflowCompletionAnalytics from "./_lib/handlers/workflow-completion-analytics.js";
 import wasteCollectionReliability from "./_lib/handlers/waste-collection-reliability.js";
 import mswRouteReconciliation from "./_lib/handlers/msw-route-reconciliation.js";
+import mswFacilityCompliance from "./_lib/handlers/msw-facility-compliance.js";
 import waterMeterDispute from "./_lib/handlers/water-meter-dispute.js";
 import civicSurveys from "./_lib/handlers/civic-surveys.js";
 import firewallScan from "./_lib/handlers/firewall-scan.js";
 import noticeOrderExplainer from "./_lib/handlers/notice-order-explainer.js";
 import caregiverDocumentChecklist from "./_lib/handlers/caregiver-document-checklist.js";
 import municipalChecklists from "./_lib/handlers/municipal-checklists.js";
+import buildingCertificates from "./_lib/handlers/building-certificates.js";
 import seniorProxyAssistance from "./_lib/handlers/senior-proxy-assistance.js";
 import mgnregaEvidenceBuilder from "./_lib/handlers/mgnrega-evidence-builder.js";
 import pmKisanExceptionGuide from "./_lib/handlers/pm-kisan-exception-guide.js";
@@ -161,6 +164,11 @@ import agentToolRegistry from "./_lib/handlers/agent-tool-registry.js";
 import boardClaims from "./_lib/handlers/construction-worker-claims.js";
 import agentMemoryScope from "./_lib/handlers/agent-memory-scope.js";
 import footpathResolution from "./_lib/handlers/footpath-resolution.js";
+
+import pensionFamilyTransition from "./_lib/handlers/pension-family-transition.js";
+
+import trafficSignalSafety from "./_lib/handlers/traffic-signal-junction-safety.js";
+
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
 import roadSafetyAuditReview from "./_lib/handlers/road-safety-audit-review.js";
 
@@ -193,6 +201,7 @@ import schoolZoneAudits from "./_lib/handlers/school-zone-audits.js";
 import civicDraftSync from "./_lib/handlers/civic-draft-sync.js";
 import schoolDefectRegister from "./_lib/handlers/school-defect-register.js";
 import governmentSchoolBuildingSafety from "./_lib/handlers/government-school-building-safety.js";
+import governmentCollegeAntiRaggingNavigator from "./_lib/handlers/government-college-anti-ragging-navigator.js";
 import roadSignInspections from "./_lib/handlers/road-sign-inspections.js";
 import publicAssetDamage from "./_lib/handlers/public-asset-damage.js";
 import illegalDumpingHotspots from "./_lib/handlers/illegal-dumping-hotspots.js";
@@ -328,6 +337,11 @@ const baseHandlers = {
   "construction-worker-claims": boardClaims,
   "agent-memory-scope": agentMemoryScope,
   "footpath-resolution": footpathResolution,
+
+  "pension-family-transition": pensionFamilyTransition,
+
+  "traffic-signal-junction-safety": trafficSignalSafety,
+
   "traffic-echallan-review": challanReview,
 
   "road-safety-audit-review": roadSafetyAuditReview,
@@ -395,6 +409,7 @@ const baseHandlers = {
   "privacy-exports": privacyExports,
   "caregiver-document-checklist": caregiverDocumentChecklist,
   "municipal-checklists": municipalChecklists,
+  "building-certificates": buildingCertificates,
   "pm-kisan-exception-guide": pmKisanExceptionGuide,
   "scheme-renewal-calendar": schemeRenewalCalendar,
   "scholarship-delay-tracker": scholarshipDelayTracker,
@@ -402,6 +417,7 @@ const baseHandlers = {
   "office-queue-observatory": officeQueueObservatory,
   "device-source-review": deviceSourceReview,
   "civil-source-review": civilSourceReview,
+  "land-acquisition": acquisitionReview,
   "birth-death-correction": birthDeathCorrection,
   "draft-retention-cleanup": draftRetentionCleanup,
   "service-catalog-export": serviceCatalogExport,
@@ -489,6 +505,7 @@ const baseHandlers = {
   "student-journey": studentJourney,
   "waste-collection-reliability": wasteCollectionReliability,
   "msw-route-reconciliation": mswRouteReconciliation,
+  "msw-facility-compliance": mswFacilityCompliance,
   "water-meter-dispute": waterMeterDispute,
   "cooperative-housing": cooperativeHousing,
   "irrigation-canal": irrigationCanal,
@@ -504,6 +521,7 @@ const baseHandlers = {
   "civic-draft-sync": civicDraftSync,
   "school-defect-register": schoolDefectRegister,
   "government-school-building-safety": governmentSchoolBuildingSafety,
+  "government-college-anti-ragging-navigator": governmentCollegeAntiRaggingNavigator,
   "road-sign-inspections": roadSignInspections,
   "public-asset-damage": publicAssetDamage,
   "illegal-dumping-hotspots": illegalDumpingHotspots,
@@ -836,6 +854,7 @@ export function createApiDispatcher({
       "bus-stop-amenity-defects",
       "building-accessibility-audits",
       "waste-collection-reliability",
+      "msw-facility-compliance",
       "water-meter-dispute",
       "waterbody-safety-directory",
       "cooperative-housing",
@@ -868,7 +887,17 @@ export function createApiDispatcher({
       "civic-source-freshness-prediction",
       "counter-journey",
       "footpath-resolution",
+
+      "pension-family-transition",
+
+
+      "traffic-signal-junction-safety",
+
+
       "traffic-echallan-review",
+
+      "government-college-anti-ragging-navigator",
+
       "handwritten-intake",
       "import-batches",
       "neighbourhood-resource-exchange",
@@ -894,6 +923,7 @@ export function createApiDispatcher({
 
     try {
       if (routeHandler === municipalChecklists) return await municipalChecklists(req, res);
+      if (routeHandler === buildingCertificates) return await buildingCertificates(req, res);
       // Private checklist codes and snapshots must never enter cache or replay storage.
       if (routeHandler === bereavement) return await bereavement(req, res);
       // Cemetery drafts and review submissions contain private preparation data.
@@ -913,6 +943,7 @@ export function createApiDispatcher({
       if (routeHandler === shelterReadiness) return await shelterReadiness(req, res);
 
       if (routeHandler === civilSourceReview) return await civilSourceReview(req, res);
+      if (routeHandler === acquisitionReview) return await acquisitionReview(req, res);
       if (routeHandler === foodInspectionTracker) return await foodInspectionTracker(req, res);
 
       if (routeHandler === mentorship) return await mentorship(req, res);

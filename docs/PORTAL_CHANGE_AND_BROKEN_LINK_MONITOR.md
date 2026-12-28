@@ -83,3 +83,27 @@ identical pending flag is rejected and a resident cannot approve. Save and resto
 check offline behaviour and print a single source at phone and desktop widths.
 Check that the printout excludes other reviews. Reverting the feature commit
 requires no data migration. Existing queue fields remain compatible.
+
+## 5. Civic guide maintenance (#6965)
+
+On /portal-monitor choose **Review destination**. The two bundled portal histories
+cover Delhi e-District and national CPGRAMS. District and local choices explain
+how to confirm coverage. They do not establish that a particular office accepts
+applications. Office and stage selections stay in component memory. No files,
+location details, receipt numbers or additional network checks are needed.
+
+The guide compares consecutive validated entries in
+src/features/destinationReview/evidence.js. Changes in listed destination,
+citing authority, verification status or rule version require human review.
+A single snapshot cannot establish stability. Checked dates describe the
+citation review. At 90 days the evidence is stale. No comparison proves that
+the live page changed or that jurisdiction transferred.
+
+For corrections, use the project's Incorrect Information issue template with
+the public citation, service, jurisdiction, snapshot version and discrepancy.
+Exclude personal records. Flag for local review only updates this browser.
+Maintainers should verify the issuing office and current notice, compare the
+affected instructions and document list, append the next dated snapshot,
+and rerun DestinationReview.test.jsx. Use ruleVersion only for a published
+rule identifier, never the snapshot number. Preserve unresolved differences
+and update the guide through a reviewed PR. Do not adopt a redirect automatically.

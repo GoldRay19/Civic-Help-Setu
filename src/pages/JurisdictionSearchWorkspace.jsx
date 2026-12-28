@@ -1,3 +1,4 @@
+import OfficeHistory from '../features/officeHistory/OfficeHistory';
 import { useState, useMemo } from 'react';
 import {
   INDIAN_STATES_AND_UTS,
@@ -67,6 +68,8 @@ export default function JurisdictionSearchWorkspace({ initialServices = null }) 
           verified jurisdiction metadata are marked &ldquo;unknown&rdquo; and never assumed national.
         </p>
       </header>
+
+      <OfficeHistory />
 
       <section
         aria-label="Jurisdiction search filters"
