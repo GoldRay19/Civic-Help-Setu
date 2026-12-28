@@ -121,6 +121,7 @@
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
     "trafficChallanReview": "Traffic E-Challan Review",
+    "marketFireSafetyTracker": "Market Fire Safety Tracker",
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
@@ -1321,6 +1322,22 @@
     "tabs": {
       "builder": "1. Notice & Authority Map",
       "sources": "2. Official Sources & Appeals",
+      "evidence": "3. Private Evidence & Checklist",
+      "summary": "4. Editable Summary & Export"
+    }
+  },
+  "marketFireSafety": {
+    "backServices": "All Services",
+    "fireNocGuideLink": "Building Fire NOC Guide",
+    "eyebrow": "Market Life-Safety & Corrective Action Transparency",
+    "badge": "No account required · Local-only evidence",
+    "title": "Local Market Fire Safety Inspection & Corrective Action Transparency Tracker",
+    "subtitle": "Surface verified fire and electrical inspection disclosures across local markets, distinguish statutory requirements from unverified community observations, document blocked exits, unsafe wiring, and extinguisher access privately, and track corrective-action follow-up.",
+    "subtitlePlain": "Check fire inspection rules, spot missing or old records, report blocked market exits, unsafe wiring, or blocked fire extinguishers in your private log, and find the right municipal, fire, or electricity office without filing anything automatically.",
+    "resetFilters": "Reset filters",
+    "tabs": {
+      "report": "1. Hazard Report & Authority Map",
+      "disclosures": "2. Inspection Disclosures & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
     }

@@ -62,6 +62,7 @@ import {
   Languages,
   MonitorCheck,
   EyeOff,
+  Flame,
   Globe2,
   Accessibility,
 } from 'lucide-react';
@@ -214,6 +215,11 @@ const PATH_ALIASES = {
     '/echallan-evidence-review',
     '/services/traffic-echallan-review',
     '/learn/traffic-echallan-review',
+  ],
+  '/market-fire-safety-tracker': [
+    '/market-fire-safety-tracker',
+    '/local-market-fire-safety',
+    '/services/market-fire-safety-tracker',
   ],
   '/road-excavation-tracker': [
     '/road-excavation-tracker',
@@ -571,6 +577,7 @@ const EXPLORE_LINKS = [
   { to: '/service-centre-receipt-recovery', label: 'Service Centre Receipt Recovery', icon: ReceiptText },
   { to: '/parking-fee-dispute', labelKey: 'nav.parkingFeeDispute', fallback: 'Parking Fee & Receipt Check', icon: ReceiptText },
   { to: '/traffic-echallan-review', labelKey: 'nav.trafficChallanReview', fallback: 'Traffic E-Challan Review', icon: FileSearch },
+  { to: '/market-fire-safety-tracker', labelKey: 'nav.marketFireSafetyTracker', fallback: 'Market Fire Safety Tracker', icon: Flame },
   { to: '/rental-checklist', label: 'Rental Checklist', icon: KeyRound },
   { to: '/address-change-planner', labelKey: 'nav.addressChange', fallback: 'Address Change Planner', icon: Navigation },
   { to: '/safe-migration-game', labelKey: 'nav.safeMigrationGame', fallback: 'Safe Migration Planning Game', icon: Compass },
@@ -1991,6 +1998,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/traffic-echallan-review',
                 label: t('nav.trafficChallanReview', 'Traffic E-Challan Review'),
                 icon: FileSearch,
+              })}
+
+              {renderNavLink({
+                to: '/market-fire-safety-tracker',
+                activeTarget: '/market-fire-safety-tracker',
+                label: t('nav.marketFireSafetyTracker', 'Market Fire Safety Tracker'),
+                icon: Flame,
               })}
 
               {renderNavLink({

@@ -440,6 +440,9 @@ export const ROUTE_PATTERNS = [
   '/government-school-building-safety',
   '/school-building-safety-audit',
   '/services/government-school-building-safety',
+  '/market-fire-safety-tracker',
+  '/local-market-fire-safety',
+  '/services/market-fire-safety-tracker',
 
 ];
 

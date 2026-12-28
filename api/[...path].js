@@ -162,6 +162,7 @@ import boardClaims from "./_lib/handlers/construction-worker-claims.js";
 import agentMemoryScope from "./_lib/handlers/agent-memory-scope.js";
 import footpathResolution from "./_lib/handlers/footpath-resolution.js";
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
+import marketFireSafety from "./_lib/handlers/market-fire-safety.js";
 import roadSafetyAuditReview from "./_lib/handlers/road-safety-audit-review.js";
 
 import apprenticeshipDisputeReview from "./_lib/handlers/apprenticeship-dispute-review.js";
@@ -329,6 +330,7 @@ const baseHandlers = {
   "agent-memory-scope": agentMemoryScope,
   "footpath-resolution": footpathResolution,
   "traffic-echallan-review": challanReview,
+  "market-fire-safety": marketFireSafety,
 
   "road-safety-audit-review": roadSafetyAuditReview,
   "apprenticeship-dispute-review": apprenticeshipDisputeReview,
@@ -869,6 +871,7 @@ export function createApiDispatcher({
       "counter-journey",
       "footpath-resolution",
       "traffic-echallan-review",
+      "market-fire-safety",
       "handwritten-intake",
       "import-batches",
       "neighbourhood-resource-exchange",

@@ -157,6 +157,8 @@ export const PERMISSIONS = {
   'schoolBuildingSafety.audit': { roles: ['admin'], resource: 'chs_gov_school_building_safety_v1', description: 'Inspect government school building safety source governance audit trail' },
   'bwgCompliance.review': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Draft, amend, verify, or flag public BWG compliance and notice guidance records' },
   'bwgCompliance.audit': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Inspect auditable change history for public BWG compliance records' },
+  'marketFireSafety.review': { roles: ['admin'], resource: 'chs_market_fire_safety_v1', description: 'Approve, correct, flag stale/conflicting, or retire local market fire safety source records and resolve corrections' },
+  'marketFireSafety.audit': { roles: ['admin'], resource: 'chs_market_fire_safety_v1', description: 'Inspect append-only audit trail for local market fire safety source governance' },
 };
 
 export class PermissionDeniedError extends Error {
