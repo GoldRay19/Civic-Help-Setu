@@ -8,7 +8,6 @@ import {
   getWasteEvidenceChecklist,
   getWasteLoadingState,
   getWastePrivacyNotice,
-  getWasteService,
   getWasteSourceFreshness,
   validateWasteFilters,
   WASTE_CATEGORIES,
@@ -47,7 +46,6 @@ export default function ForeignMunicipalWasteGuide() {
   const validation = validateWasteFilters(filters);
   const services = useMemo(() => filterWasteServices(filters), [destinationId, category, query]);
   const selected = services.find((service) => service.id === selectedId) || null;
-  const destination = selected ? getWasteDestination(selected.destinationId) : null;
   const evidenceChecklist = getWasteEvidenceChecklist();
 
   const reset = () => {
