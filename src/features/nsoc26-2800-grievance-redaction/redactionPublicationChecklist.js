@@ -31,6 +31,7 @@ export function validatePublicationReadiness(input) {
   if (input?.draft?.correctionRequests?.some((item) => item.status !== 'declined')) issues.push('Correction requests remain open or require a revised draft and fresh review.');
   const sourceState = getSourceFreshness(input?.source, input?.selectedDate);
   if (sourceState.status !== 'current') issues.push('Source provenance is not current and effective for the selected date.');
+  if (input?.sourceSuperseded) issues.push('The selected source was marked superseded in the source-conflict review. Select a current source version.');
   if (!input?.manualReviewCompleted) issues.push('A human has not confirmed the complete redacted text.');
   if (!input?.reviewerChecklistCompleted) issues.push('The pre-publication checklist is incomplete.');
   if (!String(input?.redactedText || '').trim()) issues.push('Redacted output is empty.');
