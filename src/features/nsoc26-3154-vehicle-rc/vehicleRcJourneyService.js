@@ -233,6 +233,12 @@ export function getVehicleSecurityNotice() {
   return 'Never share a VAHAN OTP, login password, full chassis / engine number, full RC image, Aadhaar or banking details in this workspace or with an unverified agent. Enter sensitive details only in the official VAHAN portal or an authorised RTO channel.';
 }
 
+function isValidIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateVehicleTransactionDraft(input) {
   const errors = [];
   const stateId = String(input?.stateId || '').trim();
@@ -251,6 +257,7 @@ export function validateVehicleTransactionDraft(input) {
     /\b(?:registration number|vehicle number|chassis number|engine number|vin|otp|password|aadhaar|pan number|bank account|mobile number|phone number|full address)\b/i,
     /\b[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{1,4}\b/i,
     /\b\d{10,17}\b/,
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
   ];
   if (sensitive.some((pattern) => pattern.test([referenceAlias, privateNote].join(' ')))) errors.push('Remove vehicle registration / chassis / engine numbers, OTPs, passwords and personal identifiers.');
   if (errors.length) return { ok: false, errors };
@@ -280,11 +287,11 @@ export function validateVehicleReceipt(input) {
   const alias = String(input?.alias || '').trim();
   const note = String(input?.note || '').trim();
   if (!getVehicleTransaction(transactionId)) errors.push('Choose the transaction type.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) errors.push('Enter a valid receipt / status date.');
+  if (!isValidIsoDate(date)) errors.push('Enter a valid receipt / status date.');
   if (rtoName.length < 2 || rtoName.length > 120) errors.push('Enter the RTO / registering authority name.');
   if (!VEHICLE_RECEIPT_STATUSES.includes(status)) errors.push('Choose a supported application status.');
   if (alias.length > 40 || note.length > 240) errors.push('Alias or note is too long.');
-  if (/\b(?:registration number|vehicle number|chassis number|engine number|vin|otp|password|aadhaar|pan number|bank account|mobile number|phone number)\b/i.test([alias, note].join(' ')) || /\b[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{1,4}\b/i.test(alias + ' ' + note) || /\b\d{10,17}\b/.test(alias + ' ' + note)) errors.push('Remove vehicle identifiers, OTPs, passwords and personal details from the receipt log.');
+  if (/\b(?:registration number|vehicle number|chassis number|engine number|vin|otp|password|aadhaar|pan number|bank account|mobile number|phone number)\b/i.test([alias, note].join(' ')) || /\b[A-Z]{2}\d{1,2}[A-Z]{1,3}\d{1,4}\b/i.test(alias + ' ' + note) || /\b\d{10,17}\b/.test(alias + ' ' + note) || /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(alias + ' ' + note)) errors.push('Remove vehicle identifiers, OTPs, passwords and personal details from the receipt log.');
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
