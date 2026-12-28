@@ -10,6 +10,22 @@ export const REDACTION_REVIEW_STATES = Object.freeze([
 
 export const REDACTION_RETENTION_HOURS = 24;
 
+function containsPotentialIdentifier(value) {
+  const text = String(value || '');
+  return /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(text)
+    || /\b(?:\d{4}[ -]?){2}\d{4}\b/.test(text)
+    || /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)
+    || /(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}\b/.test(text);
+}
+
+function validateReviewReason(reason, maxLength = 800) {
+  const text = String(reason || '').trim();
+  if (!text) return 'A review reason is required.';
+  if (text.length > maxLength) return 'The review reason is too long.';
+  if (containsPotentialIdentifier(text)) return 'Do not include raw personal identifiers in review reasons or audit notes.';
+  return null;
+}
+
 export function summarizeFindingCategories(findings = []) {
   const counts = {};
   for (const finding of findings) {
@@ -55,7 +71,8 @@ export function reviewRedactionDraft(draft, decision, reason) {
   if (!['approved-for-publication', 'needs-correction', 'rejected'].includes(decision)) {
     return { ok: false, error: 'Choose a supported review decision.' };
   }
-  if (!String(reason || '').trim()) return { ok: false, error: 'A review reason is required.' };
+  const reasonError = validateReviewReason(reason, 800);
+  if (reasonError) return { ok: false, error: reasonError };
   const entry = {
     decision,
     reason: String(reason).trim().slice(0, 800),
@@ -77,7 +94,8 @@ export function reviewRedactionDraft(draft, decision, reason) {
 
 export function createCorrectionAppeal(draft, input, id = 'redaction-correction-' + Date.now()) {
   if (!draft?.id) return { ok: false, error: 'Choose a redaction draft.' };
-  if (!input?.reason?.trim() || input.reason.length > 500) return { ok: false, error: 'Enter a correction reason of 500 characters or fewer.' };
+  const reasonError = validateReviewReason(input?.reason, 500);
+  if (reasonError) return { ok: false, error: reasonError };
   if (!['missed-private-data', 'over-redaction', 'source-correction', 'other'].includes(input.category)) {
     return { ok: false, error: 'Choose a correction category.' };
   }
@@ -101,7 +119,8 @@ export function resolveCorrectionAppeal(appeal, decision, reason) {
   if (!['accepted', 'declined', 'more-information-needed'].includes(decision)) {
     return { ok: false, error: 'Choose a supported correction decision.' };
   }
-  if (!String(reason || '').trim()) return { ok: false, error: 'A correction decision reason is required.' };
+  const reasonError = validateReviewReason(reason, 500);
+  if (reasonError) return { ok: false, error: reasonError };
   const entry = {
     decision,
     reason: String(reason).trim().slice(0, 500),
