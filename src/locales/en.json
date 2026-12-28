@@ -118,6 +118,7 @@
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
+    "hospitalQueueNavigator": "Hospital Queue & Appointment Navigator",
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
@@ -1260,6 +1261,24 @@
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
 
+    }
+  },
+  "hospitalQueueNavigator": {
+    "backServices": "All Services",
+    "opdGuideLink": "OPD Schedule Checklist",
+    "grievanceGuideLink": "Hospital Grievance Guide",
+    "patientRightsLink": "Patient Rights & Records",
+    "eyebrow": "Public Hospital OPD & Appointment Access",
+    "badge": "No account required · Zero patient PII",
+    "title": "Government Hospital Queue Transparency & Appointment Access Navigator",
+    "subtitle": "Explore official OPD appointment channels, token processes, department schedule scope, accessibility accommodations, and separated Central, State, District, Municipal, and Institutional complaint routes while avoiding exposure of patient information.",
+    "subtitlePlain": "Check how hospital appointments, morning tokens, department days, wheelchair desks, and complaints work across India without sharing patient names, Aadhaar, ABHA numbers, or medical records.",
+    "resetFilters": "Reset filters",
+    "tabs": {
+      "navigator": "1. Queue, Appointments & Authority Map",
+      "sources": "2. Official Sources & Appeals",
+      "evidence": "3. Private Evidence & Checklist",
+      "summary": "4. Editable Summary & Export"
     }
   }
 }

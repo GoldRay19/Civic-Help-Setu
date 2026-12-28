@@ -954,6 +954,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Stored locally per user/guest scope; supports immediate per-user clear and full purge on consent withdrawal',
     consentRequired: true,
     description: 'Per-user isolated public toilet 6-dimension audit checklist, neutral observation notes, editable summary, and sanitized local evidence metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, or raw image bytes)'
+  },
+  'chs_hospital_queue_navigator_v1': {
+    owner: 'Features/HospitalQueueNavigator',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Stored locally per user/guest scope; supports immediate per-user clear and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Per-user isolated government hospital OPD appointment channel, token/schedule checkpoint checklist, non-identifying visitor observations, and stripped-evidence metadata inventory (zero patient names, Aadhaar, ABHA, MRN/UHID, phones, emails, passwords, OTPs, or raw image bytes)'
   }
 };
 

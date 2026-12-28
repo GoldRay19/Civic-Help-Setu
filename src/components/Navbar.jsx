@@ -225,6 +225,12 @@ const PATH_ALIASES = {
     '/medical-record-access-workflow',
     '/services/patient-rights-workflow',
   ],
+  '/hospital-queue-navigator': [
+    '/hospital-queue-navigator',
+    '/government-hospital-queue-navigator',
+    '/services/hospital-queue-navigator',
+    '/learn/hospital-queue-navigator',
+  ],
   '/medicine-price-control': [
     '/medicine-price-control',
     '/essential-drug-price-comparison',
@@ -598,6 +604,7 @@ const EXPLORE_LINKS = [
   { to: '/anganwadi-supply-navigator', labelKey: 'nav.anganwadiSupplyNavigator', fallback: 'Anganwadi Service & Nutrition Navigator', icon: HeartHandshake },
   { to: '/school-midday-meal-oversight', labelKey: 'nav.schoolMealOversight', fallback: 'School Midday Meal Oversight', icon: School },
   { to: '/patient-rights-workflow', label: 'Patient Rights & Medical Record Access', icon: HeartPulse },
+  { to: '/hospital-queue-navigator', labelKey: 'nav.hospitalQueueNavigator', fallback: 'Hospital Queue & Appointment Navigator', icon: HeartPulse },
   { to: '/medicine-price-control', label: 'Medicine Price-Control & Essential Drugs', icon: HeartPulse },
   { to: '/construction-worker-benefit-tracker', label: 'Construction Worker Benefit Tracker', icon: BookOpen },
   { to: '/bocw-benefit-reconciliation', label: 'Construction Worker Renewal & Cess Benefit Navigator', icon: BookOpen },
@@ -2205,6 +2212,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/patient-rights-workflow',
                 activeTarget: '/patient-rights-workflow',
                 label: 'Patient Rights & Medical Record Access',
+                icon: HeartPulse,
+              })}
+
+              {renderNavLink({
+                to: '/hospital-queue-navigator',
+                activeTarget: '/hospital-queue-navigator',
+                label: t('nav.hospitalQueueNavigator', 'Hospital Queue & Appointment Navigator'),
                 icon: HeartPulse,
               })}
 

@@ -89,6 +89,7 @@ const UTILITY_LINKS = [
   { to: '/niramaya-guide', label: 'Niramaya Health Insurance Guide' },
   { to: '/pwd-disaster-support', label: 'PwD Disaster & Assistive-Device Support' },
   { to: '/public-health-insurance-guide', label: 'Disability Public Health & Insurance Guide' },
+  { to: '/hospital-queue-navigator', label: 'Government Hospital Queue Transparency & Appointment Access Navigator' },
   { to: '/disability-tax-deduction', label: 'Disability Tax Deduction Assistant' },
   { to: '/public-works-tracker', label: 'Public Works Milestone Tracker' },
   { to: '/road-excavation-tracker', label: 'Road Excavation Permit and Post-Work Restoration Compliance Tracker' },
