@@ -67,21 +67,25 @@ export const SCHOOL_RECORD_AUTHORITIES = Object.freeze([
     sources: [
       {
         title: 'CBSE — Admission and transfer / migration procedure',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.cbse.gov.in/cbsenew/admission.html',
         summary: 'Official admission and transfer procedure, including authenticated TC and duplicate TC information.',
       },
       {
         title: 'CBSE — Streamlining demographic correction process (2 September 2025)',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.cbse.gov.in/CBSENew/documents/Streamlining_Process_Corrections_Demographic_02092025.pdf',
         summary: 'School verification steps for demographic details before registration and examination submissions.',
       },
       {
         title: 'CBSE — Examination Bye-Laws / certification correction provisions',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.cbse.gov.in/examin~1/certification1.htm',
         summary: 'Official certification provisions for name and date-of-birth corrections; read the current text and subsequent amendments.',
       },
       {
         title: 'CBSE — Examination Bye-Laws notification (2018)',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.cbse.gov.in/CBSENew/bylawspdf/NOTIFICATION%2001-02-2018.pdf',
         summary: 'Amendment material relating to name and date-of-birth correction provisions; check current consolidated rules.',
       },
@@ -95,6 +99,7 @@ export const SCHOOL_RECORD_AUTHORITIES = Object.freeze([
     sources: [
       {
         title: 'Department / Board official portal',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.education.gov.in/',
         summary: 'Use the State / UT education department or examination board’s own official website for the applicable circulars and grievance route. This Ministry portal is a national starting point, not a substitute for state rules.',
       },
@@ -108,11 +113,13 @@ export const SCHOOL_RECORD_AUTHORITIES = Object.freeze([
     sources: [
       {
         title: 'Ministry of Education — Department of School Education and Literacy',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://www.education.gov.in/',
         summary: 'National ministry portal and links to school-education programmes and departments.',
       },
       {
         title: 'UDISE+ — official school education data portal',
+        checkedAt: SCHOOL_RECORD_SOURCE_CHECKED_AT,
         url: 'https://udiseplus.gov.in/',
         summary: 'School education data portal; not an individual student certificate correction service.',
       },
@@ -163,6 +170,12 @@ export function getSchoolAuthorityResponsibilities(authorityId, pathwayId) {
   };
 }
 
+function isValidIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateChronologyEntry(input) {
   const errors = [];
   const date = normaliseSchoolText(input?.date);
@@ -175,7 +188,7 @@ export function validateChronologyEntry(input) {
     /\b\d{10,12}\b/,
     /\b[A-Z]{2,5}\d{4,12}\b/i,
   ];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) errors.push('Enter a valid chronology date.');
+  if (!isValidIsoDate(date)) errors.push('Enter a valid chronology date.');
   if (office.length < 2 || office.length > 120) errors.push('Enter the school or education office name.');
   if (event.length < 3 || event.length > 160) errors.push('Enter a short process event label.');
   if (status.length < 2 || status.length > 120) errors.push('Enter the outcome or follow-up status.');
