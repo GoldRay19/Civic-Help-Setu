@@ -146,7 +146,7 @@ function SourceForm({ onSave }) {
 }
 
 function FindingCard({ finding, text, onToggleSelected, onToggleReviewed }) {
-  const context = buildFindingContext(text, finding);
+  const context = buildFindingContext(text, finding, 32, []);
   const category = REDACTION_CATEGORIES.find((item) => item.id === finding.category);
   return (
     <article className="cgra-finding">
