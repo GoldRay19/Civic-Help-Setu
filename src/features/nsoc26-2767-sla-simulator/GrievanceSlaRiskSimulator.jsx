@@ -54,7 +54,6 @@ const DEFAULT_RECORD = {
   serviceType: 'grievance',
   receivedAt: new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 16),
   observedAt: new Date().toISOString().slice(0, 16),
-  remainingOfficialHours: '480',
   queueAgeHours: '240',
   pendingItems: '140',
   staffedUnits: '5',
@@ -146,11 +145,14 @@ function GrievanceSlaRiskSimulator() {
       setErrors(['Add the applicable SLA policy before evaluating an aggregate record.']);
       return;
     }
+    if (!/^[a-zA-Z0-9_-]{2,80}$/.test(recordDraft.recordId) || records.some((item) => item.recordId === recordDraft.recordId)) {
+      setErrors(['Use a unique, non-identifying aggregate record code (2–80 letters, digits, _ or -).']);
+      return;
+    }
     const result = validateAggregateGrievance({
       ...recordDraft,
       receivedAt: recordDraft.receivedAt,
       observedAt: recordDraft.observedAt,
-      remainingOfficialHours: recordDraft.remainingOfficialHours,
       queueAgeHours: recordDraft.queueAgeHours,
       pendingItems: recordDraft.pendingItems,
       staffedUnits: recordDraft.staffedUnits,
@@ -378,7 +380,6 @@ function GrievanceSlaRiskSimulator() {
           <label>Service category<select value={recordDraft.serviceType} onChange={(event) => updateRecord('serviceType', event.target.value)}>{SLA_SERVICE_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <label>Received timestamp<input type="datetime-local" value={recordDraft.receivedAt} onChange={(event) => updateRecord('receivedAt', event.target.value)} required/></label>
           <label>Observation timestamp<input type="datetime-local" value={recordDraft.observedAt} onChange={(event) => updateRecord('observedAt', event.target.value)} required/></label>
-          <label>Remaining official SLA hours<input type="number" min="0" value={recordDraft.remainingOfficialHours} onChange={(event) => updateRecord('remainingOfficialHours', event.target.value)} required/></label>
           <label>Aggregate queue age (hours)<input type="number" min="0" value={recordDraft.queueAgeHours} onChange={(event) => updateRecord('queueAgeHours', event.target.value)} required/></label>
           <label>Pending items in service cohort<input type="number" min="0" value={recordDraft.pendingItems} onChange={(event) => updateRecord('pendingItems', event.target.value)} required/></label>
           <label>Staffed service units<input type="number" min="0" value={recordDraft.staffedUnits} onChange={(event) => updateRecord('staffedUnits', event.target.value)} required/></label>
