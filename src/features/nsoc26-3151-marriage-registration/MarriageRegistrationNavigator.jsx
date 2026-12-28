@@ -4,8 +4,15 @@ import {
   buildMarriageChecklist,
   createAppointmentNote,
   createPreparationCase,
+  getMarriageFeeNotice,
+  getMarriageJurisdictionGuidance,
+  getMarriagePrivacyNotice,
   getMarriageSourceState,
+  getMarriageStatutoryRoute,
+  MARRIAGE_OFFICIAL_SOURCES,
   MARRIAGE_PATHWAYS,
+  MARRIAGE_STATUTORY_ROUTES,
+  MARRIAGE_STATES_AND_UTS,
   readMarriageWorkspace,
   writeMarriageWorkspace,
 } from './marriageRegistrationService';
@@ -15,8 +22,10 @@ function Field({ label, children }) {
   return <label className="mrn-field"><span>{label}</span>{children}</label>;
 }
 
-function PreparationForm({ onSave, onCancel }) {
-  const [pathway, setPathway] = useState('not-sure');
+function PreparationForm({ onSave, onCancel, initialPathway = 'not-sure' }) {
+  const [pathway, setPathway] = useState(initialPathway);
+  const [statutoryRoute, setStatutoryRoute] = useState('not-sure');
+  const [residenceDays, setResidenceDays] = useState('unknown');
   const [state, setState] = useState('');
   const [district, setDistrict] = useState('');
   const [registrar, setRegistrar] = useState('Not confirmed');
@@ -30,6 +39,8 @@ function PreparationForm({ onSave, onCancel }) {
     event.preventDefault();
     const result = createPreparationCase({
       pathway,
+      statutoryRoute,
+      residenceDays,
       state,
       district,
       registrar,
@@ -43,14 +54,16 @@ function PreparationForm({ onSave, onCancel }) {
   return (
     <form className="mrn-form" onSubmit={submit}>
       <div className="mrn-heading"><div><small>Non-sensitive routing information</small><h3>Start a marriage registration preparation case</h3></div><button type="button" className="mrn-secondary" onClick={onCancel}>Close</button></div>
-      <p className="mrn-warning">Do not enter names, identity numbers, relationship details, phone numbers or copies of identity documents. This tool does not determine marital validity or provide legal advice.</p>
+      <p className="mrn-warning">{getMarriagePrivacyNotice()} This tool does not determine marital validity or provide legal advice.</p>
       <div className="mrn-form-grid">
         <Field label="Registration pathway"><select value={pathway} onChange={(event) => setPathway(event.target.value)}>{MARRIAGE_PATHWAYS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
         <Field label="Private case label"><input value={caseLabel} onChange={(event) => setCaseLabel(event.target.value)} maxLength={60} required/></Field>
-        <Field label="State / Union Territory"><input value={state} onChange={(event) => setState(event.target.value)} maxLength={80} required/></Field>
+        <Field label="State / Union Territory"><select value={state} onChange={(event) => setState(event.target.value)} required><option value="">Select State / UT</option>{MARRIAGE_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field>
         <Field label="District"><input value={district} onChange={(event) => setDistrict(event.target.value)} maxLength={100} required/></Field>
         <Field label="Registrar / Marriage Officer"><input value={registrar} onChange={(event) => setRegistrar(event.target.value)} maxLength={120} required/></Field>
       </div>
+      <Field label="Statutory route (choose only if known)"><select value={statutoryRoute} onChange={(event) => setStatutoryRoute(event.target.value)}>{MARRIAGE_STATUTORY_ROUTES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
+      <Field label="Residence duration in selected district"><select value={residenceDays} onChange={(event) => setResidenceDays(event.target.value)}><option value="unknown">Not sure / not checked</option><option value="under-30">Under 30 days</option><option value="30-or-more">30 days or more</option></select></Field>
       <h4>Official registrar source</h4>
       <div className="mrn-form-grid">
         <Field label="Registrar / department authority"><input value={authority} onChange={(event) => setAuthority(event.target.value)} maxLength={120}/></Field>
@@ -67,6 +80,7 @@ function PreparationForm({ onSave, onCancel }) {
 export default function MarriageRegistrationNavigator() {
   const [workspace, setWorkspace] = useState(() => readMarriageWorkspace());
   const [panel, setPanel] = useState('');
+  const [initialPathway, setInitialPathway] = useState('not-sure');
   const [selectedId, setSelectedId] = useState('');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [event, setEvent] = useState('');
@@ -76,7 +90,7 @@ export default function MarriageRegistrationNavigator() {
   const selected = workspace.cases.find((item) => item.id === selectedId) || null;
   const pathway = selected ? MARRIAGE_PATHWAYS.find((item) => item.value === selected.pathway) : null;
   const source = selected ? getMarriageSourceState(selected.source) : null;
-  const checklist = useMemo(() => selected ? buildMarriageChecklist(selected.pathway) : [], [selected]);
+  const checklist = useMemo(() => selected ? buildMarriageChecklist(selected.pathway, [], selected.statutoryRoute) : [], [selected]);
   const appointments = workspace.appointments.filter((item) => item.caseId === selectedId);
 
   const persist = (next, message) => {
@@ -113,9 +127,9 @@ export default function MarriageRegistrationNavigator() {
     <main className="mrn-page">
       <header className="mrn-hero"><small>NSOC26 · Civil registration services</small><h1>Marriage Registration Jurisdiction and Appointment Preparation Navigator</h1><p>Choose a registration pathway, identify the responsible registrar and prepare a source-backed appointment checklist.</p><div className="mrn-warning"><Info size={18} aria-hidden="true"/><span>State and registrar rules differ. No forms, fees or waiting periods are preloaded. This tool does not determine marital validity or provide legal advice.</span></div></header>
 
-      <section className="mrn-panel" aria-labelledby="mrn-pathways-title"><div className="mrn-heading"><div><small>Statutory route distinctions</small><h2 id="mrn-pathways-title">Registration pathways</h2></div><Landmark size={22} aria-hidden="true"/></div><div className="mrn-pathway-grid">{MARRIAGE_PATHWAYS.map((item) => <article key={item.value}><h3>{item.label}</h3><p>{item.description}</p><ul>{item.questions.slice(0, 2).map((question) => <li key={question}>{question}</li>)}</ul><button type="button" onClick={() => setPanel('new')}>Prepare this route</button></article>)}</div></section>
+      <section className="mrn-panel" aria-labelledby="mrn-pathways-title"><div className="mrn-heading"><div><small>Statutory route distinctions</small><h2 id="mrn-pathways-title">Registration pathways</h2></div><Landmark size={22} aria-hidden="true"/></div><div className="mrn-pathway-grid">{MARRIAGE_PATHWAYS.map((item) => <article key={item.value}><h3>{item.label}</h3><p>{item.description}</p><ul>{item.questions.slice(0, 2).map((question) => <li key={question}>{question}</li>)}</ul><button type="button" onClick={() => { setInitialPathway(item.value); setPanel('new'); }}>Prepare this route</button></article>)}</div></section>
 
-      {panel === 'new' && <section className="mrn-panel"><PreparationForm onSave={saveCase} onCancel={() => setPanel('')}/></section>}
+      {panel === 'new' && <section className="mrn-panel"><PreparationForm initialPathway={initialPathway} onSave={saveCase} onCancel={() => setPanel('')}/></section>}
 
       <section className="mrn-panel" aria-labelledby="mrn-cases-title"><div className="mrn-heading"><div><small>Private local cases</small><h2 id="mrn-cases-title">My preparation cases</h2></div><button type="button" onClick={() => setPanel('new')}>New preparation case</button></div>{workspace.cases.length ? <div className="mrn-case-list">{workspace.cases.map((item) => <button type="button" className={selectedId === item.id ? 'is-selected' : ''} key={item.id} onClick={() => setSelectedId(item.id)}><strong>{item.caseLabel}</strong><span>{MARRIAGE_PATHWAYS.find((route) => route.value === item.pathway)?.label}</span><small>{item.state} · {item.district}</small></button>)}</div> : <p className="mrn-empty">No preparation cases saved. Create a private case label to start.</p>}</section>
 
