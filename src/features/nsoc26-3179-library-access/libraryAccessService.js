@@ -148,3 +148,37 @@ export function writeLibraryWorkspace(workspace, storage = globalThis.localStora
     return { ok: false, message: 'Browser storage is unavailable. Copy your visit checklist before leaving.' };
   }
 }
+
+export function validateLibraryRecord(input) {
+  const errors = [];
+  if (!input?.name?.trim() || input.name.length > 120) errors.push('Library name is required and must be 120 characters or fewer.');
+  if (!input?.authority?.trim()) errors.push('Library authority is required.');
+  if (!input?.locality?.trim()) errors.push('City or district is required.');
+  if (!input?.membershipType || !['adult', 'child', 'senior', 'institutional', 'accessible-services', 'unknown'].includes(input.membershipType)) errors.push('Choose a membership category.');
+  if (!input?.renewalRule?.trim()) errors.push('Renewal information is required; use “not published” if unavailable.');
+  if (input?.source) errors.push(...validateLibrarySource(input.source));
+  return [...new Set(errors)];
+}
+
+export function createLibraryRecord(input, id = 'library-' + Date.now()) {
+  const errors = validateLibraryRecord(input);
+  if (errors.length) return { ok: false, errors };
+  return {
+    ok: true,
+    library: {
+      id,
+      name: input.name.trim(),
+      authority: input.authority.trim(),
+      locality: input.locality.trim(),
+      membershipType: input.membershipType,
+      proof: String(input.proof || '').trim().slice(0, 300),
+      fee: String(input.fee || '').trim().slice(0, 100),
+      renewalRule: input.renewalRule.trim().slice(0, 300),
+      accessibleServices: [...new Set(input.accessibleServices || [])],
+      source: input.source ? { ...input.source } : null,
+      recordOrigin: 'community-entered',
+      reviewState: 'pending-review',
+      createdAt: new Date().toISOString(),
+    },
+  };
+}
