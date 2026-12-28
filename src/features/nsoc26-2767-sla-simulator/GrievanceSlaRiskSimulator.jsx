@@ -215,6 +215,11 @@ function GrievanceSlaRiskSimulator() {
   };
 
   const createAppeal = (recordId) => {
+    const current = reviews.find((item) => item.recordId === recordId);
+    if (!canTransitionReview(current?.status, 'appealed')) {
+      setErrors(['This review status cannot be appealed from its current state.']);
+      return;
+    }
     const result = validateCorrectionAppeal({
       recordId,
       type: 'appeal',
@@ -412,7 +417,7 @@ function GrievanceSlaRiskSimulator() {
           {filteredReviews.map((item) => {
             const record = records.find((entry) => entry.recordId === item.recordId);
             return <tr key={item.recordId}><td>{item.recordId}</td><td>{record?.serviceType}</td><td><Status value={item.status}>{item.status}</Status></td><td>
-              {reviewer && item.status !== 'closed' && <button type="button" className="sla-link-button" onClick={() => reviewRecord(item.recordId, 'corrected')}>Mark reviewed</button>}
+              {reviewer && item.status !== 'closed' && <button type="button" className="sla-link-button" onClick={() => reviewRecord(item.recordId, item.status === 'in-review' ? 'corrected' : 'in-review')}>{item.status === 'in-review' ? 'Mark reviewed' : 'Start review'}</button>}
               <button type="button" className="sla-link-button" onClick={() => createAppeal(item.recordId)}>Request appeal</button>
               {retentionOfficer && <button type="button" className="sla-link-button" onClick={() => deleteSessionRecord(item.recordId)}>Delete session record</button>}
             </td></tr>;
