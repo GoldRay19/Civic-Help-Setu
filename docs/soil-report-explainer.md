@@ -41,7 +41,7 @@ The guide routes users to the issuing laboratory, District Agriculture Officer /
 - Report metadata and entered values stay in page memory and are not uploaded by this feature.
 
 ## Navigation
-Explore → Soil Report Explainer, or visit `/soil-report-explainer`.
+Explore → Soil Report Explainer, or visit `/learn/soil-report-explainer`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3170-soil-report`
