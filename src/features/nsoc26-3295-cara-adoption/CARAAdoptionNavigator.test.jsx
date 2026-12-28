@@ -45,10 +45,9 @@ describe('CARAAdoptionNavigator page', () => {
     expect(html).toContain('Post-adoption support');
   });
 
-  it('registers the page route and Explore navigation link', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/cara-adoption-navigator" element={<CARAAdoptionNavigator />} />');
-    expect(navbar).toContain("to: '/cara-adoption-navigator'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/cara-adoption-navigator.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'cara-adoption-navigator'");
+    expect(registry).toContain("import('../../features/nsoc26-3295-cara-adoption/CARAAdoptionNavigator.jsx')");
   });
 });
