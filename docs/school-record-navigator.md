@@ -39,7 +39,7 @@ The application draft stores authority type, pathway, jurisdiction and a non-ide
 - Keep the chronology in the parent / guardian's private records.
 
 ## Navigation
-Explore → School Record Navigator, or visit `/school-record-navigator`.
+Explore → School Record Navigator, or visit `/learn/school-record-navigator`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3174-school-records`
