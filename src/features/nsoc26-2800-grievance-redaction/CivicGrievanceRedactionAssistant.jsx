@@ -480,6 +480,10 @@ export default function CivicGrievanceRedactionAssistant() {
     setSources([]);
     setActiveSourceId('');
     setSourceConflictDecisions([]);
+    setSourceConflictReason('');
+    setReviewReason('');
+    setCorrectionReason('');
+    setCorrectionDecisionReason('');
     setDraft(null);
     setCorrectionRequests([]);
     setAuditEvents([]);
