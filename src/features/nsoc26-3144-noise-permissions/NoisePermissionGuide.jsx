@@ -221,6 +221,7 @@ export default function NoisePermissionGuide() {
         <p className="npg-authority-guidance">{getNoiseAuthorityGuidance(selectedState)}</p>
         <p className="npg-warning">{getNoiseAuthorityRoleNotice()}</p>
         <div className="npg-authority-links"><a href="https://cpcb.nic.in/openpdffile.php?id=UHVibGljYXRpb25GaWxlLzQ1NDNfMTcwOTAzODQ4OF9tZWRpYWhvdG8xMDU2MC5wZGY%3D" target="_blank" rel="noreferrer">CPCB State Pollution Board / PCC directory <ExternalLink size={12}/></a><a href="https://igod.gov.in/" target="_blank" rel="noreferrer">Find State Government / District Magistrate / Police office <ExternalLink size={12}/></a></div>
+        <button type="button" onClick={() => setPanel('exemption')}>Add official State festival exemption</button>
         <p className="npg-muted">The State Government or its authorised District Authority must publish the applicable festival dates in advance. Do not treat a general holiday, festival or local custom as an exemption without the official order.</p>
       </section>
 
@@ -228,6 +229,31 @@ export default function NoisePermissionGuide() {
 
       {panel === 'add' && <section className="npg-panel"><PermissionForm onSave={savePermission} onCancel={() => setPanel('')}/></section>}
       {panel === 'exemption' && <section className="npg-panel"><StateExemptionForm onSave={saveExemption} onCancel={() => setPanel('')}/></section>}
+
+      <section className="npg-panel" aria-labelledby="npg-live-check-title">
+        <div className="npg-heading"><div><small>Rule-based time check</small><h2 id="npg-live-check-title">Check loudspeaker use at a date and time</h2></div><Clock3 size={22} aria-hidden="true"/></div>
+        <div className="npg-form-grid">
+          <Field label="Event date"><input type="date" value={date} onChange={(event) => setDate(event.target.value)}/></Field>
+          <Field label="Local time (24-hour)"><input type="time" value={time} onChange={(event) => setTime(event.target.value)}/></Field>
+          <Field label="Possible exception context"><select value={ruleExceptionType} onChange={(event) => setRuleExceptionType(event.target.value)}><option value="none">No exception claimed</option><option value="closed-premises">Communication within closed premises</option><option value="public-emergency">Public emergency</option></select></Field>
+        </div>
+        <div className="npg-live-result"><strong>{centralRuleCheck.label}</strong><p>{centralRuleCheck.detail}</p><p>Jurisdiction: {selectedState}. State exemption source: {selectedExemption ? selectedExemption.authority + ' · pending independent review' : 'No matching State order record saved.'}</p></div>
+        <p className="npg-warning">This is an informational rule check, not a permit, legal finding or sound measurement. Daytime loudspeaker / PA use still requires written permission. Verify the current order and venue conditions with the designated authority.</p>
+      </section>
+
+      {(workspace.exemptions || []).length > 0 && <section className="npg-panel" aria-labelledby="npg-exemption-list-title">
+        <div className="npg-heading"><div><small>Locally saved official-order records</small><h2 id="npg-exemption-list-title">State festival exemption records</h2></div></div>
+        {(workspace.exemptions || []).map((record) => {
+          const sourceState = getNoiseSourceFreshness(record.source);
+          return <article className="npg-observation" key={record.id}>
+            <strong>{record.state} · {record.eventDates.length} specified date(s)</strong>
+            <p>{record.authority} · {record.startTime}–{record.endTime}</p>
+            <p>{record.eventDates.join(', ')}</p>
+            <p>{sourceState.label} · {record.reviewStatus}</p>
+            <a href={record.source.url} target="_blank" rel="noreferrer">Open official order <ExternalLink size={12}/></a>
+          </article>;
+        })}
+      </section>}
 
       <section className="npg-panel" aria-labelledby="npg-observation-title"><div className="npg-heading"><div><small>Non-identifying observation</small><h2 id="npg-observation-title">Record time and broad locality</h2></div><Clock3 size={22} aria-hidden="true"/></div><p className="npg-warning"><VolumeX size={17} aria-hidden="true"/>{getAudioPrivacyNotice()}</p><form className="npg-form" onSubmit={saveObservation}><div className="npg-form-grid"><Field label="Date"><input type="date" value={date} onChange={(event) => setDate(event.target.value)}/></Field><Field label="Local time"><input type="time" value={time} onChange={(event) => setTime(event.target.value)}/></Field><Field label="Broad locality / jurisdiction"><input value={jurisdiction} onChange={(event) => setJurisdiction(event.target.value)} maxLength={120} required placeholder="Ward / public locality"/></Field><Field label="Observed source category"><select value={sourceCategory} onChange={(event) => setSourceCategory(event.target.value)}>{NOISE_SOURCE_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field></div><Field label="Factual details (max 300 characters)"><textarea value={details} onChange={(event) => setDetails(event.target.value)} maxLength={300} rows={2} placeholder="Describe the source and impact without naming people."/></Field><button type="submit">Save private observation</button></form></section>
 
