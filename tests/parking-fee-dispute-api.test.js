@@ -203,5 +203,72 @@ describe('api/_lib/handlers/parking-fee-dispute', () => {
     expect(audit.status).toBe(200);
     expect(audit.body.entries).toHaveLength(2);
     expect(audit.body.entries[0].actorId).toBe('global-admin');
+    expect(Array.isArray(audit.body.entries[0].changes)).toBe(true);
+    expect(audit.body.entries[0].changes.some((c) => c.field === 'state')).toBe(true);
+  });
+
+  it('supports classification appeals and maintainer correction-decision resolution with RBAC', async () => {
+    const db = createMockDb();
+    let actor = { ok: true, actorId: 'citizen-1', role: 'citizen', jurisdiction: '*' };
+    const handler = createParkingFeeDisputeHandler({
+      getStore: async () => db,
+      verifyActor: async () => actor,
+      now: () => new Date('2026-12-28T06:00:00Z'),
+    });
+
+    const appeal = await invoke(handler, {
+      method: 'POST',
+      url: '/api/parking-fee-dispute/corrections',
+      headers: { 'x-vercel-forwarded-for': '203.0.113.55' },
+      body: {
+        submissionKind: 'classification_appeal',
+        appealTarget: 'authority_mapping',
+        recordId: 'CASE-CLASSIFICATION',
+        reason: 'wrong_authority_mapping',
+        details: 'This site is managed by a railway station agency rather than municipal body.',
+      },
+    });
+    expect(appeal.status).toBe(201);
+    expect(appeal.body.submissionKind).toBe('classification_appeal');
+    const receiptCode = appeal.body.receiptCode;
+
+    // Citizen cannot resolve corrections
+    const denied = await invoke(handler, {
+      method: 'POST',
+      url: '/api/parking-fee-dispute/correction-decision',
+      body: { receiptCode, resolution: 'resolve', resolutionReason: 'Spoofed resolution' },
+    });
+    expect(denied.status).toBe(403);
+
+    // Regional admin cannot resolve CASE-CLASSIFICATION wildcard appeals
+    actor = { ok: true, actorId: 'dl-admin', role: 'admin', jurisdiction: 'Delhi' };
+    const scopedOut = await invoke(handler, {
+      method: 'POST',
+      url: '/api/parking-fee-dispute/correction-decision',
+      body: { receiptCode, resolution: 'resolve', resolutionReason: 'Outside scope.' },
+    });
+    expect(scopedOut.status).toBe(403);
+
+    // Global admin resolves appeal cleanly and writes audit log
+    actor = { ok: true, actorId: 'global-admin', role: 'admin', jurisdiction: '*' };
+    const ok = await invoke(handler, {
+      method: 'POST',
+      url: '/api/parking-fee-dispute/correction-decision',
+      body: {
+        receiptCode,
+        resolution: 'resolve',
+        resolutionReason: 'Added institutional railway lot clarification to guidance.',
+      },
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.body.correction.status).toBe('resolved');
+
+    const audit = await invoke(handler, { method: 'GET', url: '/api/parking-fee-dispute/audit' });
+    expect(audit.body.entries[0].action).toBe('correction_decision');
+    expect(audit.body.entries[0].changes[0]).toEqual({
+      field: 'correctionStatus',
+      before: 'pending_review',
+      after: 'resolved',
+    });
   });
 });

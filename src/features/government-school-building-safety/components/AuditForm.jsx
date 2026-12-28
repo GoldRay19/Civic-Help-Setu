@@ -1,440 +1,457 @@
 /**
  * @file AuditForm.jsx
- * @description Form for conducting a government school building safety
- * essential facilities audit. Captures inspection dimensions (classrooms,
- * sanitation, drinking water, electrical safety, fire exits, ramps, and
- * repair follow-up) with dimension values (0-100 readiness), observations,
- * and complaint channel routing.
+ * @description Interactive 7-dimension evidence-led checklist for government school
+ * building safety (classrooms, sanitation, drinking water, electrical safety,
+ * fire exits, ramps, repair follow-up), with neutral observation validation,
+ * appealable automated routing, and client-side EXIF/metadata-stripped evidence upload.
  */
 
+import { useState } from 'react';
+import { ShieldAlert, UploadCloud, Trash2, Scale, ExternalLink } from 'lucide-react';
 import {
   INSPECTION_DIMENSIONS,
   DIMENSION_META,
-  SOURCE_TYPES,
-  VERIFICATION_STATUSES,
-  AUDIT_STATUSES,
-  AUDIT_STATUS_LABELS,
 } from '../schemas/governmentSchoolBuildingSafetySchema.js';
 import {
-  evaluateDimensionFreshness,
-  calculateOverallReadiness,
-  extractDimensionValues,
-} from '../utils/sourceUtils.js';
+  CHECKLIST_QUESTIONS_BY_DIMENSION,
+  STATE_OPTIONS,
+  SCHOOL_CATEGORIES,
+} from '../data/governmentSchoolBuildingSources.js';
+import { calculateOverallReadiness } from '../utils/sourceUtils.js';
 import {
   getComplaintChannelForDimension,
-  getAvailableChannelsForAudit,
-  getEscalationPathForObservation,
+  classifyObservationWithAppealMetadata,
 } from '../utils/complaintChannelUtils.js';
-
-const defaultDimensionValues = {
-  classrooms: 0,
-  sanitation: 0,
-  drinkingWater: 0,
-  electricalSafety: 0,
-  fireExits: 0,
-  ramps: 0,
-  repairFollowUp: 0,
-};
-
-const severityOptions = [
-  { value: 'critical', label: 'Critical - Immediate action required' },
-  { value: 'moderate', label: 'Moderate - Action needed soon' },
-  { value: 'advisory', label: 'Advisory - Monitor and plan' },
-];
+import {
+  USER_OBSERVATION_LABEL,
+  validateNeutralObservationText,
+} from '../../../services/governmentSchoolBuildingSafetyService.js';
+import {
+  EVIDENCE_PRIVACY_DISCLOSURE,
+  validateAndSanitizeSchoolEvidence,
+} from '../../../services/governmentSchoolBuildingSafetyEvidenceService.js';
+import { safeHttpUrl } from '../../../utils/safeContent.js';
 
 export default function AuditForm({
-  school,
-  onDimensionChange,
-  onObservationChange,
-  onStatusChange,
-  onSubmit,
-  onCancel,
-  initialStatus = AUDIT_STATUSES.REPORTED,
-  sourceProvenance,
+  draft,
+  onUpdateDraft,
+  onAddEvidence,
+  onRemoveEvidence,
+  onSubmitAppeal,
+  lowBandwidth = false,
+  onCompleteChecklist,
 }) {
-  // State for dimension values
-  const [dimensions, setDimensions] = React.useState(() => {
-    if (sourceProvenance && sourceProvenance.dimensionValues) {
-      return sourceProvenance.dimensionValues;
-    }
-    return { ...defaultDimensionValues };
-  });
+  const [activeDim, setActiveDim] = useState(INSPECTION_DIMENSIONS[0]);
+  const [obsError, setObsError] = useState('');
+  const [obsWarning, setObsWarning] = useState('');
+  const [childPrivacyConfirmed, setChildPrivacyConfirmed] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [uploadStatus, setUploadStatus] = useState('');
+  const [appealReason, setAppealReason] = useState('');
+  const [appealSeverity, setAppealSeverity] = useState('moderate');
+  const [appealFeedback, setAppealFeedback] = useState('');
 
-  // State for observation text
-  const [observation, setObservation] = React.useState('');
-
-  // State for selected severity
-  const [severity, setSeverity] = React.useState('advisory');
-
-  // Compute overall readiness
+  const dimensions = draft?.dimensions || {};
+  const checkedIds = draft?.checkedItemIds || [];
+  const observations = draft?.observations || {};
+  const evidenceInventory = draft?.evidenceInventory || [];
   const overallReadiness = calculateOverallReadiness(dimensions);
 
-  // Compute available complaint channels for dimensions with data
-  const availableChannels = getAvailableChannelsForAudit({
-    inspectionDimensions: dimensions,
+  const dimQuestions = CHECKLIST_QUESTIONS_BY_DIMENSION[activeDim] || [];
+  const flaggedForActiveDim = dimQuestions.filter((q) => !checkedIds.includes(q.id));
+  const classification = classifyObservationWithAppealMetadata({
+    dimensionId: activeDim,
+    readinessScore: dimensions[activeDim] ?? 60,
+    flaggedCount: flaggedForActiveDim.length,
+    schoolType: draft?.schoolType || 'government',
   });
+  const channel = getComplaintChannelForDimension(activeDim);
+  const safeChannelUrl = safeHttpUrl(channel.portalUrl);
 
-  // Compute escalation path
-  const escalationPath = getEscalationPathForObservation(
-    Object.keys(dimensions).find(
-      (dim) => dimensions[dim] !== undefined && dimensions[dim] !== null
-    ) || 'repairFollowUp',
-    severity
-  );
+  const handleFieldChange = (field, value) => {
+    onUpdateDraft({ [field]: value });
+  };
 
-  // Handle dimension value change
-  const handleDimensionChange = (dimensionId, value) => {
-    setDimensions({
-      ...dimensions,
-      [dimensionId]: value,
+  const handleDimensionScoreChange = (dimId, rawScore) => {
+    const num = Math.max(0, Math.min(100, Number(rawScore) || 0));
+    onUpdateDraft({
+      dimensions: { ...dimensions, [dimId]: num },
     });
-    onDimensionChange?.(dimensions, value);
   };
 
-  // Handle observation change
-  const handleObservationChange = (e) => {
-    setObservation(e.target.value);
-    onObservationChange?.(e.target.value);
+  const handleToggleCheck = (checkId) => {
+    const exists = checkedIds.includes(checkId);
+    const next = exists ? checkedIds.filter((id) => id !== checkId) : [...checkedIds, checkId];
+    onUpdateDraft({ checkedItemIds: next });
   };
 
-  // Handle severity change
-  const handleSeverityChange = (newSeverity) => {
-    setSeverity(newSeverity);
-    onStatusChange?.('severity_change', newSeverity);
+  const handleObservationChange = (dimId, rawValue) => {
+    const verdict = validateNeutralObservationText(rawValue);
+    if (!verdict.valid) {
+      setObsError(verdict.errors[0]);
+      setObsWarning('');
+      return;
+    }
+    setObsError('');
+    setObsWarning(verdict.warnings[0] || '');
+    onUpdateDraft({
+      observations: { ...observations, [dimId]: verdict.cleanText },
+    });
   };
 
-  // Handle form submission
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const auditRecord = {
-      schoolId: school?.id,
-      schoolName: school?.name,
-      inspectionDimensions: dimensions,
-      overallReadiness,
-      severity,
-      observation,
-      status: initialStatus,
-      sourceProvenance,
-      generatedAt: new Date().toISOString(),
-    };
-    onSubmit(auditRecord);
+  const handleFileChange = async (event) => {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    setUploadStatus('');
+    const result = await validateAndSanitizeSchoolEvidence(file, {
+      noMinorFacesOrPiiConfirmed: childPrivacyConfirmed,
+      existingItems: evidenceInventory,
+    });
+    if (!result.ok) {
+      setUploadError(result.error?.message || 'Attachment rejected.');
+      event.target.value = '';
+      return;
+    }
+    onAddEvidence(result.item);
+    setUploadStatus(
+      `Prepared "${result.item.displayName}" (${result.item.sizeLabel}). Metadata stripped: ${result.item.metadataRemoved.length ? result.item.metadataRemoved.join(', ') : 'none found'}.`
+    );
+    event.target.value = '';
   };
 
-  // Handle cancel
-  const handleCancel = () => {
-    onCancel();
+  const handleAppealClassification = (event) => {
+    event.preventDefault();
+    setAppealFeedback('');
+    if (!appealReason || appealReason.trim().length < 12) {
+      setAppealFeedback('Please enter a factual explanation of at least 12 characters without personal details.');
+      return;
+    }
+    const verdict = validateNeutralObservationText(appealReason);
+    if (!verdict.valid) {
+      setAppealFeedback(verdict.errors[0]);
+      return;
+    }
+    onSubmitAppeal?.({
+      dimensionId: activeDim,
+      requestedSeverity: appealSeverity,
+      requestedTier: classification.suggestedTier,
+      reason: verdict.cleanText,
+    });
+    setAppealReason('');
+    setAppealFeedback('Classification appeal recorded in your checklist summary and queued if server review is available.');
   };
 
   return (
-    <div style={{ maxWidth: '600px', padding: '1.5rem' }}>
-      <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginBottom: '1rem' }}>
-        {school?.name ? `Safety Audit: ${school.name}` : 'New School Building Safety Audit'}
-      </h2>
-
-      {/* Summary card */}
-      <div style={{
-        background: 'var(--bg-card, #ffffff)',
-        border: '1px solid var(--border-light, #e2e8f0)',
-        borderRadius: '0.5rem',
-        padding: '1rem',
-        marginBottom: '1rem',
-      }}>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Overall Readiness: <strong style={{ color: 'var(--primary, #2563eb)' }}>
-            {overallReadiness}/100
-          </strong>
-        </p>
-        <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Inspection Dimensions:
-        </p>
-        <ul style={{ margin: '0.5rem 0 0 1.2rem', fontSize: '0.813rem' }}>
-          {INSPECTION_DIMENSIONS.map((dim) => {
-            const value = dimensions[dim] || 0;
-            const meta = DIMENSION_META[dim];
-            return (
-              <li key={dim} style={{ marginBottom: '0.25rem' }}>
-                {meta?.plainLabel || dim}: &
-nbsp;{value}/100
-              </li>
-            );
-          })}
-        </ul>
+    <div>
+      <div className="gsbs-banner gsbs-banner--info">
+        <span>
+          <strong>{USER_OBSERVATION_LABEL}.</strong> Checklist scores and notes reflect your on-site observations only; never collect Aadhaar, passwords, student names, faces, or payment credentials.
+        </span>
+        <span className="gsbs-badge gsbs-badge--user">Readiness index: {overallReadiness}/100</span>
       </div>
 
-      {/* Dimension values form */}
-      <form onSubmit={handleSubmit} style={{ marginBottom: '1.5rem' }}>
-        {/* Classrooms */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.classrooms?.plainLabel || 'Classrooms'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.classrooms || 0}
-            onChange={(e) => handleDimensionChange('classrooms', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
+      {/* School Context */}
+      <div className="gsbs-card" style={{ marginBottom: '1rem' }}>
+        <h3 style={{ marginTop: 0 }}>School &amp; Location Context (Minimal &amp; Non-Identifying)</h3>
+        <div className="gsbs-grid">
+          <div className="gsbs-field">
+            <label className="gsbs-label" htmlFor="gsbs-school-alias">School alias / public name</label>
+            <input
+              id="gsbs-school-alias"
+              type="text"
+              className="gsbs-input"
+              maxLength={100}
+              value={draft?.schoolAlias || ''}
+              onChange={(e) => handleFieldChange('schoolAlias', e.target.value)}
+              placeholder="e.g., Govt Upper Primary School, Block A"
+            />
           </div>
-        </div>
 
-        {/* Sanitation & Toilets */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.sanitation?.plainLabel || 'Sanitation & Toilets'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.sanitation || 0}
-            onChange={(e) => handleDimensionChange('sanitation', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
+          <div className="gsbs-field">
+            <label className="gsbs-label" htmlFor="gsbs-udise-code">11-digit UDISE+ code (optional)</label>
+            <input
+              id="gsbs-udise-code"
+              type="text"
+              inputMode="numeric"
+              maxLength={11}
+              className="gsbs-input"
+              value={draft?.udiseCode || ''}
+              onChange={(e) => handleFieldChange('udiseCode', e.target.value.replace(/\D/g, '').slice(0, 11))}
+              placeholder="11 digits (e.g., 09150101101)"
+            />
           </div>
-        </div>
 
-        {/* Safe Drinking Water */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.drinkingWater?.plainLabel || 'Safe Drinking Water'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.drinkingWater || 0}
-            onChange={(e) => handleDimensionChange('drinkingWater', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
-          </div>
-        </div>
-
-        {/* Electrical Safety */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.electricalSafety?.plainLabel || 'Electrical Safety'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.electricalSafety || 0}
-            onChange={(e) => handleDimensionChange('electricalSafety', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
-          </div>
-        </div>
-
-        {/* Fire Exits */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.fireExits?.plainLabel || 'Fire Exits & Egress'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.fireExits || 0}
-            onChange={(e) => handleDimensionChange('fireExits', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
-          </div>
-        </div>
-
-        {/* Ramps */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.ramps?.plainLabel || 'Universal Accessibility (Ramps)'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.ramps || 0}
-            onChange={(e) => handleDimensionChange('ramps', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
-          </div>
-        </div>
-
-        {/* Repair Follow-Up */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            {DIMENSION_META.repairFollowUp?.plainLabel || 'Repair Follow-Up'}
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={dimensions.repairFollowUp || 0}
-            onChange={(e) => handleDimensionChange('repairFollowUp', parseInt(e.target.value))}
-            style={{
-              width: '100%', height: '0.5rem', accentColor: 'var(--primary, #2563eb)',
-            }}
-          />
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.5rem' }}>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;0</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>&nbsp;100</span>
-          </div>
-        </div>
-
-        {/* Observation notes */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            Observation Notes
-          </label>
-          <textarea
-            rows={3}
-            value={observation}
-            onChange={handleObservationChange}
-            placeholder="Describe the observed condition of the school facilities..."
-            style={{
-              width: '100%', height: '120px', padding: '0.5rem',
-              border: '1px solid var(--border-light, #e2e8f0)',
-              borderRadius: '0.375rem', fontSize: '0.875rem',
-            }}
-          />
-        </div>
-
-        {/* Severity selection */}
-        <div style={{ marginBottom: '1rem' }}>
-          <label style={{
-            display: 'block', fontSize: '0.875rem', fontWeight: 500, marginBottom: '0.35rem'
-          }}>
-            Severity Level
-          </label>
-          <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
-            {severityOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                style={{
-                  padding: '0.5rem 0.75rem',
-                  fontSize: '0.813rem',
-                  fontWeight: 500,
-                  border: `1px solid ${severity === opt.value ? 'var(--primary, #2563eb)' : 'var(--border-light, #e2e8f0)'}`,
-                  borderRadius: '0.375rem',
-                  background: severity === opt.value ? 'var(--primary, #2563eb)' : 'transparent',
-                  color: severity === opt.value ? '#ffffff' : 'var(--text-primary)',
-                }}
-                onClick={() => handleSeverityChange(opt.value)}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Complaint channels recommendation */}
-        {availableChannels.length > 0 && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(37, 99, 235, 0.05)', borderRadius: '0.375rem' }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: 500, marginBottom: '0.25rem', color: 'var(--primary, #2563eb)' }}>
-              Recommended Complaint Channels
-            </p>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-              {availableChannels.map((channel, i) => (
-                <div key={channel.id} style={{ marginBottom: '0.25rem' }}>
-                  <strong>{channel.name.plain}</strong> &ndash; {channel.tier}
-                </div>
+          <div className="gsbs-field">
+            <label className="gsbs-label" htmlFor="gsbs-draft-state">State / UT</label>
+            <select
+              id="gsbs-draft-state"
+              className="gsbs-select"
+              value={draft?.stateCode || 'ALL'}
+              onChange={(e) => handleFieldChange('stateCode', e.target.value)}
+            >
+              {STATE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>{opt.label}</option>
               ))}
+            </select>
+          </div>
+
+          <div className="gsbs-field">
+            <label className="gsbs-label" htmlFor="gsbs-district-ward">District / Block / Municipal Ward</label>
+            <input
+              id="gsbs-district-ward"
+              type="text"
+              className="gsbs-input"
+              maxLength={80}
+              value={draft?.districtOrWard || ''}
+              onChange={(e) => handleFieldChange('districtOrWard', e.target.value)}
+              placeholder="e.g., Block North / Ward 14"
+            />
+          </div>
+
+          <div className="gsbs-field">
+            <label className="gsbs-label" htmlFor="gsbs-school-type">Management category</label>
+            <select
+              id="gsbs-school-type"
+              className="gsbs-select"
+              value={draft?.schoolType || 'government'}
+              onChange={(e) => handleFieldChange('schoolType', e.target.value)}
+            >
+              {SCHOOL_CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* 7-Dimension Selector */}
+      <div className="gsbs-card" style={{ marginBottom: '1rem' }}>
+        <h3 style={{ marginTop: 0 }}>7 Essential Safety &amp; Facility Dimensions</h3>
+        <div className="gsbs-actions" style={{ marginBottom: '0.9rem' }} role="group" aria-label="Inspection categories">
+          {INSPECTION_DIMENSIONS.map((dimId) => {
+            const meta = DIMENSION_META[dimId];
+            const selected = activeDim === dimId;
+            return (
+              <button
+                key={dimId}
+                type="button"
+                className={`gsbs-btn ${selected ? 'gsbs-btn--primary' : ''}`}
+                aria-pressed={selected}
+                onClick={() => setActiveDim(dimId)}
+              >
+                {meta.label} ({dimensions[dimId] ?? 60}%)
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="gsbs-grid--wide">
+          <div>
+            <h4 style={{ marginTop: 0 }}>{DIMENSION_META[activeDim].plainLabel}</h4>
+            <fieldset style={{ border: '1px solid var(--border-main)', borderRadius: '0.6rem', padding: '0.75rem' }}>
+              <legend style={{ fontWeight: 700, fontSize: '0.85rem', padding: '0 0.35rem' }}>
+                Verify physical conditions (check items confirmed working)
+              </legend>
+              {dimQuestions.map((item) => (
+                <label key={item.id} className="gsbs-check-row" htmlFor={`chk-${item.id}`}>
+                  <input
+                    id={`chk-${item.id}`}
+                    type="checkbox"
+                    checked={checkedIds.includes(item.id)}
+                    onChange={() => handleToggleCheck(item.id)}
+                  />
+                  <span>
+                    {item.label} <small style={{ color: 'var(--text-secondary)' }}>({item.officialNormRef})</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <div className="gsbs-field" style={{ marginTop: '0.85rem' }}>
+              <label className="gsbs-label" htmlFor={`score-${activeDim}`}>
+                User-estimated condition score for {DIMENSION_META[activeDim].label}: {dimensions[activeDim] ?? 60}/100
+              </label>
+              <input
+                id={`score-${activeDim}`}
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={dimensions[activeDim] ?? 60}
+                onChange={(e) => handleDimensionScoreChange(activeDim, e.target.value)}
+              />
+            </div>
+
+            <div className="gsbs-field" style={{ marginTop: '0.85rem' }}>
+              <label className="gsbs-label" htmlFor={`obs-${activeDim}`}>
+                Neutral observation note ({USER_OBSERVATION_LABEL})
+              </label>
+              <textarea
+                id={`obs-${activeDim}`}
+                rows={3}
+                className="gsbs-textarea"
+                value={observations[activeDim] || ''}
+                onChange={(e) => handleObservationChange(activeDim, e.target.value)}
+                placeholder="Describe physical facts and counts (e.g., '2 of 4 girls toilet doors lack latches; observed on 2026-12-20'). Never enter names or personal IDs."
+              />
+              {obsError && (
+                <p className="gsbs-banner gsbs-banner--danger" role="alert" style={{ marginTop: '0.4rem' }}>
+                  {obsError}
+                </p>
+              )}
+              {obsWarning && (
+                <p className="gsbs-banner gsbs-banner--warn" role="status" style={{ marginTop: '0.4rem' }}>
+                  {obsWarning}
+                </p>
+              )}
             </div>
           </div>
+
+          {/* Routing & Appealable Classification */}
+          <div className="gsbs-card" style={{ background: 'var(--bg-card)' }}>
+            <h4 style={{ marginTop: 0 }}>
+              <Scale size={16} aria-hidden="true" /> Responsible Authority &amp; Indicative Routing
+            </h4>
+            <p style={{ fontSize: '0.85rem', marginTop: 0 }}>
+              <span className="gsbs-badge gsbs-badge--stale">Indicative • Appealable</span>{' '}
+              Severity: <strong>{classification.suggestedSeverity}</strong> · Tier: <strong>{classification.suggestedTier}</strong>
+            </p>
+            <p style={{ fontSize: '0.86rem' }}>{classification.rationale}</p>
+            <p style={{ fontSize: '0.86rem' }}>
+              <strong>Channel:</strong> {channel.name.standard} ({channel.tier})
+            </p>
+            {!lowBandwidth && (
+              <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                <strong>Required evidence:</strong> {channel.requiredEvidence.plain}
+              </p>
+            )}
+            {safeChannelUrl && (
+              <p>
+                <a href={safeChannelUrl} target="_blank" rel="noopener noreferrer" className="gsbs-btn">
+                  Visit official guidance portal <ExternalLink size={13} aria-hidden="true" />
+                </a>
+                <span style={{ display: 'block', fontSize: '0.75rem', marginTop: '0.25rem', color: 'var(--text-secondary)' }}>
+                  Leaves Civic Help Setu. Does not submit an application.
+                </span>
+              </p>
+            )}
+
+            <form onSubmit={handleAppealClassification} style={{ marginTop: '0.85rem', borderTop: '1px solid var(--border-main)', paddingTop: '0.75rem' }}>
+              <p style={{ fontSize: '0.82rem', fontWeight: 700, marginTop: 0 }}>
+                Dispute or appeal this automated classification
+              </p>
+              <div className="gsbs-field" style={{ marginBottom: '0.5rem' }}>
+                <label className="gsbs-label" htmlFor="gsbs-appeal-severity">Requested severity</label>
+                <select
+                  id="gsbs-appeal-severity"
+                  className="gsbs-select"
+                  value={appealSeverity}
+                  onChange={(e) => setAppealSeverity(e.target.value)}
+                >
+                  <option value="critical">Critical hazard</option>
+                  <option value="moderate">Moderate gap</option>
+                  <option value="advisory">Advisory maintenance</option>
+                </select>
+              </div>
+              <div className="gsbs-field" style={{ marginBottom: '0.5rem' }}>
+                <label className="gsbs-label" htmlFor="gsbs-appeal-reason">Factual reason for appeal</label>
+                <input
+                  id="gsbs-appeal-reason"
+                  type="text"
+                  className="gsbs-input"
+                  value={appealReason}
+                  onChange={(e) => setAppealReason(e.target.value)}
+                  placeholder="Why should severity or authority tier differ?"
+                />
+              </div>
+              <button type="submit" className="gsbs-btn">
+                Record classification appeal
+              </button>
+              {appealFeedback && (
+                <p role="status" style={{ fontSize: '0.82rem', marginTop: '0.4rem' }}>{appealFeedback}</p>
+              )}
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {/* Privacy-First Evidence Sanitization */}
+      <div className="gsbs-card">
+        <h3 style={{ marginTop: 0 }}>
+          <UploadCloud size={18} aria-hidden="true" /> Private Facility Evidence Preparation (Device-Only)
+        </h3>
+        <div className="gsbs-banner gsbs-banner--warn">
+          <span>
+            <ShieldAlert size={16} aria-hidden="true" /> {EVIDENCE_PRIVACY_DISCLOSURE}
+          </span>
+        </div>
+
+        <label className="gsbs-check-row" htmlFor="gsbs-child-privacy-confirm">
+          <input
+            id="gsbs-child-privacy-confirm"
+            type="checkbox"
+            checked={childPrivacyConfirmed}
+            onChange={(e) => setChildPrivacyConfirmed(e.target.checked)}
+          />
+          <span>
+            I confirm this file depicts physical facilities only and contains NO student faces, student names, Aadhaar numbers, or personal identity documents.
+          </span>
+        </label>
+
+        <div className="gsbs-field" style={{ maxWidth: '420px', marginTop: '0.5rem' }}>
+          <label className="gsbs-label" htmlFor="gsbs-evidence-file">
+            Attach facility photo or PDF (JPEG, PNG, WebP, or PDF up to 5 MB)
+          </label>
+          <input
+            id="gsbs-evidence-file"
+            type="file"
+            accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+            onChange={handleFileChange}
+            className="gsbs-input"
+          />
+        </div>
+
+        {uploadError && (
+          <p className="gsbs-banner gsbs-banner--danger" role="alert" style={{ marginTop: '0.6rem' }}>
+            {uploadError}
+          </p>
+        )}
+        {uploadStatus && (
+          <p className="gsbs-banner gsbs-banner--info" role="status" style={{ marginTop: '0.6rem' }}>
+            {uploadStatus}
+          </p>
         )}
 
-        {/* Escalation path info */}
-        {escalationPath.primaryAuthority && (
-          <div style={{ marginBottom: '1rem', padding: '0.75rem', background: 'rgba(15, 34, 57, 0.03)', borderRadius: '0.375rem' }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: 500, marginBottom: '0.25rem' }}>
-              Escalation Authority
-            </p>
-            <p style={{ fontSize: '0.813rem', color: 'var(--text-secondary)' }}>
-              Primary: {escalationPath.primaryAuthority}
-              {escalationPath.portalUrl && (
-                <a
-                  href={escalationPath.portalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: 'var(--primary, #2563eb)', textDecoration: 'underline' }}
+        {evidenceInventory.length > 0 && (
+          <ul style={{ marginTop: '0.85rem', paddingLeft: '1.1rem' }}>
+            {evidenceInventory.map((item) => (
+              <li key={item.id} style={{ marginBottom: '0.5rem' }}>
+                <strong>{item.displayName}</strong> ({item.mime}, {item.sizeLabel}, SHA-256 <code>{item.sha256.slice(0, 12)}…</code>)
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  Removed: {item.metadataRemoved?.length ? item.metadataRemoved.join(', ') : 'none present'}. {item.remainingExposureNote}
+                </div>
+                <button
+                  type="button"
+                  className="gsbs-btn"
+                  onClick={() => onRemoveEvidence(item.id)}
+                  style={{ marginTop: '0.25rem' }}
                 >
-                  {escalationPath.portalUrl}
-                </a>
-              )}
-            </p>
+                  <Trash2 size={13} aria-hidden="true" /> Remove from checklist
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {onCompleteChecklist && (
+          <div style={{ marginTop: '1rem' }}>
+            <button type="button" className="gsbs-btn gsbs-btn--primary" onClick={onCompleteChecklist}>
+              Proceed to Summary &amp; Export
+            </button>
           </div>
         )}
-
-        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem' }}>
-          <button
-            type="button"
-            onClick={handleCancel}
-            style={{
-              flex: 1, padding: '0.5rem 1rem', fontSize: '0.875rem',
-              fontWeight: 500, border: '1px solid var(--border-light, #e2e8f0)',
-              borderRadius: '0.375rem', background: 'white', color: 'var(--text-primary)',
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            style={{
-              flex: 1, padding: '0.5rem 1rem', fontSize: '0.875rem',
-              fontWeight: 600, background: 'var(--primary, #2563eb)', color: '#ffffff',
-              border: 'none', borderRadius: '0.375rem',
-            }}
-          >
-            Generate Audit Report
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
   );
 }

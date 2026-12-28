@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
   classifyRecordHealth,
+  computeParkingRecordDiff,
   createChronologyEntry,
   detectDuplicateEvidenceEntry,
   detectDuplicateRecords,
   evaluateParkingReceiptDiscrepancy,
   evaluateSourceFreshness,
+  explainSearchRanking,
   generateDisputeSummary,
   getParkingCatalog,
   groupRecordsByRuleTier,
@@ -19,6 +21,7 @@ import {
   scanForSensitiveInput,
   searchParkingRecords,
   validateCorrectionPayload,
+  validateCorrectionResolution,
   validateEvidenceMetadata,
   validateParkingRecord,
   validateReviewTransition,
@@ -518,5 +521,85 @@ describe('parkingDisputeEngine — #6107 reconciliation, provenance health, reda
     expect(summary.text).toContain('[USER-ENTERED — NOT OFFICIAL STATUS]');
     expect(summary.text).not.toContain('9876543210');
     expect(summary.text).toContain('[REDACTED_PHONE]');
+  });
+});
+
+describe('parkingDisputeEngine — #4298 ranking explanation, 5-tier breakdown, appeals & diffs', () => {
+  it('explains deterministic search ranking fields and searches helpline numbers cleanly', () => {
+    expect(explainSearchRanking('relevance')).toContain('Record ID (6)');
+    expect(explainSearchRanking('relevance')).toContain('Last Verified Date');
+    expect(explainSearchRanking('authority_asc')).toContain('Issuing Authority');
+    expect(explainSearchRanking('verified_desc')).toContain('Last Verified Date');
+    expect(explainSearchRanking('id_asc')).toContain('Record ID');
+
+    const catalog = getParkingCatalog({ referenceDate: new Date('2026-12-25T00:00:00Z') });
+    const helplineHit = searchParkingRecords(catalog, { query: '1800-11-4000' });
+    expect(helplineHit.some((h) => h.record.id === 'PRK-IN-NCH-001')).toBe(true);
+  });
+
+  it('distinguishes all 5 authority tiers in mapIssueToAuthorities without inventing unlisted portals', () => {
+    const delhi = mapIssueToAuthorities('overcharge_above_posted', { state: 'Delhi', municipality: 'NDMC' });
+    expect(delhi.tierResponsibilities.map((t) => t.level)).toEqual([
+      'municipal',
+      'institutional',
+      'state',
+      'district',
+      'central',
+    ]);
+    expect(delhi.tierResponsibilities.find((t) => t.level === 'state').recordId).toBe('PRK-DEL-TRN-001');
+
+    const unlisted = mapIssueToAuthorities('overcharge_above_posted', { state: 'Assam', municipality: 'Tezpur ULB' });
+    expect(unlisted.tierResponsibilities).toHaveLength(5);
+    expect(unlisted.tierResponsibilities.find((t) => t.level === 'state').status).toBe('unverified_state_portal');
+    expect(unlisted.tierResponsibilities.find((t) => t.level === 'municipal').status).toBe('unlisted_verify_portal');
+  });
+
+  it('validates classification appeals, maintainer correction decisions, and field diffs', () => {
+    expect(
+      validateCorrectionPayload({
+        submissionKind: 'classification_appeal',
+        appealTarget: 'authority_mapping',
+        recordId: 'CASE-CLASSIFICATION',
+        reason: 'wrong_authority_mapping',
+        details: 'This lot is inside a central university campus rather than a municipal road.',
+      }).valid
+    ).toBe(true);
+
+    expect(
+      validateCorrectionPayload({
+        submissionKind: 'classification_appeal',
+        appealTarget: 'unknown_target',
+        recordId: 'CASE-CLASSIFICATION',
+        reason: 'wrong_authority_mapping',
+        details: 'Invalid appeal target check.',
+      }).valid
+    ).toBe(false);
+
+    expect(
+      validateCorrectionResolution({
+        receiptCode: 'PRK-COR-1A2B-3C4D',
+        resolution: 'resolve',
+        resolutionReason: 'Verified revised municipal circular and updated catalog mapping.',
+      }).valid
+    ).toBe(true);
+
+    expect(
+      validateCorrectionResolution({
+        receiptCode: 'bad-code',
+        resolution: 'delete',
+        resolutionReason: 'no',
+      }).valid
+    ).toBe(false);
+
+    const diff = computeParkingRecordDiff(
+      { state: 'approved', revision: 0, lastReason: null, lastReviewedBy: null },
+      { state: 'needs_correction', revision: 1, lastReason: 'Circular amended', lastReviewedBy: 'adm-1' }
+    );
+    expect(diff).toEqual([
+      { field: 'state', before: 'approved', after: 'needs_correction' },
+      { field: 'revision', before: 0, after: 1 },
+      { field: 'lastReason', before: null, after: 'Circular amended' },
+      { field: 'lastReviewedBy', before: null, after: 'adm-1' },
+    ]);
   });
 });

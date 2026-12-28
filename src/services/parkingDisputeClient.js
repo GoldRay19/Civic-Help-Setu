@@ -28,6 +28,12 @@ function classifyHttpError(status, payload, retryAfterHeader) {
       message: payload?.error || 'Please check the submitted fields.',
     };
   }
+  if (status === 413) {
+    return { errorType: 'payload_too_large', message: payload?.error || 'Request payload exceeds the size limit.' };
+  }
+  if (status === 503) {
+    return { errorType: 'server_error', message: payload?.error || 'Live review service is temporarily unavailable.' };
+  }
   if (status >= 500) {
     return { errorType: 'server_error', message: payload?.error || 'The server could not complete this request right now.' };
   }
@@ -91,6 +97,20 @@ export async function submitMaintainerReviewAction(payload, { token, fetchImpl }
   if (token) headers.Authorization = `Bearer ${token}`;
   return requestJson(
     `${PARKING_API_BASE}/review`,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    },
+    fetchImpl
+  );
+}
+
+export async function submitMaintainerCorrectionDecision(payload, { token, fetchImpl } = {}) {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return requestJson(
+    `${PARKING_API_BASE}/correction-decision`,
     {
       method: 'POST',
       headers,

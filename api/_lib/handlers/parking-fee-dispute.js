@@ -3,10 +3,11 @@
  *
  * Routes (mounted at /api/parking-fee-dispute via api/[...path].js):
  *   GET  /api/parking-fee-dispute              Public catalog + live review status metadata (no PII)
- *   POST /api/parking-fee-dispute/corrections  Public rate-limited correction request (zero PII)
+ *   POST /api/parking-fee-dispute/corrections  Public rate-limited correction or classification appeal (zero PII)
  *   GET  /api/parking-fee-dispute/reviews      Maintainer-only review queue & pending corrections
  *   GET  /api/parking-fee-dispute/audit        Maintainer-only append-only review audit trail
  *   POST /api/parking-fee-dispute/review       Maintainer-only approve / correct / retire / reopen
+ *   POST /api/parking-fee-dispute/correction-decision  Maintainer-only resolve / dismiss / escalate appeal or correction
  *
  * Security invariants:
  *  - Maintainer role comes strictly from verified Clerk JWT + publicMetadata (never email/displayName).
@@ -21,6 +22,7 @@ import { defaultVerifyApprovalActor } from './agent-approval-inbox.js';
 import { getFirestoreAdmin } from '../firebaseAdmin.js';
 import { createRateLimiter, createSingleFlight, clientKey } from '../abuseGuard.js';
 import {
+  CORRECTION_RESOLUTION_ACTIONS,
   REVIEW_ACTIONS,
 } from '../../../src/constants/parkingDispute.js';
 import {
@@ -28,8 +30,10 @@ import {
   PARKING_TARIFF_CATALOG,
 } from '../../../src/data/parkingTariffCatalog.js';
 import {
+  computeParkingRecordDiff,
   getParkingCatalog,
   validateCorrectionPayload,
+  validateCorrectionResolution,
   validateReviewTransition,
 } from '../../../src/services/parkingDisputeEngine.js';
 import { sanitizePlainText } from '../../../src/utils/safeContent.js';
@@ -204,6 +208,9 @@ export function createParkingFeeDisputeHandler({
           pendingCorrections = (snap?.docs || [])
             .map((d) => d.data())
             .filter((item) => {
+              if (item.recordId === 'CASE-CLASSIFICATION') {
+                return !actor.jurisdiction || actor.jurisdiction === '*';
+              }
               const rec = PARKING_TARIFF_CATALOG.find((r) => r.id === item.recordId);
               return rec && isJurisdictionPermitted(actor.jurisdiction, rec);
             });
@@ -238,6 +245,9 @@ export function createParkingFeeDisputeHandler({
         const entries = (snap?.docs || [])
           .map((d) => d.data())
           .filter((entry) => {
+            if (entry.recordId === 'CASE-CLASSIFICATION') {
+              return !actor.jurisdiction || actor.jurisdiction === '*';
+            }
             const rec = PARKING_TARIFF_CATALOG.find((r) => r.id === entry.recordId);
             return rec && isJurisdictionPermitted(actor.jurisdiction, rec);
           });
@@ -268,11 +278,20 @@ export function createParkingFeeDisputeHandler({
           return reply(400, { error: 'Validation failed.', details: check.errors });
         }
 
-        const { recordId, reason, details, officialSourceUrl } = parsed.value;
+        const {
+          recordId,
+          reason,
+          details,
+          officialSourceUrl,
+          submissionKind = 'record_correction',
+          appealTarget = null,
+        } = parsed.value;
         const cleanDetails = sanitizePlainText(details, { max: 1200, multiline: true });
         const cleanUrl = officialSourceUrl ? String(officialSourceUrl).trim() : null;
+        const normalizedKind = submissionKind === 'classification_appeal' ? 'classification_appeal' : 'record_correction';
+        const normalizedTarget = appealTarget ? String(appealTarget).trim() : null;
 
-        const flightKey = `corr:${key || 'anon'}:${recordId}:${reason}`;
+        const flightKey = `corr:${key || 'anon'}:${normalizedKind}:${recordId}:${reason}`;
         return singleFlight.run(flightKey, async () => {
           const db = await getStore();
           if (!db) {
@@ -283,6 +302,8 @@ export function createParkingFeeDisputeHandler({
           const receiptCode = makeReceiptCode(recordId, timestamp);
           const record = {
             receiptCode,
+            submissionKind: normalizedKind,
+            appealTarget: normalizedTarget,
             recordId: recordId.trim(),
             reason,
             details: cleanDetails,
@@ -297,10 +318,13 @@ export function createParkingFeeDisputeHandler({
           return reply(201, {
             ok: true,
             receiptCode,
+            submissionKind: normalizedKind,
             status: 'pending_review',
             submittedAt: timestamp,
             message:
-              'Correction request queued for maintainer review. This does NOT submit a parking complaint to any authority.',
+              normalizedKind === 'classification_appeal'
+                ? 'Classification/mapping appeal queued for maintainer review. This does NOT submit a parking complaint to any authority.'
+                : 'Correction request queued for maintainer review. This does NOT submit a parking complaint to any authority.',
           });
         });
       }
@@ -360,6 +384,7 @@ export function createParkingFeeDisputeHandler({
             lastReviewedBy: actor.actorId,
             lastReviewedAt: timestamp,
           };
+          const changes = computeParkingRecordDiff(current, next);
           tx.set(ref, next);
 
           const auditId = `${catalogRecord.id}_r${next.revision}`;
@@ -370,17 +395,91 @@ export function createParkingFeeDisputeHandler({
             previousState: current.state || 'approved',
             nextState,
             revision: next.revision,
+            changes,
             reason: cleanReason,
             actorId: actor.actorId,
             at: timestamp,
           });
-          return { status: 200, data: next };
+          return { status: 200, data: next, changes };
         });
 
         if (result.status !== 200) {
           return reply(result.status, { error: result.error });
         }
-        return reply(200, { ok: true, review: result.data });
+        return reply(200, { ok: true, review: result.data, changes: result.changes });
+      }
+
+      // 6. Maintainer-only POST /correction-decision (resolve / dismiss / escalate correction or appeal)
+      if (method === 'POST' && action === 'correction-decision') {
+        const actor = await verifyActor(req);
+        if (!actor?.ok) {
+          return reply(actor?.status || 401, { error: actor?.error || 'Authentication required.' });
+        }
+        if (actor.role !== 'admin' || !actor.actorId) {
+          return reply(403, { error: 'Maintainer admin role required.' });
+        }
+
+        const parsed = parseBody(req.body);
+        if (parsed.tooLarge) return reply(413, { error: 'Request payload is too large.' });
+        if (parsed.invalidJson) return reply(400, { error: 'Malformed JSON body.' });
+
+        const check = validateCorrectionResolution(parsed.value);
+        if (!check.valid) {
+          return reply(400, { error: 'Validation failed.', details: check.errors });
+        }
+
+        const db = await getStore();
+        if (!db) {
+          return reply(503, { error: 'Correction store is temporarily unavailable.' });
+        }
+
+        const receiptCode = parsed.value.receiptCode.trim();
+        const ref = db.collection(CORRECTIONS_COLLECTION).doc(receiptCode);
+        const snap = await ref.get();
+        const existing = snap?.data ? snap.data() : null;
+        if (!existing) {
+          return reply(404, { error: 'Correction or appeal receipt not found.' });
+        }
+
+        if (existing.recordId === 'CASE-CLASSIFICATION') {
+          if (actor.jurisdiction && actor.jurisdiction !== '*') {
+            return reply(403, { error: 'Maintainer jurisdiction does not cover cross-jurisdiction appeals.' });
+          }
+        } else {
+          const catalogRecord = PARKING_TARIFF_CATALOG.find((r) => r.id === existing.recordId);
+          if (catalogRecord && !isJurisdictionPermitted(actor.jurisdiction, catalogRecord)) {
+            return reply(403, { error: 'Maintainer jurisdiction does not cover this record.' });
+          }
+        }
+
+        const cleanReason = sanitizePlainText(parsed.value.resolutionReason, { max: 400, multiline: false });
+        const nextStatus = CORRECTION_RESOLUTION_ACTIONS[parsed.value.resolution];
+        const timestamp = now().toISOString();
+        const updated = {
+          ...existing,
+          status: nextStatus,
+          resolutionReason: cleanReason,
+          resolvedBy: actor.actorId,
+          resolvedAt: timestamp,
+        };
+        await ref.set(updated);
+
+        const auditId = `COR_${receiptCode}_${nextStatus}`;
+        await db.collection(AUDIT_COLLECTION).doc(auditId).set({
+          auditId,
+          recordId: existing.recordId,
+          receiptCode,
+          action: 'correction_decision',
+          previousState: existing.status || 'pending_review',
+          nextState: nextStatus,
+          revision: 1,
+          changes: [{ field: 'correctionStatus', before: existing.status || 'pending_review', after: nextStatus }],
+          reason: cleanReason,
+          actorId: actor.actorId,
+          at: timestamp,
+        });
+
+        return reply(200, { ok: true, correction: updated });
       }
 
       if (!['GET', 'POST'].includes(method)) {

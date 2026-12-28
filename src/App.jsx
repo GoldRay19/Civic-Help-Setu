@@ -530,6 +530,7 @@ const MpBirthCorrectionGuidePage = lazy(() => import('./pages/MpBirthCorrectionG
 const WeighbridgeMeasurementGuidePage = lazy(() => import('./pages/WeighbridgeMeasurementGuidePage'));
 const WeighbridgeCalibrationWorkspace = lazy(() => import('./pages/WeighbridgeCalibrationWorkspace'));
 const StreetFoodHygieneDirectoryPage = lazy(() => import('./pages/StreetFoodHygieneDirectoryPage'));
+const UrbanTreeCensusRegisterPage = lazy(() => import('./pages/UrbanTreeCensusRegisterPage'));
 const AnganwadiSupplyNavigatorPage = lazy(() => import('./pages/AnganwadiSupplyNavigatorPage'));
 const SchoolMealOversightPage = lazy(() => import('./pages/SchoolMealOversightPage'));
 const FootpathResolutionPage = lazy(() => import('./pages/FootpathResolutionPage'));
@@ -562,6 +563,7 @@ const ExplainableServiceRankerWorkspace = lazy(() => import('./pages/Explainable
 const AbuseDashboardPage = lazy(() => import('./components/abuse-control-plane/AbuseDashboard'));
 const CostCarbonGovernorWorkspacePage = lazy(() => import('./pages/CostCarbonGovernorWorkspace'));
 const TrafficChallanWorkspace = lazy(() => import('./pages/TrafficChallanWorkspace'));
+const TrafficChallanReviewPage = lazy(() => import('./pages/TrafficChallanReviewPage'));
 const FoodSafetyWorkspace = lazy(() => import('./pages/FoodSafetyWorkspace'));
 const WorkflowCompletionAnalyticsWorkspace = lazy(() => import('./pages/WorkflowCompletionAnalyticsWorkspace'));
 const ContactVerificationCampaignWorkspace = lazy(() => import('./pages/ContactVerificationCampaignWorkspace'));
@@ -659,6 +661,7 @@ const LibraryResourceDirectoryWorkspace = lazy(() => import('./pages/LibraryReso
 const AnganwadiCalendarWorkspace = lazy(() => import('./pages/AnganwadiCalendarWorkspace'));
 const DocumentExpiryCalendarPage = lazy(() => import('./pages/DocumentExpiryCalendarPage'));
 const SchoolDefectRegisterWorkspace = lazy(() => import('./pages/SchoolDefectRegisterWorkspace'));
+const GovernmentSchoolBuildingSafetyPage = lazy(() => import('./pages/GovernmentSchoolBuildingSafetyPage'));
 const SchoolAuditQuestPage = lazy(() => import('./pages/SchoolAuditQuestPage'));
 const ComplaintTriageWorkspace = lazy(() => import('./pages/ComplaintTriageWorkspace'));
 const DocumentVerificationWorkspace = lazy(() => import('./pages/DocumentVerificationWorkspace'));
@@ -1461,6 +1464,7 @@ function AppRoot() {
                             <Route path="/fee-directory" element={<FeeReceiptDirectoryWorkspace />} />
                             <Route path="/parking-fee-dispute" element={<ParkingFeeDisputePage />} />
                             <Route path="/parking-receipt-verification" element={<ParkingFeeDisputePage />} />
+                            <Route path="/services/parking-fee-dispute" element={<ParkingFeeDisputePage />} />
                             <Route path="/escalation-guide" element={<DepartmentEscalationGuideWorkspace />} />
                             <Route path="/department-escalation-guide" element={<DepartmentEscalationGuideWorkspace />} />
                             <Route path="/complaint-slip" element={<ComplaintAcknowledgementSlipWorkspace />} />
@@ -1540,6 +1544,9 @@ function AppRoot() {
                             <Route path="/tree-health" element={<TreeHealthInventory />} />
                             <Route path="/tree-inventory" element={<TreeHealthInventory />} />
                             <Route path="/tree-health-reports" element={<TreeHealthReportingWorkspace />} />
+                            <Route path="/urban-tree-census-register" element={<UrbanTreeCensusRegisterPage />} />
+                            <Route path="/tree-census-register" element={<UrbanTreeCensusRegisterPage />} />
+                            <Route path="/tree-objection-register" element={<UrbanTreeCensusRegisterPage />} />
                             <Route path="/streetlights" element={<StreetlightOutageWorkspace />} />
                             <Route path="/streetlight-outages" element={<StreetlightOutageWorkspace />} />
                             <Route path="/government-office-appointment-rescheduling" element={<GovernmentAppointmentReschedulingWorkspace />} />
@@ -1565,6 +1572,9 @@ function AppRoot() {
                             <Route path="/traffic-echallan-workspace" element={<TrafficChallanWorkspace />} />
                             <Route path="/echallan-dispute" element={<TrafficChallanWorkspace />} />
                             <Route path="/traffic-fine-contest" element={<TrafficChallanWorkspace />} />
+                            <Route path="/traffic-echallan-review" element={<TrafficChallanReviewPage />} />
+                            <Route path="/echallan-evidence-review" element={<TrafficChallanReviewPage />} />
+                            <Route path="/services/traffic-echallan-review" element={<TrafficChallanReviewPage />} />
                             <Route path="/food-safety-workspace" element={<FoodSafetyWorkspace />} />
                             <Route path="/fssai-redressal" element={<FoodSafetyWorkspace />} />
                             <Route path="/food-adulteration-audit" element={<FoodSafetyWorkspace />} />
@@ -1674,6 +1684,9 @@ function AppRoot() {
                             <Route path="/footpath-encroachment-planner" element={<FootpathResolutionPage />} />
                             <Route path="/services/footpath-resolution" element={<FootpathResolutionPage />} />
                             <Route path="/school-infrastructure-register" element={<SchoolDefectRegisterWorkspace />} />
+                            <Route path="/government-school-building-safety" element={<GovernmentSchoolBuildingSafetyPage />} />
+                            <Route path="/school-building-safety-audit" element={<GovernmentSchoolBuildingSafetyPage />} />
+                            <Route path="/services/government-school-building-safety" element={<GovernmentSchoolBuildingSafetyPage />} />
                             <Route path="/school-infrastructure-audit-quest" element={<SchoolAuditQuestPage />} />
                             <Route path="/school-audit-quest" element={<SchoolAuditQuestPage />} />
                             <Route path="/school-infrastructure-quest" element={<SchoolAuditQuestPage />} />

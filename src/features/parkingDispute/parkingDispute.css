@@ -631,3 +631,14 @@
   outline: 2px solid var(--accent-main, #38bdf8);
   outline-offset: 2px;
 }
+
+.parking-ranking-note {
+  margin: 0.85rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px dashed var(--border-main, rgba(148, 163, 184, 0.35));
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}

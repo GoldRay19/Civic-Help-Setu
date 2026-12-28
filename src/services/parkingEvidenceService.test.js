@@ -8,7 +8,10 @@ import {
   matchesMagicBytes,
   savePrivateDraft,
   validateAndPrepareEvidenceFile,
+  validateExportableSummary,
 } from './parkingEvidenceService.js';
+import { STORAGE_INVENTORY_ALLOWLIST } from './sensitiveStorageGuardService.js';
+import { PARKING_DRAFT_STORAGE_PREFIX } from '../constants/parkingDispute.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -170,5 +173,69 @@ describe('parkingEvidenceService — scoped private draft isolation & export', (
     expect(parsed.reconciliation.overallStatus).toBe('aligned_with_notes');
     expect(parsed.chronology[0].origin).toBe('user_entered');
     expect(parsed.chronology[0].verifiedByAuthority).toBe(false);
+  });
+
+  it('strips JPEG APP1 EXIF and PNG tEXt metadata via binary fallback without canvas', async () => {
+    // Valid minimal JPEG with SOI + APP1(EXIF) + SOS + EOI
+    const jpegWithExif = new Uint8Array([
+      0xff, 0xd8, // SOI
+      0xff, 0xe1, 0x00, 0x08, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // APP1 EXIF
+      0xff, 0xda, 0x00, 0x04, 0x01, 0x00, // SOS
+      0xaa, 0xbb,
+      0xff, 0xd9, // EOI
+    ]);
+    const jpegRes = await validateAndPrepareEvidenceFile(makeFakeFile(jpegWithExif, 'board.jpg', 'image/jpeg'));
+    expect(jpegRes.ok).toBe(true);
+    expect(jpegRes.item.metadataStripped).toBe(true);
+    expect(jpegRes.item.strippedVia).toBe('binary_strip');
+
+    // Valid minimal PNG with IHDR (10x10) + tEXt + IEND
+    const pngBytes = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, // signature
+      0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, // IHDR length + type
+      0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x0a, 0x08, 0x02, 0x00, 0x00, 0x00, // 10x10
+      0x00, 0x00, 0x00, 0x00, // CRC
+      0x00, 0x00, 0x00, 0x04, 0x74, 0x45, 0x58, 0x74, 0x61, 0x62, 0x63, 0x64, 0x00, 0x00, 0x00, 0x00, // tEXt
+      0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0x00, 0x00, 0x00, 0x00, // IEND
+    ]);
+    const pngRes = await validateAndPrepareEvidenceFile(makeFakeFile(pngBytes, 'slip.png', 'image/png'));
+    expect(pngRes.ok).toBe(true);
+    expect(pngRes.item.metadataStripped).toBe(true);
+    expect(pngRes.item.strippedVia).toBe('binary_strip');
+  });
+
+  it('rejects disguised SVG/HTML payloads and extension-MIME mismatches', async () => {
+    const svgFake = makeFakeFile(
+      new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+      'receipt.jpg',
+      'image/jpeg'
+    );
+    const svgRes = await validateAndPrepareEvidenceFile(svgFake);
+    expect(svgRes.ok).toBe(false);
+    expect(svgRes.errors[0]).toContain('SVG');
+
+    const mismatch = makeFakeFile([0x25, 0x50, 0x44, 0x46, 0x2d, 0, 0, 0, 0, 0, 0, 0], 'receipt.jpg', 'application/pdf');
+    const misRes = await validateAndPrepareEvidenceFile(mismatch);
+    expect(misRes.ok).toBe(false);
+    expect(misRes.errors[0]).toContain('do not match');
+  });
+
+  it('registers draft key in STORAGE_INVENTORY_ALLOWLIST and guards exported summaries against PII', () => {
+    expect(STORAGE_INVENTORY_ALLOWLIST[PARKING_DRAFT_STORAGE_PREFIX]).toBeDefined();
+    expect(STORAGE_INVENTORY_ALLOWLIST[PARKING_DRAFT_STORAGE_PREFIX].consentRequired).toBe(true);
+
+    const storage = createMemoryStorage();
+    const blockedJwt = savePrivateDraft(
+      'user_sec',
+      { locationLabel: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.signaturevaluehere' },
+      storage
+    );
+    expect(blockedJwt.ok).toBe(false);
+
+    const check = validateExportableSummary('Edited draft with phone 9876543210 and Aadhaar 2345 6789 0123');
+    expect(check.ok).toBe(false);
+    expect(check.errors.length).toBeGreaterThanOrEqual(2);
+    expect(check.redactedText).toContain('[REDACTED_PHONE]');
+    expect(check.redactedText).toContain('[REDACTED_ID]');
   });
 });

@@ -344,6 +344,61 @@ export const CORRECTION_REASON_LABELS = Object.freeze({
   other_record_error: 'Other factual error',
 });
 
+export const CORRECTION_SUBMISSION_KINDS = Object.freeze([
+  'record_correction',
+  'classification_appeal',
+]);
+
+export const CORRECTION_SUBMISSION_KIND_LABELS = Object.freeze({
+  record_correction: 'Source record correction',
+  classification_appeal: 'Appeal automated comparison or authority classification',
+});
+
+export const APPEAL_TARGETS = Object.freeze([
+  'discrepancy_comparison',
+  'authority_mapping',
+  'source_classification',
+  'other',
+]);
+
+export const APPEAL_TARGET_LABELS = Object.freeze({
+  discrepancy_comparison: 'Fee discrepancy or GRAP/free-window classification',
+  authority_mapping: 'Responsible authority or tier mapping',
+  source_classification: 'Stale, conflicting, or superseded status',
+  other: 'Other automated classification',
+});
+
+export const CORRECTION_RESOLUTION_STATES = Object.freeze([
+  'pending_review',
+  'resolved',
+  'dismissed',
+  'escalated',
+]);
+
+export const CORRECTION_RESOLUTION_ACTIONS = Object.freeze({
+  resolve: 'resolved',
+  dismiss: 'dismissed',
+  escalate: 'escalated',
+});
+
+export const RANKING_FIELD_WEIGHTS = Object.freeze([
+  { field: 'Record ID', weight: 6 },
+  { field: 'Title', weight: 4 },
+  { field: 'Issuing authority', weight: 4 },
+  { field: 'Location', weight: 3 },
+  { field: 'Keywords', weight: 3 },
+  { field: 'Helpline', weight: 3 },
+  { field: 'Source title', weight: 2 },
+  { field: 'Category', weight: 2 },
+  { field: 'Summary', weight: 2 },
+]);
+
+export const PARKING_ROUTE_PATHS = Object.freeze([
+  '/parking-fee-dispute',
+  '/parking-receipt-verification',
+  '/services/parking-fee-dispute',
+]);
+
 export const EVIDENCE_POLICY = Object.freeze({
   maxBytes: 5 * 1024 * 1024, // 5 MB
   maxFiles: 6,

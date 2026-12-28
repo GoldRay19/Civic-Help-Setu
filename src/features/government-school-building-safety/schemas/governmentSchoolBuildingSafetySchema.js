@@ -1,27 +1,52 @@
 /**
  * @file governmentSchoolBuildingSafetySchema.js
- * @description Schema definitions, validators, and source-provenance models for the
- * Government School Building Safety and Essential Facilities Audit feature (#4310).
- * 
- * This module defines:
- * - Inspection dimensions and metadata for classrooms, sanitation, drinking water,
- *   electrical safety, fire exits, ramps, and repair follow-up
- * - Source record model with versioned provenance, freshness tracking, and jurisdiction
- * - Complaint channel definitions with authority mapping
- * - Audit lifecycle state machine
- * - Validation helpers for source records, dimensions, and audit entries
- * - Source freshness evaluation and staleness flagging
+ * @description Versioned schema definitions, validators, migration/rollback helpers,
+ * and source-provenance models for the Government School Building Safety and
+ * Essential Facilities Audit (#4290, preserving #5439 compatibility).
+ *
+ * Covers seven inspection dimensions:
+ * classrooms, sanitation, drinkingWater, electricalSafety, fireExits, ramps,
+ * and repairFollowUp.
  */
 
+import { sanitizePlainText, safeHttpUrl } from '../../../utils/safeContent.js';
+
 export const GOV_SCHOOL_AUDIT_SCHEMA_VERSION = '1.0.0';
-export const SUPPORTED_SCHEMA_VERSIONS = Object.freeze(['1.0.0']);
+export const GOV_SCHOOL_AUDIT_CATALOG_SCHEMA_VERSION = '1.1.0';
+export const SUPPORTED_SCHEMA_VERSIONS = Object.freeze(['1.0.0', '1.1.0']);
 export const DEFAULT_STALE_AFTER_DAYS = 365;
 
 /**
- * Inspection dimensions for the government school building safety audit.
- * Each dimension maps to a specific facility category with a plain-language label
- * and unit of readiness (0-100).
+ * Configurable freshness review intervals (in days) keyed by information volatility.
  */
+export const FRESHNESS_INTERVALS_DAYS = Object.freeze({
+  repair_contact_route: 30,
+  inspection_circular: 90,
+  safety_guideline: 180,
+  statutory_norm: 365,
+});
+
+export const AUTHORITY_TIERS = Object.freeze([
+  'central',
+  'state',
+  'district',
+  'municipal',
+  'institutional',
+]);
+
+export const AVAILABILITY_STATES = Object.freeze([
+  'available',
+  'partial',
+  'unavailable',
+]);
+
+export const CONTENT_LAYER_TYPES = Object.freeze({
+  OFFICIAL_REQUIREMENT: 'official_requirement',
+  EXPLANATORY_TIP: 'explanatory_tip',
+  COMMUNITY_OBSERVATION: 'community_observation',
+  MAINTAINER_NOTE: 'maintainer_note',
+});
+
 export const INSPECTION_DIMENSIONS = Object.freeze([
   'classrooms',
   'sanitation',
@@ -32,10 +57,6 @@ export const INSPECTION_DIMENSIONS = Object.freeze([
   'repairFollowUp',
 ]);
 
-/**
- * Metadata for each inspection dimension including labels, units, and
- * authoritative source references for validation.
- */
 export const DIMENSION_META = Object.freeze({
   classrooms: {
     id: 'classrooms',
@@ -88,27 +109,21 @@ export const DIMENSION_META = Object.freeze({
   },
 });
 
-/**
- * Source types for audit provenance tracking.
- */
 export const SOURCE_TYPES = Object.freeze({
   VERIFIED_OFFICIAL: 'verified_official',
   UNVERIFIED_COMMUNITY: 'unverified_community',
 });
 
-/**
- * Verification statuses for source records.
- */
 export const VERIFICATION_STATUSES = Object.freeze({
   VERIFIED: 'verified',
   UNVERIFIED: 'unverified',
+  STALE: 'stale',
+  CONFLICTING: 'conflicting',
+  NEEDS_CORRECTION: 'needs_correction',
+  UNAVAILABLE: 'unavailable',
+  RETIRED: 'retired',
 });
 
-/**
- * Audit status lifecycle states.
- * Valid transitions enforce that a report cannot be marked "Resolved" without
- * a documented field inspection or interim safety measure.
- */
 export const AUDIT_STATUSES = Object.freeze({
   REPORTED: 'reported',
   ACKNOWLEDGED: 'acknowledged',
@@ -120,7 +135,7 @@ export const AUDIT_STATUSES = Object.freeze({
 });
 
 export const AUDIT_STATUS_LABELS = Object.freeze({
-  [AUDIT_STATUSES.REPORTED]: 'Audit Submitted',
+  [AUDIT_STATUSES.REPORTED]: 'Audit Recorded (User Draft)',
   [AUDIT_STATUSES.ACKNOWLEDGED]: 'Acknowledged by Authority',
   [AUDIT_STATUSES.INSPECTION_SCHEDULED]: 'Field Inspection Scheduled',
   [AUDIT_STATUSES.INSPECTED]: 'Site Inspection Completed',
@@ -129,10 +144,6 @@ export const AUDIT_STATUS_LABELS = Object.freeze({
   [AUDIT_STATUSES.TRANSFERRED]: 'Jurisdiction Transferred',
 });
 
-/**
- * Valid status transitions according to statutory rules.
- * Strict Invariant: Cannot move directly from ACKNOWLEDGED to RESOLVED.
- */
 export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
   [AUDIT_STATUSES.REPORTED]: [
     AUDIT_STATUSES.ACKNOWLEDGED,
@@ -143,7 +154,6 @@ export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
     AUDIT_STATUSES.INSPECTED,
     AUDIT_STATUSES.INTERIM_MEASURE_IMPLEMENTED,
     AUDIT_STATUSES.TRANSFERRED,
-    // Note: AUDIT_STATUSES.RESOLVED is intentionally excluded here.
   ],
   [AUDIT_STATUSES.INSPECTION_SCHEDULED]: [
     AUDIT_STATUSES.INSPECTED,
@@ -159,7 +169,6 @@ export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
     AUDIT_STATUSES.INSPECTION_SCHEDULED,
   ],
   [AUDIT_STATUSES.RESOLVED]: [
-    // Terminal unless reopened if hazard returns
     AUDIT_STATUSES.REPORTED,
   ],
   [AUDIT_STATUSES.TRANSFERRED]: [
@@ -168,9 +177,9 @@ export const ALLOWED_STATUS_TRANSITIONS = Object.freeze({
 });
 
 /**
- * Validates state transition according to statutory rules.
- * Enforces the invariant that ACKNOWLEDGED -> RESOLVED is not allowed without
- * a documented field inspection or interim safety measure.
+ * Validates state transition according to statutory follow-up rules.
+ * Enforces that ACKNOWLEDGED -> RESOLVED is disallowed without a documented
+ * field inspection or interim safety measure.
  */
 export const canTransitionAuditStatus = (currentStatus, targetStatus) => {
   if (!currentStatus || !targetStatus) {
@@ -187,7 +196,6 @@ export const canTransitionAuditStatus = (currentStatus, targetStatus) => {
     };
   }
 
-  // Explicit check for the key acceptance criterion rule
   if (
     currentStatus === AUDIT_STATUSES.ACKNOWLEDGED &&
     targetStatus === AUDIT_STATUSES.RESOLVED
@@ -210,47 +218,23 @@ export const canTransitionAuditStatus = (currentStatus, targetStatus) => {
   return { allowed: true };
 };
 
-/**
- * Non-accusatory ethical legal notice
- */
 export const NON_LEGAL_FAULT_DISCLAIMER =
-  'This government school building safety audit constitutes an empirical civil observation of infrastructure condition for public accountability. It does not determine legal liability, negligence, or statutory fault.';
+  'Civic Help Setu is an independent civic-information platform, not a government authority. User observations entered here are reported observations—never independent safety certifications, legal fault determinations, or official submissions.';
 
-/**
- * Sensitive key patterns to prevent PII from entering audit records.
- * Names, Aadhaar numbers, phone numbers, faces, addresses, case files,
- * and allegations must never appear in public views or exported checklists.
- */
-const SENSITIVE_KEY_PATTERN =
-  /aadhaar|aadhar|panNumber|ifsc|bankAccount|accountNumber|upiId|password|passcode|otp|fileData|uploadedDocument|biometric|studentName|childFace|minorPhoto/;
-
-/**
- * Sensitive value patterns (regex) for PII redaction.
- */
-const SENSITIVE_VALUE_PATTERNS = [
-  { label: 'aadhaar_pattern', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/ },
-  { label: 'ifsc_pattern', regex: /\b[A-Z]{4}0[A-Z0-9]{6}\b/ },
-  { label: 'pan_pattern', regex: /\b[A-Z]{5}\d{4}[A-Z]\b/ },
-  {
-    label: 'upi_pattern',
-    regex: /\b[a-zA-Z0-9._-]{3,}@(okicici|okhdfcbank|oksbi|ybl|paytm|upi)\b/i,
-  },
-];
+export const EXTERNAL_SUBMISSION_NOTICE =
+  'Civic Help Setu does not submit government applications or complaints directly. Opening an official portal link takes you outside Civic Help Setu to the responsible authority website.';
 
 function isNonEmptyString(val) {
   return typeof val === 'string' && val.trim().length > 0;
 }
 
-function isValidIsoDate(val) {
-  if (!isNonEmptyString(val) || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return false;
-  const parsed = new Date(`${val}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(val);
+export function isValidIsoDate(val) {
+  if (!isNonEmptyString(val) || !/^\d{4}-\d{2}-\d{2}$/.test(val.trim())) return false;
+  const trimmed = val.trim();
+  const parsed = new Date(`${trimmed}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(trimmed);
 }
 
-/**
- * Resolves a string or `{ standard, plain, i18nKey }` block with Plain Language
- * and LanguageContext translation fallback.
- */
 export function resolveTextVariant(block, isPlainLanguage = false, t = null) {
   if (typeof block === 'string') return block;
   if (!block || typeof block !== 'object') return '';
@@ -272,7 +256,7 @@ export function resolveTextVariant(block, isPlainLanguage = false, t = null) {
 
 /**
  * Evaluates a source record's verification status and review freshness
- * relative to referenceDate.
+ * relative to referenceDate (backwards-compatible with #5439 schoolRepairMonitor).
  */
 export function evaluateSourceProvenance(
   source,
@@ -296,28 +280,59 @@ export function evaluateSourceProvenance(
       ? referenceDate.getTime()
       : new Date(referenceDate).getTime();
 
-  const reviewedTime = isValidIsoDate(source.reviewedAt)
-    ? new Date(`${source.reviewedAt}T00:00:00Z`).getTime()
+  const reviewedValue = source.reviewedAt || source.lastVerifiedDate;
+  const reviewedTime = isValidIsoDate(reviewedValue)
+    ? new Date(`${reviewedValue}T00:00:00Z`).getTime()
     : Number.NaN;
 
-  const daysSinceReview = Number.isNaN(reviewedTime)
+  const isFutureReview = !Number.isNaN(reviewedTime) && !Number.isNaN(refTime) && reviewedTime > refTime;
+
+  const daysSinceReview = Number.isNaN(reviewedTime) || Number.isNaN(refTime) || isFutureReview
     ? null
     : Math.max(0, Math.floor((refTime - reviewedTime) / (1000 * 60 * 60 * 24)));
+
+  const effectiveLimit =
+    Number.isFinite(source.freshnessIntervalDays) && source.freshnessIntervalDays > 0
+      ? source.freshnessIntervalDays
+      : FRESHNESS_INTERVALS_DAYS[source.volatilityTier] || staleAfterDays;
 
   const isVerifiedOfficial =
     source.official === true &&
     source.sourceType === SOURCE_TYPES.VERIFIED_OFFICIAL &&
-    source.verificationStatus === VERIFICATION_STATUSES.VERIFIED;
+    source.verificationStatus === VERIFICATION_STATUSES.VERIFIED &&
+    source.availabilityState !== 'unavailable';
 
   const isUnverified = !isVerifiedOfficial;
-  const isStale = daysSinceReview === null || daysSinceReview > staleAfterDays;
+  const isStale =
+    daysSinceReview === null ||
+    isFutureReview ||
+    daysSinceReview > effectiveLimit ||
+    source.verificationStatus === VERIFICATION_STATUSES.STALE;
 
   const flags = [];
+  if (source.availabilityState === 'unavailable' || source.verificationStatus === VERIFICATION_STATUSES.UNAVAILABLE) {
+    flags.push('UNAVAILABLE_SOURCE');
+  }
+  if (source.verificationStatus === VERIFICATION_STATUSES.CONFLICTING) {
+    flags.push('CONFLICTING_SOURCE');
+  }
+  if (source.verificationStatus === VERIFICATION_STATUSES.RETIRED) {
+    flags.push('RETIRED_SOURCE');
+  }
   if (isUnverified) flags.push('UNVERIFIED_SOURCE');
+  if (isFutureReview) flags.push('FUTURE_REVIEW_DATE');
   if (isStale) flags.push('STALE_SOURCE');
 
   let displayStatus = 'Verified Official';
-  if (isUnverified && isStale) {
+  if (source.verificationStatus === VERIFICATION_STATUSES.RETIRED) {
+    displayStatus = 'Retired Record';
+  } else if (source.availabilityState === 'unavailable' || source.verificationStatus === VERIFICATION_STATUSES.UNAVAILABLE) {
+    displayStatus = 'Source Unavailable';
+  } else if (source.verificationStatus === VERIFICATION_STATUSES.CONFLICTING) {
+    displayStatus = 'Conflicting Info';
+  } else if (isFutureReview) {
+    displayStatus = 'Invalid Review Date';
+  } else if (isUnverified && isStale) {
     displayStatus = 'Unverified & Stale';
   } else if (isUnverified) {
     displayStatus = 'Unverified Input';
@@ -330,33 +345,65 @@ export function evaluateSourceProvenance(
     isVerifiedOfficial,
     isUnverified,
     isStale,
+    isFutureReview,
     daysSinceReview,
+    freshnessLimitDays: effectiveLimit,
+    canPresentAsCurrentVerified:
+      isVerifiedOfficial &&
+      !isStale &&
+      !isFutureReview &&
+      source.availabilityState !== 'unavailable' &&
+      source.verificationStatus === VERIFICATION_STATUSES.VERIFIED,
     flags,
     displayStatus,
   };
 }
 
 /**
- * Validates a source record for the government school building safety audit.
- * Stores source title, issuing authority, jurisdiction, URL, publication date,
- * and last-verified date. Marks unsupported, missing, conflicting, and unverified
- * information explicitly instead of guessing.
+ * Validates a source record at ingestion time (required fields, HTTPS URLs,
+ * valid ISO calendar dates, enumerations, and jurisdiction references).
  */
-export function validateSourceRecord(source) {
+export function validateSourceRecord(source, referenceDate = new Date()) {
   const errors = [];
-  if (!source || typeof source !== 'object') {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
     return { valid: false, errors: ['Source must be an object.'] };
   }
 
   if (!isNonEmptyString(source.id)) errors.push('source.id is required.');
   if (!isNonEmptyString(source.title)) errors.push('source.title is required.');
-  if (!isNonEmptyString(source.authorityName)) errors.push('source.authorityName is required.');
+  const authority = source.issuingAuthority || source.authorityName;
+  if (!isNonEmptyString(authority)) errors.push('source.authorityName is required.');
   if (!isNonEmptyString(source.jurisdiction)) errors.push('source.jurisdiction is required.');
-  if (!isValidIsoDate(source.effectiveDate)) {
+
+  if (source.jurisdictionLevel !== undefined && !AUTHORITY_TIERS.includes(source.jurisdictionLevel)) {
+    errors.push(`source(${source.id || '?'}).jurisdictionLevel must be one of: ${AUTHORITY_TIERS.join(', ')}.`);
+  }
+
+  if (source.availabilityState !== undefined && !AVAILABILITY_STATES.includes(source.availabilityState)) {
+    errors.push(`source(${source.id || '?'}).availabilityState must be one of: ${AVAILABILITY_STATES.join(', ')}.`);
+  }
+
+  const pubDate = source.publicationDate ?? source.effectiveDate;
+  const hasPubDate = pubDate !== undefined && pubDate !== null && pubDate !== '';
+  if (source.effectiveDate !== undefined && !isValidIsoDate(source.effectiveDate)) {
     errors.push(`source(${source.id || '?'}).effectiveDate must be YYYY-MM-DD.`);
   }
-  if (!isValidIsoDate(source.reviewedAt)) {
+  if (source.publicationDate !== undefined && source.publicationDate !== null && source.publicationDate !== '' && !isValidIsoDate(source.publicationDate)) {
+    errors.push(`source(${source.id || '?'}).publicationDate must be YYYY-MM-DD or null.`);
+  }
+
+  const verifiedDate = source.reviewedAt || source.lastVerifiedDate;
+  if (!isValidIsoDate(verifiedDate)) {
     errors.push(`source(${source.id || '?'}).reviewedAt must be YYYY-MM-DD.`);
+  } else {
+    const refMs = referenceDate instanceof Date ? referenceDate.getTime() : Date.parse(referenceDate);
+    const verifiedMs = Date.parse(`${verifiedDate}T00:00:00Z`);
+    if (Number.isFinite(refMs) && verifiedMs > refMs + 24 * 60 * 60 * 1000) {
+      errors.push(`source(${source.id || '?'}).reviewedAt cannot be in the future.`);
+    }
+    if (hasPubDate && isValidIsoDate(pubDate) && pubDate > verifiedDate) {
+      errors.push(`source(${source.id || '?'}).publicationDate cannot be later than reviewedAt.`);
+    }
   }
 
   if (!Object.values(SOURCE_TYPES).includes(source.sourceType)) {
@@ -366,53 +413,59 @@ export function validateSourceRecord(source) {
     errors.push(`source(${source.id || '?'}).verificationStatus is invalid.`);
   }
 
+  if (source.volatilityTier !== undefined && !Object.hasOwn(FRESHNESS_INTERVALS_DAYS, source.volatilityTier)) {
+    errors.push(`source(${source.id || '?'}).volatilityTier is invalid.`);
+  }
+
+  if (Array.isArray(source.categories)) {
+    for (const cat of source.categories) {
+      if (!INSPECTION_DIMENSIONS.includes(cat)) {
+        errors.push(`source(${source.id || '?'}).categories contains unknown category "${cat}".`);
+      }
+    }
+  }
+
+  const isUnavailable =
+    source.availabilityState === 'unavailable' ||
+    source.verificationStatus === VERIFICATION_STATUSES.UNAVAILABLE;
+
   if (source.sourceType === SOURCE_TYPES.VERIFIED_OFFICIAL) {
     if (source.official !== true) {
       errors.push(`source(${source.id}).official must be true for verified_official.`);
     }
-    if (
-      !isNonEmptyString(source.url) ||
-      !source.url.startsWith('https://')
-    ) {
-      errors.push(`source(${source.id}).url must be an https:// official portal URL.`);
-    }
-    // Validate that URL is a known government portal pattern
-    if (source.url && !/^https:\/\//i.test(source.url)) {
-      errors.push(`source(${source.id}).url must start with https://.`);
+    if (!isUnavailable) {
+      const safe = safeHttpUrl(source.url);
+      if (!safe || !safe.startsWith('https://')) {
+        errors.push(`source(${source.id}).url must be an https:// official portal URL.`);
+      }
+    } else if (isNonEmptyString(source.url)) {
+      const safe = safeHttpUrl(source.url);
+      if (!safe || !safe.startsWith('https://')) {
+        errors.push(`source(${source.id}).url must be empty or https:// when unavailable.`);
+      }
     }
   } else if (source.sourceType === SOURCE_TYPES.UNVERIFIED_COMMUNITY) {
     if (source.official !== false) {
       errors.push(`source(${source.id}).official must be false for unverified_community.`);
     }
-    if (source.verificationStatus !== VERIFICATION_STATUSES.UNVERIFIED) {
-      errors.push(`source(${source.id}).verificationStatus must be unverified.`);
+    if (source.verificationStatus === VERIFICATION_STATUSES.VERIFIED) {
+      errors.push(`source(${source.id}).verificationStatus cannot be verified for unverified_community.`);
     }
   }
 
-  // Validate jurisdiction is a non-empty string
-  if (source.jurisdiction && !isNonEmptyString(source.jurisdiction)) {
-    errors.push(`source(${source.id}).jurisdiction must be a non-empty string.`);
-  }
-
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Validates an inspection dimension value (must be a number 0-100).
- */
 export function validateDimensionValue(value, dimensionId) {
   const errors = [];
   if (typeof value !== 'number' || Number.isNaN(value)) {
-    errors.push(` dimension(${dimensionId}) value must be a number.`);
+    errors.push(`dimension(${dimensionId}) value must be a number.`);
   } else if (value < 0 || value > 100) {
-    errors.push(` dimension(${dimensionId}) value must be between 0 and 100.`);
+    errors.push(`dimension(${dimensionId}) value must be between 0 and 100.`);
   }
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Validates that an inspection dimension object has the required structure.
- */
 export function validateDimensionEntry(entry) {
   const errors = [];
   if (!entry || typeof entry !== 'object') {
@@ -432,58 +485,54 @@ export function validateDimensionEntry(entry) {
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Validates a complaint channel definition for the audit feature.
- * Maps each channel to the correct central, state, district, municipal, or
- * institutional authority responsible for resolution.
- */
+function readChannelText(val) {
+  if (typeof val === 'string') return val.trim();
+  if (val && typeof val === 'object') {
+    return String(val.standard || val.plain || '').trim();
+  }
+  return '';
+}
+
 export function validateComplaintChannel(channel) {
   const errors = [];
   if (!channel || typeof channel !== 'object') {
     return { valid: false, errors: ['Complaint channel must be an object.'] };
   }
   if (!isNonEmptyString(channel.id)) errors.push('channel.id is required.');
-  if (!isNonEmptyString(channel.name)) errors.push('channel.name is required.');
+  if (!readChannelText(channel.name)) errors.push('channel.name is required.');
   if (!isNonEmptyString(channel.tier)) errors.push('channel.tier is required.');
   if (!isNonEmptyString(channel.jurisdiction)) errors.push('channel.jurisdiction is required.');
-  if (!isNonEmptyString(channel.whenToUse)) errors.push('channel.whenToUse is required.');
-  if (!isNonEmptyString(channel.requiredEvidence)) {
+  if (!readChannelText(channel.whenToUse)) errors.push('channel.whenToUse is required.');
+  if (!readChannelText(channel.requiredEvidence)) {
     errors.push('channel.requiredEvidence is required.');
   }
   if (!isNonEmptyString(channel.expectedResponseWindow)) {
     errors.push('channel.expectedResponseWindow is required.');
   }
-  if (!isNonEmptyString(channel.portalUrl)) errors.push('channel.portalUrl is required.');
 
-  // Validate portal URL starts with https://
-  if (channel.portalUrl && !channel.portalUrl.startsWith('https://')) {
-    errors.push(`channel(${channel.id}).portalUrl must start with https://.`);
+  const tier = channel.jurisdictionLevel || channel.jurisdiction;
+  if (channel.jurisdictionLevel && !AUTHORITY_TIERS.includes(channel.jurisdictionLevel)) {
+    errors.push(
+      `channel(${channel.id}).jurisdictionLevel must be one of: ${AUTHORITY_TIERS.join(', ')}.`
+    );
+  } else if (!channel.jurisdictionLevel && tier) {
+    const lower = tier.toLowerCase();
+    const matchesTier = AUTHORITY_TIERS.some((t) => lower.includes(t));
+    if (!matchesTier && !lower.includes('school') && !lower.includes('block') && !lower.includes('state') && !lower.includes('central')) {
+      errors.push(`channel(${channel.id}).jurisdiction must map to a valid authority tier.`);
+    }
   }
 
-  // Validate jurisdiction references known authorities
-  const knownJurisdictions = [
-    'central',
-    'state',
-    'district',
-    'municipal',
-    'institutional',
-  ];
-  if (
-    channel.jurisdiction &&
-    !knownJurisdictions.includes(channel.jurisdiction.toLowerCase())
-  ) {
-    errors.push(
-      `channel(${channel.id}).jurisdiction must be one of: ${knownJurisdictions.join(', ')}.`
-    );
+  if (channel.availabilityState !== 'unavailable') {
+    const safe = safeHttpUrl(channel.portalUrl);
+    if (!safe || !safe.startsWith('https://')) {
+      errors.push(`channel(${channel.id}).portalUrl must be a valid https:// URL.`);
+    }
   }
 
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Validates an observation entry for the audit.
- * Ensures no sensitive PII enters the observation record.
- */
 export function validateObservationEntry(entry) {
   const errors = [];
   if (!entry || typeof entry !== 'object') {
@@ -496,110 +545,73 @@ export function validateObservationEntry(entry) {
   }
   if (!isNonEmptyString(entry.severity)) {
     errors.push('observation.severity is required.');
-  } else if (!Object.values(['critical', 'moderate', 'advisory']).includes(entry.severity)) {
+  } else if (!['critical', 'moderate', 'advisory'].includes(entry.severity)) {
     errors.push('observation.severity must be one of: critical, moderate, advisory.');
   }
   if (!isNonEmptyString(entry.recommendedAuthority)) {
     errors.push('observation.recommendedAuthority is required.');
   }
-  if (
-    !Array.isArray(entry.evidenceSourceIds) ||
-    entry.evidenceSourceIds.length === 0
-  ) {
+  if (!Array.isArray(entry.evidenceSourceIds) || entry.evidenceSourceIds.length === 0) {
     errors.push('observation.evidenceSourceIds must be non-empty.');
   }
   return { valid: errors.length === 0, errors };
 }
 
-/**
- * Evaluates source freshness and returns a report with staleness flags.
- * Defines configurable source-freshness intervals based on information volatility.
- * Different dimensions have different freshness requirements based on how
- quickly regulations and ground conditions change.
- */
-export function evaluateDimensionFreshness(source, referenceDate = new Date(), staleAfterDays = DEFAULT_STALE_AFTER_DAYS) {
+export function evaluateDimensionFreshness(
+  source,
+  referenceDate = new Date(),
+  staleAfterDays = DEFAULT_STALE_AFTER_DAYS,
+  overrides = {}
+) {
+  const base = evaluateSourceProvenance(source, referenceDate, staleAfterDays);
   if (!source || typeof source !== 'object') {
-    return {
-      sourceId: '',
-      isVerifiedOfficial: false,
-      isStale: true,
-      daysSinceReview: null,
-      flags: ['INVALID_SOURCE'],
-      displayStatus: 'Invalid Source',
-      dimensionFreshness: {},
-    };
+    return { ...base, dimensionFreshness: {} };
   }
 
-  const refTime =
-    referenceDate instanceof Date
-      ? referenceDate.getTime()
-      : new Date(referenceDate).getTime();
-
-  const reviewedTime = isValidIsoDate(source.reviewedAt)
-    ? new Date(`${source.reviewedAt}T00:00:00Z`).getTime()
-    : Number.NaN;
-
-  const daysSinceReview = Number.isNaN(reviewedTime)
-    ? null
-    : Math.max(0, Math.floor((refTime - reviewedTime) / (1000 * 60 * 60 * 24)));
-
-  const isStale = daysSinceReview === null || daysSinceReview > staleAfterDays;
-
-  // Dimension-specific freshness windows (in days)
-  // Higher volatility dimensions get shorter freshness windows
   const dimensionFreshnessWindows = {
-    classrooms: 730, // ~2 years - curriculum changes slowly
-    sanitation: 365, // ~1 year - infrastructure projects update annually
-    drinkingWater: 180, // ~6 months - water quality can change seasonally
-    electricalSafety: 180, // ~6 months - electrical standards update
-    fireExits: 365, // ~1 year - fire codes update annually
-    ramps: 365, // ~1 year - accessibility guidelines update
-    repairFollowUp: 90, // ~3 months - repair status changes frequently
+    classrooms: overrides.classrooms || FRESHNESS_INTERVALS_DAYS.safety_guideline,
+    sanitation: overrides.sanitation || FRESHNESS_INTERVALS_DAYS.inspection_circular,
+    drinkingWater: overrides.drinkingWater || FRESHNESS_INTERVALS_DAYS.inspection_circular,
+    electricalSafety: overrides.electricalSafety || FRESHNESS_INTERVALS_DAYS.inspection_circular,
+    fireExits: overrides.fireExits || FRESHNESS_INTERVALS_DAYS.safety_guideline,
+    ramps: overrides.ramps || FRESHNESS_INTERVALS_DAYS.statutory_norm,
+    repairFollowUp: overrides.repairFollowUp || FRESHNESS_INTERVALS_DAYS.repair_contact_route,
   };
 
   const dimensionFreshness = {};
   for (const dim of INSPECTION_DIMENSIONS) {
     const windowDays = dimensionFreshnessWindows[dim];
-    const daysOld = daysSinceReview !== null ? daysSinceReview : windowDays + 1;
-    const isDimStale = daysOld > windowDays;
+    const daysOld = base.daysSinceReview !== null ? base.daysSinceReview : windowDays + 1;
+    const isDimStale = base.isFutureReview || daysOld > windowDays;
     dimensionFreshness[dim] = {
-      daysSinceReview,
+      daysSinceReview: base.daysSinceReview,
       freshnessWindowDays: windowDays,
       isStale: isDimStale,
-      daysOverdue: isDimStale ? daysOld - windowDays : 0,
+      daysOverdue: isDimStale && base.daysSinceReview !== null ? Math.max(0, daysOld - windowDays) : 0,
     };
   }
 
-  const allFlags = ['UNVERIFIED_SOURCE'];
-  if (isStale) allFlags.push('STALE_SOURCE');
-  if (Object.values(dimensionFreshness).some((d) => d.isStale)) {
+  const allFlags = [...base.flags];
+  if (Object.values(dimensionFreshness).some((d) => d.isStale) && !allFlags.includes('STALE_SOURCE')) {
     allFlags.push('PARTIALLY_STALE');
   }
 
-  let displayStatus = 'Verified Official';
-  if (isStale) {
-    displayStatus = 'Stale Review';
-  }
-  if (Object.values(dimensionFreshness).some((d) => d.isStale) && !isStale) {
+  let displayStatus = base.displayStatus;
+  if (displayStatus === 'Verified Official' && allFlags.includes('PARTIALLY_STALE')) {
     displayStatus = 'Partially Stale';
   }
 
   return {
-    sourceId: source.id || '',
-    isVerifiedOfficial,
-    isStale,
-    daysSinceReview,
+    sourceId: base.sourceId,
+    isVerifiedOfficial: base.isVerifiedOfficial,
+    isStale: base.isStale,
+    daysSinceReview: base.daysSinceReview,
     flags: allFlags,
     displayStatus,
     dimensionFreshness,
   };
 }
 
-/**
- * Generates an editable summary of issue category, dates, evidence inventory,
- * and official references for a completed audit.
- * Requires user review before generated summaries are copied or shared.
- */
 export function generateAuditSummary(auditRecord) {
   if (!auditRecord || typeof auditRecord !== 'object') {
     return { valid: false, summary: '', error: 'Audit record must be an object.' };
@@ -607,10 +619,9 @@ export function generateAuditSummary(auditRecord) {
 
   const dimensions = auditRecord.inspectionDimensions || {};
   const sources = auditRecord.sourceProvenance || {};
-  const status = auditRecord.status || 'unknown';
+  const status = auditRecord.status || 'reported';
   const auditDate = auditRecord.auditDate || new Date().toISOString().split('T')[0];
 
-  // Build category summary from dimensions
   const categoryParts = [];
   for (const dim of INSPECTION_DIMENSIONS) {
     const value = dimensions[dim];
@@ -620,97 +631,131 @@ export function generateAuditSummary(auditRecord) {
     }
   }
 
-  // Build official references string
   const refParts = [];
-  if (sources.officialTitle) refParts.push(`Official: ${sources.officialTitle}`);
-  if (sources.issuingAuthority) refParts.push(`Authority: ${sources.issuingAuthority}`);
+  if (sources.officialTitle || sources.title) refParts.push(`Official: ${sources.officialTitle || sources.title}`);
+  if (sources.issuingAuthority || sources.authorityName) {
+    refParts.push(`Authority: ${sources.issuingAuthority || sources.authorityName}`);
+  }
   if (sources.jurisdiction) refParts.push(`Jurisdiction: ${sources.jurisdiction}`);
   if (sources.url) refParts.push(`Source: ${sources.url}`);
+  if (sources.reviewedAt || sources.lastVerifiedDate) {
+    refParts.push(`Last Verified: ${sources.reviewedAt || sources.lastVerifiedDate}`);
+  }
 
   const summary = {
-    issueCategory: auditRecord.issueCategory || 'Government School Building Safety',
+    issueCategory: sanitizePlainText(auditRecord.issueCategory || 'Government School Building Safety', { max: 140 }),
     auditDate,
     inspectionReadiness: categoryParts.join(' | ') || 'No dimension data',
     officialReferences: refParts.join(' | ') || 'No official references',
     status,
     generatedAt: new Date().toISOString(),
-    // Explicit note that this is a generated summary requiring user review
     requiresUserReview: true,
-    // Never expose sensitive PII in summary
     PIIWarning:
-      'This summary contains no personal data. If you see names, addresses, or case details, the summary has been incorrectly generated and should be regenerated.',
+      'Review this summary before copying or sharing. Do not include student names, Aadhaar numbers, phone numbers, emails, passwords, or unverified accusations.',
   };
 
-  return { valid: true, summary };
+  return { valid: true, summary, requiresUserReview: true };
 }
 
-/**
- * Checks if a source record has unsupported or conflicting information.
- * Marks unsupported, missing, conflicting, and unverified information explicitly
- * instead of guessing.
- */
 export function checkSourceCompatibility(source, existingRecord) {
   const warnings = [];
-
   if (!source || !existingRecord) {
     return { compatible: true, warnings: [] };
   }
 
-  // Check jurisdiction mismatch
-  if (source.jurisdiction && existingRecord.jurisdiction) {
-    if (source.jurisdiction !== existingRecord.jurisdiction) {
-      warnings.push({
-        type: 'jurisdiction_mismatch',
-        message: `Source jurisdiction "${source.jurisdiction}" differs from existing record "${existingRecord.jurjurisdiction}".`,
-      });
-    }
+  if (source.jurisdiction && existingRecord.jurisdiction && source.jurisdiction !== existingRecord.jurisdiction) {
+    warnings.push({
+      type: 'jurisdiction_mismatch',
+      message: `Source jurisdiction "${source.jurisdiction}" differs from existing record "${existingRecord.jurisdiction}".`,
+    });
   }
 
-  // Check effective date conflict
-  if (source.effectiveDate && existingRecord.effectiveDate) {
-    if (source.effectiveDate !== existingRecord.effectiveDate) {
-      warnings.push({
-        type: 'effective_date_conflict',
-        message: `Source effective date "${source.effectiveDate}" differs from existing "${existingRecord.effectiveDate}".`,
-      });
-    }
+  const srcDate = source.effectiveDate || source.publicationDate;
+  const oldDate = existingRecord.effectiveDate || existingRecord.publicationDate;
+  if (srcDate && oldDate && srcDate !== oldDate) {
+    warnings.push({
+      type: 'effective_date_conflict',
+      message: `Source date "${srcDate}" differs from existing "${oldDate}".`,
+    });
   }
 
-  // Check source type conflict
-  if (source.sourceType !== existingRecord.sourceType) {
+  if (source.sourceType && existingRecord.sourceType && source.sourceType !== existingRecord.sourceType) {
     warnings.push({
       type: 'source_type_conflict',
       message: `Source type "${source.sourceType}" differs from existing "${existingRecord.sourceType}".`,
     });
   }
 
-  // Check URL availability
-  if (source.url && !source.url.startsWith('https://')) {
+  if (source.url && !safeHttpUrl(source.url).startsWith('https://')) {
     warnings.push({
       type: 'unsupported_url',
-      message: 'Source URL does not use https:// protocol. Content may be unverified.',
+      message: 'Source URL does not use a valid https:// address. Content cannot be treated as verified.',
     });
   }
 
-  // Check reviewedAt freshness
-  if (source.reviewedAt) {
-    const refDate = new Date();
-    const reviewed = new Date(`${source.reviewedAt}T00:00:00Z`);
-    const daysOld = Math.floor((refDate - reviewed) / (1000 * 60 * 60 * 24));
-    if (daysOld > DEFAULT_STALE_AFTER_DAYS) {
-      warnings.push({
-        type: 'stale_source',
-        message: `Source was reviewed ${daysOld} days ago, exceeding ${DEFAULT_STALE_AFTER_DAYS}-day freshness window.`,
-      });
-    }
+  const provenance = evaluateSourceProvenance(source);
+  if (provenance.isStale) {
+    warnings.push({
+      type: 'stale_source',
+      message: `Source review status is "${provenance.displayStatus}". Re-verify against official portal before relying on it.`,
+    });
   }
 
   return { compatible: warnings.length === 0, warnings };
 }
 
+/**
+ * Migrates a legacy v1.0.0 audit record forward to v1.1.0 cleanly.
+ */
+export function migrateAuditRecordToV110(record = {}) {
+  if (!record || typeof record !== 'object') {
+    throw new Error('Audit record must be an object to migrate.');
+  }
+  if (record.schemaVersion === '1.1.0') {
+    return { ...record };
+  }
+  return {
+    ...record,
+    schemaVersion: GOV_SCHOOL_AUDIT_CATALOG_SCHEMA_VERSION,
+    migratedFromVersion: record.schemaVersion || GOV_SCHOOL_AUDIT_SCHEMA_VERSION,
+    stateCode: record.stateCode || 'UNSPECIFIED',
+    jurisdictionLevel: record.jurisdictionLevel || 'institutional',
+    evidenceInventory: Array.isArray(record.evidenceInventory) ? record.evidenceInventory : [],
+    classificationAppeals: Array.isArray(record.classificationAppeals) ? record.classificationAppeals : [],
+    userReviewConfirmed: Boolean(record.userReviewConfirmed),
+    observationOrigin: record.observationOrigin || 'USER_ENTERED_OBSERVATION',
+  };
+}
+
+/**
+ * Rolls back a v1.1.0 audit record to v1.0.0 without discarding core checklist dimensions or status history.
+ */
+export function rollbackAuditRecordToV100(record = {}) {
+  if (!record || typeof record !== 'object') {
+    throw new Error('Audit record must be an object to roll back.');
+  }
+  const rest = { ...record };
+  delete rest.migratedFromVersion;
+  delete rest.evidenceInventory;
+  delete rest.classificationAppeals;
+  delete rest.userReviewConfirmed;
+  delete rest.observationOrigin;
+  delete rest.stateCode;
+  delete rest.jurisdictionLevel;
+  return {
+    ...rest,
+    schemaVersion: GOV_SCHOOL_AUDIT_SCHEMA_VERSION,
+  };
+}
+
 export default {
   GOV_SCHOOL_AUDIT_SCHEMA_VERSION,
+  GOV_SCHOOL_AUDIT_CATALOG_SCHEMA_VERSION,
   SUPPORTED_SCHEMA_VERSIONS,
+  FRESHNESS_INTERVALS_DAYS,
+  AUTHORITY_TIERS,
+  AVAILABILITY_STATES,
+  CONTENT_LAYER_TYPES,
   INSPECTION_DIMENSIONS,
   DIMENSION_META,
   SOURCE_TYPES,
@@ -720,6 +765,7 @@ export default {
   ALLOWED_STATUS_TRANSITIONS,
   canTransitionAuditStatus,
   NON_LEGAL_FAULT_DISCLAIMER,
+  EXTERNAL_SUBMISSION_NOTICE,
   evaluateSourceProvenance,
   validateSourceRecord,
   validateDimensionValue,
@@ -729,4 +775,6 @@ export default {
   evaluateDimensionFreshness,
   generateAuditSummary,
   checkSourceCompatibility,
+  migrateAuditRecordToV110,
+  rollbackAuditRecordToV100,
 };

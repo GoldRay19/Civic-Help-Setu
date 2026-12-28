@@ -1,142 +1,195 @@
 /**
  * @file SchoolDirectoryTable.jsx
- * @description Displays a table of government schools available for
- * safety audit, with UDISE codes, names, locations, and action buttons
- * to initiate an audit. Follows existing Civic Help Setu design patterns.
+ * @description Renders versioned official source & authority records with separated
+ * official requirements, explanatory tips, maintainer notes, staleness blocking,
+ * unavailability cues, deterministic ranking reasons, and external-destination warnings.
  */
 
-import { FileText, Plus, Search, X } from 'lucide-react';
+import { ExternalLink, AlertTriangle, Flag } from 'lucide-react';
+import { safeHttpUrl } from '../../../utils/safeContent.js';
+
+function badgeClassForFreshness(freshness) {
+  if (freshness?.canPresentAsCurrentVerified) return 'gsbs-badge gsbs-badge--verified';
+  if (freshness?.flags?.includes('UNAVAILABLE_SOURCE') || freshness?.flags?.includes('CONFLICTING_SOURCE')) {
+    return 'gsbs-badge gsbs-badge--unavailable';
+  }
+  return 'gsbs-badge gsbs-badge--stale';
+}
 
 export default function SchoolDirectoryTable({
-  schools = [],
-  onConductAudit,
-  onExportChecklist,
-  onSearchChange,
+  sources = [],
+  rankingExplanation = '',
+  lowBandwidth = false,
   loading = false,
   error = null,
-  noResults = false,
+  onResetFilters,
+  onRetry,
+  onFlagCorrection,
 }) {
-  const classes = {
-    table: 'w-full rounded-lg overflow-hidden',
-    thead: 'bg-white border-b',
-    th: 'px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider',
-    tbody: 'bg-muted',
-    tr: 'hover:bg-border border-b last:border-0',
-    td: 'px-6 py-4 whitespace-nowrap',
-    cell: 'text-sm font-medium text-gray-900',
-    secondary: 'text-xs text-gray-500',
-    actions: 'flex items-center space-x-2',
-    btn: 'rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-    secondaryBtn: 'btn-secondary',
-    primaryBtn: 'btn-primary',
-  };
+  if (loading) {
+    return (
+      <div className="gsbs-panel" role="status" aria-live="polite">
+        Loading school safety standards and jurisdiction authorities...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="gsbs-banner gsbs-banner--danger" role="alert">
+        <div>
+          <strong>Unable to refresh live directory records:</strong> {error}
+        </div>
+        {onRetry && (
+          <button type="button" className="gsbs-btn" onClick={onRetry}>
+            Retry loading
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (!sources || sources.length === 0) {
+    return (
+      <div className="gsbs-panel" role="status">
+        <p>No authoritative records matched your active search or filters.</p>
+        {onResetFilters && (
+          <button type="button" className="gsbs-btn gsbs-btn--primary" onClick={onResetFilters}>
+            Reset filters (keep checklist draft)
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div style={{ marginBottom: '1rem' }}>
-      {/* Table header */}
-      {loading ? (
-        <p style={{ textAlign: 'center', padding: '1rem', color: 'var(--text-secondary)' }}>
-          Loading schools...
+    <div>
+      {rankingExplanation && (
+        <p className="gsbs-meta-list" aria-label="Deterministic ranking explanation">
+          <span>
+            <strong>Result ordering:</strong> {rankingExplanation}
+          </span>
         </p>
-      ) : noResults ? (
-        <p style={{ textAlign: 'center', padding: '1rem', color: 'var(--text-secondary)' }}>
-          No schools found. Try adjusting the search filters.
-        </p>
-      ) : (
-        <table>
+      )}
+
+      <div className="gsbs-table-wrap">
+        <table className="gsbs-table">
           <thead>
-            <tr className={classes.thead}>
-              <th className={classes.th}>UDISE Code & School Name</th>
-              <th className={classes.th}>Location</th>
-              <th className={classes.th}>Category</th>
-              <th className={classes.th}>Audit Readiness</th>
-              <th className={classes.th} style={{ width: '120px' }}>Actions</th>
+            <tr>
+              <th scope="col">Record &amp; Issuing Authority</th>
+              <th scope="col">Jurisdiction &amp; Freshness</th>
+              <th scope="col">Official Norm vs. Tips &amp; Notes</th>
+              <th scope="col">Destination &amp; Review</th>
             </tr>
           </thead>
           <tbody>
-            {schools.map((school) => {
-              const readiness = school.auditReadiness
-                ? `${school.auditReadiness}/100`
-                : '—';
-              const category = school.category || '—';
-              const location = school.location || '—';
+            {sources.map((src) => {
+              const safeUrl = safeHttpUrl(src.url);
+              const freshness = src.freshness || {};
+              const isCurrent = Boolean(freshness.canPresentAsCurrentVerified);
+              const isUnavailable = src.availabilityState === 'unavailable' || !safeUrl;
 
               return (
-                <tr key={school.id} className={classes.tr}>
-                  <td className={classes.td}>
-                    <div className={classes.cell}>
-                      <span className={classes.secondary}>{school.udiseCode}</span>
+                <tr key={src.id}>
+                  <td>
+                    <div className="gsbs-meta-list">
+                      <code>{src.id}</code>
+                      {src.rankExplanation?.reasons?.slice(0, 2).map((reason) => (
+                        <span key={reason} className="gsbs-badge gsbs-badge--user">
+                          {reason}
+                        </span>
+                      ))}
                     </div>
-                    <div className={classes.cell} style={{ fontWeight: 600, marginTop: '0.2rem' }}>
-                      {school.name}
-                    </div>
-                    <div className={classes.secondary} style={{ marginTop: '0.2rem' }}>
-                      {school.level || ''}
-                    </div>
-                  </td>
-
-                  <td className={classes.td}>
-                    <div className={classes.cell}>
-                      {school.district || ''}
-                    </div>
-                    <div className={classes.secondary}>
-                      {school.blockOrWard || ''}
+                    <strong>{src.title}</strong>
+                    <div className="gsbs-meta-list">
+                      <span>Issuing authority: {src.issuingAuthority || src.authorityName}</span>
+                      {src.localAuthority && <span>Local authority: {src.localAuthority}</span>}
                     </div>
                   </td>
 
-                  <td className={classes.td}>
-                    <div className={classes.cell}>{category}</div>
+                  <td>
+                    <div style={{ marginBottom: '0.35rem' }}>
+                      <span className={badgeClassForFreshness(freshness)}>
+                        {freshness.displayStatus || 'Unverified'}
+                      </span>
+                    </div>
+                    <div className="gsbs-meta-list">
+                      <span>Tier: {src.jurisdictionLevel || 'unspecified'}</span>
+                      <span>Scope: {src.jurisdiction}</span>
+                    </div>
+                    <div className="gsbs-meta-list">
+                      <span>Published: {src.publicationDate || 'Not stated on source'}</span>
+                      <span>Last verified: {src.lastVerifiedDate || src.reviewedAt || 'Unknown'}</span>
+                      {freshness.configuredIntervalDays && (
+                        <span>Review cycle: {freshness.configuredIntervalDays}d</span>
+                      )}
+                    </div>
+                    {!isCurrent && (
+                      <p className="gsbs-banner gsbs-banner--warn" style={{ marginTop: '0.45rem', marginBottom: 0 }}>
+                        <span>
+                          <AlertTriangle size={14} aria-hidden="true" />{' '}
+                          {isUnavailable
+                            ? 'Source unavailable or not centrally indexed. Verify locally with the school or district office.'
+                            : 'Stale or unverified status — do not treat these details as current verified facts without re-checking the official portal.'}
+                        </span>
+                      </p>
+                    )}
                   </td>
 
-                  <td className={classes.td}>
-                    <div className={classes.cell}>{readiness}</div>
+                  <td>
+                    <p style={{ marginTop: 0 }}>
+                      <strong>Official requirement:</strong> {src.officialRequirements || 'Not stated.'}
+                    </p>
+                    {!lowBandwidth && src.explanatoryTips && (
+                      <p style={{ marginBottom: '0.4rem' }}>
+                        <strong>Explanatory tip (non-statutory):</strong> {src.explanatoryTips}
+                      </p>
+                    )}
+                    {!lowBandwidth && src.maintainerNotes && (
+                      <p style={{ marginBottom: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                        <strong>Maintainer note:</strong> {src.maintainerNotes}
+                      </p>
+                    )}
                   </td>
 
-                  <td className={classes.actions}>
-                    <button
-                      type="button"
-                      className={`${classes.btn} ${classes.secondaryBtn}`}
-                      onClick={() => onExportChecklist(school.id)}
-                      title="Export checklist"
-                      style={{
-                        padding: '0.35rem 0.6rem',
-                        fontSize: '0.78rem',
-                        background: 'rgba(15, 23, 42, 0.05)',
-                        color: 'var(--text-secondary)',
-                      }}
-                    >
-                      <FileText size={12} /> List
-                    </button>
-                    <button
-                      type="button"
-                      className={`${classes.btn} ${classes.primaryBtn}`}
-                      onClick={() => onConductAudit(school.id)}
-                      style={{
-                        padding: '0.35rem 0.75rem',
-                        fontSize: '0.78rem',
-                        fontWeight: 600,
-                        background: 'var(--primary, #2563eb)',
-                        color: '#ffffff',
-                      }}
-                      title="Conduct safety audit"
-                    >
-                      <Plus size={12} /> Audit
-                    </button>
+                  <td>
+                    <div className="gsbs-actions" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+                      {safeUrl && !isUnavailable ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="gsbs-btn"
+                        >
+                          Open official destination <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="gsbs-badge gsbs-badge--unavailable">
+                          External link unavailable
+                        </span>
+                      )}
+                      {safeUrl && !isUnavailable && (
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                          Leaves Civic Help Setu (external authority website).
+                        </span>
+                      )}
+                      {onFlagCorrection && (
+                        <button
+                          type="button"
+                          className="gsbs-btn"
+                          onClick={() => onFlagCorrection(src.id)}
+                        >
+                          <Flag size={13} aria-hidden="true" /> Suggest correction
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               );
             })}
-
-            {schools.length === 0 && !loading && (
-              <tr>
-                <td colSpan={5} className={`${classes.td} ${classes.secondary}`}>
-                  {noResults ? 'No schools match your criteria.' : 'Add schools to begin audits.'}
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
-      )}
+      </div>
     </div>
   );
 }

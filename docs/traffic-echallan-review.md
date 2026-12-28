@@ -1,37 +1,87 @@
-# Traffic e-challan evidence review · #4319
+# Traffic E-Challan Evidence Review and Grievance Preparation Workspace (#4299)
 
-## Before implementation
+## 1. Repository Inspection & Existing Overlap Analysis
 
-App.jsx maps /traffic-echallan-workspace, /echallan-dispute and /traffic-fine-contest to TrafficChallanWorkspace. Rule167AAuditorCard and ChallanDefectAnalyzerCard score potential defects. TrafficChallanDrafterModal generates petitions and trafficChallanStorage persists cases. None combines a private receipt and signage inventory with a reviewed, jurisdiction-specific directory. Do not read, score or migrate those cases.
+Before expanding `#4299` on top of the `#4319` baseline, existing traffic e-challan modules and shared Civic Help Setu services were inspected and intentionally preserved or reused:
 
-Drivers, vehicle owners and helpers enter from the traffic workspace or Learn, select the issuing jurisdiction, compare dates, record what evidence is available and check payment and court status. They review a neutral request, download a private checklist and follow an external official link themselves. No lookup, adjudication, payment or filing. Moderators handle directory corrections only.
+| Existing Module / Route | Current Behaviour | Why It Does Not Already Cover #4299 |
+|---|---|---|
+| `/traffic-echallan-workspace`, `/echallan-dispute`, `/traffic-fine-contest` (`src/pages/TrafficChallanWorkspace.jsx`, `src/services/trafficChallanService.js`, `src/services/trafficChallanStorage.js`, `#1340`) | Scores CMVR Rule 167A camera defects and Section 208 contest strength, renders petition drafts, and saves local dispute records (with an initial sample record containing `ownerName`, `ownerContact`, `ownerAddress`, `vehicleNumber`) in `civicbridge_echallan_dispute_vault`. | Does not provide a curated multi-state authoritative catalog, versioned ingestion validation, volatility-based freshness gating, separated 5-tier jurisdiction mapping (`central`, `state`, `district`, `municipal`, `institutional`), local image validation and EXIF stripping, plain-language multi-filter deterministic search, zero-PII correction/appeal receipts, or server-side Clerk RBAC source moderation. |
+| `/learn/traffic-echallan-review` (`src/features/challanReview/*`, `api/_lib/handlers/traffic-echallan-review.js`, `#4319` baseline) | Compact 3-jurisdiction (`DL`, `TN`, `MH`) learning module with 9 records (`version: 1`), PNG-only preview (`files.js`), ephemeral component state lost on refresh, non-editable generated `<pre>` summary, and root-only `GET`/`POST /api/traffic-echallan-review`. | Lacked multi-state coverage across all 5 authority tiers, configurable freshness thresholds, multi-format (`JPG`/`PNG`/`WEBP`/`PDF`) validation with binary + canvas EXIF stripping, per-user isolated `localStorage` persistence under `sensitiveStorageGuardService`, editable review-gated summaries, appeal resolution receipts, field-diff audit trails, `en`/`hi`/`bn`/`ta` locale bundles, and top-level `App.jsx`/`Navbar.jsx`/`Services.jsx`/`RouteMetadata.jsx` integration. |
+| `/learn/traffic-e-challan-wrong-vehicle-or-duplicate-payment-dispute-guide` (`src/features/traffic-e-challan-wrong-vehicle-or-duplicate-payment-dispute-guide/*`) | Generic 20-task manual study checklist where citizens supply and verify their own URLs. | Lacks curated `.gov.in`/`.nic.in` source provenance, automated freshness gating, local photo EXIF stripping, timeline/payment conflict checks, or maintainer review queues. |
+| Shared Civic Help Setu utilities (`imageMetadataStripper.js`, `piiLeakageGuardService.js`, `sensitiveStorageGuardService.js`, `safeContent.js`, `challanReview/files.js`, `agent-approval-inbox.js`, `abuseGuard.js`) | Existing binary JPEG/PNG metadata strippers, PII regex guard, localStorage allowlist guard, HTTPS URL sanitizer, shared file download/PNG preview helpers (`save`, `privateImage`), Clerk JWT verifier, and rate limiter/single-flight utilities. | Reused directly to avoid duplicating security logic and to preserve `anganwadiSupply`, `waterQualityNavigator`, and `telecomOutage`, which import `{ save, privateImage } from '../challanReview/files'`. |
 
-## Authority and provenance
+## 2. User Journey & 5-Tier Jurisdiction Responsibility Map
 
-The Learn route is /learn/traffic-echallan-review. The directory covers Delhi Traffic Police, Maharashtra and Tamil Nadu. For other issuers consult the authority on the original notice. Never substitute an adjacent jurisdiction.
+Users enter via `/traffic-echallan-review` (aliases `/echallan-evidence-review`, `/services/traffic-echallan-review`, `/learn/traffic-echallan-review`, or the link from `/traffic-echallan-workspace`) with no account required:
 
-- [MoRTH grievance directory](https://echallan.parivahan.gov.in/gsticket/) points Delhi Traffic Police cases to [Delhi Traffic Police](https://traffic.delhipolice.gov.in/) and MH and TN to [NextGen](https://echallan.parivahan.nic.in/grievance). Confirm the issuer before leaving the app.
-- The [pending transaction service](https://echallan.parivahan.gov.in/payment-verification) applies to payments on that service. Follow the original payment authority for other receipts.
-- The [Virtual Courts FAQ](https://vcourts.gov.in/virtualcourt/faq.php/view_agree.php) describes the contest option on [listed cases](https://vcourts.gov.in/virtualcourt/). Consult the assigned court for other matters.
+1. **Tab 1 — Notice & 5-Tier Authority Map:**
+   - Select State/UT (`All-India / Central`, `Delhi`, `Maharashtra`, `Tamil Nadu`, `Karnataka`, `Uttar Pradesh`, or `Other / Unlisted State or UT`), issuing authority context, primary issue category, alleged offence, vehicle/ownership comparison, location/direction comparison, signage visibility, payment status, court referral status, and dated timeline (`incidentDate`, `noticeDate`, `paymentDate`, `followupDate`).
+   - Evaluates timeline conflicts (`noticeDate < incidentDate`, `paymentDate < incidentDate`), payment/receipt conflicts (`Unpaid` with payment date/receipt), Virtual Court vs Traffic Police portal boundaries, and signage/ownership cues using strictly neutral, non-evasion wording.
+   - Displays separated 5-tier authority cards:
+     - **Central (`central`):** MoRTH NextGen e-Challan Grievance Directory (`echallan.parivahan.gov.in/gsticket/`), Parivahan Payment Verification (`echallan.parivahan.gov.in/payment-verification`), eCommittee Virtual Courts (`vcourts.gov.in/virtualcourt/`), Vahan (`vahan.parivahan.gov.in/`), MoRTH CMVR framework (`morth.nic.in/`), CPGRAMS scope boundary (`pgportal.gov.in/`, `partial`), and Central RTI Online (`rtionline.gov.in/`, explicitly `unsupported` for state traffic police challans).
+     - **State (`state`):** Delhi Traffic Police (`traffic.delhipolice.gov.in/`), Delhi Transport (`transport.delhi.gov.in/`), Maharashtra NextGen (`echallan.parivahan.nic.in/grievance`) & MVD (`transport.maharashtra.gov.in/`), Tamil Nadu NextGen & CM Cell (`cmcell.tn.gov.in/`), Karnataka iPGRS (`ipgrs.karnataka.gov.in/`), and UP Jansunwai (`jansunwai.up.nic.in/`). Unlisted States/UTs trigger an explicit warning instead of substituting another state.
+     - **District (`district`):** District Traffic Magistrate / Lok Adalat Registry (`url: null`, `verificationStatus: 'missing'` — never fabricates unverified court schedules or phonebooks) and District Registering Authority (RTO) transfer verification via `parivahan.gov.in/`.
+     - **Municipal (`municipal`):** BMC (`portal.mcgm.gov.in`), GCC (`erp.chennaicorporation.gov.in/pgr/`), BBMP (`bbmp.gov.in/`), and MCD (`mcdonline.nic.in/`) strictly scoped to local street signage, lane markings, and civic parking zones — never claiming municipal power to cancel police e-challans.
+     - **Institutional (`institutional`):** Campus, cantonment, port, airport, and private-premise boundary (`url: null`, `verificationStatus: 'conflicting'`) distinguishing internal security/parking slips from statutory MV Act e-challans.
 
-Publication dates are unknown. No fee, deadline, outcome or eligibility is inferred. Explanations and translated labels are unofficial. Directory maintainers should verify the links, destination, issuer, original wording and jurisdiction every 30 days for payment and grievance links and 60 days for court guidance. Record the actual UTC check date and reason in Git. Do not extend freshness by approving a correction alone.
+2. **Tab 2 — Authoritative Sources, Freshness Policy & Appeals:**
+   - Search by plain-language phrase/synonyms (`wrong vehicle`, `cloned plate`, `signage`, `payment`, `duplicate`, `virtual court`, `rto`), State/UT, authority tier, category, record ID, verification status, and freshness window, with combined filters and draft-preserving `Reset filters`.
+   - Deterministic ordering (`relevance`, `authority_tier`, `last_verified_desc`, `id_asc`) with explicit ranking explanation text.
+   - Displays `Official procedure / scope`, `Explanatory planning tip (non-statutory)`, `Maintainer note`, and `Scope limitation` separately, plus explicit `loading`, `empty`, `partial_offline`, `network_error`, and `server_error` (`5xx`) recovery banners with `Retry live sync`.
+   - Zero-PII public Source Correction & Classification Appeal form (`POST /api/traffic-echallan-review/corrections`) returning receipt `ECR-COR-XXXX-XXXX`, plus the Maintainer Source Review & Audit Queue (`ChallanSourceReviewQueue.jsx`).
 
-## Source review
+3. **Tab 3 — Private Checklist & Evidence Preparation:**
+   - 6-item interactive preparation checklist and browser-local file check supporting `JPG`, `PNG`, `WEBP`, and `PDF` up to 5 MB (4096×4096 px); rejects executables, HTML, SVG, scripts, and spoofed headers.
+   - Strips raster EXIF/GPS/comment metadata via canvas redraw and `stripJpegMetadataBytes` / `stripPngMetadataBytes` fallback while explicitly disclosing visible pixel exposure (plates, faces, QR codes, bank digits) and unstripped PDF properties.
+   - Saves sanitized metadata-only drafts per user/guest scope under `chs_traffic_challan_review_v1` (guarded by `inspectStorageWrite`) and supports JSON checklist export and sanitized JSON restore (stripping untrusted references and approvals).
 
-The version 1 catalogue in src/features/challanReview/catalog.js keys each record by issuer and topic. Add the jurisdiction, destination and authority mappings together. Confirm routing explicitly before extending the Delhi or NextGen choices. Validate same-area references and run the catalogue tests. Identical imports collapse and conflicts stop ingestion.
+4. **Tab 4 — Editable Summary & Export:**
+   - Generates a structured summary containing issue category, offence, dates, ownership/signage/payment/court observations, private evidence inventory, 5-tier guidance, current verified official references (excluding stale/unverified/unavailable records), and non-evasion / non-submission disclaimers.
+   - Fully editable `<textarea>` with live PII/credential check and a mandatory user review checkbox that gates Copy, Download `.txt`, and Print. External portal links explicitly state `(leaves Civic Help Setu)`.
 
-GET /api/traffic-echallan-review reads directory status only. Bundled sources start approved at revision zero when Firestore is available. A public correction sends a fixed reason, source ID, revision and report action. Anonymous reports remain unverified. The server limits writes per client to 12 per minute per running instance. Add edge limits for distributed traffic.
+## 3. Data Provenance, Freshness Policy & Moderation Governance
 
-Admins use the review queue to investigate the original source. Reject unsupported reports with a reason or request revision and keep the record flagged until a corrected catalogue patch is deployed. Approve after checking the patch. Retirement is terminal. Refresh on conflicting revisions. The handler verifies Clerk admin role and matching jurisdiction or global scope using the existing approval actor verifier. That verifier defaults an unset admin jurisdiction to global. Assign explicit scopes when provisioning restricted admins.
+- **Catalog Owner:** Civic Help Setu Transport & Legal Access Maintainers (`src/data/trafficChallanReviewCatalog.js`, catalog version `2026.12.1`, schema `1.0.0`).
+- **Source Provenance:** Every non-null URL uses `https://` on verified `.gov.in` or `.nic.in` domains already attested in the repository. Unconfirmed `publicationDate` / `effectiveDate` fields remain `null`. No statutory fines, contest deadlines, or district court schedules are fabricated.
+- **Configurable Freshness Policy (`FRESHNESS_MAX_AGE_DAYS`):**
+  - `payment_portal`: `30` days
+  - `grievance_channel`: `30` days
+  - `court_guidance`: `60` days
+  - `signage_road_authority`: `90` days
+  - `statutory_framework`: `180` days
+  - Any record exceeding its review interval, carrying a future/invalid verification date, or holding a non-`verified` status has `canPresentAsCurrentVerified: false`, displays a danger banner, and is omitted from verified summary citations.
+- **Moderation & Audit Governance:**
+  - Server-side Clerk JWT + `publicMetadata.role === 'admin'` + `publicMetadata.jurisdiction` checks (`authorizeMaintainer` + `isJurisdictionPermitted`) protect `/reviews`, `/audit`, `/review`, and `/correction-decision`. Email and display name are never used for privilege checks.
+  - Review transitions (`approve`, `correct`, `needs_correction`, `retire`, `reopen`) enforce optimistic `expectedRevision` matching (`409` on conflict) and write field-level diffs (`computeRecordDiff`), `reviewer`, `reason`, and UTC ISO timestamp to append-only `challanReviewAudit`.
+  - Public write endpoint `POST /api/traffic-echallan-review/corrections` enforces IP-keyed rate limiting (`12 req / 60s`), `16 KB` payload cap, PII screening, and single-flight deduplication.
+  - Legacy root `GET`/`POST /api/traffic-echallan-review` remains backward-compatible with `#4319` contracts (`src/features/challanReview/reviews.test.js`).
 
-Firestore Admin transactions update challanSourceReviews/{id} and append events/{revision} with time, actor, reason and source snapshot. Keep direct Firestore access private. Do not enter personal evidence in moderation notes. Retain the audit history for maintainers. No migration of existing cases. Roll back by reverting the feature commit, retaining restricted audit records.
+## 4. Non-Evasion, Privacy Boundaries & Known Limitations
 
-## Privacy and manual verification
+- **No evasion advice & no automatic filing:** Civic Help Setu strictly organizes factual evidence and official destinations. It never advises evading lawful traffic penalties and never submits complaints or court filings.
+- **Language boundary:** Genuine UI label translations live in `src/locales/{en,hi,bn,ta}.json` (`nav.trafficChallanReview`, `challanReview.*`). Official source requirements stay in authoritative English with `UntranslatedBadge` disclosure.
+- **Known limitations:**
+  - District traffic magistrate court registries, district Lok Adalat dates, and institutional campus rules are unavailable locally and marked `missing` or `conflicting` (`url: null`).
+  - Visual content inside images (plates, faces, payment QR/receipts) and PDF document properties cannot be automatically redacted in-browser and require manual masking before uploading to an official portal.
+  - Serverless in-memory rate limiting applies per warm instance; edge/WAF rate limiting is recommended in production deployments.
 
-1. Open the existing traffic workspace and follow the evidence link. Tab through filters and reset. Expect visible focus, an announced count, deterministic ordering and an empty message for unmatched words.
-2. Select Maharashtra. Compare a notice dated before an incident, pending payment and a referred case. Expect separate conflict, transaction and court guidance. Switch to Delhi and confirm an independent checklist.
-3. Try a malformed PNG then a redacted PNG under 2 MB and up to 3000 pixels per side. Only a decoded, redrawn preview should appear. Original files and visible faces, plates and text are unaffected. Check network traffic for absence of case information.
-4. Review and download. Change a field and confirm download is disabled. Clear and restore a matching version 1 JSON file up to 16 KiB. Expect fresh references, no imported approval and no image. Downloads remain readable on disk until deleted. The text guard cannot catch all identifying information.
-5. Simulate partial, offline and failed review responses. Expect unverified labels and continued checklist access after page load. Test live Clerk and Firestore in staging with a restricted admin, concurrent decisions and an unauthorized user.
-6. Run Vitest for challanReview, trafficChallan services and components, TrafficChallanWorkspace, LearnRoutes, serviceSearchAliases and OfficialSourceFreshnessBadge. On base 933bd760a, 45 tests in 13 suites passed. The diagnostic build measured 7.60 kB gzip for the lazy JS chunk excluding shared dependencies. Both upstream and the feature fail parsing InterStateAddressChangeChecklist.jsx line 11. Only the isolated diagnostic copy corrected that apostrophe. Repeat the production build after upstream repairs it.
-7. Chrome checks at 360, 768 and 1280 pixels with simulated reviews showed no workspace overflow or scoped axe violations after restoration. Repeat with keyboard input and a screen reader before release.
+## 5. Migration & Rollback Strategy
+
+- **Additive Schema & Isolation:**
+  - Browser drafts use `localStorage` key `chs_traffic_challan_review_v1` (`schemaVersion: 1`) scoped per `user:<id>` or `guest`, leaving `#1340` (`civicbridge_echallan_dispute_vault`) and other routes untouched.
+  - Server collections `challanSourceReviews`, `challanCorrectionReports`, and `challanReviewAudit` are locked against direct client read/write in `firebase/firestore.rules`. Legacy `#4319` docs lacking `statusOverride` are safely ignored by `extractReviewOverlays` unless retired.
+- **Zero-Risk Rollback:**
+  1. Revert the feature branch commit(s) to restore the `#4319` `/learn/traffic-echallan-review` baseline without affecting `/traffic-echallan-workspace` or unrelated modules (`anganwadiSupply`, `waterQualityNavigator`, `telecomOutage`).
+  2. Retain `challanReviewAudit` and `challanCorrectionReports` in Firestore as server-only audit history; no destructive wipe is required.
+  3. Users' exported `.txt` summaries and `.json` checklists remain self-contained offline.
+
+## 6. Measurable Acceptance Checks
+
+| Dimension | Measurable Criterion | Verification Method |
+|---|---|---|
+| Correctness | Strict schema/URL/ISO-date validation rejects invalid records and conflicting duplicate IDs; stale/non-verified sources blocked from verified presentation; all 5 authority tiers separated | `src/services/trafficChallanReviewEngine.test.js` & `src/data/trafficChallanReviewFixtures.js` |
+| Privacy & Security | Zero PII/credentials accepted in notes, storage, corrections, or exports; raster EXIF stripped; executables/HTML/SVG rejected; per-user isolated drafts; server-side Clerk RBAC + jurisdiction scoping + rate limits + `409` concurrency check | `src/services/trafficChallanReviewEvidenceService.test.js`, `tests/traffic-echallan-review-api.test.js`, `npm run lint:security` |
+| Accessibility | Single `<h1>`, paired `<label htmlFor>`, keyboard `tablist` (`ArrowLeft`/`ArrowRight`/`Home`/`End`), `aria-live="polite"`, `role="alert"`, responsive grids (`360px`/`768px`/`1280px`) with zero horizontal overflow | `src/features/challanReview/Navigator.test.jsx`, `src/pages/TrafficChallanReviewPage.test.jsx` |
+| Performance & Resilience | Lazy-loaded route chunk; low-bandwidth mode toggle; graceful handling of `loading`, `empty`, `partial_offline`, `network_error`, and `server_error` (`503`) with zero external asset dependencies | `src/features/challanReview/Navigator.test.jsx`, `npm run build` |
+| Regression & Maintainability | Existing `/traffic-echallan-workspace`, `/learn/traffic-echallan-review`, wrong-vehicle guide, `files.js` (`save`, `privateImage`), `MOCK_SERVICES`, `Navbar`, `Services`, `RouteMetadata`, `locales`, and `api/[...path].js` remain green | `tests/traffic-echallan-review-regression.test.jsx`, `src/features/challanReview/reviews.test.js`, `plan.test.js`, `npm test` |

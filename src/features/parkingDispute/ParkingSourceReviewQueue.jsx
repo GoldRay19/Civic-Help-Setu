@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { ShieldCheck, RefreshCw, AlertTriangle } from 'lucide-react';
 import { useOptionalAuth } from '../../context/AuthContext';
+import { LanguageContext } from '../../context/LanguageContext';
 import {
   fetchMaintainerAuditLog,
   fetchMaintainerReviewQueue,
+  submitMaintainerCorrectionDecision,
   submitMaintainerReviewAction,
 } from '../../services/parkingDisputeClient';
 import { REVIEW_ACTIONS } from '../../constants/parkingDispute';
@@ -25,30 +27,25 @@ const ACTION_LABELS = {
  */
 export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }) {
   const auth = useOptionalAuth();
+  const langCtx = useContext(LanguageContext);
+  const t = langCtx?.t || ((_, fallback) => fallback);
   const user = auth?.user || null;
   const getSessionToken = auth?.getSessionToken || null;
 
   const isMaintainerRole = user?.role === 'admin';
 
-  const [status, setStatus] = useState('idle'); // idle | loading | ready | error
+  const [status, setStatus] = useState(isMaintainerRole ? 'loading' : 'idle'); // idle | loading | ready | error
   const [errorMsg, setErrorMsg] = useState('');
   const [items, setItems] = useState([]);
   const [pendingCorrections, setPendingCorrections] = useState([]);
   const [auditEntries, setAuditEntries] = useState([]);
   const [reasons, setReasons] = useState({});
+  const [corrDecisionReasons, setCorrDecisionReasons] = useState({});
   const [busyRecordId, setBusyRecordId] = useState('');
+  const [busyReceiptCode, setBusyReceiptCode] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  const loadQueue = useCallback(async () => {
-    setStatus('loading');
-    setErrorMsg('');
-    const token = getSessionToken ? await getSessionToken().catch(() => null) : null;
-
-    const [queueRes, auditRes] = await Promise.all([
-      fetchMaintainerReviewQueue({ token }),
-      fetchMaintainerAuditLog({ token }),
-    ]);
-
+  const applyQueueResults = useCallback((queueRes, auditRes) => {
     if (!queueRes.ok) {
       setStatus('error');
       setErrorMsg(queueRes.message || 'Unable to load maintainer review queue.');
@@ -61,13 +58,33 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
     setAuditEntries(auditRes.ok ? auditRes.data?.entries || [] : []);
     setStatus('ready');
     onAnnounce?.(`Loaded ${(queueRes.data?.items || []).length} source records for review.`);
-  }, [getSessionToken, onAnnounce]);
+  }, [onAnnounce]);
+
+  const fetchQueueBundle = useCallback(async () => {
+    const token = getSessionToken ? await getSessionToken().catch(() => null) : null;
+    return Promise.all([
+      fetchMaintainerReviewQueue({ token }),
+      fetchMaintainerAuditLog({ token }),
+    ]);
+  }, [getSessionToken]);
+
+  const loadQueue = useCallback(async () => {
+    setStatus('loading');
+    setErrorMsg('');
+    const [queueRes, auditRes] = await fetchQueueBundle();
+    applyQueueResults(queueRes, auditRes);
+  }, [fetchQueueBundle, applyQueueResults]);
 
   useEffect(() => {
-    if (isMaintainerRole) {
-      loadQueue();
-    }
-  }, [isMaintainerRole, loadQueue]);
+    if (!isMaintainerRole) return undefined;
+    let active = true;
+    fetchQueueBundle().then(([queueRes, auditRes]) => {
+      if (active) applyQueueResults(queueRes, auditRes);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isMaintainerRole, fetchQueueBundle, applyQueueResults]);
 
   const handleAction = async (item, action) => {
     const reason = (reasons[item.recordId] || '').trim();
@@ -106,6 +123,37 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
     await loadQueue();
   };
 
+  const handleCorrectionDecision = async (corr, resolution) => {
+    const resolutionReason = (corrDecisionReasons[corr.receiptCode] || '').trim();
+    if (resolutionReason.length < 5) {
+      const msg = 'Enter a maintainer decision reason (at least 5 characters) before resolving this request.';
+      setFeedback(msg);
+      onAnnounce?.(msg);
+      return;
+    }
+
+    setBusyReceiptCode(corr.receiptCode);
+    setFeedback('');
+    const token = getSessionToken ? await getSessionToken().catch(() => null) : null;
+    const res = await submitMaintainerCorrectionDecision(
+      { receiptCode: corr.receiptCode, resolution, resolutionReason },
+      { token }
+    );
+    setBusyReceiptCode('');
+
+    if (!res.ok) {
+      setFeedback(res.message || 'Correction decision failed.');
+      onAnnounce?.(res.message || 'Correction decision failed.');
+      return;
+    }
+
+    const msg = `Marked ${corr.receiptCode} as ${res.data?.correction?.status || resolution}.`;
+    setFeedback(msg);
+    setCorrDecisionReasons((prev) => ({ ...prev, [corr.receiptCode]: '' }));
+    onAnnounce?.(msg);
+    await loadQueue();
+  };
+
   if (!isMaintainerRole) {
     return (
       <section className="parking-panel" aria-labelledby="parking-review-heading">
@@ -136,7 +184,7 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
         }}
       >
         <div>
-          <h2 id="parking-review-heading">Maintainer Source Review Queue</h2>
+          <h2 id="parking-review-heading">{t('parkingDispute.reviewHeading', 'Maintainer Source Review Queue')}</h2>
           <p className="parking-muted">
             Approve, mark for correction, retire, or reopen parking source records. Every transition
             requires a reason, checks revision concurrency, and writes an append-only audit entry.
@@ -174,20 +222,63 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
 
       {status === 'ready' && (
         <>
-          <h3>Pending Citizen Correction Requests ({pendingCorrections.length})</h3>
+          <h3>Pending Citizen Correction &amp; Appeal Requests ({pendingCorrections.length})</h3>
           {pendingCorrections.length === 0 ? (
             <p className="parking-muted" style={{ marginBottom: '1rem' }}>
-              No pending correction reports for your jurisdiction.
+              No pending correction or appeal reports for your jurisdiction.
             </p>
           ) : (
-            <ul className="parking-list" style={{ marginBottom: '1.25rem' }}>
+            <div className="parking-grid-cards" style={{ marginBottom: '1.25rem' }}>
               {pendingCorrections.map((corr) => (
-                <li key={corr.receiptCode}>
-                  <strong>{corr.receiptCode}</strong> · <code>{corr.recordId}</code> ·{' '}
-                  {String(corr.reason || '').replace(/_/g, ' ')} — {corr.details}
-                </li>
+                <article key={corr.receiptCode} className="parking-card">
+                  <div className="parking-card-meta">
+                    <span className="parking-badge">{corr.receiptCode}</span>
+                    <span className="parking-badge">{corr.recordId}</span>
+                    <span className="parking-badge">
+                      {corr.submissionKind === 'classification_appeal' ? 'Classification appeal' : 'Record correction'}
+                    </span>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.88rem' }}>
+                    <strong>{String(corr.reason || '').replace(/_/g, ' ')}</strong>
+                    {corr.appealTarget ? ` (${String(corr.appealTarget).replace(/_/g, ' ')})` : ''}
+                    {' — '}
+                    {corr.details}
+                  </p>
+                  <div className="parking-field">
+                    <label className="parking-label" htmlFor={`corr-decision-${corr.receiptCode}`}>
+                      Resolution note ({corr.receiptCode})
+                    </label>
+                    <input
+                      id={`corr-decision-${corr.receiptCode}`}
+                      className="parking-input"
+                      type="text"
+                      maxLength={400}
+                      value={corrDecisionReasons[corr.receiptCode] || ''}
+                      onChange={(e) =>
+                        setCorrDecisionReasons((prev) => ({
+                          ...prev,
+                          [corr.receiptCode]: e.target.value,
+                        }))
+                      }
+                      placeholder="Explain resolution, verification, or escalation"
+                    />
+                  </div>
+                  <div className="parking-btn-row">
+                    {['resolve', 'dismiss', 'escalate'].map((actionKey) => (
+                      <button
+                        key={actionKey}
+                        type="button"
+                        className="parking-btn"
+                        disabled={busyReceiptCode === corr.receiptCode}
+                        onClick={() => handleCorrectionDecision(corr, actionKey)}
+                      >
+                        {actionKey.charAt(0).toUpperCase() + actionKey.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </article>
               ))}
-            </ul>
+            </div>
           )}
 
           <h3>Source Records ({items.length})</h3>
@@ -274,6 +365,7 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
                       <th scope="col">Record ID</th>
                       <th scope="col">Action</th>
                       <th scope="col">Transition</th>
+                      <th scope="col">What changed</th>
                       <th scope="col">Reviewer</th>
                       <th scope="col">Reason</th>
                     </tr>
@@ -288,6 +380,13 @@ export default function ParkingSourceReviewQueue({ onAnnounce, onReviewUpdated }
                         <td>{entry.action}</td>
                         <td>
                           {entry.previousState} → {entry.nextState} (r{entry.revision})
+                        </td>
+                        <td>
+                          {Array.isArray(entry.changes) && entry.changes.length > 0
+                            ? entry.changes
+                                .map((c) => `${c.field}: ${String(c.before ?? 'null')} → ${String(c.after ?? 'null')}`)
+                                .join('; ')
+                            : 'state transition'}
                         </td>
                         <td>
                           <code>{entry.actorId}</code>

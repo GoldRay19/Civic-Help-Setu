@@ -1,216 +1,215 @@
 /**
  * @file complaintChannelUtils.js
- * @description Utility functions for complaint channel management,
- * authority mapping, and escalation routing for the Government School
- * Building Safety and Essential Facilities Audit feature (#4310).
+ * @description Authority routing, multi-tier escalation mapping, appealable
+ * automated classification, and audit lifecycle transitions for Government School
+ * Building Safety (#4290).
  */
 
 import {
-  SOURCE_TYPES,
-  VERIFICATION_STATUSES,
   INSPECTION_DIMENSIONS,
-  DIMENSION_META,
   AUDIT_STATUSES,
   AUDIT_STATUS_LABELS,
   ALLOWED_STATUS_TRANSITIONS,
-  canTransitionAuditStatus,
 } from '../schemas/governmentSchoolBuildingSafetySchema.js';
+import { COMPLAINT_CHANNELS } from '../data/governmentSchoolBuildingSources.js';
 
 /**
- * Maps a dimension to the primary complaint channel for reporting.
- * Each inspection dimension has a default tier and authority responsible
- * for resolution.
+ * Maps an inspection dimension to its primary verified complaint/grievance channel.
  */
 export function getComplaintChannelForDimension(dimensionId) {
   const channelMap = {
     classrooms: {
       id: 'CH-STATE-ED',
-      tier: 'Tier 2 • State Education Department',
+      tier: 'Tier 2 • Block / District & State Education Infrastructure',
+      jurisdictionLevel: 'state',
       name: {
-        standard: 'State Education Department - School Infrastructure',
-        plain: 'State Education Department - School Infrastructure',
+        standard: 'BEO / DEO & State Education Infrastructure Wing',
+        plain: 'Education Officer & School Building Wing',
       },
       whenToUse: {
         standard:
-          'Classroom shortages, structural damage, or unusable classrooms requiring civil works or grant allocation.',
+          'Structural roof leaks, wall cracks, missing boundary wall, or unusable classrooms requiring civil works sanction.',
         plain:
-          'Report when classrooms are overcrowded, have structural damage, or are otherwise unusable.',
+          'Use when classrooms have leaking roofs, cracked walls, broken floors, or unsafe boundaries.',
       },
       requiredEvidence: {
         standard:
-          'Dimension value, photographic evidence (no students), room count, and proposed capacity fix.',
+          'Observation checklist, facility-only photos (zero students), room count, and earlier SMC register date.',
         plain:
-          'Share photos (without children) of the classroom condition, how many students are affected, and the repair needed.',
+          'Note how many rooms are affected, attach facility-only photos (no children), and add your SMC register date.',
       },
-      expectedResponseWindow: '30–45 days (state infrastructure sanction)',
+      expectedResponseWindow: 'Verify locally per State Education / Samagra Shiksha repair schedule',
       jurisdiction: 'state',
       portalUrl: 'https://samagra.education.gov.in/',
     },
     sanitation: {
       id: 'CH-DISTRICT-WASH',
-      tier: 'Tier 2 • District Water & Sanitation',
+      tier: 'Tier 2 • SMC / Panchayat / ULB & District Sanitation',
+      jurisdictionLevel: 'district',
       name: {
-        standard: 'District Water & Sanitation Authority',
-        plain: 'District Water & Sanitation Authority',
+        standard: 'SMC, Gram Panchayat / ULB & District Sanitation Office',
+        plain: 'School Committee, Local Body & District Sanitation Office',
       },
       whenToUse: {
         standard:
-          'Blocked toilets, missing handwashing facilities, or sanitation shortfalls below RTE norms.',
+          'Locked or non-functional boys/girls toilets, missing doors/latches, broken water supply, or absent handwashing stations.',
         plain:
-          'Report when toilets are non-functional, missing, or handwashing stations are absent.',
+          'Use when boys or girls toilets are unusable, lack doors or water, or handwashing taps do not work.',
       },
       requiredEvidence: {
         standard:
-          'Dimension value, count of non-functional units, photos (facility-only), and SMC resolution request.',
+          'Working vs. total toilet count, facility-only photo (zero students), and SMC maintenance request date.',
         plain:
-          'Note how many toilets are broken, take photos of the facility (no children), and request SMC action.',
+          'Count working vs. broken toilets, share facility-only photos (no children), and record when you informed the SMC.',
       },
-      expectedResponseWindow: '15–30 days (repair cycle)',
+      expectedResponseWindow: 'Check local SMC Composite Grant / ULB or Panchayat maintenance schedule',
       jurisdiction: 'district',
       portalUrl: 'https://samagra.education.gov.in/',
     },
     drinkingWater: {
       id: 'CH-JJM-PHED',
-      tier: 'Tier 2 • Jal Jeevan Mission / PHED',
+      tier: 'Tier 2 • Jal Jeevan Mission / PHED / Water Board',
+      jurisdictionLevel: 'district',
       name: {
-        standard: 'Jal Jeevan Mission / Public Health Engineering Dept',
-        plain: 'Jal Jeevan Mission / Local Water Department',
+        standard: 'Jal Jeevan Mission / Public Health Engineering Dept (PHED) / Municipal Water Board',
+        plain: 'Local Water Supply Department (PHED / Water Board)',
       },
       whenToUse: {
         standard:
-          'Dry piped connections, contaminated water, failed FTK tests, or damaged borewell/overhead tank plumbing.',
+          'Dry taps, suspected water contamination, overdue tank cleaning, or damaged school plumbing.',
         plain:
-          'Report when school water taps are dry, water looks dirty, or the tank leaks.',
+          'Use when drinking water taps are dry, water looks unsafe, or tanks and pipes need repair.',
       },
       requiredEvidence: {
         standard:
-          'Tap count vs. working taps, FTK test date & parameters, tank cleaning log gap.',
+          'Working vs. dry tap count, FTK water-test log status, and tank cleaning notice date.',
         plain:
-          'Note how many taps work, the date and result of any water test, and when the tank was last cleaned.',
+          'Note how many taps work, check if water testing was logged, and describe any tank or drainage issues.',
       },
-      expectedResponseWindow: '7–21 days (urgent priority for unsafe drinking water)',
+      expectedResponseWindow: 'Verify locally per State PHED / Water Board priority schedule',
       jurisdiction: 'district',
       portalUrl: 'https://jaljeevanmission.gov.in/',
     },
     electricalSafety: {
       id: 'CH-STATE-ELECTRICAL',
-      tier: 'Tier 2 • State Electrical Inspector',
+      tier: 'Tier 2 • PWD Electrical Wing / State Electrical Inspectorate',
+      jurisdictionLevel: 'district',
       name: {
-        standard: 'State Electrical Inspectorate',
-        plain: 'State Electrical Inspectorate',
+        standard: 'District PWD Electrical Wing / State Electrical Inspectorate',
+        plain: 'District PWD Electrical Wing / Safety Inspector',
       },
       whenToUse: {
         standard:
-          'Exposed wiring, outdated electrical panels, lack of ELCB/MCB protection, or other electrical hazards.',
+          'Exposed or hanging live wiring, missing MCB/ELCB protection, or damp switchboards posing shock risk.',
         plain:
-          'Report when wiring is exposed, panels are old, or there is no electrical safety protection.',
+          'Use for bare wires, missing breaker boxes, or wet switchboards near water points.',
       },
       requiredEvidence: {
         standard:
-          'Dimension value, photos of electrical fixtures (no students), description of hazard, and prior complaint reference.',
+          'Exact classroom/corridor location, facility-only photo (no students), and immediate safety observation.',
         plain:
-          'Share photos (without children) of the electrical issue and describe the hazard.',
+          'Mark the exact room or corridor and share a facility-only photo without any children.',
       },
-      expectedResponseWindow: '15–30 days (inspection & rectification)',
+      expectedResponseWindow: 'Urgent safety triage via District DEO / PWD Electrical Wing',
       jurisdiction: 'district',
-      portalUrl: 'https:// powerdept.gov.in/', // Placeholder - state specific
+      portalUrl: 'https://ndma.gov.in/',
     },
     fireExits: {
       id: 'CH-DISTRICT-DMA',
-      tier: 'Tier 2 • District Disaster Management Authority',
+      tier: 'Tier 2 • District Disaster Management & Fire Services',
+      jurisdictionLevel: 'district',
       name: {
-        standard: 'District Disaster Management Authority',
-        plain: 'District Disaster Management Authority',
+        standard: 'District Disaster Management Authority (DDMA) / State Fire Services',
+        plain: 'District Disaster Safety & Fire Services',
       },
       whenToUse: {
         standard:
-          'Blocked or locked fire exits, missing fire extinguishers, or inadequate evacuation routes.',
+          'Blocked or locked evacuation exits, missing staircase railings, or unserviced/missing fire extinguishers.',
         plain:
-          'Report when fire exits are blocked, locked, or there are not enough exits for the school size.',
+          'Use when exit doors are locked/blocked or fire extinguishers are missing or expired.',
       },
       requiredEvidence: {
         standard:
-          'Dimension value, photos of fire exits (no students), count of fire extinguishers, and evacuation route description.',
+          'Exit blockage count, extinguisher tag date, and facility-only corridor photo (no students).',
         plain:
-          'Photo the exits (no children), count extinguishers, and describe the evacuation routes.',
+          'Count blocked exits, check extinguisher tag dates, and note missing evacuation route signs.',
       },
-      expectedResponseWindow: '15–45 days (inspection & compliance)',
+      expectedResponseWindow: 'Check State Fire Services / DDMA safety compliance norms',
       jurisdiction: 'district',
       portalUrl: 'https://ndma.gov.in/',
     },
     ramps: {
       id: 'CH-STATE-RPWD',
-      tier: 'Tier 2 • State RPwD / Accessibility',
+      tier: 'Tier 2 • State RPwD / Inclusive Education Wing',
+      jurisdictionLevel: 'state',
       name: {
-        standard: 'State RPwD Act Implementation Committee',
-        plain: 'State RPwD Act Implementation Committee',
+        standard: 'District / State Inclusive Education & RPwD Act Authority',
+        plain: 'Disability Accessibility & Inclusive Education Authority',
       },
       whenToUse: {
         standard:
-          'Ramps too steep, missing handrails, doorway widths below RPwD minimum, or inaccessible toilet fittings.',
+          'Missing wheelchair ramps, steep slopes without handrails, narrow doors, or lack of accessible toilets.',
         plain:
-          'Report when ramps are steep, rails are missing, or doors are too narrow for wheelchairs.',
+          'Use when ramps are missing or steep, handrails are absent, or toilets are not wheelchair accessible.',
       },
       requiredEvidence: {
         standard:
-          'Dimension value, ramp slope measurement, handrail presence, doorway width, and photos (facility-only).',
+          'Measured ramp presence/slope note, handrail check, door-width observation, and facility photo.',
         plain:
-          'Measure the ramp slope, check for handrails, measure doorway width, and share facility photos (no children).',
+          'Record whether a ramp and double handrails exist and measure or note doorway barriers.',
       },
-      expectedResponseWindow: '30–60 days (civil remediation)',
+      expectedResponseWindow: 'Verify against State Samagra Inclusive Education & RPwD timelines',
       jurisdiction: 'state',
       portalUrl: 'https://disabilityaffairs.gov.in/',
     },
     repairFollowUp: {
       id: 'CH-BEO-DEO',
       tier: 'Tier 2 • Block Education Officer / DEO',
+      jurisdictionLevel: 'district',
       name: {
         standard: 'Block Education Officer (BEO) / District Education Officer (DEO)',
         plain: 'Block or District Education Officer (BEO / DEO)',
       },
       whenToUse: {
         standard:
-          'Any unresolved infrastructure issue after SMC escalation, or issues requiring block/district level work order sanction.',
-        plain:
-          'Use if the school committee did not fix an issue, or for bigger needs like missing ramps, unsafe wiring, leaking roofs, or missing textbooks.',
+          'Unresolved SMC items, stalled work orders, or conflicting inspection/completion claims.',
+      plain:
+          'Use when school-level repair requests have no written update or work has stalled.',
       },
       requiredEvidence: {
         standard:
-          'Structured observation log with school code, prior SMC submission date, measurements/counts, and safety severity.',
+          'UDISE+ code, SMC entry date, acknowledgement reference, and reviewed checklist summary.',
         plain:
-          'Share your structured report with the school code, date you informed the SMC, exact counts/measurements, and why it affects student safety.',
+          'Share your UDISE+ code, prior SMC date, and reviewed checklist summary.',
       },
-      expectedResponseWindow: '15–30 days (inspection & work-order sanction)',
+      expectedResponseWindow: 'Check State Education Citizen Charter / Grievance Portal',
       jurisdiction: 'district',
       portalUrl: 'https://samagra.education.gov.in/',
     },
   };
 
-  return channelMap[dimensionId] || {
+  return channelMap[dimensionId] || COMPLAINT_CHANNELS['CH-SMC'] || {
     id: 'CH-INSTITUTIONAL',
-    tier: 'Tier 3 • Institutional Authority',
+    tier: 'Tier 1 • Institutional / School Management Committee',
+    jurisdictionLevel: 'institutional',
     name: {
-      standard: 'Institutional Authority',
-      plain: 'Institutional Authority',
+      standard: 'School Management Committee (SMC)',
+      plain: 'School Management Committee (SMC)',
     },
     whenToUse: {
-      standard: 'Issues not covered by standard channels',
-      plain: 'Issues not covered by standard channels',
+      standard: 'Initial school-level facility maintenance recording.',
+      plain: 'Start with the school management committee.',
     },
     requiredEvidence: {
-      standard: 'Detailed observation log with all available facts',
-      plain: 'Detailed observation log with all available facts',
+      standard: 'Dated facility observation without personal details.',
+      plain: 'Dated facility notes without personal details.',
     },
-    expectedResponseWindow: 'Variable (case-dependent)',
+    expectedResponseWindow: 'Check school SMC review schedule',
     jurisdiction: 'institutional',
-    portalUrl: '',
+    portalUrl: 'https://samagra.education.gov.in/',
   };
 }
 
-/**
- * Gets all available complaint channels for an audit record,
- * filtered by the dimensions that have data.
- */
 export function getAvailableChannelsForAudit(auditRecord) {
   if (!auditRecord) return [];
 
@@ -219,34 +218,24 @@ export function getAvailableChannelsForAudit(auditRecord) {
 
   for (const dim of INSPECTION_DIMENSIONS) {
     if (dimensions[dim] !== undefined && dimensions[dim] !== null) {
-      const channel = getComplaintChannelForDimension(dim);
-      channels.push(channel);
+      channels.push(getComplaintChannelForDimension(dim));
     }
   }
 
-  // Remove duplicates (same channel can be recommended for multiple dimensions)
-  const uniqueChannels = channels.filter(
-    (channel, index, self) => self.findIndex(c => c.id === channel.id) === index
+  return channels.filter(
+    (channel, index, self) => self.findIndex((c) => c.id === channel.id) === index
   );
-
-  return uniqueChannels;
 }
 
-/**
- * Determines the recommended escalation path for an audit observation.
- * Returns the primary authority and tier level.
- */
 export function getEscalationPathForObservation(dimensionId, severity = 'advisory') {
   const channel = getComplaintChannelForDimension(dimensionId);
 
-  // Base escalation on severity and dimension
   const escalation = {
     primaryAuthority: channel.jurisdiction,
     tier: channel.tier,
     portalUrl: channel.portalUrl,
   };
 
-  // Add severity-based adjustments
   if (severity === 'critical') {
     escalation.immediateAction = true;
     escalation.fallbackChannels = [
@@ -254,19 +243,53 @@ export function getEscalationPathForObservation(dimensionId, severity = 'advisor
       getComplaintChannelForDimension('electricalSafety'),
     ];
   } else if (severity === 'moderate') {
-    escalation.fallbackChannels = [
-      getComplaintChannelForDimension('repairFollowUp'),
-    ];
+    escalation.fallbackChannels = [getComplaintChannelForDimension('repairFollowUp')];
   }
 
   return escalation;
 }
 
 /**
- * Validates that an audit status transition is allowed according to
- * statutory rules. Enforces the invariant that ACKNOWLEDGED -> RESOLVED
- * is not allowed without a documented field inspection or interim safety measure.
+ * Generates an indicative, user-appealable automated routing/severity classification
+ * from checklist readiness scores, keeping automated output explicitly contestable.
  */
+export function classifyObservationWithAppealMetadata({
+  dimensionId,
+  readinessScore,
+  flaggedCount = 0,
+  schoolType = 'government',
+} = {}) {
+  const channel = getComplaintChannelForDimension(dimensionId);
+  const score = Number.isFinite(Number(readinessScore)) ? Number(readinessScore) : 50;
+
+  let suggestedSeverity = 'advisory';
+  let suggestedTier = schoolType === 'kv_nvs' ? 'central' : 'institutional';
+  let rationale = 'Score indicates routine maintenance follow-up at SMC level.';
+
+  if (score <= 35 || flaggedCount >= 2) {
+    suggestedSeverity = 'critical';
+    suggestedTier = schoolType === 'kv_nvs' ? 'central' : channel.jurisdictionLevel || 'district';
+    rationale = `Low readiness (${score}/100) or multiple gaps suggest urgent ${suggestedTier}-level escalation.`;
+  } else if (score <= 70 || flaggedCount === 1) {
+    suggestedSeverity = 'moderate';
+    suggestedTier = channel.jurisdictionLevel || 'district';
+    rationale = `Moderate readiness (${score}/100) maps indicatively to ${channel.tier}.`;
+  }
+
+  return {
+    indicativeOnly: true,
+    appealable: true,
+    dimensionId,
+    suggestedSeverity,
+    suggestedTier,
+    recommendedChannelId: channel.id,
+    recommendedChannelName: channel.name.standard,
+    rationale,
+    appealNote:
+      'Automated classification is indicative only. You may appeal or override this classification if local authority responsibilities or urgency differ.',
+  };
+}
+
 export function validateAuditStatusTransition(currentStatus, targetStatus) {
   if (!currentStatus || !targetStatus) {
     return {
@@ -282,7 +305,6 @@ export function validateAuditStatusTransition(currentStatus, targetStatus) {
     };
   }
 
-  // Explicit check for the key acceptance criterion rule
   if (
     currentStatus === AUDIT_STATUSES.ACKNOWLEDGED &&
     targetStatus === AUDIT_STATUSES.RESOLVED
@@ -305,59 +327,42 @@ export function validateAuditStatusTransition(currentStatus, targetStatus) {
   return { valid: true };
 }
 
-/**
- * Generates a plain-language description of the audit status transition.
- */
 export function getStatusTransitionDescription(currentStatus, targetStatus) {
   const transition = validateAuditStatusTransition(currentStatus, targetStatus);
-
   if (!transition.valid) {
     return `Invalid transition: ${transition.error}`;
   }
 
   const transitions = {
-    [AUDIT_STATUSES.REPORTED]: 'Submitted audit report → acknowledged by authority',
-    [AUDIT_STATUSES.ACKNOWLEDGED]: 'Acknowledged by authority → inspection scheduled or conducted',
-    [AUDIT_STATUSES.INSPECTION_SCHEDULED]: 'Field inspection scheduled → inspection completed',
-    [AUDIT_STATUSES.INSPECTED]: 'Site inspection completed → interim measure or resolution',
-    [AUDIT_STATUSES.INTERIM_MEASURE_IMPLEMENTED]: 'Interim safety measure implemented → permanent resolution',
-    [AUDIT_STATUSES.RESOLVED]: 'Permanently resolved → audit closed',
-    [AUDIT_STATUSES.TRANSFERRED]: 'Jurisdiction transferred to another authority',
+    [AUDIT_STATUSES.REPORTED]: 'Submitted audit report',
+    [AUDIT_STATUSES.ACKNOWLEDGED]: 'Acknowledged by authority',
+    [AUDIT_STATUSES.INSPECTION_SCHEDULED]: 'Field inspection scheduled',
+    [AUDIT_STATUSES.INSPECTED]: 'Site inspection completed',
+    [AUDIT_STATUSES.INTERIM_MEASURE_IMPLEMENTED]: 'Interim safety measure implemented',
+    [AUDIT_STATUSES.RESOLVED]: 'Permanently resolved',
+    [AUDIT_STATUSES.TRANSFERRED]: 'Jurisdiction transferred',
   };
 
-  const fromLabel = AUDIT_STATUS_LABELS[currentStatus] || currentStatus;
-  const toLabel = AUDIT_STATUS_LABELS[targetStatus] || targetStatus;
-
-  const fromDesc = transitions[currentStatus] || `status: ${fromLabel}`;
-  const toDesc = transitions[targetStatus] || `status: ${toLabel}`;
-
+  const fromDesc = transitions[currentStatus] || `status: ${currentStatus}`;
+  const toDesc = transitions[targetStatus] || `status: ${targetStatus}`;
   return `${fromDesc} → ${toDesc}`;
 }
 
-/**
- * Checks if an audit can be safely resolved from its current status.
- * Returns true only if the transition is allowed and proper documentation exists.
- */
 export function canAuditBeResolved(auditRecord) {
   if (!auditRecord || !auditRecord.status) return false;
 
-  // Must not be in a state that allows immediate resolution
   const validTransitions = [
     AUDIT_STATUSES.INSPECTED,
     AUDIT_STATUSES.INTERIM_MEASURE_IMPLEMENTED,
   ];
-
   if (!validTransitions.includes(auditRecord.status)) return false;
 
-  // Check that inspection dimensions have data (not all null)
   const dimensions = auditRecord.inspectionDimensions || {};
   const hasData = Object.values(dimensions).some(
     (v) => v !== null && v !== undefined
   );
-
   if (!hasData) return false;
 
-  // Check that source provenance is verified
   const source = auditRecord.sourceProvenance || {};
   if (source.isVerifiedOfficial !== true) return false;
 
@@ -368,6 +373,7 @@ export default {
   getComplaintChannelForDimension,
   getAvailableChannelsForAudit,
   getEscalationPathForObservation,
+  classifyObservationWithAppealMetadata,
   validateAuditStatusTransition,
   getStatusTransitionDescription,
   canAuditBeResolved,

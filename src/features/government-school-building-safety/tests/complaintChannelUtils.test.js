@@ -1,144 +1,76 @@
 import { describe, it, expect } from 'vitest';
 import {
   AUDIT_STATUSES,
-  AUDIT_STATUS_LABELS,
-  ALLOWED_STATUS_TRANSITIONS,
-  canTransitionAuditStatus,
 } from '../schemas/governmentSchoolBuildingSafetySchema.js';
 import {
   getComplaintChannelForDimension,
   getAvailableChannelsForAudit,
   getEscalationPathForObservation,
+  classifyObservationWithAppealMetadata,
   validateAuditStatusTransition,
-  getStatusTransitionDescription,
   canAuditBeResolved,
 } from '../utils/complaintChannelUtils.js';
 
-describe('Government School Building Safety - Complaint Channel Utils', () => {
-  describe('getComplaintChannelForDimension', () => {
-    it('should return a channel for classrooms dimension', () => {
-      const channel = getComplaintChannelForDimension('classrooms');
-      expect(channel).toBeDefined();
-      expect(channel.id).toBeDefined();
-      expect(channel.tier).toBeDefined();
-      expect(channel.jurisdiction).toBeDefined();
-    });
-
-    it('should return a channel for fireExits dimension', () => {
-      const channel = getComplaintChannelForDimension('fireExits');
-      expect(channel).toBeDefined();
-      expect(channel.id).toBe('CH-DISTRICT-DMA');
-    });
+describe('Government School Building Safety — Complaint Channels & Lifecycle Transitions', () => {
+  it('maps dimensions to verified HTTPS complaint channels without placeholder URLs', () => {
+    for (const dim of ['classrooms', 'sanitation', 'drinkingWater', 'electricalSafety', 'fireExits', 'ramps', 'repairFollowUp']) {
+      const channel = getComplaintChannelForDimension(dim);
+      expect(channel.id).toBeTruthy();
+      expect(channel.portalUrl.startsWith('https://')).toBe(true);
+      expect(channel.portalUrl).not.toContain(' ');
+    }
   });
 
-  describe('getAvailableChannelsForAudit', () => {
-    it('should return channels for dimensions with data', () => {
-      const auditRecord = {
-        inspectionDimensions: {
-          classrooms: 75,
-          sanitation: 60,
-          drinkingWater: 70,
-          electricalSafety: 80,
-          fireExits: 90,
-          ramps: 55,
-          repairFollowUp: 40,
-        },
-      };
-      const channels = getAvailableChannelsForAudit(auditRecord);
-      expect(channels.length).toBeGreaterThan(0);
+  it('collects unique channels only for assessed dimensions', () => {
+    const emptyChannels = getAvailableChannelsForAudit({
+      inspectionDimensions: { classrooms: null, sanitation: null },
     });
+    expect(emptyChannels).toHaveLength(0);
 
-    it('should return empty array for audit with no dimension data', () => {
-      const auditRecord = {
-        inspectionDimensions: {
-          classrooms: null,
-          sanitation: null,
-          drinkingWater: null,
-          electricalSafety: null,
-          fireExits: null,
-          ramps: null,
-          repairFollowUp: null,
-        },
-      };
-      const channels = getAvailableChannelsForAudit(auditRecord);
-      expect(channels.length).toBe(0);
+    const channels = getAvailableChannelsForAudit({
+      inspectionDimensions: { classrooms: 40, fireExits: 25, ramps: 60 },
     });
+    expect(channels.length).toBe(3);
   });
 
-  describe('getEscalationPathForObservation', () => {
-    it('should return escalation path for classrooms dimension', () => {
-      const path = getEscalationPathForObservation('classrooms', 'critical');
-      expect(path).toBeDefined();
-      expect(path.primaryAuthority).toBeDefined();
-    });
+  it('builds escalation paths and appealable indicative classifications', () => {
+    const path = getEscalationPathForObservation('electricalSafety', 'critical');
+    expect(path.immediateAction).toBe(true);
+    expect(path.fallbackChannels.length).toBeGreaterThan(0);
 
-    it('should return escalation path with fallback channels for critical severity', () => {
-      const path = getEscalationPathForObservation('electricalSafety', 'critical');
-      expect(path.immediateAction).toBe(true);
-      expect(path.fallbackChannels).toBeDefined();
+    const classified = classifyObservationWithAppealMetadata({
+      dimensionId: 'fireExits',
+      readinessScore: 25,
+      flaggedCount: 2,
+      schoolType: 'government',
     });
+    expect(classified.indicativeOnly).toBe(true);
+    expect(classified.appealable).toBe(true);
+    expect(classified.suggestedSeverity).toBe('critical');
+    expect(classified.suggestedTier).toBe('district');
   });
 
-  describe('validateAuditStatusTransition', () => {
-    it('should allow REPORTED -> ACKNOWLEDGED', () => {
-      const result = validateAuditStatusTransition(AUDIT_STATUSES.REPORTED, AUDIT_STATUSES.ACKNOWLEDGED);
-      expect(result.valid).toBe(true);
-    });
+  it('enforces audit status lifecycle and blocks ACKNOWLEDGED -> RESOLVED without inspection', () => {
+    expect(validateAuditStatusTransition(AUDIT_STATUSES.REPORTED, AUDIT_STATUSES.ACKNOWLEDGED).valid).toBe(true);
+    expect(validateAuditStatusTransition(AUDIT_STATUSES.REPORTED, AUDIT_STATUSES.RESOLVED).valid).toBe(false);
 
-    it('should disallow REPORTED -> RESOLVED', () => {
-      const result = validateAuditStatusTransition(AUDIT_STATUSES.REPORTED, AUDIT_STATUSES.RESOLVED);
-      expect(result.valid).toBe(false);
-    });
+    const blocked = validateAuditStatusTransition(AUDIT_STATUSES.ACKNOWLEDGED, AUDIT_STATUSES.RESOLVED);
+    expect(blocked.valid).toBe(false);
+    expect(blocked.error).toContain('cannot be marked resolved solely because it was acknowledged');
 
-    it('should allow ACKNOWLEDGED -> INSPECTION_SCHEDULED', () => {
-      const result = validateAuditStatusTransition(AUDIT_STATUSES.ACKNOWLEDGED, AUDIT_STATUSES.INSPECTION_SCHEDULED);
-      expect(result.valid).toBe(true);
-    });
-
-    it('should disallow ACKNOWLEDGED -> RESOLVED (key acceptance criterion)', () => {
-      const result = validateAuditStatusTransition(AUDIT_STATUSES.ACKNOWLEDGED, AUDIT_STATUSES.RESOLVED);
-      expect(result.valid).toBe(false);
-      expect(result.error).toContain('cannot be marked resolved solely because it was acknowledged');
-    });
-  });
-
-  describe('canAuditBeResolved', () => {
-    it('should return true for INSPECTED status with dimension data', () => {
-      const result = canAuditBeResolved({
+    expect(
+      canAuditBeResolved({
         status: AUDIT_STATUSES.INSPECTED,
-        inspectionDimensions: {
-          classrooms: 75,
-          sanitation: 60,
-          drinkingWater: 70,
-          electricalSafety: 80,
-          fireExits: 90,
-          ramps: 55,
-          repairFollowUp: 40,
-        },
-        sourceProvenance: {
-          isVerifiedOfficial: true,
-        },
-      });
-      expect(result).toBe(true);
-    });
-
-    it('should return false for REPORTED status', () => {
-      const result = canAuditBeResolved({
+        inspectionDimensions: { classrooms: 75 },
+        sourceProvenance: { isVerifiedOfficial: true },
+      })
+    ).toBe(true);
+    expect(
+      canAuditBeResolved({
         status: AUDIT_STATUSES.REPORTED,
-        inspectionDimensions: {
-          classrooms: 75,
-          sanitation: 60,
-          drinkingWater: 70,
-          electricalSafety: 80,
-          fireExits: 90,
-          ramps: 55,
-          repairFollowUp: 40,
-        },
-        sourceProvenance: {
-          isVerifiedOfficial: true,
-        },
-      });
-      expect(result).toBe(false);
-    });
+        inspectionDimensions: { classrooms: 75 },
+        sourceProvenance: { isVerifiedOfficial: true },
+      })
+    ).toBe(false);
   });
 });

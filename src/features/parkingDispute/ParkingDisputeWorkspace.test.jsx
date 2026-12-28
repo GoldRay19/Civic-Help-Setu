@@ -156,3 +156,293 @@ describe('ParkingDisputeWorkspace — integration & accessibility', () => {
     expect(reviewHtml).not.toContain('Approve');
   });
 });
+
+// @vitest-environment jsdom
+describe('ParkingDisputeWorkspace — interactive jsdom E2E, a11y, appeals & error recovery (#4298)', () => {
+  it('runs interactive keyboard navigation, filter reset without losing draft context, E2E receipt check, file rejection, summary PII guard, and user isolation', async () => {
+    const { act } = await import('react');
+    const { cleanup, fireEvent, render, screen } = await import('@testing-library/react');
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+    const storeMap = new Map();
+    const memStorage = {
+      getItem: (k) => (storeMap.has(k) ? storeMap.get(k) : null),
+      setItem: (k, v) => storeMap.set(k, String(v)),
+      removeItem: (k) => storeMap.delete(k),
+      clear: () => storeMap.clear(),
+    };
+    vi.stubGlobal('localStorage', memStorage);
+    mockAuth.user = { id: 'citizen-alpha', role: 'citizen' };
+
+    try {
+      const { container, rerender } = render(
+        <MemoryRouter>
+          <NetworkProvider>
+            <LanguageProvider>
+              <ParkingDisputeWorkspace skipLiveFetch />
+            </LanguageProvider>
+          </NetworkProvider>
+        </MemoryRouter>
+      );
+
+      // Single h1 + all visible inputs/selects/textareas properly labeled
+      expect(container.querySelectorAll('h1')).toHaveLength(1);
+      for (const el of container.querySelectorAll('input, select, textarea')) {
+        expect(el.labels?.length || (el.getAttribute('aria-label') ? 1 : 0)).toBeGreaterThan(0);
+      }
+
+      // Deterministic ranking formula displayed
+      expect(screen.getByTestId('ranking-explanation').textContent).toContain('Record ID (6)');
+
+      // Keyboard tablist navigation (ArrowRight -> End -> Home)
+      const tabSources = screen.getByRole('tab', { name: /Tariffs & Authorities/i });
+      tabSources.focus();
+      fireEvent.keyDown(tabSources, { key: 'ArrowRight' });
+      const tabReceipt = screen.getByRole('tab', { name: /Receipt & Evidence Check/i });
+      expect(document.activeElement).toBe(tabReceipt);
+      expect(tabReceipt.getAttribute('aria-selected')).toBe('true');
+
+      fireEvent.keyDown(tabReceipt, { key: 'End' });
+      const tabReview = screen.getByRole('tab', { name: /Maintainer Review/i });
+      expect(document.activeElement).toBe(tabReview);
+
+      fireEvent.keyDown(tabReview, { key: 'Home' });
+      expect(document.activeElement).toBe(tabSources);
+
+      // Enter receipt context first, then combine & reset search filters without losing receipt context
+      fireEvent.click(tabReceipt);
+      fireEvent.change(screen.getByLabelText(/Parking site landmark/i), {
+        target: { value: 'Connaught Place Outer Circle Lot B' },
+      });
+      fireEvent.change(screen.getByLabelText(/Amount charged \/ paid/i), {
+        target: { value: '80' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /Compare fee & update draft/i }));
+      expect(screen.getByText(/₹40\.00 above the comparison baseline/i)).toBeTruthy();
+
+      // 5-tier breakdown visible in Tab 2
+      expect(container.textContent).toContain('MUNICIPAL');
+      expect(container.textContent).toContain('INSTITUTIONAL');
+      expect(container.textContent).toContain('STATE');
+      expect(container.textContent).toContain('DISTRICT');
+      expect(container.textContent).toContain('CENTRAL');
+
+      // Reject executable / HTML file safely in Tab 2
+      const fileInput = screen.getByLabelText(/Add receipt or rate-board file/i);
+      const badFile = new File(['MZ\x00\x00'], 'receipt.exe', { type: 'application/x-msdownload' });
+      await act(async () => {
+        fireEvent.change(fileInput, { target: { files: [badFile] } });
+      });
+      expect(container.textContent).toMatch(/Unsupported file extension/i);
+
+      // Switch back to Tab 1, combine filters, reset filters, confirm receipt context preserved
+      fireEvent.click(tabSources);
+      fireEvent.change(screen.getByLabelText(/Authority level/i), { target: { value: 'municipal' } });
+      fireEvent.change(screen.getByLabelText(/^State \/ UT$/i, { selector: 'select' }), { target: { value: 'Delhi' } });
+      fireEvent.click(screen.getByRole('button', { name: /Reset filters/i }));
+      expect(screen.getByLabelText(/Parking site landmark/i).value).toBe('Connaught Place Outer Circle Lot B');
+
+      // Tab 4: Live PII guard blocks copying if phone added manually, and redact helper cleans it
+      fireEvent.click(screen.getByRole('tab', { name: /Draft Summary & Checklist/i }));
+      const summaryBox = screen.getByLabelText(/Editable draft summary/i);
+      fireEvent.change(summaryBox, {
+        target: { value: `${summaryBox.value}\nCall me at 9876543210` },
+      });
+      expect(container.textContent).toContain('Export blocked — personal identifiers detected');
+      const copyBtn = screen.getByRole('button', { name: /Copy reviewed summary/i });
+      expect(copyBtn.disabled).toBe(true);
+
+      fireEvent.click(screen.getByRole('button', { name: /Redact sensitive patterns/i }));
+      expect(screen.getByLabelText(/Editable draft summary/i).value).toContain('[REDACTED_PHONE]');
+
+      fireEvent.click(screen.getByLabelText(/I have reviewed this draft summary/i));
+      expect(copyBtn.disabled).toBe(false);
+
+      // Save private draft locally and verify isolation when user switches
+      fireEvent.click(screen.getByRole('button', { name: /Save private draft locally/i }));
+      expect(container.textContent).toContain('Private draft saved locally');
+
+      mockAuth.user = { id: 'citizen-beta', role: 'citizen' };
+      rerender(
+        <MemoryRouter>
+          <NetworkProvider>
+            <LanguageProvider>
+              <ParkingDisputeWorkspace skipLiveFetch />
+            </LanguageProvider>
+          </NetworkProvider>
+        </MemoryRouter>
+      );
+      expect(screen.getByLabelText(/Parking site landmark/i).value).toBe('');
+      expect(screen.queryByRole('button', { name: /Load saved draft/i })).toBeNull();
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('handles 503 recovery, stale warnings, classification appeal submission, and Clerk admin review actions', async () => {
+    const { act } = await import('react');
+    const { cleanup, fireEvent, render, screen } = await import('@testing-library/react');
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: 'Store temporarily down' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        json: async () => ({
+          ok: true,
+          receiptCode: 'PRK-COR-BEEF-1234',
+          message: 'Classification/mapping appeal queued for maintainer review.',
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+    mockAuth.user = { id: 'citizen-1', role: 'citizen' };
+
+    try {
+      await act(async () => {
+        render(
+          <MemoryRouter>
+            <NetworkProvider>
+              <LanguageProvider>
+                <ParkingDisputeWorkspace />
+              </LanguageProvider>
+            </NetworkProvider>
+          </MemoryRouter>
+        );
+      });
+
+      expect(screen.getByRole('alert').textContent).toContain('Server status check failed');
+      expect(screen.getByRole('button', { name: /Retry live check/i })).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('tab', { name: /Report Issue or Appeal/i }));
+      fireEvent.change(screen.getByLabelText(/Request type/i), {
+        target: { value: 'classification_appeal' },
+      });
+      fireEvent.change(screen.getByLabelText(/What should be corrected/i), {
+        target: { value: 'This parking lot belongs to a hospital trust rather than NDMC.' },
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /Queue correction request/i }));
+      });
+      expect(screen.getAllByText(/PRK-COR-BEEF-1234/).length).toBeGreaterThan(0);
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('renders Clerk admin Maintainer Review queue with audit field-diff and correction resolution, blocking non-admin by email', async () => {
+    const { act } = await import('react');
+    const { cleanup, fireEvent, render, screen } = await import('@testing-library/react');
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+    const fetchMock = vi
+      .fn()
+      // GET /reviews
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          items: [
+            {
+              recordId: 'PRK-DEL-NDMC-001',
+              title: 'NDMC Parking Management System',
+              issuingAuthority: 'NDMC',
+              lastVerifiedDate: '2026-12-24',
+              state: 'approved',
+              revision: 1,
+            },
+          ],
+          pendingCorrections: [
+            {
+              receiptCode: 'PRK-COR-DEAD-BEEF',
+              recordId: 'CASE-CLASSIFICATION',
+              submissionKind: 'classification_appeal',
+              appealTarget: 'authority_mapping',
+              reason: 'wrong_authority_mapping',
+              details: 'Railway station parking lot managed by IRCTC rather than municipality.',
+            },
+          ],
+        }),
+      })
+      // GET /audit
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          entries: [
+            {
+              auditId: 'PRK-DEL-NDMC-001_r1',
+              at: '2026-12-28T06:00:00Z',
+              recordId: 'PRK-DEL-NDMC-001',
+              action: 'approve',
+              previousState: 'pending_review',
+              nextState: 'approved',
+              revision: 1,
+              changes: [{ field: 'state', before: 'pending_review', after: 'approved' }],
+              actorId: 'admin_clerk_1',
+              reason: 'Verified active circular.',
+            },
+          ],
+        }),
+      })
+      // POST /correction-decision
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ok: true,
+          correction: { receiptCode: 'PRK-COR-DEAD-BEEF', status: 'resolved' },
+        }),
+      })
+      // reload GET /reviews + GET /audit
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, items: [], pendingCorrections: [] }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ ok: true, entries: [] }),
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+    mockAuth.user = { id: 'admin_clerk_1', role: 'admin', email: 'reviewer@example.org' };
+    mockAuth.getSessionToken = vi.fn(async () => 'mock-jwt');
+
+    try {
+      await act(async () => {
+        render(
+          <MemoryRouter>
+            <ParkingSourceReviewQueue />
+          </MemoryRouter>
+        );
+      });
+
+      expect(screen.getAllByText(/PRK-COR-DEAD-BEEF/).length).toBeGreaterThan(0);
+      expect(screen.getByText(/Classification appeal/)).toBeTruthy();
+      expect(screen.getByText(/state: pending_review → approved/)).toBeTruthy();
+
+      fireEvent.change(screen.getByLabelText(/Resolution note \(PRK-COR-DEAD-BEEF\)/i), {
+        target: { value: 'Confirmed institutional railway station scope and updated note.' },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: /^Resolve$/i }));
+      });
+      expect(screen.getByText(/Marked PRK-COR-DEAD-BEEF as resolved/i)).toBeTruthy();
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+    }
+  });
+});

@@ -6,9 +6,12 @@
  */
 
 import {
+  APPEAL_TARGETS,
   AUTHORITY_LEVELS,
   AUTHORITY_LEVEL_LABELS,
   CORRECTION_REASONS,
+  CORRECTION_RESOLUTION_ACTIONS,
+  CORRECTION_SUBMISSION_KINDS,
   DISPUTE_ISSUE_TYPES,
   EVIDENCE_CHECKLIST_ITEMS,
   EVIDENCE_POLICY,
@@ -17,6 +20,7 @@ import {
   ORIGIN_LABELS,
   PARKING_SCHEMA_VERSION,
   PRIVACY_AND_BOUNDARY_NOTICES,
+  RANKING_FIELD_WEIGHTS,
   RECEIPT_REQUIRED_FIELDS,
   RECORD_CATEGORIES,
   REVIEW_ACTIONS,
@@ -563,14 +567,84 @@ export function mapIssueToAuthorities(issueType, { state = '', municipality = ''
     });
   }
 
+  const m = muniLower;
+  const s = stateLower;
+  const tierResponsibilities = [
+    {
+      level: 'municipal',
+      levelLabel: AUTHORITY_LEVEL_LABELS.municipal,
+      authority: steps[0]?.authority || 'Local Municipal Corporation / Urban Local Body',
+      recordId: steps[0]?.recordId || null,
+      scope: 'Lot authorization, posted municipal tariff boards, contractor permits, and local civic parking complaints.',
+      status: steps[0]?.recordId ? 'listed' : 'unlisted_verify_portal',
+    },
+    {
+      level: 'institutional',
+      levelLabel: AUTHORITY_LEVEL_LABELS.institutional,
+      authority: 'Site parking contractor, mall, hospital, or campus management',
+      recordId: null,
+      scope: 'First written request for corrected receipt, tariff board check, or commercial premises billing clarification.',
+      status: 'site_level_first_notice',
+    },
+    {
+      level: 'state',
+      levelLabel: AUTHORITY_LEVEL_LABELS.state,
+      authority:
+        s === 'delhi'
+          ? 'Transport Department, GNCTD'
+          : 'State / UT Transport or Urban Development Department (verify state portal)',
+      recordId: s === 'delhi' ? 'PRK-DEL-TRN-001' : null,
+      scope: 'State parking rules, Area Parking Plan policy, and state-level municipal/transport oversight.',
+      status: s === 'delhi' ? 'listed' : 'unverified_state_portal',
+    },
+    {
+      level: 'district',
+      levelLabel: AUTHORITY_LEVEL_LABELS.district,
+      authority: 'Jurisdictional District Consumer Disputes Redressal Commission (e-Daakhil / e-Jagriti)',
+      recordId: 'PRK-IN-EDK-001',
+      scope: 'Formal paid-service deficiency or persistent unfair overcharge claims after pre-litigation notice.',
+      status: 'portal_transition_notice',
+    },
+    {
+      level: 'central',
+      levelLabel: AUTHORITY_LEVEL_LABELS.central,
+      authority:
+        m.includes('ndmc') || s === 'delhi'
+          ? 'CAQM (GRAP orders), NCH (1915), CPGRAMS (pgportal.gov.in), RTI Online'
+          : 'NCH (1915), CPGRAMS (pgportal.gov.in), RTI Online (central & listed bodies)',
+      recordId: 'PRK-IN-NCH-001',
+      scope: 'National consumer helpline, central air-quality directives (NCR), central public grievance escalation, and RTI for central/listed records.',
+      status: 'listed',
+    },
+  ];
+
   return {
     issueType: DISPUTE_ISSUE_TYPES.includes(issueType) ? issueType : 'overcharge_above_posted',
-    steps: steps.map((s) => ({
-      ...s,
-      levelLabel: AUTHORITY_LEVEL_LABELS[s.level] || s.level,
+    steps: steps.map((step) => ({
+      ...step,
+      levelLabel: AUTHORITY_LEVEL_LABELS[step.level] || step.level,
     })),
+    tierResponsibilities,
     boundaryNote: PRIVACY_AND_BOUNDARY_NOTICES.matchDisclaimer,
   };
+}
+
+/**
+ * Returns a transparent plain-language explanation of the deterministic ranking formula
+ * and tie-breaker fields used for the selected sort order.
+ */
+export function explainSearchRanking(sortBy = 'relevance') {
+  const weightsText = RANKING_FIELD_WEIGHTS.map((entry) => `${entry.field} (${entry.weight})`).join(', ');
+  if (sortBy === 'authority_asc') {
+    return 'Ordered deterministically by Issuing Authority (A to Z), tie-broken by Record ID (A to Z).';
+  }
+  if (sortBy === 'verified_desc') {
+    return 'Ordered deterministically by Last Verified Date (newest first), tie-broken by Record ID (A to Z).';
+  }
+  if (sortBy === 'id_asc') {
+    return 'Ordered deterministically by stable Record ID (A to Z).';
+  }
+  return `Ordered deterministically by weighted field match [${weightsText}] (or current verified status when browsing without a query), tie-broken by Last Verified Date (newest first), then Record ID (A to Z).`;
 }
 
 /**
@@ -620,6 +694,8 @@ export function searchParkingRecords(
         { field: 'Category', text: record.category.replace(/_/g, ' '), weight: 2 },
         { field: 'Summary', text: record.summary, weight: 2 },
         { field: 'Keywords', text: (record.keywords || []).join(' '), weight: 3 },
+        { field: 'Helpline', text: record.contacts?.helpline || '', weight: 3 },
+        { field: 'Source title', text: record.source?.title || '', weight: 2 },
       ];
 
       for (const token of tokens) {
@@ -963,22 +1039,47 @@ export function generateDisputeSummary({
   };
 }
 
-/** Validates a public citizen correction / record-error report (strict allowlist + zero PII). */
+/** Validates a public citizen correction or classification appeal (strict allowlist + zero PII). */
 export function validateCorrectionPayload(body) {
   const errors = [];
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { valid: false, errors: ['Payload must be a JSON object.'] };
   }
 
-  const allowedKeys = new Set(['recordId', 'reason', 'details', 'officialSourceUrl']);
+  const allowedKeys = new Set([
+    'recordId',
+    'reason',
+    'details',
+    'officialSourceUrl',
+    'submissionKind',
+    'appealTarget',
+  ]);
   const unexpected = Object.keys(body).filter((k) => !allowedKeys.has(k));
   if (unexpected.length > 0) {
     errors.push(`Unexpected field(s): ${unexpected.join(', ')}.`);
   }
 
+  const submissionKind =
+    body.submissionKind === undefined ? 'record_correction' : String(body.submissionKind).trim();
+  if (!CORRECTION_SUBMISSION_KINDS.includes(submissionKind)) {
+    errors.push(`submissionKind: Must be one of [${CORRECTION_SUBMISSION_KINDS.join(', ')}].`);
+  }
+
+  if (body.appealTarget !== undefined && body.appealTarget !== null && body.appealTarget !== '') {
+    if (!APPEAL_TARGETS.includes(String(body.appealTarget).trim())) {
+      errors.push(`appealTarget: Must be one of [${APPEAL_TARGETS.join(', ')}].`);
+    }
+  }
+
   const validIds = new Set(PARKING_TARIFF_CATALOG.map((r) => r.id));
-  if (typeof body.recordId !== 'string' || !validIds.has(body.recordId.trim())) {
-    errors.push('recordId: Must reference an existing catalog record identifier.');
+  const rawRecordId = typeof body.recordId === 'string' ? body.recordId.trim() : '';
+  const isAppealCase = submissionKind === 'classification_appeal' && rawRecordId === 'CASE-CLASSIFICATION';
+  if (!validIds.has(rawRecordId) && !isAppealCase) {
+    errors.push(
+      submissionKind === 'classification_appeal'
+        ? 'recordId: Must reference an existing catalog record identifier or CASE-CLASSIFICATION.'
+        : 'recordId: Must reference an existing catalog record identifier.'
+    );
   }
   if (!CORRECTION_REASONS.includes(body.reason)) {
     errors.push(`reason: Must be one of [${CORRECTION_REASONS.join(', ')}].`);
@@ -998,6 +1099,50 @@ export function validateCorrectionPayload(body) {
     }
   }
 
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Computes field-level audit differences between two maintainer review states
+ * so audit logs record what changed in addition to who, when, and why.
+ */
+export function computeParkingRecordDiff(before = {}, after = {}) {
+  const trackedFields = ['state', 'revision', 'lastReason', 'lastReviewedBy'];
+  const changes = [];
+  for (const field of trackedFields) {
+    const prevVal = before?.[field] ?? null;
+    const nextVal = after?.[field] ?? null;
+    if (prevVal !== nextVal) {
+      changes.push({ field, before: prevVal, after: nextVal });
+    }
+  }
+  return changes;
+}
+
+/** Validates a maintainer correction/appeal resolution payload. */
+export function validateCorrectionResolution(body) {
+  const errors = [];
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { valid: false, errors: ['Payload must be a JSON object.'] };
+  }
+  const allowedKeys = new Set(['receiptCode', 'resolution', 'resolutionReason']);
+  const unexpected = Object.keys(body).filter((k) => !allowedKeys.has(k));
+  if (unexpected.length > 0) {
+    errors.push(`Unexpected field(s): ${unexpected.join(', ')}.`);
+  }
+  if (typeof body.receiptCode !== 'string' || !/^PRK-COR-[A-F0-9]{4}-[A-F0-9]{4}$/.test(body.receiptCode.trim())) {
+    errors.push('receiptCode: Must match PRK-COR-XXXX-XXXX.');
+  }
+  if (typeof body.resolution !== 'string' || !Object.hasOwn(CORRECTION_RESOLUTION_ACTIONS, body.resolution)) {
+    errors.push(`resolution: Must be one of [${Object.keys(CORRECTION_RESOLUTION_ACTIONS).join(', ')}].`);
+  }
+  const reason = typeof body.resolutionReason === 'string' ? body.resolutionReason.trim() : '';
+  if (reason.length < 5 || reason.length > 400) {
+    errors.push('resolutionReason: Reason must be between 5 and 400 characters.');
+  } else {
+    const pii = scanForSensitiveInput(reason);
+    if (!pii.ok) errors.push(...pii.errors);
+  }
   return { valid: errors.length === 0, errors };
 }
 

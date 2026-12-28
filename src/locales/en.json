@@ -78,7 +78,9 @@
     "volunteer": "Volunteer Coordination",
     "roadSafety": "Road Safety Blackspots",
     "schoolZoneSafety": "School Zone Safety",
+    "governmentSchoolBuildingSafety": "School Building Safety Audit",
     "streetFoodHygieneDirectory": "Street Food Hygiene & Support",
+    "urbanTreeCensusRegister": "Urban Tree Census & Objection Register",
     "abcCoverageMap": "ABC Coverage & Sterilization Map",
     "rentalChecklist": "Rental Checklist",
     "neighbourhoodResource": "Neighbourhood Resource Exchange",
@@ -118,7 +120,11 @@
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
+
     "hospitalQueueNavigator": "Hospital Queue & Appointment Navigator",
+
+    "trafficChallanReview": "Traffic E-Challan Review",
+
     "roadExcavationTracker": "Road Excavation & Restoration",
     "stormwaterAccountability": "Stormwater Accountability",
     "cooperativeHousing": "Cooperative Housing & Registrar",
@@ -526,11 +532,26 @@
     "subtitlePlain": "Check official parking fee rules, keep photos of your receipt private on your device, spot possible overcharges, and get a draft note for the right government office.",
     "tabSources": "Tariffs & Authorities",
     "tabReceipt": "Receipt & Evidence Check",
+    "tabReconcile": "Schedule Reconciliation",
     "tabSummary": "Draft Summary & Checklist",
-    "tabCorrection": "Report Record Issue",
+    "tabCorrection": "Report Issue or Appeal",
     "tabReview": "Maintainer Review",
     "sourcesHeading": "Search Official Parking Tariffs & Grievance Channels",
-    "searchLabel": "Search phrase, authority, city, or ID"
+    "searchLabel": "Search phrase, authority, city, or ID",
+    "resetFilters": "Reset filters",
+    "authorityLevelLabel": "Authority level",
+    "stateFilterLabel": "State / UT",
+    "categoryFilterLabel": "Category",
+    "statusFilterLabel": "Verification status",
+    "sortOrderLabel": "Sort order",
+    "emptyResultsTitle": "No matching public source records",
+    "receiptHeading": "Check Receipt Against Reference or Posted Rate",
+    "evidenceHeading": "Private Receipt & Tariff Board Evidence",
+    "routingHeading": "Responsible Authority Pathway",
+    "tierBreakdownHeading": "Jurisdiction Responsibilities by Government Tier",
+    "summaryHeading": "Editable Summary & Exportable Checklist",
+    "correctionHeading": "Report an Outdated Record or Appeal Automated Classification",
+    "reviewHeading": "Maintainer Source Review Queue"
   },
   "climateTownPlanner": {
     "eyebrow": "Inclusive Urban Resilience Simulation",
@@ -1122,6 +1143,18 @@
       "acknowledgement": "Record the date and acknowledgement for any contact you choose to make."
     }
   },
+  "urbanTreeCensus": {
+    "eyebrow": "Urban Canopy · Tree Protection & Public Notices",
+    "title": "Urban Tree Census, Pruning Permission & Citizen Objection Register",
+    "subtitle": "Browse source-linked municipal tree census entries, pruning and felling permission desks, public tree notices, and citizen objection channels — kept strictly separate by national, state, district, municipal, and agency authority.",
+    "tabs": {
+      "register": "1. Register & Sources",
+      "journey": "2. Guided Objection Journey",
+      "notes": "3. Private Notes & Drafts",
+      "summary": "4. Glossary & Print Summary",
+      "review": "5. Record Review & Audit"
+    }
+  },
   "streetFoodHygiene": {
     "eyebrow": "Urban Livelihoods · Food Hygiene & Municipal Support",
     "title": "Street Food Vendor Hygiene Training & Municipal Support Directory",
@@ -1167,6 +1200,18 @@
     "summaryReady": "Draft enquiry template ready for your review. Nothing was sent."
   },
 
+  "schoolBuildingSafety": {
+    "eyebrow": "Public School Infrastructure & Safety Audit",
+    "title": "Government School Building Safety and Essential Facilities Audit",
+    "subtitle": "Evidence-led checklist for classrooms, sanitation, drinking water, electrical safety, fire exits, ramps, and repair follow-up with separated Central, State, District, Municipal, and School responsibilities.",
+    "tabs": {
+      "directory": "1. Standards & Authorities",
+      "checklist": "2. 7-Dimension Checklist",
+      "followup": "3. Repair Follow-Up",
+      "export": "4. Summary & Export",
+      "review": "5. Corrections & Audit"
+    }
+  },
   "abcCoverageMap": {
     "eyebrow": "Urban Welfare · Animal Birth Control Transparency",
     "title": "Municipal Animal Birth Control Programme Coverage & Sterilization Transparency Map",
@@ -1178,6 +1223,7 @@
       "notes": "4. Private Notes",
       "summary": "5. Glossary & Print",
       "review": "6. Review & Audit"
+
     }
   },
   "streetlightMonitor": {
@@ -1263,6 +1309,7 @@
 
     }
   },
+
   "hospitalQueueNavigator": {
     "backServices": "All Services",
     "opdGuideLink": "OPD Schedule Checklist",
@@ -1276,6 +1323,23 @@
     "resetFilters": "Reset filters",
     "tabs": {
       "navigator": "1. Queue, Appointments & Authority Map",
+
+  "challanReview": {
+    "back": "All learning tools",
+    "backServices": "All Services",
+    "defectWorkspaceLink": "Rule 167A & Section 208 Defect Scorer",
+    "wrongVehicleGuideLink": "Wrong Vehicle / Duplicate Payment Guide",
+    "eyebrow": "Traffic Enforcement Evidence & Official Contest Guidance",
+    "badge": "No account required · Local-only evidence",
+    "title": "Traffic E-Challan Evidence Review & Grievance Preparation Workspace",
+    "subtitle": "Organise challan notice details, vehicle-owner comparison, signage and location context, payment records, and verified official contest routes across Central, State, District, Municipal, and Institutional tiers without advising penalty evasion.",
+    "subtitlePlain": "Check your traffic notice, vehicle ownership, road signage, and payment receipt privately on your device, keep Aadhaar and card numbers out of this page, and find the official Traffic Police, Parivahan, or Virtual Court link without filing anything here.",
+    "place": "Issuing jurisdiction",
+    "topic": "Category",
+    "reset": "Reset filters",
+    "tabs": {
+      "builder": "1. Notice & Authority Map",
+
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"

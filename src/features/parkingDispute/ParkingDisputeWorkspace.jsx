@@ -23,10 +23,14 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useOptionalAuth } from '../../context/AuthContext';
 import { useNetwork } from '../../context/NetworkContext';
 import {
+  APPEAL_TARGETS,
+  APPEAL_TARGET_LABELS,
   AUTHORITY_LEVELS,
   AUTHORITY_LEVEL_LABELS,
   CORRECTION_REASONS,
   CORRECTION_REASON_LABELS,
+  CORRECTION_SUBMISSION_KINDS,
+  CORRECTION_SUBMISSION_KIND_LABELS,
   DISPUTE_ISSUE_LABELS,
   DISPUTE_ISSUE_TYPES,
   EVIDENCE_POLICY,
@@ -47,6 +51,7 @@ import {
 import {
   classifyRecordHealth,
   evaluateParkingReceiptDiscrepancy,
+  explainSearchRanking,
   generateDisputeSummary,
   getParkingCatalog,
   mapIssueToAuthorities,
@@ -62,6 +67,7 @@ import {
   savePrivateDraft,
   triggerSafeDownload,
   validateAndPrepareEvidenceFile,
+  validateExportableSummary,
 } from '../../services/parkingEvidenceService';
 import {
   fetchParkingCatalogLive,
@@ -77,7 +83,7 @@ const TABS = [
   { id: 'receipt', labelKey: 'parkingDispute.tabReceipt', fallback: 'Receipt & Evidence Check' },
   { id: 'reconcile', labelKey: 'parkingDispute.tabReconcile', fallback: 'Schedule Reconciliation' },
   { id: 'summary', labelKey: 'parkingDispute.tabSummary', fallback: 'Draft Summary & Checklist' },
-  { id: 'correction', labelKey: 'parkingDispute.tabCorrection', fallback: 'Report Record Issue' },
+  { id: 'correction', labelKey: 'parkingDispute.tabCorrection', fallback: 'Report Issue or Appeal' },
   { id: 'review', labelKey: 'parkingDispute.tabReview', fallback: 'Maintainer Review' },
 ];
 
@@ -89,14 +95,19 @@ const statusBadgeClass = (status) => {
   return 'parking-badge parking-badge--warning';
 };
 
-export default function ParkingDisputeWorkspace({
+export default function ParkingDisputeWorkspace(props) {
+  const auth = useOptionalAuth();
+  const userId = auth?.user?.id || null;
+  return <ParkingDisputeWorkspaceInner key={userId || 'guest'} userId={userId} {...props} />;
+}
+
+function ParkingDisputeWorkspaceInner({
+  userId = null,
   initialRecords = null,
   skipLiveFetch = false,
 }) {
   const { t, isPlainLanguage } = useLanguage();
-  const auth = useOptionalAuth();
   const network = useNetwork();
-  const userId = auth?.user?.id || null;
   const isOnline = network?.isOnline !== false;
 
   const [activeTab, setActiveTab] = useState('sources');
@@ -104,9 +115,15 @@ export default function ParkingDisputeWorkspace({
   const tabRefs = useRef({});
 
   // Catalog state (supports loading, ready, partial, network_error, server_error)
-  const [catalogStatus, setCatalogStatus] = useState(skipLiveFetch ? 'ready' : 'loading');
-  const [catalogMessage, setCatalogMessage] = useState('');
-  const [isPartialData, setIsPartialData] = useState(false);
+  const [catalogStatus, setCatalogStatus] = useState(() =>
+    skipLiveFetch || !isOnline ? 'ready' : 'loading'
+  );
+  const [catalogMessage, setCatalogMessage] = useState(() =>
+    !skipLiveFetch && !isOnline
+      ? 'Offline mode: showing bundled public reference data. Live review updates are unavailable.'
+      : ''
+  );
+  const [isPartialData, setIsPartialData] = useState(() => Boolean(!skipLiveFetch && !isOnline));
   const [catalogRecords, setCatalogRecords] = useState(() =>
     getParkingCatalog(initialRecords ? { records: initialRecords } : {})
   );
@@ -145,14 +162,19 @@ export default function ParkingDisputeWorkspace({
   const [receiptFieldChecks, setReceiptFieldChecks] = useState({});
   const [chronologyItems, setChronologyItems] = useState([]);
 
-  // Editable summary & draft state
+  // Editable summary & draft state (isolated per userId via wrapper key)
   const [editedSummary, setEditedSummary] = useState('');
   const [summaryMeta, setSummaryMeta] = useState(null);
   const [summaryReviewed, setSummaryReviewed] = useState(false);
   const [draftNotice, setDraftNotice] = useState('');
-  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const [hasSavedDraft, setHasSavedDraft] = useState(() => {
+    const loaded = loadPrivateDraft(userId);
+    return Boolean(loaded.ok && loaded.draft);
+  });
 
-  // Correction submission state
+  // Correction & appeal submission state
+  const [corrSubmissionKind, setCorrSubmissionKind] = useState('record_correction');
+  const [corrAppealTarget, setCorrAppealTarget] = useState('discrepancy_comparison');
   const [corrRecordId, setCorrRecordId] = useState('PRK-DEL-NDMC-001');
   const [corrReason, setCorrReason] = useState('outdated_tariff_rate');
   const [corrDetails, setCorrDetails] = useState('');
@@ -164,19 +186,7 @@ export default function ParkingDisputeWorkspace({
     setAnnouncement(msg);
   }, []);
 
-  const refreshCatalog = useCallback(async () => {
-    if (skipLiveFetch) return;
-    if (!isOnline) {
-      setCatalogStatus('ready');
-      setIsPartialData(true);
-      setCatalogMessage('Offline mode: showing bundled public reference data. Live review updates are unavailable.');
-      announce('Offline mode active. Showing bundled reference data.');
-      return;
-    }
-
-    setCatalogStatus('loading');
-    setCatalogMessage('');
-    const res = await fetchParkingCatalogLive();
+  const applyLiveCatalogResult = useCallback((res) => {
     if (!res.ok) {
       setIsPartialData(true);
       setCatalogStatus(res.errorType === 'server_error' ? 'server_error' : 'network_error');
@@ -197,17 +207,34 @@ export default function ParkingDisputeWorkspace({
         : ''
     );
     announce(`Loaded ${liveRecords.length} parking reference records.`);
-  }, [isOnline, skipLiveFetch, announce]);
+  }, [announce]);
+
+  const refreshCatalog = useCallback(async () => {
+    if (skipLiveFetch) return;
+    if (!isOnline) {
+      setCatalogStatus('ready');
+      setIsPartialData(true);
+      setCatalogMessage('Offline mode: showing bundled public reference data. Live review updates are unavailable.');
+      announce('Offline mode active. Showing bundled reference data.');
+      return;
+    }
+
+    setCatalogStatus('loading');
+    setCatalogMessage('');
+    const res = await fetchParkingCatalogLive();
+    applyLiveCatalogResult(res);
+  }, [isOnline, skipLiveFetch, announce, applyLiveCatalogResult]);
 
   useEffect(() => {
-    refreshCatalog();
-  }, [refreshCatalog]);
-
-  // Load user-scoped saved draft detection when user identity changes
-  useEffect(() => {
-    const loaded = loadPrivateDraft(userId);
-    setHasSavedDraft(Boolean(loaded.ok && loaded.draft));
-  }, [userId]);
+    if (skipLiveFetch || !isOnline) return undefined;
+    let active = true;
+    fetchParkingCatalogLive().then((res) => {
+      if (active) applyLiveCatalogResult(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOnline, skipLiveFetch, applyLiveCatalogResult]);
 
   const availableStates = useMemo(() => {
     const set = new Set();
@@ -518,8 +545,20 @@ export default function ParkingDisputeWorkspace({
     announce('Local private draft deleted.');
   };
 
+  const summaryPiiGuard = useMemo(
+    () => validateExportableSummary(editedSummary),
+    [editedSummary]
+  );
+
+  const handleRedactSummaryPii = () => {
+    setEditedSummary(summaryPiiGuard.redactedText);
+    setSummaryReviewed(false);
+    setDraftNotice('Sensitive identifiers were redacted in the draft summary. Please review before exporting.');
+    announce('Sensitive identifiers redacted in draft summary.');
+  };
+
   const handleCopySummary = async () => {
-    if (!summaryReviewed) return;
+    if (!summaryReviewed || !summaryPiiGuard.ok) return;
     try {
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(editedSummary);
@@ -534,13 +573,13 @@ export default function ParkingDisputeWorkspace({
   };
 
   const handleDownloadTxt = () => {
-    if (!summaryReviewed) return;
+    if (!summaryReviewed || !summaryPiiGuard.ok) return;
     const res = triggerSafeDownload(editedSummary, 'parking-dispute-checklist.txt', 'text/plain;charset=utf-8');
     if (res.ok) announce(`Downloaded ${res.filename}.`);
   };
 
   const handleDownloadJson = () => {
-    if (!summaryReviewed) return;
+    if (!summaryReviewed || !summaryPiiGuard.ok) return;
     const payload = buildJsonChecklistExport({
       summaryText: editedSummary,
       summaryMeta,
@@ -567,12 +606,18 @@ export default function ParkingDisputeWorkspace({
     }
 
     setCorrStatus('submitting');
-    const res = await submitParkingCorrection({
+    const payload = {
+      submissionKind: corrSubmissionKind,
       recordId: corrRecordId,
       reason: corrReason,
       details: corrDetails.trim(),
       officialSourceUrl: corrUrl.trim(),
-    });
+    };
+    if (corrSubmissionKind === 'classification_appeal') {
+      payload.appealTarget = corrAppealTarget;
+    }
+
+    const res = await submitParkingCorrection(payload);
 
     if (!res.ok) {
       setCorrStatus('error');
@@ -584,11 +629,11 @@ export default function ParkingDisputeWorkspace({
 
     setCorrStatus('success');
     setCorrFeedback(
-      `Correction queued for maintainer review (${res.data?.receiptCode}). ${res.data?.message}`
+      `${corrSubmissionKind === 'classification_appeal' ? 'Classification appeal' : 'Correction'} queued for maintainer review (${res.data?.receiptCode}). ${res.data?.message}`
     );
     setCorrDetails('');
     setCorrUrl('');
-    announce(`Correction request queued with reference ${res.data?.receiptCode}.`);
+    announce(`Submission queued with reference ${res.data?.receiptCode}.`);
   };
 
   return (
@@ -725,7 +770,7 @@ export default function ParkingDisputeWorkspace({
 
             <div className="parking-field">
               <label htmlFor="parking-authority-filter" className="parking-label">
-                Authority level
+                {t('parkingDispute.authorityLevelLabel', 'Authority level')}
               </label>
               <select
                 id="parking-authority-filter"
@@ -744,7 +789,7 @@ export default function ParkingDisputeWorkspace({
 
             <div className="parking-field">
               <label htmlFor="parking-state-filter" className="parking-label">
-                State / UT
+                {t('parkingDispute.stateFilterLabel', 'State / UT')}
               </label>
               <select
                 id="parking-state-filter"
@@ -762,7 +807,7 @@ export default function ParkingDisputeWorkspace({
 
             <div className="parking-field">
               <label htmlFor="parking-category-filter" className="parking-label">
-                Category
+                {t('parkingDispute.categoryFilterLabel', 'Category')}
               </label>
               <select
                 id="parking-category-filter"
@@ -781,7 +826,7 @@ export default function ParkingDisputeWorkspace({
 
             <div className="parking-field">
               <label htmlFor="parking-verification-filter" className="parking-label">
-                Verification status
+                {t('parkingDispute.statusFilterLabel', 'Verification status')}
               </label>
               <select
                 id="parking-verification-filter"
@@ -800,7 +845,7 @@ export default function ParkingDisputeWorkspace({
 
             <div className="parking-field">
               <label htmlFor="parking-sort" className="parking-label">
-                Sort order
+                {t('parkingDispute.sortOrderLabel', 'Sort order')}
               </label>
               <select
                 id="parking-sort"
@@ -816,6 +861,10 @@ export default function ParkingDisputeWorkspace({
               </select>
             </div>
           </div>
+
+          <p className="parking-ranking-note" data-testid="ranking-explanation">
+            <strong>Ranking &amp; ordering:</strong> {explainSearchRanking(sortBy)}
+          </p>
 
           {activeFilters.length > 0 && (
             <div className="parking-chips" role="group" aria-label="Active filters">
@@ -833,7 +882,7 @@ export default function ParkingDisputeWorkspace({
               ))}
               <button type="button" className="parking-btn" onClick={resetAllFilters}>
                 <RotateCcw size={14} aria-hidden="true" />
-                Reset filters
+                {t('parkingDispute.resetFilters', 'Reset filters')}
               </button>
             </div>
           )}
@@ -846,7 +895,7 @@ export default function ParkingDisputeWorkspace({
           </div>
         ) : searchResults.length === 0 ? (
           <section className="parking-panel" role="status">
-            <h3>No matching public source records</h3>
+            <h3>{t('parkingDispute.emptyResultsTitle', 'No matching public source records')}</h3>
             <p className="parking-muted" style={{ marginBottom: '0.75rem' }}>
               Try clearing a filter or searching by state, municipal body (MCD, NDMC, BMC, PMC, GHMC, BBMP), or record ID.
             </p>
@@ -1012,7 +1061,9 @@ export default function ParkingDisputeWorkspace({
         hidden={activeTab !== 'receipt'}
       >
         <form className="parking-panel" onSubmit={handleRunComparison} aria-labelledby="receipt-form-heading">
-          <h2 id="receipt-form-heading">Check Receipt Against Reference or Posted Rate</h2>
+          <h2 id="receipt-form-heading">
+            {t('parkingDispute.receiptHeading', 'Check Receipt Against Reference or Posted Rate')}
+          </h2>
           <p className="parking-muted" style={{ marginBottom: '1rem' }}>
             {PRIVACY_AND_BOUNDARY_NOTICES.neutralObservation}
           </p>
@@ -1253,7 +1304,9 @@ export default function ParkingDisputeWorkspace({
 
         {/* Private Local Evidence Section */}
         <section className="parking-panel" aria-labelledby="evidence-heading">
-          <h2 id="evidence-heading">Private Receipt & Tariff Board Evidence</h2>
+          <h2 id="evidence-heading">
+            {t('parkingDispute.evidenceHeading', 'Private Receipt & Tariff Board Evidence')}
+          </h2>
           <div className="parking-banner" role="note">
             <ShieldAlert size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
             <div>
@@ -1327,9 +1380,32 @@ export default function ParkingDisputeWorkspace({
         <section className="parking-panel" aria-labelledby="routing-heading">
           <h2 id="routing-heading">
             <Landmark size={18} aria-hidden="true" style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-            Responsible Authority Pathway
+            {t('parkingDispute.routingHeading', 'Responsible Authority Pathway')}
           </h2>
           <p className="parking-muted" style={{ marginBottom: '0.75rem' }}>{authorities.boundaryNote}</p>
+
+          {authorities.tierResponsibilities?.length > 0 && (
+            <div style={{ marginBottom: '1rem' }}>
+              <h3 style={{ marginBottom: '0.5rem' }}>
+                {t('parkingDispute.tierBreakdownHeading', 'Jurisdiction Responsibilities by Government Tier')}
+              </h3>
+              <div className="parking-tier-grid">
+                {authorities.tierResponsibilities.map((tier) => (
+                  <article key={tier.level} className="parking-tier-card">
+                    <div className="parking-card-meta" style={{ justifyContent: 'space-between' }}>
+                      <span className="parking-badge">{tier.level.toUpperCase()}</span>
+                      <span className="parking-badge">
+                        {tier.recordId || (tier.status === 'unverified_state_portal' ? 'Unverified / check state portal' : 'Site / local body')}
+                      </span>
+                    </div>
+                    <strong style={{ fontSize: '0.88rem' }}>{tier.authority}</strong>
+                    <p className="parking-muted" style={{ fontSize: '0.8rem' }}>{tier.scope}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="parking-table-wrap">
             <table className="parking-table">
               <thead>
@@ -1388,7 +1464,9 @@ export default function ParkingDisputeWorkspace({
         hidden={activeTab !== 'summary'}
       >
         <section className="parking-panel" aria-labelledby="summary-heading">
-          <h2 id="summary-heading">Editable Summary & Exportable Checklist</h2>
+          <h2 id="summary-heading">
+            {t('parkingDispute.summaryHeading', 'Editable Summary & Exportable Checklist')}
+          </h2>
           <p className="parking-muted" style={{ marginBottom: '0.9rem' }}>
             Save locally without an account (isolated per browser user scope), or download/print with full official source provenance preserved.
           </p>
@@ -1437,6 +1515,31 @@ export default function ParkingDisputeWorkspace({
             />
           </div>
 
+          {!summaryPiiGuard.ok && (
+            <div className="parking-banner parking-banner--error" role="alert" style={{ marginTop: '0.85rem' }}>
+              <ShieldAlert size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <strong>Export blocked — personal identifiers detected in edited summary:</strong>{' '}
+                {summaryPiiGuard.errors.join(' ')}{' '}
+                <button
+                  type="button"
+                  className="parking-btn"
+                  onClick={handleRedactSummaryPii}
+                  style={{ marginLeft: '0.5rem' }}
+                >
+                  Redact sensitive patterns
+                </button>
+              </div>
+            </div>
+          )}
+
+          {summaryPiiGuard.warnings.length > 0 && summaryPiiGuard.ok && (
+            <div className="parking-banner parking-banner--warning" role="status" style={{ marginTop: '0.85rem' }}>
+              <AlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{summaryPiiGuard.warnings.join(' ')}</span>
+            </div>
+          )}
+
           <div style={{ marginTop: '0.9rem' }}>
             <label className="parking-checkbox-row">
               <input
@@ -1455,7 +1558,7 @@ export default function ParkingDisputeWorkspace({
             <button
               type="button"
               className="parking-btn parking-btn--primary"
-              disabled={!summaryReviewed || !editedSummary.trim()}
+              disabled={!summaryReviewed || !editedSummary.trim() || !summaryPiiGuard.ok}
               onClick={handleCopySummary}
             >
               <Copy size={15} aria-hidden="true" />
@@ -1464,7 +1567,7 @@ export default function ParkingDisputeWorkspace({
             <button
               type="button"
               className="parking-btn"
-              disabled={!summaryReviewed || !editedSummary.trim()}
+              disabled={!summaryReviewed || !editedSummary.trim() || !summaryPiiGuard.ok}
               onClick={handleDownloadTxt}
             >
               <Download size={15} aria-hidden="true" />
@@ -1473,7 +1576,7 @@ export default function ParkingDisputeWorkspace({
             <button
               type="button"
               className="parking-btn"
-              disabled={!summaryReviewed || !editedSummary.trim()}
+              disabled={!summaryReviewed || !editedSummary.trim() || !summaryPiiGuard.ok}
               onClick={handleDownloadJson}
             >
               <Download size={15} aria-hidden="true" />
@@ -1482,7 +1585,7 @@ export default function ParkingDisputeWorkspace({
             <button
               type="button"
               className="parking-btn"
-              disabled={!summaryReviewed || !editedSummary.trim()}
+              disabled={!summaryReviewed || !editedSummary.trim() || !summaryPiiGuard.ok}
               onClick={() => typeof window !== 'undefined' && window.print?.()}
             >
               <Printer size={15} aria-hidden="true" />
@@ -1522,9 +1625,11 @@ export default function ParkingDisputeWorkspace({
         hidden={activeTab !== 'correction'}
       >
         <form className="parking-panel" onSubmit={handleCorrectionSubmit} aria-labelledby="correction-heading">
-          <h2 id="correction-heading">Report an Outdated or Incorrect Source Record</h2>
+          <h2 id="correction-heading">
+            {t('parkingDispute.correctionHeading', 'Report an Outdated Record or Appeal Automated Classification')}
+          </h2>
           <p className="parking-muted" style={{ marginBottom: '0.9rem' }}>
-            Use this form if a tariff circular, authority mapping, or official link in Civic Help Setu looks wrong. Submissions are rate-limited, require zero personal data, and queue for maintainer review — they do NOT submit a parking complaint.
+            Use this form if a tariff circular, authority mapping, or official link looks wrong — or to appeal an automated discrepancy or jurisdiction classification. Submissions are rate-limited, require zero personal data, and queue for maintainer review; they do NOT submit a parking complaint.
           </p>
 
           {corrFeedback && (
@@ -1540,6 +1645,42 @@ export default function ParkingDisputeWorkspace({
 
           <div className="parking-grid">
             <div className="parking-field">
+              <label htmlFor="corr-submission-kind" className="parking-label">Request type</label>
+              <select
+                id="corr-submission-kind"
+                className="parking-select"
+                value={corrSubmissionKind}
+                onChange={(e) => {
+                  const nextKind = e.target.value;
+                  setCorrSubmissionKind(nextKind);
+                  if (nextKind === 'record_correction' && corrRecordId === 'CASE-CLASSIFICATION') {
+                    setCorrRecordId(catalogRecords[0]?.id || 'PRK-DEL-NDMC-001');
+                  }
+                }}
+              >
+                {CORRECTION_SUBMISSION_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>{CORRECTION_SUBMISSION_KIND_LABELS[kind]}</option>
+                ))}
+              </select>
+            </div>
+
+            {corrSubmissionKind === 'classification_appeal' && (
+              <div className="parking-field">
+                <label htmlFor="corr-appeal-target" className="parking-label">Appeal focus</label>
+                <select
+                  id="corr-appeal-target"
+                  className="parking-select"
+                  value={corrAppealTarget}
+                  onChange={(e) => setCorrAppealTarget(e.target.value)}
+                >
+                  {APPEAL_TARGETS.map((target) => (
+                    <option key={target} value={target}>{APPEAL_TARGET_LABELS[target]}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="parking-field">
               <label htmlFor="corr-record-id" className="parking-label">Record ID</label>
               <select
                 id="corr-record-id"
@@ -1547,6 +1688,9 @@ export default function ParkingDisputeWorkspace({
                 value={corrRecordId}
                 onChange={(e) => setCorrRecordId(e.target.value)}
               >
+                {corrSubmissionKind === 'classification_appeal' && (
+                  <option value="CASE-CLASSIFICATION">CASE-CLASSIFICATION — Automated classification / routing</option>
+                )}
                 {catalogRecords.map((rec) => (
                   <option key={rec.id} value={rec.id}>
                     {rec.id} — {rec.issuingAuthority}

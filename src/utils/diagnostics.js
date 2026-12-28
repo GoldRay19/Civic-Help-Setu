@@ -83,6 +83,9 @@ export const ROUTE_PATTERNS = [
   '/fee-evidence',
   '/fee-evidence-assistant',
   '/service-centre-fees',
+  '/parking-fee-dispute',
+  '/parking-receipt-verification',
+  '/services/parking-fee-dispute',
 
   '/open-contracting',
   '/procurement-analytics',
@@ -291,6 +294,9 @@ export const ROUTE_PATTERNS = [
   '/street-vendor-hygiene-directory',
   '/vendor-hygiene-training',
   '/street-food-municipal-support',
+  '/urban-tree-census-register',
+  '/tree-census-register',
+  '/tree-objection-register',
   '/municipal-abc-coverage-map',
   '/abc-coverage-map',
   '/sterilization-transparency-map',
@@ -429,6 +435,15 @@ export const ROUTE_PATTERNS = [
   '/apprenticeship-compliance-explorer',
   '/apprenticeship-evidence-explorer',
   '/services/apprenticeship-compliance-explorer',
+
+  '/traffic-echallan-review',
+  '/echallan-evidence-review',
+  '/services/traffic-echallan-review',
+
+  '/government-school-building-safety',
+  '/school-building-safety-audit',
+  '/services/government-school-building-safety',
+
 ];
 
 export const UNKNOWN_ROUTE = '/[other]';

@@ -1,15 +1,17 @@
 /**
  * @file index.js
- * @description Main entry point for the Government School Building Safety
- * and Essential Facilities Audit feature (#4310).
- * Re-exports all schemas, utilities, and components for use by the broader
- * Civic Help Setu application.
+ * @description Main exports for the Government School Building Safety
+ * and Essential Facilities Audit (#4290).
  */
 
-// Re-export schema constants and validators
 export {
   GOV_SCHOOL_AUDIT_SCHEMA_VERSION,
+  GOV_SCHOOL_AUDIT_CATALOG_SCHEMA_VERSION,
   SUPPORTED_SCHEMA_VERSIONS,
+  FRESHNESS_INTERVALS_DAYS,
+  AUTHORITY_TIERS,
+  AVAILABILITY_STATES,
+  CONTENT_LAYER_TYPES,
   INSPECTION_DIMENSIONS,
   DIMENSION_META,
   SOURCE_TYPES,
@@ -19,6 +21,7 @@ export {
   ALLOWED_STATUS_TRANSITIONS,
   canTransitionAuditStatus,
   NON_LEGAL_FAULT_DISCLAIMER,
+  EXTERNAL_SUBMISSION_NOTICE,
   evaluateSourceProvenance,
   validateSourceRecord,
   validateDimensionValue,
@@ -28,32 +31,16 @@ export {
   evaluateDimensionFreshness,
   generateAuditSummary,
   checkSourceCompatibility,
+  migrateAuditRecordToV110,
+  rollbackAuditRecordToV100,
 } from './schemas/governmentSchoolBuildingSafetySchema.js';
 
-// Re-export utility functions
 export * from './utils/sourceUtils.js';
 export * from './utils/complaintChannelUtils.js';
+export * from './data/governmentSchoolBuildingSources.js';
 
-// Re-export components
-export {
-  SchoolDirectoryTable,
-  AuditForm,
-  StatusTracker,
-  ChecklistExport,
-};
-
-export default {
-  GOV_SCHOOL_AUDIT_SCHEMA_VERSION,
-  INSPECTION_DIMENSIONS,
-  DIMENSION_META,
-  SOURCE_TYPES,
-  VERIFICATION_STATUSES,
-  AUDIT_STATUSES,
-  AUDIT_STATUS_LABELS,
-  ALLOWED_STATUS_TRANSITIONS,
-  canTransitionAuditStatus,
-  evaluateSourceProvenance,
-  validateSourceRecord,
-  evaluateDimensionFreshness,
-  generateAuditSummary,
-};
+export { default as SchoolDirectoryTable } from './components/SchoolDirectoryTable.jsx';
+export { default as AuditForm } from './components/AuditForm.jsx';
+export { default as StatusTracker } from './components/StatusTracker.jsx';
+export { default as ChecklistExport } from './components/ChecklistExport.jsx';
+export { default as GovernmentSchoolBuildingChecklist } from './components/GovernmentSchoolBuildingChecklist.jsx';
