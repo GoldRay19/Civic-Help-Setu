@@ -28,7 +28,12 @@
     "sourcesIntro": "Central sources were checked on the date shown. Publication or effective dates are not stated here unless the issuing source provides them. State/UT routes remain unverified in this guide.",
     "verifiedOn": "Last verified",
     "freshness": "Freshness",
-    "freshnessStatus": { "current": "Current review", "stale": "Stale review", "unverified": "Unverified", "unknown": "Unknown" },
+    "freshnessStatus": {
+      "current": "Current review",
+      "stale": "Stale review",
+      "unverified": "Unverified",
+      "unknown": "Unknown"
+    },
     "publicationDate": "Publication / effective date",
     "notStated": "Not stated on the source page reviewed",
     "version": "Guide version",
@@ -150,7 +155,8 @@
     "productSafety": "Product Safety & Regulator Routing",
     "signIn": "Sign In",
     "signOut": "Sign Out",
-    "toggleTheme": "Toggle Theme"
+    "toggleTheme": "Toggle Theme",
+    "schoolMealInspectionRegister": "School Meal Inspection Register"
   },
   "notFound": {
     "title": "Page not found",
@@ -817,9 +823,25 @@
     "correctionHeading": "Source corrections and human review",
     "correctionCopy": "Facility-directory corrections remain unverified until a maintainer checks them against a dated official publication. Use the existing facility directory correction workflow; this hub does not publish reports automatically.",
     "correctionLink": "Open the existing facility directory correction workflow",
-    "freshness": { "current": "Current review", "stale": "Stale", "unknown": "Unknown", "future-dated": "Date needs review" },
-    "categories": { "smoke": "Smoke or odour", "ashWaste": "Ash or waste handling", "drainage": "Drainage or water concern", "maintenance": "Facility maintenance", "other": "Other concern" },
-    "evidence": { "dated-observation": "Dated observation notes", "public-notice": "Relevant official notice or inspection record", "facility-reference": "Public facility name or directory reference", "earlier-reference": "Earlier complaint acknowledgement, if available" }
+    "freshness": {
+      "current": "Current review",
+      "stale": "Stale",
+      "unknown": "Unknown",
+      "future-dated": "Date needs review"
+    },
+    "categories": {
+      "smoke": "Smoke or odour",
+      "ashWaste": "Ash or waste handling",
+      "drainage": "Drainage or water concern",
+      "maintenance": "Facility maintenance",
+      "other": "Other concern"
+    },
+    "evidence": {
+      "dated-observation": "Dated observation notes",
+      "public-notice": "Relevant official notice or inspection record",
+      "facility-reference": "Public facility name or directory reference",
+      "earlier-reference": "Earlier complaint acknowledgement, if available"
+    }
   },
   "dataQualityPortal": {
     "eyebrow": "Open Civic Data Provenance & Quality",
@@ -1129,8 +1151,17 @@
     "reviewHeading": "Human review and corrections",
     "reviewBody": "Official source records are versioned and changed only after maintainer review against a dated primary source. Public observations are not imported into these records. To suggest a correction, keep the source URL, issuing authority, publication/effective date, and exact changed field; do not include trader/customer personal data.",
     "reviewLimits": "This version provides a user-controlled preparation summary and links to official channels; it has no public reporting backend or automatic source ingestion. No submission or approval is implied.",
-    "freshness": { "unknown": "Verification date unknown", "future-dated": "Verification date needs review", "stale": "Source review overdue" },
-    "topics": { "arrivalsPrices": "Published arrivals and prices", "auctionProcess": "Auction procedure", "marketFees": "Market fees and charges", "traderLicensing": "Trader licensing" },
+    "freshness": {
+      "unknown": "Verification date unknown",
+      "future-dated": "Verification date needs review",
+      "stale": "Source review overdue"
+    },
+    "topics": {
+      "arrivalsPrices": "Published arrivals and prices",
+      "auctionProcess": "Auction procedure",
+      "marketFees": "Market fees and charges",
+      "traderLicensing": "Trader licensing"
+    },
     "checklist": {
       "market-notice": "Locate the current market notice and issuing authority.",
       "auction-record": "Keep a copy or reference for the published auction/lot record.",
@@ -1195,7 +1226,6 @@
     "staleTitle": "Stale-data warning: some sources are past their 90-day review window.",
     "summaryReady": "Draft enquiry template ready for your review. Nothing was sent."
   },
-
   "schoolBuildingSafety": {
     "eyebrow": "Public School Infrastructure & Safety Audit",
     "title": "Government School Building Safety and Essential Facilities Audit",
@@ -1219,7 +1249,6 @@
       "notes": "4. Private Notes",
       "summary": "5. Glossary & Print",
       "review": "6. Review & Audit"
-
     }
   },
   "streetlightMonitor": {
@@ -1302,7 +1331,6 @@
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
-
     }
   },
   "challanReview": {
@@ -1323,6 +1351,16 @@
       "sources": "2. Official Sources & Appeals",
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
+    }
+  },
+  "schoolMealInspectionRegister": {
+    "title": "Public Government School Meal Quality Inspection and Corrective Action Register",
+    "subtitle": "Auditable register for published school meal inspection summaries, food-safety observations, corrective actions with owners and due dates, follow-up visits, and separated community observations.",
+    "tabs": {
+      "register": "1. Inspection Register",
+      "community": "2. Community Observations & Moderation",
+      "evidence": "3. Private Evidence, Reminders & Export",
+      "audit": "4. Aggregation & Audit History"
     }
   }
 }

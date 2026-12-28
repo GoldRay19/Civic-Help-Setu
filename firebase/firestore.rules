@@ -958,6 +958,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Public Government School Meal Quality Inspection and Corrective Action Register (#5231): server API only.
+    // Local custom drafts, reminders, and evidence metadata stay browser-local per user scope (zero child PII or raw files).
+    match /schoolMealInspectionRecords/{recordId} {
+      allow read, write: if false;
+    }
+    match /schoolMealInspectionObservations/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /schoolMealInspectionAudit/{auditId} {
+      allow read, write: if false;
+    }
+
     // ---------- everything else ----------
     match /{document=**} {
       allow read, write: if false;

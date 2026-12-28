@@ -203,6 +203,11 @@ const PATH_ALIASES = {
     '/services/school-midday-meal-oversight',
     '/learn/school-meal-oversight',
   ],
+  '/school-meal-inspection-register': [
+    '/school-meal-inspection-register',
+    '/services/school-meal-inspection-register',
+    '/learn/5231-public-government-school-meal-quality-inspection',
+  ],
   '/footpath-resolution': [
     '/footpath-resolution',
     '/footpath-encroachment-planner',
@@ -1798,6 +1803,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/school-midday-meal-oversight',
                 activeTarget: '/school-midday-meal-oversight',
                 label: t('nav.schoolMealOversight', 'School Midday Meal Oversight'),
+                icon: School,
+              })}
+
+              {renderNavLink({
+                to: '/school-meal-inspection-register',
+                activeTarget: '/school-meal-inspection-register',
+                label: t('nav.schoolMealInspectionRegister', 'School Meal Inspection Register'),
                 icon: School,
               })}
 
