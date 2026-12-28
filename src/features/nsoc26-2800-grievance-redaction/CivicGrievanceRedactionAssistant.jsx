@@ -433,8 +433,8 @@ export default function CivicGrievanceRedactionAssistant() {
   };
 
   const exportRedactedText = () => {
-    if (!redactedText) {
-      setError('There is no redacted output to export.');
+    if (!redactedText || !readiness?.ready) {
+      setError('Complete human review, the second scan and publication readiness checks before exporting final redacted text.');
       return;
     }
     downloadFile('redacted-grievance-draft.txt', redactedText);
@@ -629,7 +629,7 @@ export default function CivicGrievanceRedactionAssistant() {
           <textarea className="cgra-output-text" value={redactedText} onChange={(event) => { setRedactedText(event.target.value); setDraft(null); setReadiness(null); }} rows={10} placeholder="Apply selected redactions to generate the output."/>
         </Field>
         <div className="cgra-actions">
-          <button type="button" className="cgra-secondary" onClick={exportRedactedText} disabled={!redactedText}>Download redacted text</button>
+          <button type="button" className="cgra-secondary" onClick={exportRedactedText} disabled={!readiness?.ready}>Download approved redacted text</button>
           <button type="button" className="cgra-secondary" onClick={() => setRedactedText('')}>Clear output</button>
         </div>
         {redactedText && <p className="cgra-muted">Original text is not modified. Output is a separate draft and remains unpublished.</p>}
