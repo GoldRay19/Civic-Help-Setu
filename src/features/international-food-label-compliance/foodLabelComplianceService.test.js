@@ -25,7 +25,7 @@ describe('destination market and official source catalogue', () => {
       expect(sources.length).toBeGreaterThan(0);
       expect(sources.every((source) => source.url.startsWith('https://'))).toBe(true);
       expect(sources.every((source) => source.officialScope.length > 10)).toBe(true);
-      expect(sources.every((source) => source.lastVerified).toBe(true);
+      expect(sources.every((source) => Boolean(source.lastVerified))).toBe(true);
     }
   });
 
