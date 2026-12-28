@@ -101,6 +101,7 @@ export function createSourceConflictDecision(conflict, decision, reason) {
     return { ok: false, error: 'Choose a supported source conflict decision.' };
   }
   if (!String(reason || '').trim()) return { ok: false, error: 'A source conflict decision reason is required.' };
+  if (/\\b[A-Z]{5}\\d{4}[A-Z]\\b/i.test(reason) || /\\b(?:\\d{4}[ -]?){2}\\d{4}\\b/.test(reason) || /\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i.test(reason) || /(?:\\+?91[ -]?)?[6-9]\\d{4}[ -]?\\d{5}\\b/.test(reason)) return { ok: false, error: 'Do not include raw personal identifiers in source audit notes.' };
   return {
     ok: true,
     decision: {
