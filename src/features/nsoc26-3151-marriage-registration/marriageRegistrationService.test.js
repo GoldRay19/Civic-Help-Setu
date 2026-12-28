@@ -98,6 +98,25 @@ describe('marriage registration pathway navigator', () => {
     expect(getMarriagePrivacyNotice()).toContain('Do not enter names, religion, relationship details');
   });
 
+  it('rejects religion, birth date, contact and long numeric identifiers in private notes', () => {
+    const result = createPreparationCase({
+      pathway: 'civil-solemnization',
+      statutoryRoute: 'special-marriage-solemnization',
+      residenceDays: 'unknown',
+      state: 'Example State',
+      district: 'Example District',
+      registrar: 'District Marriage Officer',
+      caseLabel: 'Appointment case B',
+      notes: 'Date of birth 12/03/1990 and religion details.',
+    });
+    expect(result.ok).toBe(false);
+    expect(createAppointmentNote({
+      caseId: 'case-1',
+      date: '2026-12-28',
+      event: 'Religion and partner name details',
+    }).ok).toBe(false);
+  });
+
   it('stores only non-sensitive appointment follow-up notes', () => {
     const result = createAppointmentNote({
       caseId: 'case-1',
