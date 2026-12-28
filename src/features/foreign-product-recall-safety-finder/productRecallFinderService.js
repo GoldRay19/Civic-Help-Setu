@@ -208,8 +208,8 @@ export function buildRecallSearchTerms(input) {
   ];
   const parts = fields.filter(([, value]) => String(value || '').trim()).map(([label, value]) => label + ': ' + String(value).trim());
   if (!parts.length) return { ok: false, errors: ['Enter at least a product name, brand, model or lot identifier.'] };
-  if (parts.some((part) => /\b\d{10,17}\b|\b\d{12}\b/.test(part))) {
-    return { ok: false, errors: ['Do not include personal identity numbers or private account details in product search terms.'] };
+  if (parts.some((part) => /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(part))) {
+    return { ok: false, errors: ['Do not include email addresses or private account details in product search terms.'] };
   }
   return {
     ok: true,
