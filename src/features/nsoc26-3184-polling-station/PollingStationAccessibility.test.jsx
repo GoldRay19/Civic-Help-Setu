@@ -43,10 +43,9 @@ describe('PollingStationAccessibility page', () => {
     expect(html).toContain('not automatically submitted');
   });
 
-  it('registers the route and Explore navigation entry', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/polling-station-accessibility" element={<PollingStationAccessibility />} />');
-    expect(navbar).toContain("to: '/polling-station-accessibility'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/polling-station-accessibility.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'polling-station-accessibility'");
+    expect(registry).toContain("import('../../features/nsoc26-3184-polling-station/PollingStationAccessibility.jsx')");
   });
 });
