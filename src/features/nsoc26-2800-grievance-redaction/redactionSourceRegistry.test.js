@@ -61,6 +61,7 @@ describe('source provenance and effective dates', () => {
     setCurrentActor({ id: 'citizen-1', role: 'citizen', username: 'Citizen' });
     expect(() => createSourceConflictDecision(conflict, 'first-source-current', 'Reviewed')).toThrow(/Not allowed/);
     setCurrentActor({ id: 'admin-1', role: 'admin', username: 'Source Reviewer' });
+    expect(createSourceConflictDecision(conflict, 'second-source-current', 'Phone 9876543210 appears in the note.').ok).toBe(false);
     const result = createSourceConflictDecision(conflict, 'second-source-current', 'Newer official circular supersedes prior source.');
     expect(result.ok).toBe(true);
     expect(result.decision.actor).toBe('Source Reviewer');
