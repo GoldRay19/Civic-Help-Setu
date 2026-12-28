@@ -5,8 +5,20 @@ import {
   checkPermissionWindow,
   createNoiseObservation,
   createPermissionRecord,
+  createStateNightExemptionRecord,
   findPermissionSourceConflicts,
   getAudioPrivacyNotice,
+  getAmbientNoiseStandard,
+  getNoiseAuthorityGuidance,
+  getNoiseAuthorityRoleNotice,
+  getNoisePeriod,
+  getNoisePermissionBoundaryNotice,
+  evaluateNightLoudspeakerUse,
+  MARRIAGE_STATES_AND_UTS,
+  NOISE_AMBIENT_STANDARDS,
+  NOISE_RULES_SOURCES,
+  NOISE_RULES_SUMMARY,
+  NOISE_STATES_AND_UTS,
   NOISE_SOURCE_CATEGORIES,
   PERMISSION_TYPES,
   readNoiseWorkspace,
@@ -62,6 +74,55 @@ function PermissionForm({ onSave, onCancel }) {
       </div>
       {error && <p className="npg-error" role="alert">{error}</p>}
       <button type="submit">Save source record</button>
+    </form>
+  );
+}
+
+function StateExemptionForm({ onSave, onCancel }) {
+  const [state, setState] = useState('Uttar Pradesh');
+  const [authority, setAuthority] = useState('');
+  const [eventDates, setEventDates] = useState('');
+  const [startTime, setStartTime] = useState('22:00');
+  const [endTime, setEndTime] = useState('24:00');
+  const [conditions, setConditions] = useState('');
+  const [url, setUrl] = useState('');
+  const [effectiveFrom, setEffectiveFrom] = useState('');
+  const [effectiveTo, setEffectiveTo] = useState('');
+  const [checkedAt, setCheckedAt] = useState('');
+  const [error, setError] = useState('');
+  const submit = (event) => {
+    event.preventDefault();
+    const dates = eventDates.split(',').map((item) => item.trim()).filter(Boolean);
+    const result = createStateNightExemptionRecord({
+      state,
+      authority,
+      eventDates: dates,
+      startTime,
+      endTime,
+      conditions,
+      source: { authority, url, effectiveFrom, effectiveTo, checkedAt },
+    });
+    if (!result.ok) { setError(result.errors.join(' ')); return; }
+    onSave(result.record);
+  };
+  return (
+    <form className="npg-form" onSubmit={submit}>
+      <div className="npg-heading"><div><small>Rule 5(3) · Official State order</small><h3>Add a State-notified festival exemption</h3></div><button type="button" className="npg-secondary" onClick={onCancel}>Close</button></div>
+      <p className="npg-warning">Only enter dates published in an official State Government / authorised District Authority order. This form checks a single order record, not the cumulative 15-day State allowance across all orders.</p>
+      <div className="npg-form-grid">
+        <Field label="State / Union Territory"><select value={state} onChange={(event) => setState(event.target.value)}>{NOISE_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field>
+        <Field label="Issuing State Government / authorised District Authority"><input value={authority} onChange={(event) => setAuthority(event.target.value)} maxLength={160} required/></Field>
+        <Field label="Officially specified event dates (comma-separated YYYY-MM-DD; max 15)"><textarea value={eventDates} onChange={(event) => setEventDates(event.target.value)} rows={2} placeholder="2026-10-20, 2026-10-21" required/></Field>
+        <Field label="Permitted start"><input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} required/></Field>
+        <Field label="Permitted end (use 24:00 for midnight)"><input type="text" value={endTime} onChange={(event) => setEndTime(event.target.value)} placeholder="24:00" required/></Field>
+        <Field label="Conditions (max 500 characters)"><textarea value={conditions} onChange={(event) => setConditions(event.target.value)} maxLength={500} rows={2}/></Field>
+        <Field label="Official order URL"><input type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://" required/></Field>
+        <Field label="Effective from"><input type="date" value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} required/></Field>
+        <Field label="Effective to (optional)"><input type="date" value={effectiveTo} onChange={(event) => setEffectiveTo(event.target.value)}/></Field>
+        <Field label="Last checked"><input type="date" value={checkedAt} onChange={(event) => setCheckedAt(event.target.value)} required/></Field>
+      </div>
+      {error && <p className="npg-error" role="alert">{error}</p>}
+      <button type="submit">Save State exemption source</button>
     </form>
   );
 }
