@@ -460,6 +460,18 @@
   background: var(--bg-secondary, #f8fafc);
 }
 
+.cgra-checklist {
+  padding-inline-start: 1.3rem;
+  margin: .8rem 0 1rem;
+}
+
+.cgra-checklist li {
+  padding: .3rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
 .cgra-readiness {
   margin: .8rem 0;
   padding: .8rem;
