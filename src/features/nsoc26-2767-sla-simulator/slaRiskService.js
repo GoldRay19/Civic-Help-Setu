@@ -131,6 +131,7 @@ export function classifyOfficialSla(deadline, now = Date.now(), dueSoonHours = 2
 
 export function validateAggregateGrievance(input = {}) {
   const errors = [];
+  const recordId = String(input.recordId || '').trim();
   const serviceType = String(input.serviceType || '');
   const receivedAt = parseSlaDate(input.receivedAt);
   const now = parseSlaDate(input.observedAt);
@@ -142,6 +143,7 @@ export function validateAggregateGrievance(input = {}) {
   const historicalBreachRate = Number(input.historicalBreachRate);
   const workloadTrend = Number(input.workloadTrend ?? 0);
   const sourceId = String(input.sourceId || '').trim();
+  if (!/^[a-zA-Z0-9_-]{2,80}$/.test(recordId)) errors.push('A non-identifying aggregate record code is required.');
   if (!/^[a-zA-Z0-9_-]{2,64}$/.test(String(input.assetId || ''))) errors.push('A non-identifying civic asset ID is required.');
   if (!SLA_SERVICE_TYPES.some((item) => item.value === serviceType)) errors.push('Choose a supported service type.');
   if (receivedAt == null || now == null || now < receivedAt) errors.push('Provide valid receipt and observation timestamps.');
@@ -160,6 +162,7 @@ export function validateAggregateGrievance(input = {}) {
   return {
     ok: true,
     value: {
+      recordId,
       assetId: String(input.assetId),
       serviceType,
       receivedAt,
