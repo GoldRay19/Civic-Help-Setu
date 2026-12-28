@@ -449,3 +449,14 @@
     width: 100%;
   }
 }
+
+.iflc-time-sensitive {
+  margin: 0;
+  padding: .55rem .65rem;
+  border: 1px solid #fcd34d;
+  border-radius: .5rem;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: .68rem;
+  line-height: 1.45;
+}
