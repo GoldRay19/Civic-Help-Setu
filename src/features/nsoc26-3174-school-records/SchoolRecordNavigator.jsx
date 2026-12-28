@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { CalendarClock, ExternalLink, FileCheck2, FileText, GraduationCap, ShieldCheck, Workflow } from 'lucide-react';
 import {
+  BOARD_CORRECTION_BRANCHES,
   createChronologyExport,
   ESCALATION_GUIDANCE,
+  getBoardCorrectionBranch,
   getCorrectionVsChangeNotice,
   getMinorPrivacyNotice,
   getNoUploadNotice,
@@ -30,6 +32,7 @@ function Field({ label, children }) {
 export default function SchoolRecordNavigator() {
   const [authorityId, setAuthorityId] = useState('government-school');
   const [pathwayId, setPathwayId] = useState('transfer-certificate');
+  const [boardCorrectionType, setBoardCorrectionType] = useState('spelling-typographical');
   const [jurisdiction, setJurisdiction] = useState('');
   const [boardName, setBoardName] = useState('');
   const [requestedAction, setRequestedAction] = useState('');
@@ -45,6 +48,7 @@ export default function SchoolRecordNavigator() {
   });
   const [chronologyErrors, setChronologyErrors] = useState([]);
   const pathway = getRecordPathway(pathwayId);
+  const boardCorrection = getBoardCorrectionBranch(boardCorrectionType);
   const authority = getSchoolAuthority(authorityId);
   const responsibilities = useMemo(() => getSchoolAuthorityResponsibilities(authorityId, pathwayId), [authorityId, pathwayId]);
 
@@ -98,6 +102,10 @@ export default function SchoolRecordNavigator() {
           <strong>{item.title}</strong><span>{item.overview}</span>
         </button>)}</div>
         <div className="srn-notice"><Workflow size={18}/><p>{getCorrectionVsChangeNotice()}</p></div>
+        {pathwayId === 'board-certificate-correction' && <div className="srn-board-branch">
+          <Field label="Board certificate correction type"><select value={boardCorrectionType} onChange={(event) => setBoardCorrectionType(event.target.value)}>{BOARD_CORRECTION_BRANCHES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></Field>
+          <p>{boardCorrection?.guidance}</p><small>{boardCorrection?.caution}</small>
+        </div>}
         <div className="srn-pathway-detail">
           <strong>Responsible authority</strong><p>{pathway.responsible}</p>
           <h3>Process steps</h3><ol>{pathway.steps.map((step) => <li key={step}>{step}</li>)}</ol>
