@@ -538,6 +538,7 @@ const RoadExcavationTrackerPage = lazy(() => import('./pages/RoadExcavationTrack
 const PdsWeighingScaleTrackerPage = lazy(() => import('./pages/PdsWeighingScaleTrackerPage'));
 const PackagedGoodsEvidenceWorkspace = lazy(() => import('./pages/PackagedGoodsEvidenceWorkspace'));
 const MarketAuctionTransparencyPage = lazy(() => import('./pages/MarketAuctionTransparencyPage'));
+const APMCMarketYardDirectoryPage = lazy(() => import('./features/apmcMarketYardDirectory/APMCMarketYardDirectoryPage'));
 const InlandPortCustomsDirectoryPage = lazy(() => import('./pages/InlandPortCustomsDirectoryPage'));
 const AgriculturalProcurementDisputePage = lazy(() => import('./pages/AgriculturalProcurementDisputePage'));
 const BusPassNavigatorWorkspace = lazy(() => import('./pages/BusPassNavigatorWorkspace'));
@@ -830,6 +831,7 @@ function AppRoot() {
                             <Route path="/customs-facilitation-directory" element={<InlandPortCustomsDirectoryPage />} />
                             <Route path="/mandi-auction-transparency" element={<MarketAuctionTransparencyPage />} />
                             <Route path="/trader-licence-transparency" element={<MarketAuctionTransparencyPage />} />
+                            <Route path="/apmc-market-yard-directory" element={<APMCMarketYardDirectoryPage />} />
                             <Route path="/agricultural-procurement-dispute" element={<AgriculturalProcurementDisputePage />} />
                             <Route path="/procurement-weighment-dispute" element={<AgriculturalProcurementDisputePage />} />
                             <Route path="/farmer-payment-deduction-dispute" element={<AgriculturalProcurementDisputePage />} />
