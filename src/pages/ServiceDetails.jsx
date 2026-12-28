@@ -1611,7 +1611,8 @@ const ServiceDetails = ({ previewService = null }) => {
               ? customChecklist.requirements
               : toRequirementMap(service);
 
-            if (!customChecklist && checklistItems.length === 0) return null;
+            // Keep the checklist visible even when the catalogue has no document data.
+            // The Checklist component renders an explicit empty/unavailable explanation.
 
             return (
               <section
