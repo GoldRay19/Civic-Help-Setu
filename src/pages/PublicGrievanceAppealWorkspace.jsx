@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import TransferAnalyzer from '../features/grievanceTransfer/TransferAnalyzer';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const WORKSPACE = {
@@ -201,7 +202,7 @@ function FieldControl({ field, value, onChange, index }) {
 }
 
 function SourceLink({ url, index }) {
-  let host = url;
+  let host;
   try {
     host = new URL(url).hostname.replace(/^www\./, '');
   } catch {
@@ -468,6 +469,8 @@ export default function PublicGrievanceAppealWorkspace() {
           Requirements can vary by State, provider and date.
         </p>
       </aside>
+
+      <TransferAnalyzer />
 
       <nav className="civic-tabs civic-no-print" aria-label="Workspace sections">
         {[
