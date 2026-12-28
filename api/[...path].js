@@ -244,6 +244,7 @@ import formOcrReview from "./_lib/handlers/form-ocr-review.js";
 import pedestrianBarriers from "./_lib/handlers/pedestrian-barriers.js";
 import accessibilityBarrierSla from "./_lib/handlers/accessibility-barrier-sla.js";
 import waterQualityRegister from "./_lib/handlers/water-quality-register.js";
+import waterQualityReportSources from "./_lib/handlers/water-quality-report-sources.js";
 import groundwaterReviews from "./_lib/handlers/groundwater-reviews.js";
 import wetlandReviews from "./_lib/handlers/wetland-reviews.js";
 import vectorControl from "./_lib/handlers/municipal-vector-control.js";
@@ -480,6 +481,7 @@ const baseHandlers = {
   "building-accessibility-audits": buildingAccessibilityAudits,
   "ward-budget-proposals": wardBudgetProposals,
   "water-quality-register": waterQualityRegister,
+  "water-quality-report-sources": waterQualityReportSources,
   "municipal-vector-control": vectorControl,
   "waterbody-restoration": waterbodyRestoration,
   "waterbody-safety-directory": waterbodySafetyDirectory,
