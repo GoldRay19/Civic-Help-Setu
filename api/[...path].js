@@ -33,6 +33,7 @@ import bottleneckFeedback from "./_lib/handlers/bottleneck-feedback.js";
 import accessibilityAccommodation from "./_lib/handlers/accessibility-accommodation.js";
 import deviceSourceReview from "./_lib/handlers/device-source-review.js";
 import civilSourceReview from "./_lib/handlers/civil-source-review.js";
+import acquisitionReview from "./_lib/handlers/land-acquisition.js";
 import birthDeathCorrection from "./_lib/handlers/birth-death-correction.js";
 import grievanceDepartmentRouting from "./_lib/handlers/grievance-department-routing.js";
 import complaintTriage from "./_lib/handlers/complaint-triage.js";
@@ -402,6 +403,7 @@ const baseHandlers = {
   "office-queue-observatory": officeQueueObservatory,
   "device-source-review": deviceSourceReview,
   "civil-source-review": civilSourceReview,
+  "land-acquisition": acquisitionReview,
   "birth-death-correction": birthDeathCorrection,
   "draft-retention-cleanup": draftRetentionCleanup,
   "service-catalog-export": serviceCatalogExport,
@@ -913,6 +915,7 @@ export function createApiDispatcher({
       if (routeHandler === shelterReadiness) return await shelterReadiness(req, res);
 
       if (routeHandler === civilSourceReview) return await civilSourceReview(req, res);
+      if (routeHandler === acquisitionReview) return await acquisitionReview(req, res);
       if (routeHandler === foodInspectionTracker) return await foodInspectionTracker(req, res);
 
       if (routeHandler === mentorship) return await mentorship(req, res);

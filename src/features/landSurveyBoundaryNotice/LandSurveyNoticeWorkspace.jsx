@@ -346,6 +346,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
           <h1 id="lsbn-title">
             Government Land Survey Boundary Notice &amp; Objection Preparation Workspace
           </h1>
+          <Link to="/learn/land-acquisition-planner">Preparing an acquisition objection or checking an award?</Link>
           <p className="lsbn-lead">
             Organize official boundary survey notices, compare map versions, track rescheduled hearings,
             manage joint-parcel co-sharer labels, and export a neutral, masked-by-default summary packet.
