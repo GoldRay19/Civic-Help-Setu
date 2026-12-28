@@ -1,0 +1,434 @@
+/* Construction Worker Welfare Board Registration & Benefit Claim Tracker (#6944) */
+
+.cwb-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  box-sizing: border-box;
+  color: var(--text-primary, #0f172a);
+}
+
+.cwb-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cwb-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.cwb-banner {
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--bg-card, rgba(255, 255, 255, 0.92));
+  line-height: 1.5;
+}
+
+.cwb-banner--disclaimer {
+  border-left: 5px solid #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+}
+
+.cwb-banner--privacy {
+  border-left: 5px solid #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.cwb-banner--critical {
+  border-left: 5px solid #b91c1c;
+  background: rgba(185, 28, 28, 0.1);
+}
+
+.cwb-banner--warning {
+  border-left: 5px solid #b45309;
+  background: rgba(180, 83, 9, 0.1);
+}
+
+.cwb-banner--offline {
+  border-left: 5px solid #64748b;
+  background: rgba(100, 116, 139, 0.12);
+}
+
+.cwb-banner h2,
+.cwb-banner h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.cwb-banner p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.cwb-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.cwb-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid var(--border-main, #cbd5e1);
+}
+
+.cwb-pill--online {
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.cwb-pill--offline {
+  color: #7c2d12;
+  background: rgba(249, 115, 22, 0.15);
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.cwb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cwb-btn,
+.cwb-select,
+.cwb-input,
+.cwb-textarea {
+  font: inherit;
+  min-height: 44px;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  padding: 0.5rem 0.8rem;
+  background: var(--bg-input, #ffffff);
+  color: var(--text-primary, #0f172a);
+  box-sizing: border-box;
+}
+
+.cwb-textarea {
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+}
+
+.cwb-btn {
+  cursor: pointer;
+  font-weight: 600;
+  background: var(--bg-card, #ffffff);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cwb-btn:hover {
+  border-color: #0284c7;
+}
+
+.cwb-btn--primary {
+  background: #0369a1;
+  color: #ffffff;
+  border-color: #0369a1;
+}
+
+.cwb-btn--primary:hover {
+  background: #075985;
+}
+
+.cwb-btn--danger {
+  border-color: #b91c1c;
+  color: #991b1b;
+}
+
+.cwb-btn--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.cwb-btn:focus-visible,
+.cwb-select:focus-visible,
+.cwb-input:focus-visible,
+.cwb-textarea:focus-visible,
+.cwb-tab:focus-visible,
+.cwb-checkbox:focus-visible,
+.cwb-link:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.cwb-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+}
+
+.cwb-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--bg-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.cwb-tab[aria-selected='true'] {
+  background: #0369a1;
+  color: #ffffff;
+  border-color: #0369a1;
+}
+
+.cwb-panel {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.85rem;
+  padding: 1.2rem;
+  background: var(--bg-card, rgba(255, 255, 255, 0.96));
+  margin-bottom: 1.25rem;
+}
+
+.cwb-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.cwb-panel h3 {
+  margin: 1rem 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.cwb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.9rem;
+}
+
+.cwb-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  padding: 0.95rem;
+  background: var(--bg-surface, rgba(248, 250, 252, 0.8));
+}
+
+.cwb-card--highlight {
+  border-color: #0284c7;
+  border-width: 2px;
+}
+
+.cwb-card h3 {
+  margin: 0 0 0.35rem;
+}
+
+.cwb-card p {
+  margin: 0.3rem 0;
+  font-size: 0.93rem;
+  line-height: 1.48;
+}
+
+.cwb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cwb-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.cwb-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--bg-surface, rgba(248, 250, 252, 0.75));
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.cwb-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.cwb-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.cwb-badge--verified {
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.cwb-badge--conflicting {
+  color: #9a3412;
+  background: rgba(234, 88, 12, 0.16);
+  border-color: rgba(234, 88, 12, 0.45);
+}
+
+.cwb-badge--incomplete {
+  color: #854d0e;
+  background: rgba(234, 179, 8, 0.2);
+  border-color: rgba(202, 138, 4, 0.45);
+}
+
+.cwb-badge--unavailable {
+  color: #475569;
+  background: rgba(100, 116, 139, 0.18);
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+.cwb-badge--outdated {
+  color: #991b1b;
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+.cwb-badge--demo {
+  color: #4338ca;
+  background: rgba(99, 102, 241, 0.15);
+  border-color: rgba(99, 102, 241, 0.45);
+}
+
+.cwb-meta {
+  font-size: 0.84rem;
+  color: var(--text-secondary, #475569);
+  margin: 0.25rem 0;
+}
+
+.cwb-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.cwb-stage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cwb-stage-item {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-left: 4px solid #0284c7;
+  border-radius: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface, rgba(248, 250, 252, 0.8));
+}
+
+.cwb-storage-bar {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-card, rgba(255, 255, 255, 0.94));
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cwb-link {
+  color: #0369a1;
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.cwb-pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.9rem;
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cwb-progress-wrap {
+  margin: 0.5rem 0 1rem;
+}
+
+.cwb-progress-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.cwb-progress-fill {
+  height: 100%;
+  background: #0369a1;
+  transition: width 0.2s ease;
+}
+
+.cwb-milestone-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  margin-top: 0.5rem;
+  background: var(--bg-card, #ffffff);
+}
+
+@media (max-width: 640px) {
+  .cwb-page {
+    padding: 0.9rem 0.7rem 2.5rem;
+  }
+
+  .cwb-panel {
+    padding: 0.9rem;
+  }
+
+  .cwb-tablist {
+    gap: 0.35rem;
+  }
+
+  .cwb-tab {
+    flex: 1 1 calc(50% - 0.35rem);
+    text-align: left;
+    font-size: 0.85rem;
+    padding: 0.5rem 0.65rem;
+  }
+}
