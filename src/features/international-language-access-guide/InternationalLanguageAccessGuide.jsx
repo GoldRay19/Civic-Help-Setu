@@ -9,6 +9,7 @@ import {
   getLanguageEvidenceChecklist,
   getLanguageLoadingState,
   getLanguagePrivacyNotice,
+  getLanguageScopeNotice,
   getLanguageSourceFreshness,
   INTERPRETATION_MODES,
   LANGUAGE_ACCESS_SERVICES,
@@ -84,7 +85,7 @@ export default function InternationalLanguageAccessGuide() {
         <div className="ilag-notice"><ShieldCheck size={19}/><p>{getLanguagePrivacyNotice()}</p></div>
       </header>
 
-      <div className="ilag-scope"><Languages size={17}/><p> { ' ' }This directory covers selected New York City and New York State services. Check the service jurisdiction before relying on the listed request route.</p></div>
+      <div className="ilag-scope"><Languages size={17}/><p>{getLanguageScopeNotice()}</p></div>
 
       <section className="ilag-panel">
         <div className="ilag-heading"><div><small>Find language support</small><h2>Choose the public service you need</h2></div></div>
