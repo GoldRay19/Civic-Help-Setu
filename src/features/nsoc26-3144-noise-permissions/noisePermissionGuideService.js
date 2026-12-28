@@ -159,7 +159,7 @@ export function validateStateNightExemption(input) {
   if (start === null || end === null || start < 1320 || end > 1440 || end <= start) errors.push('A Rule 5(3) exemption window must fall between 22:00 and midnight.');
   if (!authority) errors.push('The issuing State Government / authorised District Authority is required.');
   if (!input?.source?.url || !/^https:\/\//i.test(input.source.url)) errors.push('An official HTTPS State Government / authorised District Authority order URL is required.');
-  if (!input?.source?.checkedAt || !Number.isFinite(Date.parse(input.source.checkedAt))) errors.push('Enter the date the official order was last checked.');
+  if (!input?.source?.checkedAt || !isValidNoiseDate(input.source.checkedAt)) errors.push('Enter the date the official order was last checked.');
   if (!input?.source?.effectiveFrom || !isValidNoiseDate(input.source.effectiveFrom)) errors.push('Enter the order effective-from date.');
   if (input?.source?.effectiveTo && !isValidNoiseDate(input.source.effectiveTo)) errors.push('Enter a valid effective-to date.');
   if (input?.source?.effectiveFrom && dates.some((date) => date < input.source.effectiveFrom || (input.source.effectiveTo && date > input.source.effectiveTo))) errors.push('Every event date must fall within the official order effective period.');
@@ -173,6 +173,7 @@ export function evaluateNightLoudspeakerUse(input, now = Date.now()) {
   if (minutes >= 360 && minutes < 1320) return { status: 'daytime', label: 'Day-time period', detail: 'The night-time restriction does not apply, but Rule 5(1) still requires written permission for loudspeaker / PA use.' };
   if (input?.exceptionType === 'closed-premises') return { status: 'exception-context', label: 'Closed-premises exception context', detail: 'Rule 5(2) contains a limited exception for communication within closed premises. Confirm that the facts and venue fit the rule.' };
   if (input?.exceptionType === 'public-emergency') return { status: 'exception-context', label: 'Public-emergency exception context', detail: 'Rule 5(2) contains a public-emergency exception. This is not a general event exemption.' };
+  if (!isValidNoiseDate(input?.date)) return { status: 'unknown', label: 'Event date invalid', detail: 'Enter the event date shown on the official order.' };
   const exemption = input?.stateExemption;
   if (minutes >= 1320 && minutes < 1440 && exemption) {
     const errors = validateStateNightExemption(exemption);
