@@ -138,8 +138,8 @@ export function getQueueDisplay(queueFeed, now = Date.now()) {
     };
   }
 
-  const waitingMinutes = Number(queueFeed.waitingMinutes);
-  const tokenPosition = Number(queueFeed.tokenPosition);
+  const waitingMinutes = queueFeed.waitingMinutes == null || queueFeed.waitingMinutes === '' ? NaN : Number(queueFeed.waitingMinutes);
+  const tokenPosition = queueFeed.tokenPosition == null || queueFeed.tokenPosition === '' ? NaN : Number(queueFeed.tokenPosition);
   const validWaiting = Number.isFinite(waitingMinutes) && waitingMinutes >= 0 && waitingMinutes <= 24 * 60;
   const validToken = Number.isInteger(tokenPosition) && tokenPosition >= 0 && tokenPosition <= 100000;
   return {
