@@ -8,6 +8,7 @@ This guide helps buyers discover official recall and safety-alert databases in o
 ### United States
 - Consumer Product Safety Commission (CPSC): https://www.cpsc.gov/Recalls
 - Food and Drug Administration (FDA): https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts
+- National Highway Traffic Safety Administration (NHTSA): https://www.nhtsa.gov/recalls
 - Report an unsafe consumer product: https://www.saferproducts.gov/
 
 CPSC covers many general consumer products and provides recall / safety warning search and data resources. FDA notices cover certain FDA-regulated food, medicine and medical-device recalls; the FDA page notes that not all recalls are necessarily posted there.
