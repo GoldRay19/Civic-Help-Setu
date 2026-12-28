@@ -405,3 +405,26 @@
     width: 100%;
   }
 }
+
+.ilag-time-sensitive {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin: .7rem 0;
+  padding: .7rem .8rem;
+  border: 1px solid #fcd34d;
+  border-radius: .6rem;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: .74rem;
+  line-height: 1.5;
+}
+
+.ilag-time-sensitive svg {
+  flex: none;
+  margin-top: .08rem;
+}
+
+.ilag-time-sensitive p {
+  margin: 0;
+}
