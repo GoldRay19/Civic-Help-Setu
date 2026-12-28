@@ -11,7 +11,6 @@ import {
   getOfficialStatusLabel,
   getPrivacyNotice,
   getScopeNotice,
-  getService,
   getServiceChecklist,
   getSourceFreshness,
   LIBRARY_SERVICES,
