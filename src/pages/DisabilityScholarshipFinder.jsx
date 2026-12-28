@@ -164,7 +164,7 @@ export default function DisabilityScholarshipFinder() {
   return (
     <main className="issue-workspace" aria-labelledby="issue-page-title">
       <header className="issue-hero">
-        <div className="issue-hero__eyebrow"><span>NSOC26 · Issue #{c.issue}</span><span>{FEATURE.kind}</span></div>
+        <div className="issue-hero__eyebrow"><span>NSOC26 · Issue #{FEATURE.issue}</span><span>{FEATURE.kind}</span></div>
         <h1 id="issue-page-title">{FEATURE.title}</h1>
         <p>{FEATURE.description}</p>
         <div className="issue-hero__meta"><span><BookOpen size={16} /> For: {FEATURE.audience}</span><span><ShieldCheck size={16} /> Source-first guidance</span></div>
