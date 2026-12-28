@@ -18,6 +18,7 @@ import {
   enqueueSlaNotification,
   evaluateSlaModelMetrics,
   evaluateSlaRecord,
+  estimateRiskUncertainty,
   predictSlaBreachRisk,
   safeSlaCsv,
   scheduleNotificationRetry,
@@ -173,8 +174,8 @@ describe('risk model, explanation and uncertainty', () => {
 
   it('uses a wider uncertainty band for small or lower-quality samples', () => {
     const prediction = predictSlaBreachRisk(makeRecord());
-    const small = estimateBand(makeRecord({ sourceQuality: 'estimated' }), prediction);
-    const large = estimateBand(makeRecord({ sourceQuality: 'verified' }), prediction, 150);
+    const small = estimateRiskUncertainty({ ...makeRecord({ sourceQuality: 'estimated' }), sampleCount: 2 }, prediction);
+    const large = estimateRiskUncertainty({ ...makeRecord({ sourceQuality: 'verified' }), sampleCount: 150 }, prediction);
     expect(small.upperPercent - small.lowerPercent).toBeGreaterThan(large.upperPercent - large.lowerPercent);
   });
 
@@ -302,11 +303,3 @@ describe('model verification, evaluation and exports', () => {
   });
 });
 
-function estimateBand(record, prediction, sampleCount = 2) {
-  return requireBand(record, prediction, sampleCount);
-}
-
-function requireBand(record, prediction, sampleCount) {
-  // Keep this helper explicit so the test exercises the exported uncertainty calculation.
-  return import('./slaRiskService').then((module) => module.estimateRiskUncertainty({ ...record, sampleCount }, prediction));
-}
