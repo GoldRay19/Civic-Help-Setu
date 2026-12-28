@@ -40,7 +40,7 @@ These are planning reminders based on the cited Adoption Regulations, 2022 provi
 - Checklist export contains only pathway stage status and no child information.
 
 ## Navigation
-Explore → CARA Adoption Navigator, or visit `/cara-adoption-navigator`.
+Explore → CARA Adoption Navigator, or visit `/learn/cara-adoption-navigator`.
 
 ## Test
 `npx vitest run src/features/nsoc26-3295-cara-adoption`
