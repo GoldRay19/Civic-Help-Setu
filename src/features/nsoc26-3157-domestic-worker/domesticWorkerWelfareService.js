@@ -104,42 +104,49 @@ export const DOMESTIC_WORKER_STATES = Object.freeze(
 
 export const DOMESTIC_WORKER_OFFICIAL_SOURCES = Object.freeze([
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'eshram-portal',
     title: 'e-Shram — National Database of Unorganised Workers',
     url: 'https://eshram.gov.in/',
     summary: 'Central registration portal. Domestic workers are included in the intended unorganised-worker database; e-Shram registration is separate from State welfare-board membership.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'eshram-objectives',
     title: 'e-Shram — objectives and eligibility',
     url: 'https://www.eshram.gov.in/e-shram-objectives',
     summary: 'Lists domestic workers among the target occupations and explains the age / social-security eligibility conditions and documents required.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'eshram-faq',
     title: 'e-Shram — official FAQs',
     url: 'https://www.eshram.gov.in/faqs',
     summary: 'Explains free registration, CSC assisted registration, current service scope, eligibility, UAN and helpdesk.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'eshram-helpdesk',
     title: 'e-Shram — helpdesk and grievance support',
     url: 'https://eshram.gov.in/helpdesk',
     summary: 'National helpdesk 14434 / 18008896811, available 9:00 a.m. to 6:00 p.m. daily, including Sundays.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'social-security-code',
     title: 'Code on Social Security, 2020 — commencement notification',
     url: 'https://www.labour.gov.in/sites/default/files/e-_noti-ss.pdf',
     summary: 'Gazette notification S.O. 5319(E), 21 November 2025, bringing the listed provisions of the Code into force.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'social-security-code-text',
     title: 'Code on Social Security, 2020 — official text',
     url: 'https://labour.gov.in/sites/default/files/ss_code_gazette.pdf',
     summary: 'Central social-security framework; State schemes, rules, eligibility and operational access must still be checked with the relevant government.',
   },
   {
+    checkedAt: DOMESTIC_WORKER_SOURCE_CHECKED_AT,
     id: 'government-directory',
     title: 'Integrated Government Online Directory (IGOD)',
     url: 'https://igod.gov.in/',
@@ -210,6 +217,12 @@ export function getRegistrationPrivacyNotice() {
   return 'This guide does not collect Aadhaar, bank account, UAN, mobile number, home address, employer identity, identity documents or registration credentials. Complete registration only through the official portal or authorised CSC / SSK.';
 }
 
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateNonIdentifyingLabourQuery(input) {
   const errors = [];
   const stateId = String(input?.stateId || '').trim();
@@ -220,11 +233,12 @@ export function validateNonIdentifyingLabourQuery(input) {
   const sensitive = [
     /\b(?:aadhaar|uan|epic|bank account|account number|ifsc|mobile number|phone number|employer name|worker name|home address|full address|password|otp)\b/i,
     /\b\d{10,12}\b/,
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
     /\b[A-Z]{4}0[A-Z0-9]{6}\b/i,
   ];
   if (!state) errors.push('Choose a State / UT.');
   if (!['registration', 'renewal', 'benefit-claim', 'delayed-payment', 'workplace-safety', 'wage-dispute', 'other'].includes(issueType)) errors.push('Choose a supported labour / welfare query type.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) errors.push('Enter a valid query date.');
+  if (!isValidDate(date)) errors.push('Enter a valid query date.');
   if (details.length < 10 || details.length > 500) errors.push('Describe the issue in 10 to 500 characters.');
   if (sensitive.some((pattern) => pattern.test(details))) errors.push('Remove worker / employer identity, Aadhaar, UAN, bank, phone and address details.');
   if (errors.length) return { ok: false, errors };
