@@ -50,10 +50,9 @@ describe('EWasteTakebackTracker page', () => {
     expect(html).toContain('not independently verified');
   });
 
-  it('registers the route and Explore navigation entry', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/ewaste-takeback-tracker" element={<EWasteTakebackTracker />} />');
-    expect(navbar).toContain("to: '/ewaste-takeback-tracker'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/ewaste-takeback-tracker.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'ewaste-takeback-tracker'");
+    expect(registry).toContain("import('../../features/nsoc26-3194-ewaste/EWasteTakebackTracker.jsx')");
   });
 });
