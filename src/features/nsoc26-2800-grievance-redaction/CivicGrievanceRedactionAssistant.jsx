@@ -145,8 +145,8 @@ function SourceForm({ onSave }) {
   );
 }
 
-function FindingCard({ finding, text, onToggleSelected, onToggleReviewed }) {
-  const context = buildFindingContext(text, finding, 32, []);
+function FindingCard({ finding, text, allFindings, onToggleSelected, onToggleReviewed }) {
+  const context = buildFindingContext(text, finding, 32, allFindings);
   const category = REDACTION_CATEGORIES.find((item) => item.id === finding.category);
   return (
     <article className="cgra-finding">
@@ -608,6 +608,7 @@ export default function CivicGrievanceRedactionAssistant() {
                   key={finding.id}
                   finding={finding}
                   text={sourceText}
+                  allFindings={findings}
                   onToggleSelected={(id) => toggleFinding(id, 'selected')}
                   onToggleReviewed={(id) => toggleFinding(id, 'reviewed')}
                 />
