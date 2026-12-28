@@ -8,6 +8,7 @@ import {
   buildQueueCsv,
   createAuditEntry,
   evaluateBaseline,
+  evaluateForecastError,
   evaluateQueueForecast,
   generateDemonstrationEvents,
   normalizeCivicAsset,
@@ -74,6 +75,8 @@ function QueueWaitForecastDashboard() {
   const [audit, setAudit] = useState([]);
   const [wardFilter, setWardFilter] = useState('');
   const [districtFilter, setDistrictFilter] = useState('');
+  const [actualWaitSamples, setActualWaitSamples] = useState('');
+  const [predictedWaitSamples, setPredictedWaitSamples] = useState('');
 
   const role = String(user?.role || '').toLowerCase();
   const supervisor = ['admin', 'super_admin', 'superadmin', 'queue-supervisor'].includes(role);
@@ -90,6 +93,10 @@ function QueueWaitForecastDashboard() {
     rules,
   }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [assetMatchesFilters, normalizedAsset, category, events, now, overrides, rules]);
   const baseline = useMemo(() => evaluateBaseline(events, category), [events, category]);
+  const evaluation = useMemo(() => evaluateForecastError(
+    actualWaitSamples.split(',').map((value) => value.trim()).filter(Boolean),
+    predictedWaitSamples.split(',').map((value) => value.trim()).filter(Boolean),
+  ), [actualWaitSamples, predictedWaitSamples]);
   const quality = useMemo(() => summarizeDataQuality(events, now), [events, now]);
   const conflictCount = useMemo(() => {
     const approved = overrides.filter((item) => item.status === 'approved');
@@ -355,7 +362,28 @@ function QueueWaitForecastDashboard() {
 
       <section className="qwf-panel">
         <div className="qwf-section-heading">
-          <div><span>05 · MANUAL CORRECTION</span><h2>Propose a wait-time correction</h2></div>
+          <div><span>05 · MODEL CALIBRATION</span><h2>Evaluate against independently observed waits</h2></div>
+        </div>
+        <div className="qwf-form-grid">
+          <label>Actual wait samples in minutes (comma-separated)
+            <input value={actualWaitSamples} onChange={(event) => setActualWaitSamples(event.target.value)} placeholder="e.g. 12, 18, 24, 31" maxLength={1000}/>
+          </label>
+          <label>Corresponding predicted samples in minutes
+            <input value={predictedWaitSamples} onChange={(event) => setPredictedWaitSamples(event.target.value)} placeholder="e.g. 10, 20, 22, 28" maxLength={1000}/>
+          </label>
+        </div>
+        <div className="qwf-metrics qwf-evaluation-metrics">
+          <Metric icon={BarChart3} label="Evaluation pairs" value={evaluation.sampleCount} hint="Independent observations"/>
+          <Metric icon={Activity} label="Mean absolute error" value={evaluation.mae == null ? '—' : evaluation.mae + ' min'} hint="Lower is better"/>
+          <Metric icon={Clock3} label="Median absolute error" value={evaluation.medianAbsoluteError == null ? '—' : evaluation.medianAbsoluteError + ' min'} hint="Robust error summary"/>
+          <Metric icon={ShieldCheck} label="Within 10 minutes" value={evaluation.withinTenMinutes == null ? '—' : evaluation.withinTenMinutes + '%'} hint="Observed pair share"/>
+        </div>
+        <p className="qwf-muted">Only enter independently measured, privacy-safe aggregate evaluation pairs. Do not enter token-level or applicant-specific wait histories. Empty / unmatched pairs are excluded; this prototype does not store evaluation data beyond the page session.</p>
+      </section>
+
+      <section className="qwf-panel">
+        <div className="qwf-section-heading">
+          <div><span>06 · MANUAL CORRECTION</span><h2>Propose a wait-time correction</h2></div>
         </div>
         <form className="qwf-form-grid" onSubmit={proposeOverride}>
           <label>Observed wait (minutes)<input type="number" min="0" max="720" value={overrideDraft.waitMinutes} onChange={(event) => setOverrideDraft({ ...overrideDraft, waitMinutes: event.target.value })} required/></label>
@@ -370,7 +398,7 @@ function QueueWaitForecastDashboard() {
 
       <section className="qwf-panel">
         <div className="qwf-section-heading">
-          <div><span>06 · AUDIT AND EXPORT</span><h2>Session audit and aggregate report</h2></div>
+          <div><span>07 · AUDIT AND EXPORT</span><h2>Session audit and aggregate report</h2></div>
           <button type="button" className="qwf-button qwf-button-secondary" onClick={exportReport} disabled={forecast.status !== 'available'}><Download size={15}/> Export CSV</button>
         </div>
         <div className="qwf-data-strip">
