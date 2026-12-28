@@ -72,21 +72,23 @@ function QueueWaitForecastDashboard() {
   const [overrideDraft, setOverrideDraft] = useState({ waitMinutes: '', reason: '' });
   const [overrides, setOverrides] = useState([]);
   const [audit, setAudit] = useState([]);
-  const [showSupervisor, setShowSupervisor] = useState(false);
   const [wardFilter, setWardFilter] = useState('');
   const [districtFilter, setDistrictFilter] = useState('');
 
   const role = String(user?.role || '').toLowerCase();
   const supervisor = ['admin', 'super_admin', 'superadmin', 'queue-supervisor'].includes(role);
   const normalizedAsset = useMemo(() => normalizeCivicAsset(asset), [asset]);
-  const forecast = useMemo(() => normalizedAsset.ok ? evaluateQueueForecast({
+  const assetMatchesFilters = (!wardFilter || asset.ward.toLowerCase().includes(wardFilter.toLowerCase())) && (!districtFilter || asset.district.toLowerCase().includes(districtFilter.toLowerCase()));
+  const forecast = useMemo(() => !assetMatchesFilters
+    ? { status: 'unavailable', reason: 'The selected facility does not match the active ward / district filters.' }
+    : normalizedAsset.ok ? evaluateQueueForecast({
     asset: normalizedAsset.value,
     category,
     events,
     now,
     override: overrides.filter((item) => item.status === 'approved').slice(-1)[0] || null,
     rules,
-  }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [normalizedAsset, category, events, now, overrides, rules]);
+  }) : { status: 'unavailable', reason: normalizedAsset.errors.join(' ') }, [assetMatchesFilters, normalizedAsset, category, events, now, overrides, rules]);
   const baseline = useMemo(() => evaluateBaseline(events, category), [events, category]);
   const quality = useMemo(() => summarizeDataQuality(events, now), [events, now]);
   const conflictCount = useMemo(() => {
@@ -254,6 +256,18 @@ function QueueWaitForecastDashboard() {
           </label>
           <label>Responsible authority
             <input value={asset.authority} onChange={(event) => setAsset({ ...asset, authority: event.target.value })} maxLength={120}/>
+          </label>
+          <label>Latitude (optional)
+            <input type="number" min="-90" max="90" step="any" value={asset.latitude ?? ''} onChange={(event) => setAsset({ ...asset, latitude: event.target.value === '' ? null : Number(event.target.value) })}/>
+          </label>
+          <label>Longitude (optional)
+            <input type="number" min="-180" max="180" step="any" value={asset.longitude ?? ''} onChange={(event) => setAsset({ ...asset, longitude: event.target.value === '' ? null : Number(event.target.value) })}/>
+          </label>
+          <label>Ward filter
+            <input value={wardFilter} onChange={(event) => setWardFilter(event.target.value)} placeholder="All wards"/>
+          </label>
+          <label>District filter
+            <input value={districtFilter} onChange={(event) => setDistrictFilter(event.target.value)} placeholder="All districts"/>
           </label>
         </div>
         <p className="qwf-muted">Use a public facility code, not an applicant, appointment or token number. Facility details in this page are illustrative until connected to an approved municipal asset registry.</p>
