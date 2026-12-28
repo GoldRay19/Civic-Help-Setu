@@ -74,17 +74,30 @@ export function createPasteIntake(text) {
   };
 }
 
-export function buildFindingContext(text, finding, radius = 32) {
+export function buildFindingContext(text, finding, radius = 32, allFindings = []) {
   const source = normalizePortalText(text);
   if (!finding || finding.start < 0 || finding.end > source.length || finding.end <= finding.start) return null;
+
   const start = Math.max(0, finding.start - radius);
   const end = Math.min(source.length, finding.end + radius);
-  const before = source.slice(start, finding.start);
-  const after = source.slice(finding.end, end);
+
+  const maskRange = (rangeStart, rangeEnd) => {
+    let output = source.slice(rangeStart, rangeEnd);
+    const related = (allFindings || [])
+      .filter((item) => item.id !== finding.id && item.start >= rangeStart && item.end <= rangeEnd)
+      .sort((left, right) => right.start - left.start);
+    for (const item of related) {
+      const localStart = item.start - rangeStart;
+      const localEnd = item.end - rangeStart;
+      output = output.slice(0, localStart) + (item.maskedValue || '••••') + output.slice(localEnd);
+    }
+    return output;
+  };
+
   return {
-    before,
+    before: maskRange(start, finding.start),
     maskedMatch: finding.maskedValue,
-    after,
+    after: maskRange(finding.end, end),
     start,
     end,
   };
