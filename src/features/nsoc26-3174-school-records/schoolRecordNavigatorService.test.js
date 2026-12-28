@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOARD_CORRECTION_BRANCHES,
+  getBoardCorrectionBranch,
   getCorrectionVsChangeNotice,
   getRecordPathway,
   getSchoolAuthority,
@@ -59,6 +61,18 @@ describe('certificate pathways and responsible authorities', () => {
     expect(result.authority).toContain('State');
     expect(result.responsible).toContain('examination board');
     expect(result.caution).toContain('differ');
+  });
+
+  it('separates spelling, date-of-birth, substantive name and parent-name correction branches', () => {
+    expect(BOARD_CORRECTION_BRANCHES.map((item) => item.id)).toEqual([
+      'spelling-typographical',
+      'date-of-birth-typographical',
+      'substantive-name-change',
+      'parent-guardian-name',
+    ]);
+    expect(getBoardCorrectionBranch('date-of-birth-typographical').caution).toContain('Do not assume a date of birth can be changed');
+    expect(getBoardCorrectionBranch('substantive-name-change').guidance).toContain('Government Gazette');
+    expect(getBoardCorrectionBranch('unknown')).toBeNull();
   });
 
   it('distinguishes a correction from a substantive change', () => {
