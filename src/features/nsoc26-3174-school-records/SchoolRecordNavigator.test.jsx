@@ -29,7 +29,7 @@ describe('SchoolRecordNavigator page', () => {
   it('offers a separate board-certificate correction pathway', () => {
     const html = renderToStaticMarkup(<SchoolRecordNavigator />);
     expect(html).toContain('Correction in board-issued certificate');
-    expect(html).toContain('Board certificate correction type');
+    expect(html).toContain('A correction aligns an existing entry');
   });
 
   it('provides a parent-held draft and follow-up chronology without child identity inputs', () => {
