@@ -31,7 +31,7 @@ describe('ForeignFuneralBurialGuide page', () => {
     const html = renderToStaticMarkup(<ForeignFuneralBurialGuide />);
     expect(html).toContain('passport numbers');
     expect(html).toContain('do not move remains');
-    expect(html).toContain('Costs vary by country');
+    expect(html).toContain('costs vary by country');
   });
 
   it('registers the feature in the auto-discovered Learn route registry', () => {
