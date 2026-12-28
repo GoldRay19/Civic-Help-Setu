@@ -444,7 +444,30 @@ export default function CivicGrievanceRedactionAssistant() {
   const exportAudit = () => {
     const draftExport = draft && activeSource ? buildRedactionAuditExport(draft, activeSource) : null;
     const eventExport = buildAuditEventExport(auditEvents);
-    const payload = JSON.stringify({ draftAudit: draftExport?.export || null, sessionAudit: eventExport }, null, 2);
+    const sourceRegistry = sources.map((source) => ({
+      id: source.id,
+      portalName: source.portalName,
+      jurisdiction: source.jurisdiction,
+      sourceType: source.sourceType,
+      sourceUrl: source.sourceUrl,
+      effectiveFrom: source.effectiveFrom,
+      effectiveTo: source.effectiveTo,
+      lastVerifiedAt: source.lastVerifiedAt,
+      sourceVersion: source.sourceVersion,
+    }));
+    const payload = JSON.stringify({
+      draftAudit: draftExport?.export || null,
+      sessionAudit: eventExport,
+      sourceRegistry,
+      sourceConflictDecisions: sourceConflictDecisions.map((item) => ({
+        conflictId: item.conflictId,
+        decision: item.decision,
+        reason: item.reason,
+        actor: item.actor,
+        decidedAt: item.decidedAt,
+        status: item.status,
+      })),
+    }, null, 2);
     downloadFile('redaction-audit-export.json', payload, 'application/json;charset=utf-8');
   };
 
