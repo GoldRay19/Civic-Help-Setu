@@ -335,6 +335,45 @@
   line-height: 1.5;
 }
 
+.tng-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin-top: .75rem;
+}
+
+.tng-profile-grid article {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-width: 0;
+  padding: .75rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+}
+
+.tng-profile-grid strong {
+  font-size: .85rem;
+}
+
+.tng-profile-grid small {
+  color: var(--text-secondary, #526174);
+  font-size: .72rem;
+}
+
+.tng-profile-grid p {
+  margin: .15rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .74rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 650px) {
+  .tng-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tng-footer {
   display: flex;
   gap: .6rem;
