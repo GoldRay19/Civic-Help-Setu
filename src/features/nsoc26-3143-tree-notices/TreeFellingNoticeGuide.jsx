@@ -10,6 +10,7 @@ import {
   getTreeCitizenParticipationNotice,
   getTreeJurisdictionProfile,
   getTreeJurisdictionSourceState,
+  TREE_JURISDICTION_PROFILES,
   TREE_STATES_AND_UTS,
   readTreeWorkspace,
   validateAttachmentFile,
@@ -210,6 +211,12 @@ export default function TreeFellingNoticeGuide() {
         <p><strong>Evidence to preserve:</strong> {jurisdictionProfile.evidenceRoute}</p>
         <p className="tng-warning">{jurisdictionProfile.caution}</p>
         <div className="tng-source-links">{jurisdictionProfile.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.title} <ExternalLink size={12} aria-hidden="true"/></a>)}</div>
+        <h3>Verified jurisdiction profiles</h3>
+        <div className="tng-profile-grid">{TREE_JURISDICTION_PROFILES.map((profile) => <article key={profile.state}>
+          <strong>{profile.state}</strong><small>{profile.statute}</small>
+          <p><b>Objection:</b> {getTreeCitizenParticipationNotice(profile.state)}</p>
+          <p><b>Appeal:</b> {profile.appealRoute}</p>
+        </article>)}</div>
       </section>
 
       <section className="tng-panel" aria-labelledby="tng-notices-title"><div className="tng-heading"><div><small>Source-linked notice records</small><h2 id="tng-notices-title">Tree-felling notices</h2></div><button type="button" onClick={() => setPanel('add')}><TreeDeciduous size={15} aria-hidden="true"/> Add notice</button></div>{workspace.notices.length ? <div className="tng-notice-list">{workspace.notices.map((item) => { const due = getDeadlineState(item.objectionDeadline); return <button type="button" key={item.id} className={selectedId === item.id ? 'is-selected' : ''} onClick={() => { setSelectedId(item.id); setDraft(null); }}><strong>{item.applicationReference}</strong><span>{item.treeDescription} · {item.jurisdiction}</span><small>{due.label} · revision {item.revision}</small></button>; })}</div> : <p className="tng-empty">No public notices loaded. Check the local tree authority / municipal notice board; do not assume that no permission exists.</p>}{conflicts.length > 0 && <p className="tng-conflict" role="status"><AlertCircle size={16} aria-hidden="true"/> {conflicts.length} source conflict(s) found for repeated application references. Verify amendments with the issuing authority.</p>}</section>
