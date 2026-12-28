@@ -257,7 +257,7 @@ export function createAppointmentNote(input, id = 'marriage-appointment-' + Date
   if (!input?.caseId) return { ok: false, error: 'Choose a preparation case.' };
   if (!input?.date || !Number.isFinite(Date.parse(input.date))) return { ok: false, error: 'Enter a valid appointment or follow-up date.' };
   if (!input?.event?.trim() || input.event.length > 180) return { ok: false, error: 'Enter an event description of 180 characters or fewer.' };
-  if (/\b(?:aadhaar|passport number|phone number|partner name|full name|relationship details)\b/i.test(input.event)) return { ok: false, error: 'Do not include identity, name or relationship details.' };
+  if (/\b(?:aadhaar|passport number|phone number|partner name|full name|relationship details|religion|date of birth|dob)\b/i.test(input.event) || /\b\d{8,}\b/.test(input.event) || /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(input.event)) return { ok: false, error: 'Do not include identity, name or relationship details.' };
   return { ok: true, note: { id, caseId: input.caseId, date: new Date(input.date).toISOString(), event: input.event.trim(), status: input.status || 'planned', createdAt: new Date().toISOString() } };
 }
 
