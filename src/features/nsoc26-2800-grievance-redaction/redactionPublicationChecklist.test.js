@@ -88,6 +88,25 @@ describe('redacted publication readiness', () => {
     expect(result.issues.join(' ')).toContain('not been reviewed');
   });
 
+  it('blocks approved drafts while correction requests remain open', () => {
+    const draft = {
+      ...approvedDraft(),
+      correctionRequests: [{ id: 'appeal-1', status: 'pending-review' }],
+    };
+    const result = validatePublicationReadiness({
+      draft,
+      source,
+      selectedDate: '2026-12-28',
+      redactedText: 'Public record.',
+      manualReviewCompleted: true,
+      reviewerChecklistCompleted: true,
+      unresolvedSourceConflicts: 0,
+      unreviewedFindings: 0,
+    });
+    expect(result.ready).toBe(false);
+    expect(result.issues.join(' ')).toContain('Correction requests remain open');
+  });
+
   it('exports a package only after all checks pass and never publishes automatically', () => {
     const draft = approvedDraft();
     const result = createPublicationPackage({
