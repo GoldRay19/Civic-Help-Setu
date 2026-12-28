@@ -16,7 +16,7 @@ describe('InternationalFoodLabelCompliance page', () => {
     const html = renderToStaticMarkup(<InternationalFoodLabelCompliance />);
     expect(html).toContain('Official guidance');
     expect(html).toContain('Last reviewed');
-    expect(html).toContain('market-specific');
+    expect(html).toContain('requirements must be checked');
   });
 
   it('provides a product-specific review builder without compliance verdict', () => {
