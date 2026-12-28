@@ -188,6 +188,42 @@ export default function NoisePermissionGuide() {
     <main className="npg-page">
       <header className="npg-hero"><small>NSOC26 · Environmental compliance</small><h1>Noise-Pollution Permission Conditions and Time-Window Compliance Guide</h1><p>Distinguish general noise rules from event-specific permissions and prepare a neutral, source-linked observation.</p><div className="npg-warning"><AlertCircle size={18} aria-hidden="true"/><span>Central Noise Rules and ambient standards are summarised below. State festival exemptions and local permission conditions are not assumed; they must be linked to a current official order. This tool does not measure decibels.</span></div></header>
 
+      <section className="npg-panel" aria-labelledby="npg-central-rules-title">
+        <div className="npg-heading"><div><small>Central legal baseline · Rules 2000 / 2017 amendment</small><h2 id="npg-central-rules-title">National noise limits and time restrictions</h2></div><Info size={22} aria-hidden="true"/></div>
+        <p className="npg-warning">{getNoisePermissionBoundaryNotice()}</p>
+        <div className="npg-standard-tools">
+          <Field label="Area / zone category"><select value={selectedZone} onChange={(event) => setSelectedZone(event.target.value)}>{NOISE_AMBIENT_STANDARDS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></Field>
+          <div className="npg-standard-current"><small>Selected local time</small><strong>{time || '—'} · {period.label}</strong><span>{ambient ? ambient.limitDbA + ' dB(A) Leq ambient limit' : 'Select a valid time to show the applicable day / night limit.'}</span></div>
+        </div>
+        <div className="npg-standard-grid">{NOISE_AMBIENT_STANDARDS.map((item) => <article key={item.id}>
+          <strong>{item.label}</strong><span>Day: {item.day} dB(A) Leq</span><span>Night: {item.night} dB(A) Leq</span>
+        </article>)}</div>
+        <div className="npg-rule-grid">
+          <article><strong>Day / night periods</strong><p>Day: 06:00–22:00. Night: 22:00–06:00.</p></article>
+          <article><strong>Loudspeaker / PA permission</strong><p>{NOISE_RULES_SUMMARY.loudspeakerPermission}</p></article>
+          <article><strong>Night restriction</strong><p>{NOISE_RULES_SUMMARY.nightRestriction}</p></article>
+          <article><strong>Festival exception</strong><p>{NOISE_RULES_SUMMARY.festivalException}</p></article>
+          <article><strong>Silence zones</strong><p>{NOISE_RULES_SUMMARY.silenceZone}</p></article>
+          <article><strong>Construction, horns and firecrackers</strong><p>{NOISE_RULES_SUMMARY.constructionRestriction} {NOISE_RULES_SUMMARY.hornRestriction} {NOISE_RULES_SUMMARY.firecrackerRestriction}</p></article>
+          <article><strong>Complaint threshold</strong><p>{NOISE_RULES_SUMMARY.complaintThreshold}</p></article>
+          <article><strong>Boundary limits</strong><p>{NOISE_RULES_SUMMARY.publicPlaceBoundary} {NOISE_RULES_SUMMARY.privatePlaceBoundary}</p></article>
+        </div>
+        <h3>Official central sources</h3>
+        <div className="npg-source-grid">{NOISE_RULES_SOURCES.map((source) => {
+          const freshness = getNoiseSourceFreshness(source);
+          return <article key={source.id}><strong>{source.title}</strong><small>{source.sections}</small><p>{source.authority} · {freshness.label}</p><a href={source.url} target="_blank" rel="noreferrer">Open official source <ExternalLink size={12}/></a></article>;
+        })}</div>
+      </section>
+
+      <section className="npg-panel" aria-labelledby="npg-authority-title">
+        <div className="npg-heading"><div><small>State / UT jurisdiction</small><h2 id="npg-authority-title">Find the designated enforcement authority</h2></div><ShieldCheck size={22} aria-hidden="true"/></div>
+        <Field label="State / Union Territory"><select value={selectedState} onChange={(event) => setSelectedState(event.target.value)}>{NOISE_STATES_AND_UTS.map((item) => <option key={item}>{item}</option>)}</select></Field>
+        <p className="npg-authority-guidance">{getNoiseAuthorityGuidance(selectedState)}</p>
+        <p className="npg-warning">{getNoiseAuthorityRoleNotice()}</p>
+        <div className="npg-authority-links"><a href="https://cpcb.nic.in/openpdffile.php?id=UHVibGljYXRpb25GaWxlLzQ1NDNfMTcwOTAzODQ4OF9tZWRpYWhvdG8xMDU2MC5wZGY%3D" target="_blank" rel="noreferrer">CPCB State Pollution Board / PCC directory <ExternalLink size={12}/></a><a href="https://igod.gov.in/" target="_blank" rel="noreferrer">Find State Government / District Magistrate / Police office <ExternalLink size={12}/></a></div>
+        <p className="npg-muted">The State Government or its authorised District Authority must publish the applicable festival dates in advance. Do not treat a general holiday, festival or local custom as an exemption without the official order.</p>
+      </section>
+
       <section className="npg-panel" aria-labelledby="npg-rules-title"><div className="npg-heading"><div><small>Official source workspace</small><h2 id="npg-rules-title">Published rules and permissions</h2></div><button type="button" onClick={() => setPanel('add')}>Add source record</button></div><div className="npg-filters"><Field label="Jurisdiction"><input value={jurisdiction} onChange={(event) => setJurisdiction(event.target.value)} placeholder="State / district / local body"/></Field><Field label="Source category"><select value={sourceCategory} onChange={(event) => setSourceCategory(event.target.value)}>{NOISE_SOURCE_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field><Field label="Observed local time"><input type="time" value={time} onChange={(event) => setTime(event.target.value)}/></Field></div>{matching.length ? <div className="npg-record-list">{matching.map((record) => <button type="button" key={record.id} className={selectedId === record.id ? 'is-selected' : ''} onClick={() => setSelectedId(record.id)}><strong>{record.jurisdiction}</strong><span>{PERMISSION_TYPES.find((item) => item.value === record.permissionType)?.label}</span><small>{record.startTime || 'Time unknown'} – {record.endTime || 'Time unknown'}</small></button>)}</div> : <p className="npg-empty">No source record for this jurisdiction and source category. Do not infer a permitted time window.</p>}{selected && <div className="npg-window-result"><strong>{check.label}</strong><p>{check.detail}</p><p>Entered window: {selected.startTime || 'Unknown'} – {selected.endTime || 'Unknown'} (local time)</p><p>{selected.conditions || 'No additional conditions entered.'}</p><a href={selected.source.url} target="_blank" rel="noreferrer">{selected.source.authority} official source <ExternalLink size={13} aria-hidden="true"/></a></div>}{conflicts.length > 0 && <p className="npg-conflict" role="status"><AlertCircle size={16} aria-hidden="true"/> {conflicts.length} overlapping source record conflict(s) found. Check the effective dates and issuing authority before relying on either window.</p>}</section>
 
       {panel === 'add' && <section className="npg-panel"><PermissionForm onSave={savePermission} onCancel={() => setPanel('')}/></section>}
