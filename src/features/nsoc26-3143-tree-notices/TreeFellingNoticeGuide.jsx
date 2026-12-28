@@ -219,6 +219,18 @@ export default function TreeFellingNoticeGuide() {
         </article>)}</div>
       </section>
 
+      <section className="tng-panel" aria-labelledby="tng-citizen-prep-title">
+        <div className="tng-heading"><div><small>Citizen participation</small><h2 id="tng-citizen-prep-title">Prepare a factual objection or request for clarification</h2></div><FileText size={20} aria-hidden="true"/></div>
+        <ul className="tng-guidance-list">
+          <li>Describe only what you personally observed or what the official notice states; separate assumptions and questions.</li>
+          <li>Ask for the permission order, tree inventory, species / girth, site plan, inspection report and compensatory-plantation conditions where relevant.</li>
+          <li>Check whether the actual notice invites public comments and note its exact deadline. Do not assume a public objection period from another State.</li>
+          <li>Submit through the official Tree Officer / Tree Authority channel and retain the acknowledgement. The guide does not submit objections automatically.</li>
+          <li>Appeal limitation periods are different from public-objection windows. Read the order and current statute before filing.</li>
+        </ul>
+        <p className="tng-warning">Do not enter private resident names, phone numbers, identity numbers or exact home addresses in public objection text. Use a public location description and only necessary evidence.</p>
+      </section>
+
       <section className="tng-panel" aria-labelledby="tng-notices-title"><div className="tng-heading"><div><small>Source-linked notice records</small><h2 id="tng-notices-title">Tree-felling notices</h2></div><button type="button" onClick={() => setPanel('add')}><TreeDeciduous size={15} aria-hidden="true"/> Add notice</button></div>{workspace.notices.length ? <div className="tng-notice-list">{workspace.notices.map((item) => { const due = getDeadlineState(item.objectionDeadline); return <button type="button" key={item.id} className={selectedId === item.id ? 'is-selected' : ''} onClick={() => { setSelectedId(item.id); setDraft(null); }}><strong>{item.applicationReference}</strong><span>{item.treeDescription} · {item.jurisdiction}</span><small>{due.label} · revision {item.revision}</small></button>; })}</div> : <p className="tng-empty">No public notices loaded. Check the local tree authority / municipal notice board; do not assume that no permission exists.</p>}{conflicts.length > 0 && <p className="tng-conflict" role="status"><AlertCircle size={16} aria-hidden="true"/> {conflicts.length} source conflict(s) found for repeated application references. Verify amendments with the issuing authority.</p>}</section>
 
       {panel === 'add' && <section className="tng-panel"><NoticeForm onSave={saveNotice} onCancel={() => setPanel('')}/></section>}
