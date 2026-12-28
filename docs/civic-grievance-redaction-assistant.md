@@ -39,7 +39,7 @@ The `grievanceRedaction.review` permission is admin-only. UI controls are role-g
 This implementation is a browser-only prototype. Client-side role checks and in-memory audit entries are not server-side security or tamper-resistant records. A production public portal must enforce authorization, audit retention and publication on its backend.
 
 ## Navigation
-Explore → Grievance Redaction Assistant, or visit `/civic-grievance-redaction-assistant`.
+Explore → Grievance Redaction Assistant, or visit `/learn/civic-grievance-redaction-assistant`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-2800-grievance-redaction`
