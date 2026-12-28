@@ -43,6 +43,8 @@
 }
 
 .qwf-hero-symbol {
+  flex-direction: column;
+  gap: .25rem;
   display: grid;
   flex: 0 0 76px;
   width: 76px;
@@ -51,6 +53,13 @@
   border: 1px solid #ffffff55;
   border-radius: 1.2rem;
   background: #ffffff16;
+}
+
+.qwf-role-label {
+  color: #e6f1f4;
+  font-size: .58rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .qwf-hero-tags,
