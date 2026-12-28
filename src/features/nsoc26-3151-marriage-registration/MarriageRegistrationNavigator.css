@@ -286,6 +286,84 @@
   color: #166534;
 }
 
+.mrn-statute-grid,
+.mrn-source-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.mrn-statute-grid article,
+.mrn-source-grid article {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.mrn-statute-grid h3,
+.mrn-source-grid strong {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.mrn-statute-grid small,
+.mrn-source-grid small {
+  color: var(--text-secondary, #526174);
+  font-size: .68rem;
+}
+
+.mrn-statute-grid p,
+.mrn-source-grid p {
+  margin: .15rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+.mrn-statute-grid .mrn-caution {
+  padding: .6rem;
+  border-inline-start: 3px solid #b45309;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.mrn-source-grid a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  width: fit-content;
+  font-size: .75rem;
+}
+
+.mrn-fee-notice {
+  margin: .8rem 0;
+  padding: .7rem .85rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+  background: var(--bg-secondary, #f8fafc);
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.mrn-muted {
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 700px) {
+  .mrn-statute-grid,
+  .mrn-source-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .mrn-footer {
   display: flex;
   gap: .6rem;
