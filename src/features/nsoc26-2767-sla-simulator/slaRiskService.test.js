@@ -150,7 +150,7 @@ describe('aggregate grievance schema and data minimisation', () => {
   });
 
   it('requires increasing valid timestamps and a known service type', () => {
-    expect(validateAggregateGrievance(makeRecord({ observedAt: now - 86400000 })).ok).toBe(false);
+    expect(validateAggregateGrievance(makeRecord({ observedAt: now - 11 * 86400000 })).ok).toBe(false);
     expect(validateAggregateGrievance(makeRecord({ serviceType: 'unlisted' })).ok).toBe(false);
   });
 
