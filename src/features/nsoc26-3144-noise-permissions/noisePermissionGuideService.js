@@ -17,6 +17,174 @@ export const PERMISSION_TYPES = Object.freeze([
   { value: 'unknown', label: 'Not specified' },
 ]);
 
+export const NOISE_RULES_SOURCE_CHECKED_AT = '2026-12-28';
+
+export const NOISE_RULES_SOURCES = Object.freeze([
+  {
+    id: 'noise-rules-2000',
+    title: 'Noise Pollution (Regulation and Control) Rules, 2000 — consolidated rule text',
+    authority: 'Ministry of Environment, Forest and Climate Change / India Code',
+    url: 'https://upload.indiacode.nic.in/showfile?actid=AC_HR_67_1531_00004_198629_1751961840552&filename=noise_pollution_%28regulation_and_control%29_rules%2C_2000..pdf&type=rule',
+    checkedAt: NOISE_RULES_SOURCE_CHECKED_AT,
+    effectiveFrom: '2000-02-14',
+    effectiveTo: '',
+    sections: 'Rules 2–8 and Schedule',
+  },
+  {
+    id: 'noise-amendment-2017',
+    title: 'Noise Pollution (Regulation and Control) Amendment Rules, 2017',
+    authority: 'Ministry of Environment, Forest and Climate Change / India Code',
+    url: 'https://upload.indiacode.nic.in/showfile?actid=AC_CEN_16_18_00011_198629_1517807327582&filename=2555+dated+10.08.2017+noise+pollution+.pdf&type=rule',
+    checkedAt: NOISE_RULES_SOURCE_CHECKED_AT,
+    effectiveFrom: '2017-08-10',
+    effectiveTo: '',
+    sections: 'Rule 3(5) silence-zone notification proviso; Rule 5(3) festival exception',
+  },
+  {
+    id: 'cpcb-spcb-directory',
+    title: 'CPCB — list of State Pollution Control Boards / Pollution Control Committees',
+    authority: 'Central Pollution Control Board',
+    url: 'https://cpcb.nic.in/openpdffile.php?id=UHVibGljYXRpb25GaWxlLzQ1NDNfMTcwOTAzODQ4OF9tZWRpYWhvdG8xMDU2MC5wZGY%3D',
+    checkedAt: NOISE_RULES_SOURCE_CHECKED_AT,
+    effectiveFrom: '2024-02-27',
+    effectiveTo: '',
+    sections: 'State / UT pollution-control authority directory',
+  },
+  {
+    id: 'cpcb-noise-standards',
+    title: 'CPCB — Noise Pollution Rules and ambient standards overview',
+    authority: 'Central Pollution Control Board',
+    url: 'https://cpcb.nic.in/openpdffile.php?id=VGVuZGVyRmlsZXMvNzUyXzE2NTkwODE2NTNfbWVkaWFwaG90bzI2NjI1LnBkZg%3D%3D',
+    checkedAt: NOISE_RULES_SOURCE_CHECKED_AT,
+    effectiveFrom: '2000-02-14',
+    effectiveTo: '',
+    sections: 'Ambient standards, day / night periods and Rule 5 overview',
+  },
+  {
+    id: 'government-directory',
+    title: 'Integrated Government Online Directory (IGOD)',
+    authority: 'Government of India',
+    url: 'https://igod.gov.in/',
+    checkedAt: NOISE_RULES_SOURCE_CHECKED_AT,
+    effectiveFrom: '2026-12-28',
+    effectiveTo: '',
+    sections: 'Find State / UT designated enforcement authority, District Magistrate and Police Commissioner office',
+  },
+]);
+
+export const NOISE_AMBIENT_STANDARDS = Object.freeze([
+  { id: 'industrial', label: 'Industrial area', day: 75, night: 70 },
+  { id: 'commercial', label: 'Commercial area', day: 65, night: 55 },
+  { id: 'residential', label: 'Residential area', day: 55, night: 45 },
+  { id: 'silence', label: 'Silence zone (only if State-notified)', day: 50, night: 40 },
+]);
+
+export const NOISE_RULES_SUMMARY = Object.freeze({
+  dayStart: '06:00',
+  nightStart: '22:00',
+  loudspeakerPermission: 'A loudspeaker / public-address system requires prior written permission from the authority.',
+  nightRestriction: 'A loudspeaker, public-address system, sound-producing instrument, musical instrument or sound amplifier must not be used at night (22:00–06:00), except for communication within closed premises or during a public emergency.',
+  festivalException: 'A State Government may permit loudspeakers / public-address systems during 22:00–24:00 for a cultural, religious or festive occasion, subject to conditions, for no more than 15 days in total in a calendar year. The State Government or an authorised District Authority should specify the dates in advance.',
+  constructionRestriction: 'Sound-emitting construction equipment must not be used at night in residential areas and silence zones.',
+  hornRestriction: 'Horns must not be used in silence zones or during night time in residential areas, except during a public emergency.',
+  firecrackerRestriction: 'Sound-emitting firecrackers must not be burst in silence zones or during night time.',
+  silenceZone: 'An area within at least 100 metres around a hospital, educational institution or court may be declared a silence zone by the State Government. Since the 2017 amendment, an area is not a silence zone unless the State Government notifies it.',
+  complaintThreshold: 'A complaint may be made where noise exceeds the applicable ambient standard by 10 dB(A) or more, or where a night-time restriction under the Rules is violated.',
+  publicPlaceBoundary: 'At the boundary of a public place using a loudspeaker / PA system, the noise level must not exceed 10 dB(A) above the ambient standard or 75 dB(A), whichever is lower.',
+  privatePlaceBoundary: 'At the boundary of a privately owned sound system / sound-producing instrument, the level must not exceed the ambient standard by more than 5 dB(A).',
+});
+
+export const NOISE_STATES_AND_UTS = Object.freeze([
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+  'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+  'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya',
+  'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim',
+  'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
+  'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+  'Ladakh', 'Lakshadweep', 'Puducherry',
+]);
+
+export function getAmbientNoiseStandard(zone, period) {
+  const item = NOISE_AMBIENT_STANDARDS.find((entry) => entry.id === zone);
+  if (!item || !['day', 'night'].includes(period)) return null;
+  return { zone: item.label, period, limitDbA: item[period], unit: 'dB(A) Leq' };
+}
+
+export function getNoisePeriod(time) {
+  const minutes = parseTimeToMinutes(time);
+  if (minutes === null) return { period: 'unknown', label: 'Enter a valid local time.' };
+  return minutes >= 360 && minutes < 1320
+    ? { period: 'day', label: 'Day time (06:00–22:00)' }
+    : { period: 'night', label: 'Night time (22:00–06:00)' };
+}
+
+export function getNoiseAuthorityGuidance(state) {
+  const selected = NOISE_STATES_AND_UTS.find((item) => item === state);
+  if (!selected) return 'Select the State / UT first. The designated authority must be identified from the current State / UT notification.';
+  return 'For ' + selected + ', check the State Government notification designating the Rule 2(c) authority. The Rules define the authority to include a District Magistrate, Police Commissioner or another officer not below the rank of Deputy Superintendent of Police, as designated. The State Pollution Control Board / Pollution Control Committee has a separate technical data and monitoring role under Rule 4(3).';
+}
+
+export function getNoiseAuthorityRoleNotice() {
+  return 'Do not assume the local police station, District Magistrate or SPCB is the permit issuer in every district. Rule 2(c) requires the State / UT designated authority to be identified from the applicable notification. SPCB / PCC monitoring and technical data functions are distinct from event permission.';
+}
+
+export function getNoisePermissionBoundaryNotice() {
+  return 'The 15-day festival exception is not automatic permission. It applies only when the State Government permits it under Rule 5(3), subject to conditions, and the State / authorised District Authority specifies the dates in advance. Written loudspeaker permission under Rule 5(1) is still a separate requirement.';
+}
+
+export function getNoiseSourceFreshness(source, now = Date.now()) {
+  if (!source?.url || !source?.checkedAt) return { status: 'unknown', label: 'Official source date missing' };
+  const checked = Date.parse(source.checkedAt);
+  if (!Number.isFinite(checked) || checked > now + 60000) return { status: 'invalid', label: 'Source check date invalid' };
+  if (now - checked > 90 * 86400000) return { status: 'stale', label: 'Recheck current State notification / rule' };
+  if (source.effectiveFrom && Date.parse(source.effectiveFrom) > now) return { status: 'future', label: 'Source is not yet effective' };
+  if (source.effectiveTo && Date.parse(source.effectiveTo) < now) return { status: 'expired', label: 'Source effective period has ended' };
+  return { status: 'current', label: 'Official source link checked recently; confirm current local notification' };
+}
+
+export function validateStateNightExemption(input) {
+  const errors = [];
+  const state = String(input?.state || '').trim();
+  const authority = String(input?.authority || '').trim();
+  const dates = Array.isArray(input?.eventDates) ? input.eventDates : [];
+  const start = parseTimeToMinutes(input?.startTime);
+  const end = parseTimeToMinutes(input?.endTime);
+  if (!NOISE_STATES_AND_UTS.includes(state)) errors.push('Choose a State / UT.');
+  if (authority.length < 3 || authority.length > 160) errors.push('Enter the State Government / authorised District Authority shown on the order.');
+  if (!dates.length || dates.length > 15) errors.push('The published exemption must list between 1 and 15 dates in the calendar year.');
+  if (dates.some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)))) errors.push('Enter valid event dates from the official order.');
+  if (new Set(dates).size !== dates.length) errors.push('Event dates must be unique.');
+  if (dates.length && new Set(dates.map((date) => date.slice(0, 4))).size !== 1) errors.push('The exemption dates must belong to one calendar year.');
+  if (start === null || end === null || start < 1320 || end > 1440 || end <= start) errors.push('A Rule 5(3) exemption window must fall between 22:00 and midnight.');
+  if (!input?.source?.url || !/^https:\/\//i.test(input.source.url)) errors.push('An official HTTPS State Government / authorised District Authority order URL is required.');
+  if (!input?.source?.checkedAt || !Number.isFinite(Date.parse(input.source.checkedAt))) errors.push('Enter the date the official order was last checked.');
+  if (!input?.source?.effectiveFrom || !Number.isFinite(Date.parse(input.source.effectiveFrom))) errors.push('Enter the order effective-from date.');
+  if (input?.source?.effectiveTo && !Number.isFinite(Date.parse(input.source.effectiveTo))) errors.push('Enter a valid effective-to date.');
+  return [...new Set(errors)];
+}
+
+export function evaluateNightLoudspeakerUse(input, now = Date.now()) {
+  const time = String(input?.time || '');
+  const minutes = parseTimeToMinutes(time);
+  if (minutes === null) return { status: 'unknown', label: 'Time invalid', detail: 'Enter a valid 24-hour local time.' };
+  if (minutes >= 360 && minutes < 1320) return { status: 'daytime', label: 'Day-time period', detail: 'The night-time restriction does not apply, but Rule 5(1) still requires written permission for loudspeaker / PA use.' };
+  if (input?.exceptionType === 'closed-premises') return { status: 'exception-context', label: 'Closed-premises exception context', detail: 'Rule 5(2) contains a limited exception for communication within closed premises. Confirm that the facts and venue fit the rule.' };
+  if (input?.exceptionType === 'public-emergency') return { status: 'exception-context', label: 'Public-emergency exception context', detail: 'Rule 5(2) contains a public-emergency exception. This is not a general event exemption.' };
+  const exemption = input?.stateExemption;
+  if (minutes >= 1320 && minutes < 1440 && exemption) {
+    const errors = validateStateNightExemption(exemption);
+    const sourceState = getNoiseSourceState(exemption.source, now);
+    const sameDate = (exemption.eventDates || []).includes(input?.date);
+    const start = parseTimeToMinutes(exemption.startTime);
+    const end = parseTimeToMinutes(exemption.endTime);
+    if (!errors.length && sourceState.status === 'current' && sameDate && minutes >= start && minutes < end) {
+      return { status: 'state-exemption-recorded', label: 'State exemption source recorded for this date and time', detail: 'This is a user-entered official-order record pending independent verification. Confirm written loudspeaker permission and all conditions with the authority.' };
+    }
+  }
+  return { status: 'restricted-night-time', label: 'Night-time restriction applies', detail: 'From 22:00 to 06:00, loudspeaker / PA and specified sound instruments are restricted unless a narrow rule exception or a valid State Government Rule 5(3) permission applies. A festival date alone is not an exemption.' };
+}
+
 export function normalizeNoiseText(value) {
   return String(value || '').trim().normalize('NFKC').replace(/\s+/g, ' ').toLocaleLowerCase();
 }
