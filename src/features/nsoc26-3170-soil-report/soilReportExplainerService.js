@@ -139,6 +139,12 @@ export function getMissingUnitWarning(value, unit) {
   return { status: 'complete', label: 'Value and unit supplied; confirm against the original report.' };
 }
 
+function isValidIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateSoilReport(input) {
   const errors = [];
   const labName = String(input?.labName ?? '').trim();
@@ -147,7 +153,7 @@ export function validateSoilReport(input) {
   const labSourceUrl = String(input?.labSourceUrl ?? '').trim();
   const labAuthorizationRef = String(input?.labAuthorizationRef ?? '').trim();
   if (labName.length < 2 || labName.length > 160) errors.push('Enter the laboratory name as printed on the report.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate) || !Number.isFinite(Date.parse(reportDate))) errors.push('Enter a valid report date.');
+  if (!isValidIsoDate(reportDate)) errors.push('Enter a valid report date.');
   if (reportVersion.length < 1 || reportVersion.length > 80) errors.push('Enter the report version or label.');
   if (labSourceUrl && !/^https:\/\//i.test(labSourceUrl)) errors.push('Laboratory source must use HTTPS.');
   if (labAuthorizationRef.length > 100) errors.push('Public authorization reference must be 100 characters or fewer.');
@@ -195,7 +201,9 @@ export function validateSoilValue(input) {
       unit: unit || null,
       method,
       recommendation,
-      quality: getMissingUnitWarning(rawValue, unit),
+      quality: parameterId === 'pH' && rawValue !== '' && (!unit || unit === 'pH')
+        ? { status: 'complete', label: 'pH is unitless; confirm the reported value against the original report.' }
+        : getMissingUnitWarning(rawValue, unit),
       interpretation: 'No independent agronomic interpretation is generated.',
     },
   };
@@ -207,7 +215,7 @@ export function validateReportVersion(input) {
   const date = String(input?.date ?? '').trim();
   const reason = String(input?.reason ?? '').trim();
   if (version.length < 1 || version.length > 80) errors.push('Enter a report version label.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) errors.push('Enter a valid version date.');
+  if (!isValidIsoDate(date)) errors.push('Enter a valid version date.');
   if (reason.length < 5 || reason.length > 240) errors.push('Describe the version change in 5 to 240 characters.');
   return errors.length ? { ok: false, errors } : { ok: true, versionRecord: { version, date, reason, status: 'user-entered-version-history' } };
 }
