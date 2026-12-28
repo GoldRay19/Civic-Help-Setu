@@ -37,11 +37,10 @@ describe('CivicGrievanceRedactionAssistant page', () => {
     expect(html).toContain('Create review draft');
   });
 
-  it('registers the feature route and global Explore navigation', () => {
-    const app = readFileSync(new URL('../../App.jsx', import.meta.url), 'utf8');
-    const navbar = readFileSync(new URL('../../components/Navbar.jsx', import.meta.url), 'utf8');
-    expect(app).toContain('<Route path="/civic-grievance-redaction-assistant" element={<CivicGrievanceRedactionAssistant />} />');
-    expect(navbar).toContain("to: '/civic-grievance-redaction-assistant'");
+  it('registers the feature in the auto-discovered Learn route registry', () => {
+    const registry = readFileSync(new URL('../../learn/routes/civic-grievance-redaction-assistant.js', import.meta.url), 'utf8');
+    expect(registry).toContain("path: 'civic-grievance-redaction-assistant'");
+    expect(registry).toContain("import('../../features/nsoc26-2800-grievance-redaction/CivicGrievanceRedactionAssistant.jsx')");
   });
 
   it('registers an admin-only review permission in the central access-control registry', () => {
