@@ -50,7 +50,7 @@ The correction form prepares a local draft for closed, duplicate, wrong-address,
 - No battery is assumed to be covered by the ordinary e-waste channel.
 
 ## Navigation
-Explore → E-Waste Take-Back, or visit `/ewaste-takeback-tracker`.
+Explore → E-Waste Take-Back, or visit `/learn/ewaste-takeback-tracker`.
 
 ## Tests
 `npx vitest run src/features/nsoc26-3194-ewaste`
