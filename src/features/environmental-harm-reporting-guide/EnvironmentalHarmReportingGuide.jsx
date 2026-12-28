@@ -28,6 +28,7 @@ export default function EnvironmentalHarmReportingGuide() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
   const [showEvidence, setShowEvidence] = useState(false);
+  const [reportIncidentType, setReportIncidentType] = useState('other');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [time, setTime] = useState('');
   const [location, setLocation] = useState('');
@@ -58,7 +59,7 @@ export default function EnvironmentalHarmReportingGuide() {
   };
 
   const prepareDraft = () => {
-    const result = buildEnvironmentalReportDraft({ incidentType, date, time, location, observations, ongoing });
+    const result = buildEnvironmentalReportDraft({ incidentType: reportIncidentType, date, time, location, observations, ongoing });
     if (!result.ok) {
       setFeedback(result.errors.join(' '));
       setDraft('');
@@ -127,7 +128,7 @@ export default function EnvironmentalHarmReportingGuide() {
         <div className="ehrg-heading"><div><small>Citizen evidence preparation</small><h2>Prepare a factual incident note</h2></div></div>
         <p className="ehrg-muted">This is a local wording aid only. Do not enter names, contact details or identity numbers. Use exact location and contact details only in the official authority form if requested.</p>
         <div className="ehrg-form-grid">
-          <Field label="Incident type"><select value={incidentType === 'all' ? 'other' : incidentType} onChange={(event) => setIncidentType(event.target.value)}>{INCIDENT_TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></Field>
+          <Field label="Incident type"><select value={reportIncidentType} onChange={(event) => setReportIncidentType(event.target.value)}>{INCIDENT_TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></Field>
           <Field label="Incident date"><input type="date" value={date} onChange={(event) => setDate(event.target.value)}/></Field>
           <Field label="Approximate time (optional)"><input type="time" value={time} onChange={(event) => setTime(event.target.value)}/></Field>
           <Field label="General public location / landmark"><input value={location} onChange={(event) => setLocation(event.target.value)} maxLength={140} placeholder="e.g. public footpath beside the river"/></Field>
