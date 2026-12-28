@@ -199,6 +199,13 @@ describe('risk model, explanation and uncertainty', () => {
     expect(result.separationNotice).toContain('cannot change deadline');
   });
 
+  it('derives remaining time pressure from the official due date, not a caller estimate', () => {
+    const record = makeRecord({ remainingOfficialHours: 0 });
+    const result = evaluateSlaRecord({ record, policy: makePolicy(), now });
+    expect(result.status).toBe('available');
+    expect(result.prediction.features.timePressure).toBeLessThan(0.9);
+  });
+
   it('withholds predictions when policy source is not verified', () => {
     const result = evaluateSlaRecord({ record: makeRecord(), policy: makePolicy({ verified: false }), now });
     expect(result.status).toBe('policy-unverified');
