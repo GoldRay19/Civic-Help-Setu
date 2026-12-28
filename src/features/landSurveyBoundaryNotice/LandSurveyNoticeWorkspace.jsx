@@ -12,6 +12,11 @@ import {
   SYNTHETIC_FIXTURE_NOTICE,
   STATE_WORKFLOWS,
   USER_RECORD_NOTICE,
+  BOUNDARY_DEMARCATION_PROCESSES,
+  AREA_CORRECTION_PROCESSES,
+  SUBDIVISION_PROCESSES,
+  RECORD_MUTATION_PROCESSES,
+  NEIGHBOUR_NOTICE_PROCEDURES,
 } from './catalog';
 import { maskParcelReference, maskSurveyReference, scanSensitiveInput } from './privacy';
 import { clearWorkspaceState, loadWorkspaceState, saveWorkspaceState } from './storage';
@@ -31,6 +36,10 @@ const TABS = [
   { id: 'maps-parties', label: '2. Map Versions, Hearings & Parties' },
   { id: 'checklist-chronology', label: '3. Chronology & Objection Checklist' },
   { id: 'export', label: '4. Neutral Summary Export' },
+  { id: 'boundary-demarcation', label: '5. Boundary Demarcation' },
+  { id: 'area-correction', label: '6. Area Correction' },
+  { id: 'subdivision', label: '7. Subdivision' },
+  { id: 'record-mutation', label: '8. Record Mutation' },
 ];
 
 function triggerDownload(filename, content, mimeType) {
@@ -346,6 +355,7 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
           <h1 id="lsbn-title">
             Government Land Survey Boundary Notice &amp; Objection Preparation Workspace
           </h1>
+          <Link to="/learn/land-acquisition-planner">Preparing an acquisition objection or checking an award?</Link>
           <p className="lsbn-lead">
             Organize official boundary survey notices, compare map versions, track rescheduled hearings,
             manage joint-parcel co-sharer labels, and export a neutral, masked-by-default summary packet.
@@ -1152,6 +1162,253 @@ export default function LandSurveyNoticeWorkspace({ initialNotices = null }) {
                   Add milestone
                 </button>
               </form>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'export' && (
+          <div
+            id="lsbn-panel-export"
+            role="tabpanel"
+            aria-labelledby="lsbn-tab-export"
+            className="lsbn-panel"
+          >
+            <div className="lsbn-card">
+              <h2>Export Neutral Summary (Masked by Default)</h2>
+              <p className="lsbn-muted">
+                Full parcel and survey references are always masked in exports. Party labels,
+                locality, notice issuer, and private notes are omitted. Review the preview before
+                sharing. The summary makes no ownership or boundary determination.
+              </p>
+
+              <label className="lsbn-check-row">
+                <input
+                  type="checkbox"
+                  checked={exportAllNotices}
+                  onChange={(e) => {
+                    setExportAllNotices(e.target.checked);
+                  }}
+                />
+                <span>
+                  Include all {notices.length} notices in workspace (instead of active notice only)
+                </span>
+              </label>
+
+              <div className="lsbn-export-actions">
+                <button
+                  type="button"
+                  className="lsbn-btn lsbn-btn--primary"
+                  onClick={() =>
+                    triggerDownload(
+                      `land-survey-summary-${notice.stateId}.txt`,
+                      summaryPacket.textSummary,
+                      'text/plain;charset=utf-8',
+                    )
+                  }
+                >
+                  Download neutral text summary (.txt)
+                </button>
+                <button
+                  type="button"
+                  className="lsbn-btn"
+                  onClick={() =>
+                    triggerDownload(
+                      `land-survey-summary-${notice.stateId}.json`,
+                      JSON.stringify(summaryPacket.packet, null, 2),
+                      'application/json;charset=utf-8',
+                    )
+                  }
+                >
+                  Download structured packet (.json)
+                </button>
+                <button
+                  type="button"
+                  className="lsbn-btn"
+                  onClick={() => window.print()}
+                >
+                  Print summary
+                </button>
+                <button type="button" className="lsbn-btn" onClick={handleResetWorkspace}>
+                  Reset local workspace
+                </button>
+              </div>
+
+              <label className="lsbn-field">
+                <span>Neutral summary preview</span>
+                <textarea
+                  readOnly
+                  rows={16}
+                  value={summaryPacket.textSummary}
+                  aria-label="Neutral summary preview"
+                />
+              </label>
+              <pre className="lsbn-print-summary" aria-hidden="true">{summaryPacket.textSummary}</pre>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'boundary-demarcation' && (
+          <div
+            id="lsbn-panel-boundary-demarcation"
+            role="tabpanel"
+            aria-labelledby="lsbn-tab-boundary-demarcation"
+            className="lsbn-panel"
+          >
+            <div className="lsbn-card">
+              <h2>Boundary Demarcation Process</h2>
+              <p className="lsbn-muted">
+                This workspace helps you record and track the boundary demarcation process for your
+                land record. It does not determine the legally controlling boundary. Confirm all
+                steps directly with the issuing office.
+              </p>
+
+              <div className="lsbn-grid-2">
+                <div>
+                  <h3>State Workflow</h3>
+                  <select
+                    id="boundary-state-select"
+                    onChange={(e) => updateActiveNotice({ stateId: e.target.value })}
+                  >
+                    {Object.keys(STATE_WORKFLOWS).map((stId) => (
+                      <option key={stId} value={stId}>
+                        {STATE_WORKFLOWS[stId].name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <h3>Competent Office</h3>
+                  <select
+                    id="boundary-competent-office"
+                    disabled
+                  >
+                    <option value="">Select a state workflow first</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="lsbn-grid-2">
+                <div>
+                  <h3>Application Reference</h3>
+                  <input
+                    type="text"
+                    id="boundary-application-ref"
+                    disabled
+                    placeholder="Application format shown after state selection"
+                  />
+                </div>
+                <div>
+                  <h3>Fee Source</h3>
+                  <input
+                    type="text"
+                    id="boundary-fee-source"
+                    disabled
+                    placeholder="Fee source shown after state selection"
+                  />
+                </div>
+              </div>
+
+              <fieldset className="lsbn-fieldset">
+                <legend>Demarcation Procedure Steps</legend>
+                <ol>
+                  {NEIGHBOUR_NOTICE_PROCEDURES[notice.stateId || 'other']
+                    ?.steps
+                    .map((step) => (
+                      <li key={step}>{step}</li>
+                    ))}
+                    || <li>No procedure defined for this state</li>
+                </ol>
+              </fieldset>
+
+              <div className="lsbn-card">
+                <h3>Map Version Comparison</h3>
+                <p className="lsbn-muted">
+                  Compare available map versions by source and date. The comparison does not
+                  determine which version controls or establishes a legal boundary.
+                </p>
+                {notice.mapVersions.length > 0 ? (
+                  <div className="lsbn-table-wrap">
+                    <table className="lsbn-table">
+                      <thead>
+                        <tr>
+                          <th>Map / Sheet Source</th>
+                          <th>Date</th>
+                          <th>Recorded Area</th>
+                          <th>Scale / Sheet</th>
+                          <th>Observed Difference</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {notice.mapVersions.map((mv) => (
+                          <tr key={mv.id}>
+                            <td>{mv.sourceLabel}</td>
+                            <td>{mv.versionDate || 'Undated'}</td>
+                            <td>{mv.recordedArea || 'Not noted'}</td>
+                            <td>{mv.scaleNote || '—'}</td>
+                            <td>{mv.discrepancyNote || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="lsbn-muted">No map versions logged for this notice yet.</p>
+                )}
+
+                <form className="lsbn-subform" onSubmit={handleAddMapVersion}>
+                  <h3>Add a map version for comparison</h3>
+                  <div className="lsbn-grid-2">
+                    <label className="lsbn-field">
+                      <span>Map / sheet source</span>
+                      <input
+                        type="text"
+                        value={mapSourceLabel}
+                        onChange={(e) => setMapSourceLabel(e.target.value)}
+                        placeholder="e.g., Certified 1972 Tippan or Draft Resurvey Sheet"
+                        required
+                      />
+                    </label>
+                    <label className="lsbn-field">
+                      <span>Map / survey date</span>
+                      <input
+                        type="date"
+                        value={mapDate}
+                        onChange={(e) => setMapDate(e.target.value)}
+                      />
+                    </label>
+                    <label className="lsbn-field">
+                      <span>Recorded area</span>
+                      <input
+                        type="text"
+                        value={mapArea}
+                        onChange={(e) => setMapArea(e.target.value)}
+                        placeholder="e.g., 0.84 Hectare"
+                      />
+                    </label>
+                    <label className="lsbn-field">
+                      <span>Scale / sheet note</span>
+                      <input
+                        type="text"
+                        value={mapScale}
+                        onChange={(e) => setMapScale(e.target.value)}
+                        placeholder="e.g., 1:2000 certified village sheet"
+                      />
+                    </label>
+                  </div>
+                  <label className="lsbn-field">
+                    <span>Observed boundary / numbering difference</span>
+                    <input
+                      type="text"
+                      value={mapDiscrepancy}
+                      onChange={(e) => setMapDiscrepancy(e.target.value)}
+                      placeholder="e.g., Eastern boundary line differs from online BhuNaksha"
+                    />
+                  </label>
+                  <button type="submit" className="lsbn-btn">
+                    Add map version
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         )}

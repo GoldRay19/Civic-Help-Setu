@@ -19,3 +19,95 @@
 .cl-root .cl-item{min-width:0}
 .cl-root .cl-label{align-items:flex-start}
 .cl-root .cl-text{min-width:0;overflow-wrap:anywhere;line-height:1.55}
+
+/* Service Details document requirement states (#570). Labels and border patterns
+   intentionally provide meaning without relying on colour alone. */
+.cl-root .cl-item {
+  min-width: 0;
+  border-radius: 0.75rem;
+  overflow: visible;
+}
+.cl-root .cl-item--required {
+  border-inline-start: 5px solid var(--text-primary);
+}
+.cl-root .cl-item--conditional {
+  border-inline-start: 5px dashed var(--text-secondary);
+}
+.cl-root .cl-item--optional {
+  border-inline-start: 5px dotted var(--border-interactive, var(--border-main));
+}
+.cl-root .cl-item--unverified {
+  border-inline-start: 5px double var(--border-main);
+}
+.cl-root .cl-label {
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.cl-root .cl-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.55;
+}
+.cl-root .cl-state {
+  flex: 0 0 auto;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--border-main);
+  border-radius: 999px;
+  background: var(--bg-secondary, transparent);
+  text-decoration: none;
+}
+.cl-root .req-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  max-width: 100%;
+  margin-block-start: 0.4rem;
+  white-space: normal;
+}
+.cl-root .req-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--border-main);
+  border-radius: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 750;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cl-root .req-badge--required { border-style: solid; }
+.cl-root .req-badge--conditional { border-style: dashed; }
+.cl-root .req-badge--optional { border-style: dotted; }
+.cl-root .req-badge--unverified { border-style: double; }
+.cl-root .req-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 1em;
+  font-weight: 900;
+}
+.cl-root .req-explain {
+  max-width: 72ch;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cl-root .cl-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--border-main);
+  border-radius: 0.75rem;
+  background: var(--bg-secondary, transparent);
+}
+@media (max-width: 560px) {
+  .cl-root .cl-label { gap: 0.55rem; padding: 0.85rem; }
+  .cl-root .cl-state { margin-inline-start: auto; }
+}

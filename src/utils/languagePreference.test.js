@@ -5,7 +5,8 @@ import {
   loadLanguage,
   normalizeLanguage,
   saveLanguage,
-  resetLanguage
+  resetLanguage,
+  getLanguagePreferenceStatus
 } from './languagePreference.js';
 
 describe('languagePreference (#1948)', () => {
@@ -67,5 +68,53 @@ describe('languagePreference (#1948)', () => {
     expect(loadLanguage()).toBe('en');
     expect(saveLanguage('bn')).toBe('bn');
     expect(resetLanguage()).toBe('en');
+  });
+});
+
+
+describe('language preference persistence diagnostics (#2855)', () => {
+  it('reports a saved supported language without exposing unrelated storage values', () => {
+    const store = new Map([[LANGUAGE_KEY, 'ta']]);
+    const storage = { getItem: (key) => store.get(key) ?? null };
+    expect(getLanguagePreferenceStatus(storage)).toEqual({
+      storageAvailable: true,
+      persisted: true,
+      storedLanguage: 'ta',
+      usesDefault: false,
+      reason: 'saved',
+    });
+  });
+
+  it('reports the English default when no preference has been saved', () => {
+    const storage = { getItem: () => null };
+    expect(getLanguagePreferenceStatus(storage)).toMatchObject({
+      storageAvailable: true,
+      persisted: false,
+      storedLanguage: 'en',
+      usesDefault: true,
+      reason: 'default',
+    });
+  });
+
+  it('flags unsupported persisted codes and safely uses English', () => {
+    const storage = { getItem: () => 'fr' };
+    expect(getLanguagePreferenceStatus(storage)).toMatchObject({
+      storageAvailable: true,
+      persisted: false,
+      storedLanguage: 'en',
+      usesDefault: true,
+      reason: 'unsupported-saved-value',
+    });
+  });
+
+  it('reports blocked or missing storage without preventing session language selection', () => {
+    const blocked = { getItem: () => { throw new Error('SecurityError'); } };
+    expect(getLanguagePreferenceStatus(blocked)).toMatchObject({
+      storageAvailable: false,
+      persisted: false,
+      storedLanguage: 'en',
+      reason: 'storage-unavailable',
+    });
+    expect(saveLanguage('hi')).toBe('hi');
   });
 });

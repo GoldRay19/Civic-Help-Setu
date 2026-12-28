@@ -1,0 +1,54 @@
+.pt-timeline {
+  max-width: 56rem;
+  margin: auto;
+  padding: clamp(.85rem, 3vw, 2rem);
+  line-height: 1.6;
+  color: var(--text-primary, #192b45);
+  overflow-wrap: anywhere;
+}
+.pt-timeline :is(section, article) {
+  border: 1px solid var(--border-main, #99aabb);
+  border-radius: .9rem;
+  background: var(--surface-card, Canvas);
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  margin: 1rem 0;
+}
+.pt-timeline h1 { font-size: clamp(1.65rem, 4vw, 2.25rem); line-height: 1.25; }
+.pt-timeline h2 { font-size: 1.35rem; }
+.pt-timeline h3 { font-size: 1.2rem; }
+.pt-timeline :where(p, h3, details, label, dl) { margin-block: .75rem; }
+.pt-timeline :where(h4, label, summary, dt) { font-weight: 650; }
+.pt-timeline label { min-width: 0; display: block; }
+.pt-timeline :is(input:not([type=checkbox]),select,button) {
+  min-height: 2.85rem;
+  padding: .5rem .65rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: .45rem;
+}
+.pt-timeline :is(select,input:not([type=checkbox])) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: .25rem;
+  background: var(--surface-card, Canvas);
+  color: inherit;
+}
+.pt-timeline input[type=checkbox] { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+.pt-timeline button { color: white; background: #114d62; cursor: pointer; white-space: normal; }
+.pt-timeline button:disabled { opacity: .65; cursor: default; }
+.pt-timeline :focus-visible { outline: 3px solid #d47800; outline-offset: 3px; }
+.pt-timeline :where(input, button, select, [tabindex]) { scroll-margin-top: 6rem; }
+.pt-timeline :is(a, summary) { text-decoration: underline; color: inherit; cursor: pointer; }
+.pt-timeline pre { white-space: pre-wrap; }
+.pt-trail { padding-inline-start: 1.4rem; list-style: decimal; }
+.pt-trail li { border-inline-start: .2rem solid #328c88; padding-inline-start: 1rem; margin-block: 1.5rem; }
+.pt-trail dd { margin: 0 0 .6rem; }
+.pt-trail mark { background: #fdefb9; color: #2f2b13; padding-inline: .2rem; }
+.pt-callout { border: 2px solid #bc7416; border-radius: .5rem; padding: .8rem; }
+.pt-caption { font-size: .95rem; font-weight: 600; }
+@media (min-width: 42rem) {
+  .pt-filters { display: grid; gap: 0 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

@@ -54,6 +54,9 @@ export const ROUTE_PATTERNS = [
   '/services/ward-budget-proposal',
   '/ward-budget',
   '/ward-budget/:id',
+  '/market-fire-safety-tracker',
+  '/local-market-fire-safety',
+  '/services/market-fire-safety-tracker',
   '/services/:id',
   '/acronyms',
   '/eligibility',
@@ -193,6 +196,15 @@ export const ROUTE_PATTERNS = [
   '/footpath-resolution',
   '/footpath-encroachment-planner',
   '/services/footpath-resolution',
+
+  '/pension-family-transition',
+  '/services/pension-family-transition',
+  '/learn/5233-public-government-pension-family-benefit-transition',
+
+  '/traffic-signal-junction-safety',
+  '/junction-safety-coordinator',
+  '/services/traffic-signal-junction-safety',
+
   '/patient-rights-workflow',
   '/medical-record-access-workflow',
   '/services/patient-rights-workflow',
@@ -375,6 +387,12 @@ export const ROUTE_PATTERNS = [
   '/tenant-deposit-dispute',
   '/deposit-dispute-ledger',
   '/rent-authority-routes',
+  '/fisherfolk-closure-relief',
+  '/marine-accident-support',
+  '/fisher-registration-navigator',
+  '/crop-loss-compensation-tracker',
+  '/crop-loss-evidence-tracker',
+  '/multi-agency-crop-claim-tracker',
   '/rti-preparation-engine',
   '/rti-first-appeal',
   '/rti-workflow',
@@ -440,9 +458,13 @@ export const ROUTE_PATTERNS = [
   '/government-school-building-safety',
   '/school-building-safety-audit',
   '/services/government-school-building-safety',
-  '/market-fire-safety-tracker',
-  '/local-market-fire-safety',
-  '/services/market-fire-safety-tracker',
+  '/msw-facility-compliance',
+  '/msw-facility-compliance-explorer',
+  '/services/msw-facility-compliance-explorer',
+
+  '/government-college-anti-ragging-navigator',
+  '/college-anti-ragging-navigator',
+  '/services/government-college-anti-ragging-navigator',
 
 ];
 

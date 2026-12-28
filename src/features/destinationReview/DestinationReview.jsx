@@ -2,19 +2,85 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { can } from '../../services/accessControl';
 import { destinationReasons, flagDestination } from '../../services/portalChangeMonitorService';
-import { buildHistory, probe, readDraft, tasks } from './model';
+import { buildHistory, guideChanges, probe, readDraft, tasks } from './model';
 import './review.css';
 
 const loadEvidence = async () => (await import('./evidence')).evidence;
 const blank = () => ({ checks: tasks.map(() => false), reason: '' });
 
-function Sources({ history, print = false }) {
+const offices = {
+  central: 'For a central grievance, confirm the responsible ministry or department. DARPG manages CPGRAMS, but the department handling your service may differ.',
+  state: 'Confirm the state or union territory department responsible for this service. Delhi references cover Delhi only.',
+  district: 'Check the district and subdivision for the service location in the relevant revenue directory. Confirm the receiving office before travelling.',
+  local: 'Confirm whether the municipality, ward office or panchayat covers the location. Ask that body for its service directory and grievance contact.',
+  unsure: 'Start with the department named on your public service notice. Ask which office covers the service location before sharing documents.',
+};
+
+const stages = {
+  prepare: 'Check the current form, required proofs, fees and deadline with that office. Keep copies privately and bring originals only if requested.',
+  pending: 'An acknowledgement confirms receipt only. Keep the reference private and use the confirmed official tracker for updates.',
+  correction: 'Compare the correction notice with the current checklist. Confirm the deadline and resubmission channel directly with the issuing office.',
+  delay: 'Ask the responsible office for a written update, its grievance contact and any review deadline. A local source flag does not file a grievance.',
+};
+
+function Guide({ history, online }) {
+  const [level, setLevel] = useState('');
+  const [stage, setStage] = useState('');
+  const changes = guideChanges(history);
+  const delhi = history[0].id === 'portal-edistrict-delhi';
+  const mismatch = delhi ? level === 'central' || level === 'local' : level !== 'central';
+  return <fieldset>
+    <legend>Check the guide before you continue</legend>
+    <p>Information only. Civic Help Setu cannot file or approve requests, decide legal rights, dispatch emergency help or guarantee outcomes.</p>
+    {!online && <p role="status">Offline · Only saved references are available. Reconnect to check official pages.</p>}
+    {changes.length ? <>
+      <strong>Source differences for human review</strong>
+      <ul>{changes.map(change => <li key={change}>{change}</li>)}</ul>
+      <p>Different listings do not establish a transfer. Confirm the address with the department before signing in.</p>
+    </> : <p>{history.length === 1 ? 'One snapshot only. Changes cannot be determined.' : 'No listed differences between snapshots.'}</p>}
+    {history.some(row => row.label !== 'verified source snapshot') &&
+      <p>Some evidence needs review. Confirm affected instructions before using the guide.</p>}
+    <label>Which office handles your service?
+      <select autoFocus value={level} onChange={event => {
+        setLevel(event.target.value);
+        setStage('');
+      }}>
+        <option value="">Choose a jurisdiction</option>
+        <option value="central">Central government</option>
+        <option value="state">State or union territory</option>
+        <option value="district">District or subdivision</option>
+        <option value="local">Local body</option>
+        <option value="unsure">I am unsure</option>
+      </select>
+    </label>
+    <div role="status">
+      {level && <p>{offices[level]}</p>}
+      {level && mismatch && <p>This listing does not confirm the route for your office. Verify the correct directory first.</p>}
+    </div>
+    {level && level !== 'unsure' && <div>
+      <label>What stage are you at?
+        <select value={stage} onChange={event => setStage(event.target.value)}>
+          <option value="">Choose a stage</option>
+          <option value="prepare">Preparing documents</option>
+          <option value="pending">Submitted or pending</option>
+          <option value="correction">Correction requested</option>
+          <option value="delay">Delayed or disputed</option>
+        </select>
+      </label>
+      <p role="status">{stages[stage]}</p>
+    </div>}
+    <p>For guide corrections, flag an observation below for local review or report the public URL, version and discrepancy to the project maintainers. Never include IDs, receipts or scans.</p>
+  </fieldset>;
+}
+
+function Sources({ history, online = true }) {
   return <ol className="destination-history">{history.map(item => <li key={item.version}>
     <strong>v{item.version} · {item.issuer} · {item.jurisdiction}</strong>
-    <p><a href={item.citation} target="_blank" rel="noreferrer">{item.title} (official source, new tab)</a></p>
-    {print && <p>{item.citation}</p>}
-    <p>Source date {item.effective} · Checked {item.checked}</p>
+    <p>{online && item.status !== 'unavailable' ? <a href={item.citation} target="_blank" rel="noreferrer">{item.title} (official source, new tab)</a> : item.title}</p>
+    <p>{item.citation}</p>
+    <p>Source date {item.effective} · Last verified {item.checked}</p>
     <p>Listed destination · {item.destination}</p>
+    <p>Rule version · {item.ruleVersion || 'Not recorded'}</p>
     <strong>{item.label}</strong>
     <p>Reviewer note · {item.note}</p>
   </li>)}</ol>;
@@ -94,7 +160,8 @@ export default function DestinationReview({ portal, online, refresh, load = load
       {phase === 'idle' || phase === 'loading' ? 'Review destination' : 'Retry sources'} · {portal.jurisdiction}
     </button> : <>
       <p>{advice}</p>
-      <Sources history={history} />
+      <Guide history={history} online={online} />
+      <Sources history={history} online={online} />
       {can('links.check') && <button disabled={!online || busy} onClick={check}>
         {busy ? 'Checking…' : 'Run health check'}
       </button>}
@@ -105,7 +172,7 @@ export default function DestinationReview({ portal, online, refresh, load = load
       <fieldset disabled={busy}>
         <legend>My review · unverified</legend>
         <label>Observed issue
-          <select autoFocus value={data.reason} onChange={e => {
+          <select value={data.reason} onChange={e => {
             setData({ ...data, reason: e.target.value });
             setMessage('');
           }}>
@@ -133,7 +200,7 @@ export default function DestinationReview({ portal, online, refresh, load = load
       <p role="status">{message}</p>
       {createPortal(<div ref={printRef} className="destination-print">
         <h2>Destination review · {portal.url}</h2>
-        <Sources history={history} print />
+        <Sources history={history} online={online} />
         <p>{advice}</p>
         {result && <p>Browser observation · {result.at} · {result.reason} {result.code}</p>}
         <h3>My unverified observation · {label}</h3>

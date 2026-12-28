@@ -24,6 +24,7 @@ export function buildHistory(source, rows, now = Date.now()) {
       if (url.protocol !== 'https:' || !hosts[source].includes(url.host) ||
           url.username || url.password || url.search || url.hash) throw Error('Invalid source');
     }
+    if (row.ruleVersion != null && !text(row.ruleVersion)) throw Error("Invalid rule version");
     if (row.jurisdiction !== entry.jurisdiction || ![row.title, row.note, row.issuer].every(text) ||
         !day(row.effective) || !Number.isFinite(Date.parse(row.checked)) ||
         new Date(row.checked).toISOString().replace('.000Z', 'Z') !== row.checked ||
@@ -73,4 +74,20 @@ export function readDraft(raw) {
       !Array.isArray(data.checks) || data.checks.length !== tasks.length ||
       !data.checks.every(c => typeof c === 'boolean')) throw Error('Invalid draft');
   return data;
+}
+
+// Compare public evidence, never infer an ownership transfer from a new issuer.
+export function guideChanges(history) {
+  const changes = [];
+  for (let i = 1; i < history.length; i++) {
+    const before = history[i - 1];
+    const after = history[i];
+    const fields = [];
+    if (!sameDestination(before.destination, after.destination)) fields.push('listed address');
+    if (before.issuer !== after.issuer) fields.push('citing authority');
+    if (before.status !== after.status) fields.push('verification status');
+    if (before.ruleVersion !== after.ruleVersion) fields.push('rule version');
+    if (fields.length) changes.push(`v${before.version} → v${after.version} · ${fields.join(', ')}`);
+  }
+  return changes;
 }
