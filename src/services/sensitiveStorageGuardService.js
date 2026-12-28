@@ -986,6 +986,14 @@ export const STORAGE_INVENTORY_ALLOWLIST = {
     retention: 'Stored locally per user/guest scope (keyed with :userId or :guest); supports immediate clear and consent-withdrawal purge',
     consentRequired: true,
     description: 'Per-user isolated municipal parking receipt comparison draft, evidence checklist, redacted chronology, and sanitized file metadata inventory (zero Aadhaar, PAN, phones, emails, passwords, OTPs, or raw image bytes)',
+  },
+  'chs_gov_college_anti_ragging_v1': {
+    owner: 'Features/GovernmentCollegeAntiRaggingNavigator',
+    storageType: 'localStorage',
+    classification: STORAGE_DATA_CLASSIFICATIONS.OFFLINE_DRAFT,
+    retention: 'Consent-gated local draft scoped per user/guest; supports JSON export, immediate clear, and full purge on consent withdrawal',
+    consentRequired: true,
+    description: 'Per-user isolated anti-ragging process state, confidentiality preference, personal reminders, sanitized evidence metadata inventory, and redacted notes (zero student/accused names, room numbers, Aadhaar, PAN, phones, emails, passwords, OTPs, or raw file bytes)',
   }
 };
 

@@ -193,6 +193,7 @@ import schoolZoneAudits from "./_lib/handlers/school-zone-audits.js";
 import civicDraftSync from "./_lib/handlers/civic-draft-sync.js";
 import schoolDefectRegister from "./_lib/handlers/school-defect-register.js";
 import governmentSchoolBuildingSafety from "./_lib/handlers/government-school-building-safety.js";
+import governmentCollegeAntiRaggingNavigator from "./_lib/handlers/government-college-anti-ragging-navigator.js";
 import roadSignInspections from "./_lib/handlers/road-sign-inspections.js";
 import publicAssetDamage from "./_lib/handlers/public-asset-damage.js";
 import illegalDumpingHotspots from "./_lib/handlers/illegal-dumping-hotspots.js";
@@ -504,6 +505,7 @@ const baseHandlers = {
   "civic-draft-sync": civicDraftSync,
   "school-defect-register": schoolDefectRegister,
   "government-school-building-safety": governmentSchoolBuildingSafety,
+  "government-college-anti-ragging-navigator": governmentCollegeAntiRaggingNavigator,
   "road-sign-inspections": roadSignInspections,
   "public-asset-damage": publicAssetDamage,
   "illegal-dumping-hotspots": illegalDumpingHotspots,
@@ -869,6 +871,7 @@ export function createApiDispatcher({
       "counter-journey",
       "footpath-resolution",
       "traffic-echallan-review",
+      "government-college-anti-ragging-navigator",
       "handwritten-intake",
       "import-batches",
       "neighbourhood-resource-exchange",

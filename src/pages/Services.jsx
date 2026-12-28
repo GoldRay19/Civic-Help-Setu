@@ -133,6 +133,7 @@ const UTILITY_LINKS = [
   { to: '/benefit-payment-reversal', label: 'Benefit payment reversal & failed credit assistant' },
   { to: '/waterbody-safety-directory', label: 'Waterbody Safety & Access Notices' },
   { to: '/government-school-building-safety', label: 'Government School Building Safety & Essential Facilities Audit' },
+  { to: '/government-college-anti-ragging-navigator', label: 'Public Government College Anti-Ragging Complaint Process and Support Referral Navigator' },
   { to: '/community-pond-encroachment', label: 'Community Pond Encroachment Evidence & Restoration Follow-Up' },
   { to: '/apprenticeship-compliance-explorer', label: 'Apprenticeship Compliance & Evidence Explorer' },
   { to: '/streetlight-repair-monitor', label: 'Streetlight Failure Mapping & Repair Service-Level Monitor' },

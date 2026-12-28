@@ -441,6 +441,10 @@ export const ROUTE_PATTERNS = [
   '/school-building-safety-audit',
   '/services/government-school-building-safety',
 
+  '/government-college-anti-ragging-navigator',
+  '/college-anti-ragging-navigator',
+  '/services/government-college-anti-ragging-navigator',
+
 ];
 
 export const UNKNOWN_ROUTE = '/[other]';

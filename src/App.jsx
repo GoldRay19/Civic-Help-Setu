@@ -220,6 +220,7 @@ const StudentExamReviewGuidePage = lazy(() => import('./pages/StudentExamReviewG
 const EligibilityRulesCheckWorkspace = lazy(() => import('./pages/EligibilityRulesCheckWorkspace'));
 const StudentEducationGrievanceEvidencePage = lazy(() => import('./pages/StudentEducationGrievanceEvidencePage'));
 const UniversityGrievanceOmbudspersonPage = lazy(() => import('./pages/UniversityGrievanceOmbudspersonPage'));
+const GovernmentCollegeAntiRaggingNavigatorPage = lazy(() => import('./pages/GovernmentCollegeAntiRaggingNavigatorPage'));
 const DegreeCertificateTrackerPage = lazy(() => import('./pages/DegreeCertificateTrackerPage'));
 const AffiliationIntakeMonitorPage = lazy(() => import('./pages/AffiliationIntakeMonitorPage'));
 const EligibilityPolicyStaffWorkspace = lazy(() => import('./pages/EligibilityPolicyStaffWorkspace'));
@@ -913,6 +914,9 @@ function AppRoot() {
                             <Route path="/university-grievance-ombudsperson" element={<UniversityGrievanceOmbudspersonPage />} />
                             <Route path="/student-grievance-tracker" element={<UniversityGrievanceOmbudspersonPage />} />
                             <Route path="/services/university-grievance-ombudsperson" element={<UniversityGrievanceOmbudspersonPage />} />
+                            <Route path="/government-college-anti-ragging-navigator" element={<GovernmentCollegeAntiRaggingNavigatorPage />} />
+                            <Route path="/college-anti-ragging-navigator" element={<GovernmentCollegeAntiRaggingNavigatorPage />} />
+                            <Route path="/services/government-college-anti-ragging-navigator" element={<GovernmentCollegeAntiRaggingNavigatorPage />} />
                             <Route path="/degree-certificate-tracker" element={<DegreeCertificateTrackerPage />} />
                             <Route path="/services/degree-certificate-tracker" element={<DegreeCertificateTrackerPage />} />
                             <Route path="/university-affiliation-monitor" element={<AffiliationIntakeMonitorPage />} />

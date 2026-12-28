@@ -231,6 +231,12 @@ const PATH_ALIASES = {
     '/parking-receipt-verification',
     '/services/parking-fee-dispute',
   ],
+  '/government-college-anti-ragging-navigator': [
+    '/government-college-anti-ragging-navigator',
+    '/college-anti-ragging-navigator',
+    '/services/government-college-anti-ragging-navigator',
+    '/learn/government-college-anti-ragging-navigator',
+  ],
   '/patient-rights-workflow': [
     '/patient-rights-workflow',
     '/medical-record-access-workflow',
@@ -706,6 +712,7 @@ const EXPLORE_LINKS = [
   { to: '/disability-udid-navigator', label: 'Student Disability Certificate and UDID Access Navigator' },
   { to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide' },
   { to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder' },
+  { to: '/government-college-anti-ragging-navigator', labelKey: 'nav.governmentCollegeAntiRaggingNavigator', fallback: 'Government College Anti-Ragging Navigator', icon: ShieldAlert },
   { to: '/university-grievance-ombudsperson', label: 'University Student Grievance & Ombudsperson Tracker', icon: GraduationCap },
   { to: '/university-affiliation-monitor', label: 'University Affiliation & Course Intake Monitor', icon: GraduationCap },
   { to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide' },
@@ -2638,6 +2645,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
 
               {renderNavLink({ to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide', activeTarget: '/campus-harassment-options' })}
               {renderNavLink({ to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder', activeTarget: '/anti-ragging-support' })}
+              {renderNavLink({
+                to: '/government-college-anti-ragging-navigator',
+                activeTarget: '/government-college-anti-ragging-navigator',
+                label: t('nav.governmentCollegeAntiRaggingNavigator', 'Government College Anti-Ragging Navigator'),
+                icon: ShieldAlert,
+              })}
               {renderNavLink({
                 to: '/university-grievance-ombudsperson',
                 activeTarget: '/university-grievance-ombudsperson',

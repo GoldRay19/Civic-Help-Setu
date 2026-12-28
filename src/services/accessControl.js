@@ -155,6 +155,8 @@ export const PERMISSIONS = {
   'mediationDirectory.audit': { roles: ['admin'], resource: 'chs_mediation_directory_v1', description: 'Inspect mediation directory moderation and correction audit logs' },
   'schoolBuildingSafety.review': { roles: ['admin'], resource: 'chs_gov_school_building_safety_v1', description: 'Approve, correct, flag stale/conflicting, or retire government school building safety source records and resolve user corrections' },
   'schoolBuildingSafety.audit': { roles: ['admin'], resource: 'chs_gov_school_building_safety_v1', description: 'Inspect government school building safety source governance audit trail' },
+  'antiRaggingNavigator.review': { roles: ['admin'], resource: 'chs_gov_college_anti_ragging_v1', description: 'Verify, amend, flag stale/conflicting, supersede, or resolve correction flags for government college anti-ragging source records' },
+  'antiRaggingNavigator.audit': { roles: ['admin'], resource: 'chs_gov_college_anti_ragging_v1', description: 'Inspect append-only anti-ragging source moderation and correction audit history' },
   'bwgCompliance.review': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Draft, amend, verify, or flag public BWG compliance and notice guidance records' },
   'bwgCompliance.audit': { roles: ['admin'], resource: 'chs_bwg_compliance_tracker_v1', description: 'Inspect auditable change history for public BWG compliance records' },
 };

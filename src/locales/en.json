@@ -79,6 +79,7 @@
     "roadSafety": "Road Safety Blackspots",
     "schoolZoneSafety": "School Zone Safety",
     "governmentSchoolBuildingSafety": "School Building Safety Audit",
+    "governmentCollegeAntiRaggingNavigator": "Government College Anti-Ragging Navigator",
     "streetFoodHygieneDirectory": "Street Food Hygiene & Support",
     "urbanTreeCensusRegister": "Urban Tree Census & Objection Register",
     "abcCoverageMap": "ABC Coverage & Sterilization Map",
@@ -1324,5 +1325,10 @@
       "evidence": "3. Private Evidence & Checklist",
       "summary": "4. Editable Summary & Export"
     }
+  },
+  "antiRaggingNavigator": {
+    "eyebrow": "Higher Education Safety · Confidential Information Navigator",
+    "title": "Public Government College Anti-Ragging Complaint Process and Support Referral Navigator",
+    "subtitle": "Find verified official anti-ragging reporting channels, emergency safety guidance, supported confidentiality rules, counselling and legal-aid referrals, and a device-local preparation checklist."
   }
 }
