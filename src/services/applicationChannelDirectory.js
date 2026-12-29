@@ -10,7 +10,7 @@ export function getApplicationChannelDirectory(services = []) {
     if (!service || typeof service.id !== 'string') continue;
     const raw = String(service.type || service.applicationChannel || '').trim();
     const matches = CHANNELS.filter((channel) => channel.match.test(raw));
-    const target = matches.length ? matches : [groups.unknown];
+    const target = matches.length ? matches.map(channel => groups[channel.id]) : [groups.unknown];
     for (const channel of target) {
       const sources = Array.isArray(service.officialSources) ? service.officialSources : [];
       const officialLinks = sources.filter((source) => validUrl(source?.url)).map((source) => ({ label: source.name || 'Official source', url: source.url }));
@@ -19,7 +19,7 @@ export function getApplicationChannelDirectory(services = []) {
         recordedChannel: raw || null, officialLinks });
     }
   }
-  return Object.values(groups).map(({ match, ...group }) => ({ ...group, count: group.services.length }));
+  return Object.values(groups).map(({ id, label, services }) => ({ id, label, services, count: services.length }));
 }
 export function searchApplicationChannels(groups, query = '') {
   const term = String(query).trim().toLowerCase();

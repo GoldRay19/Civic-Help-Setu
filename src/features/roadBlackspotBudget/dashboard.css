@@ -1,0 +1,26 @@
+.rbb-shell { max-width: 1100px; margin: 0 auto; padding: clamp(.75rem, 3vw, 2rem); color: var(--text-primary, #172235); }
+.rbb-shell h1 { font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; }
+.rbb-panel, .rbb-note { border: 1px solid var(--border-main, #a5b4c5); border-radius: .65rem; padding: 1rem; margin: 1rem 0; }
+.rbb-panel { background: var(--bg-surface, #fff); }
+.rbb-note { background: #eaf3ff; color: #193658; }
+.rbb-warning { color: #922d16; font-weight: 700; }
+.rbb-controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.rbb-controls label, .rbb-shell details label { display: flex; flex-direction: column; gap: .25rem; }
+.rbb-shell button, .rbb-shell select, .rbb-shell input:not([type=checkbox]) {
+  font: inherit; color: inherit; background: var(--bg-surface, #fff); border: 1px solid #78899c;
+  border-radius: .35rem; padding: .45rem .65rem; min-height: 2.6rem; max-width: 100%;
+}
+.rbb-shell button { cursor: pointer; font-weight: 650; margin: .3rem 0; }
+.rbb-shell button:disabled { cursor: not-allowed; opacity: .65; }
+.rbb-shell :focus-visible { outline: 3px solid #1769aa; outline-offset: 2px; }
+.rbb-check { display: flex; gap: .5rem; align-items: baseline; margin: .55rem 0; }
+.rbb-shell fieldset { border: 1px solid var(--border-main, #a5b4c5); border-radius: .35rem; }
+.rbb-shell details { margin-top: .75rem; }
+.rbb-shell summary { cursor: pointer; font-weight: 650; }
+@media (max-width: 600px) {
+  .rbb-panel, .rbb-note { padding: .7rem; }
+  .rbb-controls { align-items: stretch; flex-direction: column; }
+}
+@media (prefers-contrast: more) {
+  .rbb-panel, .rbb-note, .rbb-shell fieldset { border-width: 2px; }
+}

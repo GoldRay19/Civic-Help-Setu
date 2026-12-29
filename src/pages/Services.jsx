@@ -56,6 +56,7 @@ const CHIP_LINK_STYLE = {
 };
 
 const UTILITY_LINKS = [
+  { to: '/learn/road-blackspot-budget-outcome', label: 'Road blackspot budget and outcome monitor' },
   { to: '/accessible-shelters', label: 'Accessible emergency shelters', variant: 'button' },
   { to: '/policy-comments', label: 'Public consultation comments', variant: 'button' },
   { to: '/device-support', label: 'Assistive device repair and support', variant: 'button' },
@@ -2237,7 +2238,7 @@ const Services = () => {
                 onClearSearch={() => handleSearchChange('')}
               />
               <RelatedCategoryRecovery
-                visible={directoryState.status === 'ready' && filteredServices.length === 0}
+                visible={directoryState.status === 'ready' && filteredServices.length === 0 && Boolean(deferredSearchQuery.trim())}
                 searchQuery={deferredSearchQuery}
                 onClear={handleResetFilters}
               />

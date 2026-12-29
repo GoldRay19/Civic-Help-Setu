@@ -178,6 +178,7 @@ import trafficSignalSafety from "./_lib/handlers/traffic-signal-junction-safety.
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
 import marketFireSafety from "./_lib/handlers/market-fire-safety.js";
 import roadSafetyAuditReview from "./_lib/handlers/road-safety-audit-review.js";
+import roadBlackspotBudgetReview from "./_lib/handlers/road-blackspot-budget-review.js";
 
 import apprenticeshipDisputeReview from "./_lib/handlers/apprenticeship-dispute-review.js";
 import foodInspectionTracker from "./_lib/handlers/food-safety-inspection-tracker.js";
@@ -357,6 +358,7 @@ const baseHandlers = {
   "market-fire-safety": marketFireSafety,
 
   "road-safety-audit-review": roadSafetyAuditReview,
+  "road-blackspot-budget-review": roadBlackspotBudgetReview,
   "apprenticeship-dispute-review": apprenticeshipDisputeReview,
   "food-safety-inspection-tracker": foodInspectionTracker,
 
@@ -977,6 +979,7 @@ export function createApiDispatcher({
 
       if (routeHandler === mentorship) return await mentorship(req, res);
       if (routeHandler === deviceSourceReview) return await deviceSourceReview(req, res);
+      if (routeHandler === roadBlackspotBudgetReview) return await roadBlackspotBudgetReview(req, res);
 
       await initializeCacheSystem();
 
