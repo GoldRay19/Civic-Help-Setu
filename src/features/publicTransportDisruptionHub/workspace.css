@@ -1,0 +1,396 @@
+/* Styles for Public Transport Disruption & Passenger Rights Hub (#7484) */
+
+.ptd-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ptd-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.ptd-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.ptd-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.ptd-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.ptd-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #1e3a8a;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ptd-btn--secondary {
+  background: var(--surface-card, #ffffff);
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.ptd-btn--danger {
+  background: #991b1b;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.ptd-btn:focus-visible,
+.ptd-tab:focus-visible,
+.ptd-field input:focus-visible,
+.ptd-field select:focus-visible,
+.ptd-field textarea:focus-visible,
+.ptd-link:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ptd-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.85rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.ptd-banner--warning {
+  border-color: #d97706;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.ptd-banner--offline {
+  border-color: #92400e;
+  border-left: 5px solid #92400e;
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.ptd-banner--success {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.ptd-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.ptd-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 0.5rem;
+}
+
+.ptd-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.ptd-tab[aria-selected='true'] {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.ptd-panel {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.ptd-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.1rem;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.ptd-card h2,
+.ptd-card h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: #0f172a;
+}
+
+.ptd-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.ptd-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.ptd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ptd-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ptd-field input,
+.ptd-field select,
+.ptd-field textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.ptd-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+}
+
+.ptd-checkbox-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.ptd-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ptd-item {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.85rem;
+  background: #f8fafc;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ptd-item--official {
+  border-left: 5px solid #1d4ed8;
+  background: #eff6ff;
+}
+
+.ptd-item--unverified {
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+}
+
+.ptd-item--selected {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px #2563eb;
+}
+
+.ptd-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.ptd-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.ptd-badge--official {
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+.ptd-badge--unverified {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ptd-badge--fresh {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.ptd-badge--stale,
+.ptd-badge--critical,
+.ptd-badge--missing {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ptd-badge--partial,
+.ptd-badge--due_for_review,
+.ptd-badge--medium,
+.ptd-badge--high {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.ptd-badge--unsupported {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px dashed #64748b;
+}
+
+.ptd-meta {
+  font-size: 0.84rem;
+  color: #334155;
+  margin: 0.25rem 0;
+}
+
+.ptd-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.45rem;
+  margin: 0.5rem 0;
+  padding: 0.55rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+.ptd-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.ptd-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.ptd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.ptd-table th,
+.ptd-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ptd-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.ptd-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.ptd-audit-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+  color: #334155;
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .ptd-shell {
+    padding: 1rem 0.65rem 2.5rem;
+  }
+
+  .ptd-split-grid,
+  .ptd-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ptd-tab {
+    flex: 1 1 100%;
+    text-align: left;
+  }
+}
+
+@media print {
+  .ptd-skip-link,
+  .ptd-header-actions,
+  .ptd-tablist,
+  .ptd-no-print {
+    display: none !important;
+  }
+
+  .ptd-shell {
+    padding: 0;
+  }
+
+  .ptd-card,
+  .ptd-item {
+    break-inside: avoid;
+    border-color: #64748b;
+  }
+}
