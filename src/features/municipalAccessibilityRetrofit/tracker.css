@@ -1,0 +1,32 @@
+.retrofit-workspace { max-width: 1160px; margin: auto; padding: 1.5rem; color: var(--text-main, #172033); background: var(--bg-main, #fff); line-height: 1.6; overflow-wrap: anywhere; }
+.retrofit-workspace h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+.retrofit-workspace section, .retrofit-card { margin-block: 1.5rem; }
+.retrofit-card { border: 1px solid var(--border-main, #64748b); border-radius: .5rem; padding: 1.25rem; }
+.retrofit-workspace label { display: block; margin-block: .5rem; }
+.retrofit-workspace input:not([type=checkbox]), .retrofit-workspace select { display: block; width: 100%; padding: .6rem; border: 1px solid currentColor; border-radius: .25rem; color: inherit; background: var(--bg-main, #fff); font: inherit; }
+.retrofit-workspace input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin-right: .6rem; vertical-align: middle; }
+.retrofit-workspace button { min-height: 44px; padding: .55rem .9rem; margin: .4rem .5rem .4rem 0; border: 1px solid currentColor; border-radius: .25rem; background: var(--bg-main, #fff); color: inherit; font: inherit; cursor: pointer; }
+.retrofit-workspace button:disabled { opacity: .6; cursor: not-allowed; }
+.retrofit-workspace a { color: var(--text-main, #174780); text-decoration: underline; text-underline-offset: .2em; }
+.retrofit-workspace :focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.retrofit-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.retrofit-table { overflow-x: auto; margin-block: 1rem; }
+.retrofit-workspace table { border-collapse: collapse; width: 100%; min-width: 760px; }
+.retrofit-workspace th, .retrofit-workspace td { border: 1px solid var(--border-main, #64748b); padding: .65rem; text-align: left; vertical-align: top; }
+.retrofit-workspace caption { text-align: left; font-weight: 700; margin-bottom: .6rem; }
+.retrofit-workspace summary { cursor: pointer; padding-block: .6rem; min-height: 44px; }
+.retrofit-selection label, .retrofit-export label { min-height: 44px; }
+.retrofit-provenance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem; }
+.retrofit-provenance dt { font-weight: 700; }
+.retrofit-provenance dd { margin: 0; }
+.retrofit-timeline { padding-left: 1.5rem; }
+.retrofit-timeline > li { border-bottom: 1px solid var(--border-main, #64748b); padding-block: 1rem; }
+.retrofit-workspace pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; border: 1px solid var(--border-main, #64748b); padding: 1rem; }
+.retrofit-print { display: none; }
+@media (max-width: 600px) { .retrofit-workspace { padding: 1rem; } .retrofit-card { padding: .75rem; } }
+@media print {
+  .retrofit-workspace > :not(.retrofit-export), .retrofit-export > :not(.retrofit-print) { display: none !important; }
+  .retrofit-print { display: block; }
+  .retrofit-workspace { color: #000; background: #fff; max-width: none; padding: 0; }
+  .retrofit-print pre { max-height: none; overflow: visible; border: 0; font-size: 10pt; }
+}
