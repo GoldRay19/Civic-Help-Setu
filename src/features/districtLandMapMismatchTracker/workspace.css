@@ -1,0 +1,487 @@
+/* Styles for District Land Record Map Boundary Mismatch & Survey Request Case Tracker (#6453) */
+
+.dlm-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.dlm-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.dlm-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.dlm-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.dlm-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.dlm-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dlm-control-inline input {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.dlm-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.dlm-banner ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.dlm-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+}
+
+.dlm-banner--warning {
+  border-color: #b45309;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.dlm-banner--success {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.dlm-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.dlm-sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dlm-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.5rem;
+}
+
+.dlm-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.dlm-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.dlm-tab:focus-visible,
+.dlm-btn:focus-visible,
+.dlm-field input:focus-visible,
+.dlm-field select:focus-visible,
+.dlm-field textarea:focus-visible,
+.dlm-check-label input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.dlm-panel-head {
+  margin-bottom: 1rem;
+}
+
+.dlm-panel-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.dlm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dlm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dlm-card,
+.dlm-subcard {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+}
+
+.dlm-subcard {
+  background: #f8fafc;
+  margin-top: 0.75rem;
+}
+
+.dlm-card--stale {
+  border-left: 4px solid #b45309;
+}
+
+.dlm-card--conflicting {
+  border-left: 4px solid #9333ea;
+}
+
+.dlm-card--unavailable {
+  border-left: 4px solid #b91c1c;
+}
+
+.dlm-card--incomplete {
+  border-left: 4px solid #475569;
+}
+
+.dlm-card--verified {
+  border-left: 4px solid #047857;
+}
+
+.dlm-card-head,
+.dlm-split-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.dlm-card h3,
+.dlm-subcard h4,
+.dlm-stage-card h4 {
+  margin: 0.25rem 0 0.5rem;
+  overflow-wrap: break-word;
+}
+
+.dlm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dlm-badge--verified {
+  background: #ecfdf5;
+  border-color: #047857;
+  color: #064e3b;
+}
+
+.dlm-badge--stale {
+  background: #fffbeb;
+  border-color: #b45309;
+  color: #78350f;
+}
+
+.dlm-badge--conflicting {
+  background: #faf5ff;
+  border-color: #7e22ce;
+  color: #581c87;
+}
+
+.dlm-badge--unavailable {
+  background: #fef2f2;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+}
+
+.dlm-badge--incomplete {
+  background: #f1f5f9;
+  border-color: #475569;
+  color: #1e293b;
+}
+
+.dlm-dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+
+.dlm-dl dt {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
+  font-weight: 700;
+}
+
+.dlm-dl dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  overflow-wrap: break-word;
+}
+
+.dlm-muted {
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.dlm-caveat {
+  background: #fffbeb;
+  border-left: 3px solid #d97706;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  color: #78350f;
+}
+
+.dlm-fallback-note {
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.dlm-unavail-pill {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #7f1d1d;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+}
+
+.dlm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.dlm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.65rem;
+  min-width: 0;
+}
+
+.dlm-field--wide {
+  grid-column: 1 / -1;
+}
+
+.dlm-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.dlm-field input,
+.dlm-field select,
+.dlm-field textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.dlm-checklist,
+.dlm-stage-list,
+.dlm-chronology-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+}
+
+.dlm-check-item {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.65rem 0;
+}
+
+.dlm-check-item:last-child {
+  border-bottom: none;
+}
+
+.dlm-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.dlm-check-label input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin-top: 2px;
+}
+
+.dlm-progress {
+  width: 100%;
+  height: 12px;
+  margin: 0.45rem 0;
+}
+
+.dlm-stage-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.85rem;
+  margin-bottom: 0.7rem;
+  background: #ffffff;
+}
+
+.dlm-stage-card--active {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #f0fdf4;
+}
+
+.dlm-chronology-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.dlm-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dlm-card-actions,
+.dlm-inline-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.dlm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.dlm-btn--primary {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.dlm-btn--secondary {
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
+.dlm-btn--ghost {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.dlm-section-gap {
+  margin-top: 1.2rem;
+}
+
+.dlm-section-gap-sm {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .dlm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .dlm-grid-2,
+  .dlm-form-grid,
+  .dlm-dl {
+    grid-template-columns: 1fr;
+  }
+
+  .dlm-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .dlm-tablist,
+  .dlm-header-controls,
+  .dlm-btn {
+    display: none;
+  }
+}
