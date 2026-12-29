@@ -55,6 +55,22 @@ describe('privacy scrubbing, URL safety, and storage isolation (#6442)', () => {
     expect(sanitized.userLicenceRef).toBe('[REDACTED-CREDENTIAL]');
   });
 
+  it('redacts sensitive identifiers embedded in supportingSourceUrl query strings', () => {
+    const sanitized = sanitizeReportPayload({
+      centreId: 'centre-mh-pun-01',
+      category: 'broken_or_stale_official_link',
+      summary: 'Portal link exposed outdated timings on listing page.',
+      supportingSourceUrl: 'https://example.org/status?email=person@example.org&phone=9876543210',
+    });
+    expect(sanitized.redactionApplied).toBe(true);
+    expect(sanitized.redactedTypes).toContain('Email address');
+    expect(sanitized.redactedTypes).toContain('Phone / mobile number');
+    expect(sanitized.supportingSourceUrl).toContain('[REDACTED-EMAIL]');
+    expect(sanitized.supportingSourceUrl).toContain('[REDACTED-PHONE]');
+    expect(sanitized.supportingSourceUrl).not.toContain('person@example.org');
+    expect(sanitized.supportingSourceUrl).not.toContain('9876543210');
+  });
+
   it('neutralizes CSV spreadsheet formula prefixes', () => {
     expect(neutralizeCsvCell('=1+1')).toBe('"\'=1+1"');
     expect(neutralizeCsvCell('+cmd')).toBe('"\'+cmd"');

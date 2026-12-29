@@ -7,7 +7,7 @@
  * Auto-discovered via src/learn/routes/district-blood-bank-licence-directory.js
  */
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   DEFAULT_REFERENCE_DATE,
@@ -97,6 +97,15 @@ export default function DistrictBloodBankDirectory({
   const [copiedReportId, setCopiedReportId] = useState(null);
 
   const tabRefs = useRef([]);
+  const reportHeadingRef = useRef(null);
+  const shouldFocusReportRef = useRef(false);
+
+  useEffect(() => {
+    if (activeTab === 'report' && shouldFocusReportRef.current) {
+      shouldFocusReportRef.current = false;
+      reportHeadingRef.current?.focus();
+    }
+  }, [activeTab]);
 
   const authoritiesById = useMemo(
     () => new Map((dataset.authorities || []).map((auth) => [auth.id, auth])),
@@ -166,6 +175,7 @@ export default function DistrictBloodBankDirectory({
   function handleStartReport(centreId) {
     setReportDraft((prev) => ({ ...prev, centreId }));
     setReportErrors({});
+    shouldFocusReportRef.current = true;
     setActiveTab('report');
     setAnnouncement('Opened local incorrect-listing report form for the selected centre.');
   }
@@ -393,10 +403,16 @@ export default function DistrictBloodBankDirectory({
           />
         )}
 
-        {activeTab === 'guide' && <AuthorityAndDonationGuidePanel />}
+        {activeTab === 'guide' && (
+          <AuthorityAndDonationGuidePanel referenceDate={referenceDate} />
+        )}
 
         {activeTab === 'licence' && (
-          <LicenceCheckPanel authorities={dataset.authorities} centres={enrichedCentres} />
+          <LicenceCheckPanel
+            authorities={dataset.authorities}
+            centres={enrichedCentres}
+            referenceDate={referenceDate}
+          />
         )}
 
         {activeTab === 'report' && (
@@ -405,6 +421,7 @@ export default function DistrictBloodBankDirectory({
             reportDraft={reportDraft}
             reportErrors={reportErrors}
             localReports={overlay.localReports}
+            reportHeadingRef={reportHeadingRef}
             onFieldChange={handleReportFieldChange}
             onSubmitReport={handleSubmitReport}
             onDeleteReport={handleDeleteReport}

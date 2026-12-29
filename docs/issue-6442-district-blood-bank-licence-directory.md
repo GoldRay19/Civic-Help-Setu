@@ -15,7 +15,7 @@ This directory helps citizens:
 
 **Explicit out-of-scope boundaries:**
 - **No live inventory integration:** Component badges represent *licensed capability*, never live stock. Citizens are directed to e-RaktKosh and direct verification with the centre.
-- **No live licence verification:** The Licence Reference Helper checks string format locally and links to CDSCO / State Licensing Authorities (SLA). It does **not** certify active legal licence status.
+- **No live licence verification:** The Licence Reference Helper checks string format locally, rejects inputs matching personal/sensitive PII patterns, and links to CDSCO / State Licensing Authorities (SLA) with computed freshness badges. It does **not** certify active legal licence status.
 - **No application or report submission:** The Incorrect Listing form saves redacted drafts locally in `localStorage` (`civicbridge_district_blood_bank_directory_v1`) and never transmits data externally.
 - **No donor medical eligibility ruling:** General NBTC/Dte.GHS criteria are informational only; final suitability is decided solely by qualified medical staff at the blood centre.
 

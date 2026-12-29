@@ -9,6 +9,8 @@
  * assess donor medical eligibility, or submit external applications/reports.
  */
 
+import { scrubSensitiveText } from './privacy.js';
+
 export const SCHEMA_VERSION = '1.0.0';
 export const DEFAULT_REFERENCE_DATE = '2026-12-29';
 
@@ -214,20 +216,43 @@ export function getSafeExternalUrl(urlString) {
 }
 
 export function isValidLicenceReferenceFormat(rawRef) {
-  const cleaned = String(rawRef ?? '').trim().toUpperCase();
-  if (!cleaned) return { valid: false, reason: 'Enter a licence reference number to check its format.' };
+  const raw = String(rawRef ?? '').trim();
+  if (!raw) {
+    return {
+      valid: false,
+      containsSensitiveData: false,
+      reason: 'Enter a licence reference number to check its format.',
+    };
+  }
+  const scrubbed = scrubSensitiveText(raw);
+  if (scrubbed.hasSensitiveData) {
+    const labels = scrubbed.detections.map((d) => d.label).join(', ');
+    return {
+      valid: false,
+      containsSensitiveData: true,
+      sanitized: scrubbed.sanitized,
+      reason: `Input looks like personal or sensitive data (${labels}), not a public Form 28-C licence code. Remove it and enter only a public licence reference.`,
+    };
+  }
+  const cleaned = raw.toUpperCase();
   if (cleaned.length < 6 || cleaned.length > 48) {
-    return { valid: false, reason: 'Licence references are typically 6 to 48 characters long.' };
+    return {
+      valid: false,
+      containsSensitiveData: false,
+      reason: 'Licence references are typically 6 to 48 characters long.',
+    };
   }
   if (!/^[A-Z0-9][A-Z0-9/\-_.\s]*[A-Z0-9]$/.test(cleaned)) {
     return {
       valid: false,
+      containsSensitiveData: false,
       reason: 'Use only letters, numbers, slashes (/), hyphens (-), dots (.), underscores (_), or spaces.',
     };
   }
   const hasSyntheticMarker = cleaned.includes('DEMO') || cleaned.includes('SYNTH');
   return {
     valid: true,
+    containsSensitiveData: false,
     normalized: cleaned,
     isSyntheticSample: hasSyntheticMarker,
     reason: hasSyntheticMarker

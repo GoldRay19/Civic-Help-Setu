@@ -102,8 +102,8 @@ export function maskReferenceForDisplay(rawValue) {
 export function sanitizeReportPayload(payload) {
   const safeCentreId = String(payload?.centreId ?? '').trim().slice(0, 80);
   const safeCategory = String(payload?.category ?? '').trim().slice(0, 60);
-  const safeSourceUrl = String(payload?.supportingSourceUrl ?? '').trim().slice(0, 300);
 
+  const urlCheck = scrubSensitiveText(String(payload?.supportingSourceUrl ?? '').slice(0, 300));
   const summaryCheck = scrubSensitiveText(String(payload?.summary ?? '').slice(0, 600));
   const evidenceCheck = scrubSensitiveText(String(payload?.evidenceNote ?? '').slice(0, 400));
   const refCheck = scrubSensitiveText(String(payload?.userLicenceRef ?? '').slice(0, 60));
@@ -112,6 +112,7 @@ export function sanitizeReportPayload(payload) {
     ...summaryCheck.detections,
     ...evidenceCheck.detections,
     ...refCheck.detections,
+    ...urlCheck.detections,
   ];
 
   const dedupedLabels = Array.from(new Set(combinedDetections.map((d) => d.label)));
@@ -122,7 +123,7 @@ export function sanitizeReportPayload(payload) {
     summary: summaryCheck.sanitized,
     evidenceNote: evidenceCheck.sanitized,
     userLicenceRef: refCheck.sanitized,
-    supportingSourceUrl: safeSourceUrl,
+    supportingSourceUrl: urlCheck.sanitized,
     redactionApplied: dedupedLabels.length > 0,
     redactedTypes: dedupedLabels,
   };

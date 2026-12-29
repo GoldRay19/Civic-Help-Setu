@@ -16,6 +16,7 @@ import {
   classifySourceHealth,
   enrichCentreRecord,
   evaluateLicenceWindow,
+  evaluateProvenanceFreshness,
   exportDirectoryCsv,
   exportDirectoryJson,
   filterCentres,
@@ -58,6 +59,15 @@ describe('schemas and date/URL validation (#6442)', () => {
     expect(isValidLicenceReferenceFormat('').valid).toBe(false);
     expect(isValidLicenceReferenceFormat('bad').valid).toBe(false);
     expect(isValidLicenceReferenceFormat('<script>').valid).toBe(false);
+
+    const phone = isValidLicenceReferenceFormat('9876543210');
+    expect(phone.valid).toBe(false);
+    expect(phone.containsSensitiveData).toBe(true);
+    expect(phone.reason).toMatch(/personal or sensitive data/i);
+
+    const aadhaar = isValidLicenceReferenceFormat('1234 5678 9012');
+    expect(aadhaar.valid).toBe(false);
+    expect(aadhaar.containsSensitiveData).toBe(true);
   });
 
   it('validates provenance ordering and rejects future dates', () => {
@@ -137,6 +147,64 @@ describe('source health, freshness, filtering, and exports (#6442)', () => {
     expect(health.reasons[0]).toMatch(/clock skew/i);
   });
 
+  it('reuses evaluateProvenanceFreshness consistently across non-centre records', () => {
+    expect(
+      evaluateProvenanceFreshness(
+        {
+          url: 'https://dckerala.gov.in',
+          lastVerifiedDate: '2026-07-10',
+          jurisdiction: 'Kerala',
+          retrievalStatus: 'ok',
+        },
+        DEFAULT_REFERENCE_DATE,
+      ).status,
+    ).toBe('stale');
+    expect(
+      evaluateProvenanceFreshness(
+        {
+          url: 'https://drugscontrol.karnataka.gov.in',
+          lastVerifiedDate: '2026-10-15',
+          jurisdiction: 'Karnataka',
+          retrievalStatus: 'ok',
+        },
+        DEFAULT_REFERENCE_DATE,
+      ).status,
+    ).toBe('review_due_soon');
+    expect(
+      evaluateProvenanceFreshness(
+        {
+          url: 'https://fsdaup.gov.in',
+          lastVerifiedDate: '2026-05-02',
+          jurisdiction: 'Uttar Pradesh',
+          retrievalStatus: 'unavailable',
+        },
+        DEFAULT_REFERENCE_DATE,
+      ).status,
+    ).toBe('unavailable');
+    expect(
+      evaluateProvenanceFreshness(
+        {
+          url: 'https://example.org',
+          lastVerifiedDate: '2026-12-20',
+          jurisdiction: 'All India',
+          retrievalStatus: 'ok',
+        },
+        DEFAULT_REFERENCE_DATE,
+      ).status,
+    ).toBe('missing_provenance');
+    expect(
+      evaluateProvenanceFreshness(
+        {
+          url: 'https://cdsco.gov.in',
+          lastVerifiedDate: '2026-12-18',
+          jurisdiction: 'All India',
+          retrievalStatus: 'ok',
+        },
+        DEFAULT_REFERENCE_DATE,
+      ).status,
+    ).toBe('healthy');
+  });
+
   it('evaluates licence validity windows purely as date math', () => {
     expect(evaluateLicenceWindow({ validUntil: '2026-10-31' }, DEFAULT_REFERENCE_DATE).isExpired).toBe(true);
     expect(evaluateLicenceWindow({ validUntil: '2027-01-14' }, DEFAULT_REFERENCE_DATE).status).toBe('renewal_window');
@@ -191,6 +259,21 @@ describe('source health, freshness, filtering, and exports (#6442)', () => {
     expect(valid.report.submittedToGovernment).toBe(false);
     expect(valid.report.verifiedOfficial).toBe(false);
     expect(formatReportSummaryText(valid.report)).toContain('NOT SUBMITTED');
+
+    const withPiiUrl = validateAndCreateLocalReport(
+      {
+        centreId: 'centre-mh-pun-01',
+        category: 'broken_or_stale_official_link',
+        supportingSourceUrl: 'https://example.org/list?email=user@example.org',
+        summary: 'External listing link exposes incorrect hours for this district desk.',
+      },
+      centresById,
+      '2026-12-29T10:00:00.000Z',
+    );
+    expect(withPiiUrl.valid).toBe(true);
+    expect(withPiiUrl.report.redactionApplied).toBe(true);
+    expect(withPiiUrl.report.supportingSourceUrl).toContain('[REDACTED-EMAIL]');
+    expect(withPiiUrl.report.supportingSourceUrl).not.toContain('user@example.org');
   });
 
   it('neutralizes CSV formulas and preserves provenance + disclaimer in CSV/JSON exports', () => {

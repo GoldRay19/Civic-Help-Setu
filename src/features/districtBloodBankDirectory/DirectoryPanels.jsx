@@ -19,10 +19,10 @@ import {
 import {
   AUTHORITY_GUIDES,
   CDSCO_URL,
-  ERATKKOSH_DIRECTORY_URL,
+  ERAKTKOSH_DIRECTORY_URL,
   VOLUNTARY_DONATION_OVERVIEW,
 } from './catalog.js';
-import { formatReportSummaryText } from './engine.js';
+import { evaluateProvenanceFreshness, formatReportSummaryText } from './engine.js';
 import { maskReferenceForDisplay } from './privacy.js';
 
 const COMPONENT_LABEL_BY_ID = Object.fromEntries(
@@ -256,7 +256,7 @@ export function CentreDirectoryPanel({
             </button>
             <a
               className="dbb-btn"
-              href={ERATKKOSH_DIRECTORY_URL}
+              href={ERAKTKOSH_DIRECTORY_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -306,9 +306,21 @@ export function CentreDirectoryPanel({
                     <dt>Department:</dt>
                     <dd>{centre.department || 'Not specified'}</dd>
                   </div>
+                  {centre.addressArea && (
+                    <div className="dbb-meta-row">
+                      <dt>Area / location note:</dt>
+                      <dd>{centre.addressArea}</dd>
+                    </div>
+                  )}
                   <div className="dbb-meta-row">
                     <dt>Licensing authority:</dt>
-                    <dd>{centre.authority?.shortName || 'Unmapped authority'}</dd>
+                    <dd>
+                      {centre.authority?.shortName || 'Unmapped authority'}
+                      {Array.isArray(centre.licence?.issuingAuthorities) &&
+                      centre.licence.issuingAuthorities.length > 0
+                        ? ` (${centre.licence.issuingAuthorities.join(' + ')})`
+                        : ''}
+                    </dd>
                   </div>
                   <div className="dbb-meta-row">
                     <dt>Licence ref ({centre.licence?.formType || 'Form 28-C'}):</dt>
@@ -324,6 +336,12 @@ export function CentreDirectoryPanel({
                       {win.label}
                     </dd>
                   </div>
+                  {centre.licence?.verificationNote && (
+                    <div className="dbb-meta-row">
+                      <dt>Licence note:</dt>
+                      <dd>{centre.licence.verificationNote}</dd>
+                    </div>
+                  )}
                   <div className="dbb-meta-row">
                     <dt>Operating details:</dt>
                     <dd>{centre.operatingHours}</dd>
@@ -362,10 +380,20 @@ export function CentreDirectoryPanel({
                   </ul>
                 </div>
 
-                {centre.derived.advisoryWithheldReason && (
+                {centre.derived.advisoryWithheldReason ? (
                   <div className="dbb-banner dbb-banner--warning" role="note">
                     <p>{centre.derived.advisoryWithheldReason}</p>
+                    {health.reasons.length > 0 && (
+                      <p className="dbb-muted">{health.reasons.join(' ')}</p>
+                    )}
                   </div>
+                ) : (
+                  health.status !== 'healthy' &&
+                  health.reasons.length > 0 && (
+                    <div className="dbb-banner dbb-banner--warning" role="note">
+                      <p>{health.reasons.join(' ')}</p>
+                    </div>
+                  )
                 )}
 
                 {Array.isArray(centre.conflictingDisclosures) &&
@@ -451,10 +479,28 @@ export function CentreDirectoryPanel({
   );
 }
 
-export function AuthorityAndDonationGuidePanel() {
+export function AuthorityAndDonationGuidePanel({ referenceDate }) {
   const [selectedGuideId, setSelectedGuideId] = useState(AUTHORITY_GUIDES[0].id);
   const selectedGuide =
     AUTHORITY_GUIDES.find((guide) => guide.id === selectedGuideId) || AUTHORITY_GUIDES[0];
+  const guideHealth = evaluateProvenanceFreshness(
+    {
+      url: selectedGuide.officialLinks[0]?.url || '',
+      lastVerifiedDate: selectedGuide.lastVerifiedDate,
+      jurisdiction: selectedGuide.jurisdiction,
+      retrievalStatus: 'ok',
+    },
+    referenceDate,
+  );
+  const voluntaryHealth = evaluateProvenanceFreshness(
+    {
+      url: VOLUNTARY_DONATION_OVERVIEW.sourceUrl,
+      lastVerifiedDate: VOLUNTARY_DONATION_OVERVIEW.lastVerifiedDate,
+      jurisdiction: 'All India',
+      retrievalStatus: 'ok',
+    },
+    referenceDate,
+  );
 
   return (
     <section aria-labelledby="dbb-guide-heading" className="dbb-panel">
@@ -483,10 +529,16 @@ export function AuthorityAndDonationGuidePanel() {
         <div className="dbb-card" style={{ marginTop: '1rem' }}>
           <div className="dbb-badge-row">
             <span className="dbb-badge dbb-badge--layer">Official guidance mapping</span>
-            <span className="dbb-badge dbb-badge--ok">
+            <HealthBadge health={guideHealth} />
+            <span className="dbb-badge dbb-badge--layer">
               Last verified: {selectedGuide.lastVerifiedDate}
             </span>
           </div>
+          {guideHealth.status !== 'healthy' && guideHealth.reasons.length > 0 && (
+            <div className="dbb-banner dbb-banner--warning" role="note">
+              <p>{guideHealth.reasons.join(' ')}</p>
+            </div>
+          )}
           <h3>{selectedGuide.taskTitle}</h3>
           <p className="dbb-muted">{selectedGuide.whenToUse}</p>
 
@@ -543,10 +595,16 @@ export function AuthorityAndDonationGuidePanel() {
       <div className="dbb-card">
         <div className="dbb-badge-row">
           <span className="dbb-badge dbb-badge--layer">Awareness only — not medical advice</span>
-          <span className="dbb-badge dbb-badge--ok">
+          <HealthBadge health={voluntaryHealth} />
+          <span className="dbb-badge dbb-badge--layer">
             Last verified: {VOLUNTARY_DONATION_OVERVIEW.lastVerifiedDate}
           </span>
         </div>
+        {voluntaryHealth.status !== 'healthy' && voluntaryHealth.reasons.length > 0 && (
+          <div className="dbb-banner dbb-banner--warning" role="note">
+            <p>{voluntaryHealth.reasons.join(' ')}</p>
+          </div>
+        )}
         <h2>Voluntary Blood Donation Overview (NBTC / Dte.GHS)</h2>
         <p className="dbb-muted">{VOLUNTARY_DONATION_OVERVIEW.policyBasis}</p>
         <div className="dbb-banner dbb-banner--warning" role="note">
@@ -583,7 +641,7 @@ export function AuthorityAndDonationGuidePanel() {
   );
 }
 
-export function LicenceCheckPanel({ authorities, centres }) {
+export function LicenceCheckPanel({ authorities, centres, referenceDate }) {
   const [enteredRef, setEnteredRef] = useState('');
   const [selectedState, setSelectedState] = useState('MH');
 
@@ -591,6 +649,17 @@ export function LicenceCheckPanel({ authorities, centres }) {
   const maskedDisplay = enteredRef.trim() ? maskReferenceForDisplay(enteredRef) : '';
   const stateAuthority =
     authorities.find((auth) => auth.stateCode === selectedState) || null;
+  const authorityHealth = stateAuthority
+    ? evaluateProvenanceFreshness(
+        {
+          url: stateAuthority.officialPortalUrl,
+          lastVerifiedDate: stateAuthority.lastVerifiedDate,
+          jurisdiction: stateAuthority.jurisdiction,
+          retrievalStatus: stateAuthority.retrievalStatus,
+        },
+        referenceDate,
+      )
+    : null;
   const sampleMatches = refValidation?.valid
     ? centres.filter(
         (c) =>
@@ -652,7 +721,11 @@ export function LicenceCheckPanel({ authorities, centres }) {
             aria-live="polite"
           >
             <p>
-              <strong>Local format check (NOT official verification):</strong>{' '}
+              <strong>
+                {refValidation.containsSensitiveData
+                  ? 'Sensitive input rejected (NOT saved or verified):'
+                  : 'Local format check (NOT official verification):'}
+              </strong>{' '}
               {refValidation.reason}
             </p>
             {maskedDisplay !== enteredRef.trim() && (
@@ -673,18 +746,21 @@ export function LicenceCheckPanel({ authorities, centres }) {
           <div className="dbb-card" style={{ marginTop: '1rem' }}>
             <div className="dbb-badge-row">
               <span className="dbb-badge dbb-badge--layer">Official dual-licensing authority</span>
-              <span
-                className={`dbb-badge ${
-                  stateAuthority.retrievalStatus === 'unavailable'
-                    ? 'dbb-badge--warning'
-                    : 'dbb-badge--ok'
-                }`}
-              >
-                {stateAuthority.retrievalStatus === 'unavailable'
-                  ? '[Unavailable] Last check failed'
-                  : `Last verified: ${stateAuthority.lastVerifiedDate}`}
+              {authorityHealth && <HealthBadge health={authorityHealth} />}
+              <span className="dbb-badge dbb-badge--layer">
+                Last verified: {stateAuthority.lastVerifiedDate || 'Not recorded'}
+                {authorityHealth?.ageDays !== null && authorityHealth?.ageDays !== undefined
+                  ? ` (${authorityHealth.ageDays}d old)`
+                  : ''}
               </span>
             </div>
+            {authorityHealth &&
+              authorityHealth.status !== 'healthy' &&
+              authorityHealth.reasons.length > 0 && (
+                <div className="dbb-banner dbb-banner--warning" role="note">
+                  <p>{authorityHealth.reasons.join(' ')}</p>
+                </div>
+              )}
             <h3>{stateAuthority.name}</h3>
             <p className="dbb-muted">{stateAuthority.roleSummary}</p>
             <div className="dbb-badge-row" style={{ marginTop: '0.6rem' }}>
@@ -707,7 +783,7 @@ export function LicenceCheckPanel({ authorities, centres }) {
                 Open CDSCO (CLAA)
               </a>
               <a
-                href={ERATKKOSH_DIRECTORY_URL}
+                href={ERAKTKOSH_DIRECTORY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="dbb-btn"
@@ -727,6 +803,7 @@ export function ReportListingPanel({
   reportDraft,
   reportErrors,
   localReports,
+  reportHeadingRef,
   onFieldChange,
   onSubmitReport,
   onDeleteReport,
@@ -737,7 +814,9 @@ export function ReportListingPanel({
   return (
     <section aria-labelledby="dbb-report-heading" className="dbb-panel">
       <div className="dbb-card">
-        <h2 id="dbb-report-heading">Report an Incorrect or Stale Listing (Local Draft)</h2>
+        <h2 id="dbb-report-heading" ref={reportHeadingRef} tabIndex={-1}>
+          Report an Incorrect or Stale Listing (Local Draft)
+        </h2>
         <div className="dbb-banner dbb-banner--warning" role="note">
           <p>
             <strong>No automatic submission:</strong> This form does <strong>not</strong> send
@@ -958,7 +1037,15 @@ export function SourcesAuditPanel({ sources, referenceDate }) {
             <tbody>
               {sources.map((src) => {
                 const safeUrl = getSafeExternalUrl(src.url);
-                const isUnavailable = src.retrievalStatus === 'unavailable';
+                const sourceHealth = evaluateProvenanceFreshness(
+                  {
+                    url: src.url,
+                    lastVerifiedDate: src.lastVerifiedDate,
+                    jurisdiction: src.jurisdiction,
+                    retrievalStatus: src.retrievalStatus,
+                  },
+                  referenceDate,
+                );
                 return (
                   <tr key={src.id}>
                     <td>
@@ -981,15 +1068,10 @@ export function SourcesAuditPanel({ sources, referenceDate }) {
                       Pub: {src.publishedAt || '—'}
                       <br />
                       Verified: {src.lastVerifiedDate || '—'}
+                      {sourceHealth.ageDays !== null ? ` (${sourceHealth.ageDays}d old)` : ''}
                     </td>
                     <td>
-                      <span
-                        className={`dbb-badge ${
-                          isUnavailable ? 'dbb-badge--warning' : 'dbb-badge--ok'
-                        }`}
-                      >
-                        {isUnavailable ? '[Unavailable]' : '[Linked]'}
-                      </span>
+                      <HealthBadge health={sourceHealth} />
                     </td>
                     <td>{src.coverageNote}</td>
                   </tr>

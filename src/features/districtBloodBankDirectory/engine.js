@@ -21,15 +21,14 @@ import {
 } from './schemas.js';
 import { neutralizeCsvCell, sanitizeReportPayload } from './privacy.js';
 
-export function classifySourceHealth(centre, referenceDate = DEFAULT_REFERENCE_DATE) {
-  const prov = centre?.provenance;
-  if (!prov || typeof prov !== 'object') {
+export function evaluateProvenanceFreshness(record, referenceDate = DEFAULT_REFERENCE_DATE) {
+  if (!record || typeof record !== 'object') {
     return buildHealthResult('missing_provenance', null, ['Missing provenance metadata.']);
   }
 
-  const hasValidUrl = isOfficialGovernmentUrl(prov.sourceUrl);
-  const hasValidDate = isValidCalendarDate(prov.lastVerifiedDate);
-  const hasJurisdiction = Boolean(String(prov.jurisdiction || '').trim());
+  const hasValidUrl = isOfficialGovernmentUrl(record.url);
+  const hasValidDate = isValidCalendarDate(record.lastVerifiedDate);
+  const hasJurisdiction = Boolean(String(record.jurisdiction || '').trim());
 
   if (!hasValidUrl || !hasValidDate || !hasJurisdiction) {
     const reasons = [];
@@ -39,30 +38,30 @@ export function classifySourceHealth(centre, referenceDate = DEFAULT_REFERENCE_D
     return buildHealthResult('missing_provenance', null, reasons);
   }
 
-  if (Array.isArray(centre.conflictingDisclosures) && centre.conflictingDisclosures.length > 1) {
+  if (Number(record.conflictingCount) > 1) {
     return buildHealthResult(
       'conflicting',
-      daysBetweenDates(prov.lastVerifiedDate, referenceDate),
+      daysBetweenDates(record.lastVerifiedDate, referenceDate),
       ['Two or more official disclosures disagree; review both notices side-by-side.'],
     );
   }
 
-  if (prov.retrievalStatus === 'unavailable' || prov.retrievalStatus === 'withdrawn') {
+  if (record.retrievalStatus === 'unavailable' || record.retrievalStatus === 'withdrawn') {
     return buildHealthResult(
       'unavailable',
-      daysBetweenDates(prov.lastVerifiedDate, referenceDate),
+      daysBetweenDates(record.lastVerifiedDate, referenceDate),
       ['Official source endpoint was marked unavailable at last check.'],
     );
   }
 
-  const ageDays = daysBetweenDates(prov.lastVerifiedDate, referenceDate);
+  const ageDays = daysBetweenDates(record.lastVerifiedDate, referenceDate);
   if (ageDays === null) {
     return buildHealthResult('missing_provenance', null, ['Could not calculate freshness age.']);
   }
 
   if (ageDays < 0) {
     return buildHealthResult('review_due_soon', ageDays, [
-      `Last-verified date (${prov.lastVerifiedDate}) is ahead of reference date (${referenceDate}); check clock skew.`,
+      `Last-verified date (${record.lastVerifiedDate}) is ahead of reference date (${referenceDate}); check clock skew.`,
     ]);
   }
 
@@ -81,6 +80,26 @@ export function classifySourceHealth(centre, referenceDate = DEFAULT_REFERENCE_D
   return buildHealthResult('healthy', ageDays, [
     `Verified ${ageDays} day${ageDays === 1 ? '' : 's'} ago against an official HTTPS government portal.`,
   ]);
+}
+
+export function classifySourceHealth(centre, referenceDate = DEFAULT_REFERENCE_DATE) {
+  const prov = centre?.provenance;
+  if (!prov || typeof prov !== 'object') {
+    return buildHealthResult('missing_provenance', null, ['Missing provenance metadata.']);
+  }
+
+  return evaluateProvenanceFreshness(
+    {
+      url: prov.sourceUrl,
+      lastVerifiedDate: prov.lastVerifiedDate,
+      jurisdiction: prov.jurisdiction,
+      retrievalStatus: prov.retrievalStatus,
+      conflictingCount: Array.isArray(centre.conflictingDisclosures)
+        ? centre.conflictingDisclosures.length
+        : 0,
+    },
+    referenceDate,
+  );
 }
 
 function buildHealthResult(status, ageDays, reasons) {

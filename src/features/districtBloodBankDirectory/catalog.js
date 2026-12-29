@@ -13,10 +13,10 @@
 
 import { SCHEMA_VERSION, migrateLegacyCentreRecord } from './schemas.js';
 
-export const ERATKKOSH_BASE_URL = 'https://eraktkosh.mohfw.gov.in';
-export const ERATKKOSH_DIRECTORY_URL =
+export const ERAKTKOSH_BASE_URL = 'https://eraktkosh.mohfw.gov.in';
+export const ERAKTKOSH_DIRECTORY_URL =
   'https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/nearByBloodBank.cnt';
-export const ERATKKOSH_STOCK_URL =
+export const ERAKTKOSH_STOCK_URL =
   'https://eraktkosh.mohfw.gov.in/BLDAHIMS/bloodbank/transactions/bbPublicStock.jsp';
 export const CDSCO_URL = 'https://cdsco.gov.in';
 export const MOHFW_URL = 'https://www.mohfw.gov.in';
@@ -31,9 +31,9 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     stateCode: 'IN',
     jurisdiction: 'All India (Central)',
     department: 'Ministry of Health and Family Welfare (MoHFW)',
-    officialPortalUrl: ERATKKOSH_BASE_URL,
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    officialPortalUrl: ERAKTKOSH_BASE_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'Publishes the central blood centre directory, blood availability search, and voluntary blood donation camp schedule.',
     publishedAt: '2026-01-15',
@@ -83,8 +83,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'Maharashtra',
     department: 'State Licensing Authority (Drugs)',
     officialPortalUrl: 'https://fda.maharashtra.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'State Licensing Authority for blood centre grant/renewal applications (Form 27-C / Form 28-C), joint inspections, and compliance enforcement in Maharashtra.',
     publishedAt: '2026-02-20',
@@ -100,8 +100,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'Karnataka',
     department: 'State Licensing Authority (Drugs)',
     officialPortalUrl: 'https://drugscontrol.karnataka.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'State Licensing Authority handling blood centre licensing, inspections, and Drugs Rules 1945 enforcement in Karnataka.',
     publishedAt: '2026-02-18',
@@ -117,8 +117,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'Tamil Nadu',
     department: 'Food Safety & Drugs Administration — Drugs Control Wing',
     officialPortalUrl: 'https://drugscontrol.tn.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'Statutory licensing and inspection authority for blood centres and blood storage units across Tamil Nadu.',
     publishedAt: '2026-01-25',
@@ -134,8 +134,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'Kerala',
     department: 'State Licensing Authority (Drugs)',
     officialPortalUrl: 'https://dckerala.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'Regulates blood centres and blood storage centres under the Drugs and Cosmetics Act, 1940 and Rules in Kerala.',
     publishedAt: '2026-02-05',
@@ -151,8 +151,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'Uttar Pradesh',
     department: 'State Licensing Authority (Drugs)',
     officialPortalUrl: 'https://fsdaup.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'Enforces drug rules, blood centre licensing, and inspection compliance across Uttar Pradesh districts.',
     publishedAt: '2026-01-10',
@@ -168,8 +168,8 @@ export const OFFICIAL_AUTHORITIES = Object.freeze([
     jurisdiction: 'NCT of Delhi',
     department: 'State Licensing Authority (Drugs)',
     officialPortalUrl: 'https://drugscontrol.delhi.gov.in',
-    directoryUrl: ERATKKOSH_DIRECTORY_URL,
-    availabilityUrl: ERATKKOSH_STOCK_URL,
+    directoryUrl: ERAKTKOSH_DIRECTORY_URL,
+    availabilityUrl: ERAKTKOSH_STOCK_URL,
     roleSummary:
       'State Licensing Authority responsible for blood centre licensing, renewal, and grievance investigation in NCT of Delhi.',
     publishedAt: '2026-03-10',
@@ -184,7 +184,7 @@ export const OFFICIAL_SOURCES = Object.freeze([
     title: 'e-RaktKosh Blood Centre Directory & Near-By Locator',
     publisher: 'Ministry of Health and Family Welfare (MoHFW), Government of India',
     jurisdiction: 'All India',
-    url: ERATKKOSH_DIRECTORY_URL,
+    url: ERAKTKOSH_DIRECTORY_URL,
     publishedAt: '2026-01-15',
     lastVerifiedDate: '2026-12-20',
     retrievalStatus: 'ok',
@@ -195,7 +195,7 @@ export const OFFICIAL_SOURCES = Object.freeze([
     title: 'e-RaktKosh Public Blood Stock Availability Search',
     publisher: 'Ministry of Health and Family Welfare (MoHFW), Government of India',
     jurisdiction: 'All India',
-    url: ERATKKOSH_STOCK_URL,
+    url: ERAKTKOSH_STOCK_URL,
     publishedAt: '2026-01-15',
     lastVerifiedDate: '2026-12-20',
     retrievalStatus: 'ok',
@@ -344,7 +344,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Supports scheduled voluntary blood donation camps registered via e-RaktKosh.',
     contactGuidance: 'Public help desk only — look up the verified phone number on e-RaktKosh before travel.',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'MH-DEMO-28C-0001',
@@ -387,7 +387,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Coordinates district voluntary donation drives with authorised camp organisers.',
     contactGuidance: 'Use the hospital switchboard or e-RaktKosh official directory listing.',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'MH-DEMO-28C-0014',
@@ -409,7 +409,7 @@ const SYNTHETIC_CENTRES_V1 = [
       },
       {
         sourceName: 'District Health Service Bulletin (Synthetic)',
-        sourceUrl: ERATKKOSH_DIRECTORY_URL,
+        sourceUrl: ERAKTKOSH_DIRECTORY_URL,
         publishedAt: '2026-12-05',
         claim: 'Notes component centrifuge under calibration; Whole Blood issued only until QA clearance.',
       },
@@ -443,7 +443,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Accepts walk-in voluntary donors and mobile blood collection camps (by prior booking).',
     contactGuidance: 'Contact only through official e-RaktKosh or state drugs control directory listing.',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'KA-SYNTH-28C-0042',
@@ -485,7 +485,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: false,
     campOutreachInfo: 'Blood Storage Unit (BSU) affiliated to parent licensed centre; no onsite component separation.',
     contactGuidance: 'Verify parent centre dispatch protocol through official e-RaktKosh listing.',
-    officialAvailabilityUrl: ERATKKOSH_DIRECTORY_URL,
+    officialAvailabilityUrl: ERAKTKOSH_DIRECTORY_URL,
     licence: {
       formType: 'BSU Affiliation Approval',
       referenceNumber: 'KA-SYNTH-BSU-0088',
@@ -527,7 +527,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Supports institutional and community voluntary donation camps notified in advance.',
     contactGuidance: 'Use verified official phone details from e-RaktKosh or TN Drugs Control.',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'TN-DEMO-28C-0105',
@@ -569,7 +569,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Follows state health voluntary donation calendar; confirm camp dates before travel.',
     contactGuidance: 'Re-verify current telephone and duty hours directly on e-RaktKosh (sample data is stale).',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'KL-SYNTH-28C-0029',
@@ -612,7 +612,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Confirm upcoming camp schedule directly on e-RaktKosh.',
     contactGuidance: 'Source endpoint marked unavailable; confirm official contact details directly via UP FSDA or e-RaktKosh.',
-    officialAvailabilityUrl: ERATKKOSH_DIRECTORY_URL,
+    officialAvailabilityUrl: ERAKTKOSH_DIRECTORY_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'UP-DEMO-28C-0055',
@@ -654,7 +654,7 @@ const SYNTHETIC_CENTRES_V1 = [
     voluntaryDonationAccepted: true,
     campOutreachInfo: 'Dedicated voluntary donor registration desk; verify official camp notice before travel.',
     contactGuidance: 'Use verified official phone details from e-RaktKosh or Delhi Drugs Control.',
-    officialAvailabilityUrl: ERATKKOSH_STOCK_URL,
+    officialAvailabilityUrl: ERAKTKOSH_STOCK_URL,
     licence: {
       formType: 'Form 28-C',
       referenceNumber: 'DL-DEMO-28C-0077',
@@ -701,8 +701,8 @@ export const AUTHORITY_GUIDES = Object.freeze([
       'Valid photo ID if requested at the blood centre issue counter',
     ],
     officialLinks: [
-      { label: 'e-RaktKosh Stock Search', url: ERATKKOSH_STOCK_URL },
-      { label: 'e-RaktKosh Centre Directory', url: ERATKKOSH_DIRECTORY_URL },
+      { label: 'e-RaktKosh Stock Search', url: ERAKTKOSH_STOCK_URL },
+      { label: 'e-RaktKosh Centre Directory', url: ERAKTKOSH_DIRECTORY_URL },
     ],
     lastVerifiedDate: '2026-12-20',
   },
@@ -725,7 +725,7 @@ export const AUTHORITY_GUIDES = Object.freeze([
     ],
     officialLinks: [
       { label: 'CDSCO Official Portal', url: CDSCO_URL },
-      { label: 'e-RaktKosh Centre Directory', url: ERATKKOSH_DIRECTORY_URL },
+      { label: 'e-RaktKosh Centre Directory', url: ERAKTKOSH_DIRECTORY_URL },
     ],
     lastVerifiedDate: '2026-12-18',
   },
@@ -771,7 +771,7 @@ export const AUTHORITY_GUIDES = Object.freeze([
       'Previous donor card (optional, helps track donation interval)',
     ],
     officialLinks: [
-      { label: 'e-RaktKosh Portal', url: ERATKKOSH_BASE_URL },
+      { label: 'e-RaktKosh Portal', url: ERAKTKOSH_BASE_URL },
       { label: 'MoHFW Portal (NBTC)', url: MOHFW_URL },
       { label: 'NACO Guidelines Portal', url: NACO_URL },
     ],
@@ -796,7 +796,7 @@ export const AUTHORITY_GUIDES = Object.freeze([
     ],
     officialLinks: [
       { label: 'CDSCO Official Portal', url: CDSCO_URL },
-      { label: 'e-RaktKosh Portal', url: ERATKKOSH_BASE_URL },
+      { label: 'e-RaktKosh Portal', url: ERAKTKOSH_BASE_URL },
     ],
     lastVerifiedDate: '2026-12-18',
   },

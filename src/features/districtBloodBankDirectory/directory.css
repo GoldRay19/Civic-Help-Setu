@@ -236,6 +236,12 @@
   font-size: 1.2rem;
 }
 
+.dbb-card h2:focus {
+  outline: 3px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 4px;
+  border-radius: 0.25rem;
+}
+
 .dbb-card h3 {
   margin: 0.2rem 0 0.45rem;
   font-size: 1.05rem;

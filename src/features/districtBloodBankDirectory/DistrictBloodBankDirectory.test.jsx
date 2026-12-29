@@ -7,12 +7,12 @@ import DistrictBloodBankDirectory from './DistrictBloodBankDirectory.jsx';
 import { createInitialDataset } from './catalog.js';
 import { clearOverlay } from './storage.js';
 
-function renderDirectory() {
+function renderDirectory(referenceDate = '2026-12-29') {
   return render(
     <MemoryRouter>
       <DistrictBloodBankDirectory
         initialDataset={createInitialDataset()}
-        referenceDate="2026-12-29"
+        referenceDate={referenceDate}
       />
     </MemoryRouter>,
   );
@@ -35,6 +35,8 @@ describe('DistrictBloodBankDirectory interactive UI & accessibility (#6442)', ()
     expect(screen.getAllByText(/\[Stale\]/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/\[Unavailable\]/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/\[Missing\]/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/exceeds 90-day freshness threshold/i)).toBeTruthy();
+    expect(screen.getByText(/Synthetic Hospital Campus Road/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Low-bandwidth mode/i }).getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -77,6 +79,52 @@ describe('DistrictBloodBankDirectory interactive UI & accessibility (#6442)', ()
     const sourcesTab = screen.getByRole('tab', { name: 'Official Sources' });
     expect(sourcesTab.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('heading', { name: /Official Government Sources & Freshness Audit/i })).toBeTruthy();
+    expect(screen.queryByText(/\[Linked\]/i)).toBeNull();
+    expect(screen.getAllByText(/\[Fresh\]/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/\[Due soon\]/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/\[Stale\]/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/\[Unavailable\]/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('rejects PII in licence helper and shows live freshness badges for SLA authorities', async () => {
+    const user = userEvent.setup();
+    renderDirectory();
+
+    await user.click(screen.getByRole('tab', { name: 'Licence Reference Helper' }));
+    const input = screen.getByLabelText(/Licence reference number/i);
+    await user.type(input, '9876543210');
+    expect(screen.getByText(/Sensitive input rejected/i)).toBeTruthy();
+    expect(screen.getByText(/\[REDACTED-PHONE\]/i)).toBeTruthy();
+    expect(screen.queryByText(/Format looks structurally valid/i)).toBeNull();
+
+    await user.selectOptions(screen.getByLabelText(/State \/ UT \(SLA jurisdiction\)/i), 'KL');
+    expect(screen.getByText(/\[Stale\]/i)).toBeTruthy();
+    expect(screen.getByText(/exceeds 90-day freshness threshold/i)).toBeTruthy();
+
+    await user.selectOptions(screen.getByLabelText(/State \/ UT \(SLA jurisdiction\)/i), 'UP');
+    expect(screen.getByText(/\[Unavailable\]/i)).toBeTruthy();
+  });
+
+  it('flags authority and voluntary donation guidance as stale when referenceDate advances', async () => {
+    const user = userEvent.setup();
+    renderDirectory('2027-06-01');
+
+    await user.click(screen.getByRole('tab', { name: 'Authority & Donation Guide' }));
+    expect(screen.getAllByText(/\[Stale\] Stale \(>90 days\)/i).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('moves focus to report heading and pre-selects the centre when reporting from a card', async () => {
+    const user = userEvent.setup();
+    renderDirectory();
+
+    const reportButtons = screen.getAllByRole('button', { name: 'Report incorrect listing' });
+    await user.click(reportButtons[0]);
+
+    const heading = screen.getByRole('heading', {
+      name: /Report an Incorrect or Stale Listing/i,
+    });
+    expect(document.activeElement).toBe(heading);
+    expect(screen.getByLabelText(/Blood centre/i).value).toBeTruthy();
   });
 
   it('validates user-entered licence references locally without claiming official verification', async () => {
