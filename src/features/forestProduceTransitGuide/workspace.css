@@ -1,0 +1,448 @@
+/* Responsive, accessible styles for Public Forest Produce Transit Pass and Community Collection Rights Guide (#6452) */
+
+.fpt-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.fpt-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.fpt-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.fpt-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.fpt-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.fpt-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.fpt-control-inline input,
+.fpt-control-inline select {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.fpt-sr-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.fpt-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.fpt-banner p {
+  margin: 0.35rem 0;
+}
+
+.fpt-banner ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.fpt-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+}
+
+.fpt-banner--warning {
+  border-color: #b45309;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.fpt-banner--success {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.fpt-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.fpt-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.5rem;
+}
+
+.fpt-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fpt-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.fpt-tab:focus-visible,
+.fpt-btn:focus-visible,
+.fpt-field input:focus-visible,
+.fpt-field select:focus-visible,
+.fpt-field textarea:focus-visible,
+.fpt-control-inline input:focus-visible,
+.fpt-control-inline select:focus-visible,
+.fpt-source-link-row a:focus-visible {
+  outline: 3px solid var(--accent-main, #2563eb);
+  outline-offset: 2px;
+}
+
+.fpt-panel {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.fpt-panel h2 {
+  margin-top: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+}
+
+.fpt-lead {
+  color: #334155;
+  line-height: 1.6;
+  max-width: 78ch;
+}
+
+.fpt-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.fpt-grid--selectors {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.fpt-grid--cards {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.fpt-sample-grid,
+.fpt-sources-grid,
+.fpt-drafts-list {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.fpt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.fpt-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.fpt-field input,
+.fpt-field select,
+.fpt-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.95rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fpt-card,
+.fpt-source-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #f8fafc;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fpt-card h3,
+.fpt-card h4,
+.fpt-source-title {
+  margin: 0 0 0.5rem;
+  color: #0f172a;
+}
+
+.fpt-highlight-line {
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.fpt-muted-detail,
+.fpt-source-meta,
+.fpt-step-source,
+.fpt-checklist-source {
+  font-size: 0.86rem;
+  color: #475569;
+}
+
+.fpt-caution-text,
+.fpt-inline-error {
+  color: #9a3412;
+  font-size: 0.88rem;
+}
+
+.fpt-unavailable-note {
+  background: #fef2f2;
+  color: #7f1d1d;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.fpt-subpanel {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.fpt-steps-list,
+.fpt-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fpt-step-item,
+.fpt-checklist-item {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+}
+
+.fpt-step-title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.fpt-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.fpt-checkbox-label input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  margin-top: 0.1rem;
+}
+
+.fpt-checklist-detail {
+  margin: 0.4rem 0 0.2rem;
+  color: #1e293b;
+}
+
+.fpt-readiness-bar {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  margin-bottom: 1rem;
+}
+
+.fpt-compare-box {
+  border: 1px dashed #64748b;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+}
+
+.fpt-source-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.fpt-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.fpt-badge--verified {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+
+.fpt-badge--stale,
+.fpt-badge--incomplete,
+.fpt-badge--conflicting {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #fcd34d;
+}
+
+.fpt-badge--unavailable,
+.fpt-badge--superseded {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #fca5a5;
+}
+
+.fpt-badge--sample {
+  background: #e0e7ff;
+  color: #1e3a8a;
+  border-color: #a5b4fc;
+}
+
+.fpt-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.fpt-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #0f172a;
+}
+
+.fpt-btn--primary {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.fpt-btn--secondary {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.fpt-btn--danger {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-color: #b91c1c;
+}
+
+.fpt-code-preview {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .fpt-shell {
+    padding: 1rem 0.65rem 2rem;
+  }
+
+  .fpt-tablist {
+    flex-direction: column;
+  }
+
+  .fpt-tab,
+  .fpt-btn {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fpt-shell * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .fpt-header-controls,
+  .fpt-tablist,
+  .fpt-actions-row {
+    display: none;
+  }
+
+  .fpt-panel,
+  .fpt-card,
+  .fpt-source-card {
+    border-color: #000000;
+    background: #ffffff;
+    color: #000000;
+  }
+}
