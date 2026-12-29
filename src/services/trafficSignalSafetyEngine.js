@@ -158,10 +158,26 @@ function normalizeUrlOrNull(rawUrl) {
   if (!safe || !safe.startsWith('https://')) return { ok: false, url: null };
   try {
     const parsed = new URL(safe);
-    if (parsed.username || parsed.password) return { ok: false, url: null };
+    const officialHost = parsed.hostname.endsWith('.gov.in') || parsed.hostname.endsWith('.nic.in');
+    const sensitiveQuery = [...parsed.searchParams.keys()].some((key) =>
+      /^(?:token|access_token|api[_-]?key|password|otp|session|authorization)$/i.test(key)
+    );
+    if (parsed.username || parsed.password || parsed.port || !officialHost || sensitiveQuery) {
+      return { ok: false, url: null };
+    }
     return { ok: true, url: safe };
   } catch {
     return { ok: false, url: null };
+  }
+}
+
+function sameSourceHost(url, original) {
+  if (!url || !original) return true;
+  try {
+    const host = (value) => new URL(value).hostname.replace(/^www\./, '');
+    return host(url) === host(original);
+  } catch {
+    return false;
   }
 }
 
@@ -412,7 +428,8 @@ export function getSignalSafetyCatalog({
       }
       if (overlay.correctedUrl !== undefined) {
         const urlRes = normalizeUrlOrNull(overlay.correctedUrl);
-        if (urlRes.ok) effective.source.url = urlRes.url;
+        if (urlRes.ok && sameSourceHost(urlRes.url, row.source.url)) effective.source.url = urlRes.url;
+        else effective.verificationStatus = 'unverified';
       }
       if (typeof overlay.correctedRequirement === 'string' && overlay.correctedRequirement.trim()) {
         effective.officialRequirement = sanitizePlainText(overlay.correctedRequirement, { max: 800 });
@@ -426,6 +443,10 @@ export function getSignalSafetyCatalog({
       if (Number.isInteger(overlay.revision) && overlay.revision >= 0) {
         revision = overlay.revision;
       }
+    }
+
+    if (effective.verificationStatus === 'verified' && !normalizeUrlOrNull(effective.source.url).url) {
+      effective.verificationStatus = 'unverified';
     }
 
     if (!includeRetired && effective.verificationStatus === 'retired') {
@@ -569,13 +590,41 @@ export function searchSignalSafetyRecords(
   };
 }
 
+// A state can contain many municipalities. Never infer a city from a state.
+export function getSignalSafetyLocalAreas(state, catalog = SIGNAL_SAFETY_SOURCE_CATALOG, district = '') {
+  const local = catalog.filter((r) => r.jurisdiction?.state === state);
+  const districts = [...new Set(local.map((r) => r.jurisdiction?.district).filter(Boolean))].sort();
+  const municipalities = [...new Set(local
+    .filter((r) => r.authorityLevel === 'municipal' && r.jurisdiction?.district === district)
+    .map((r) => r.jurisdiction?.municipality).filter(Boolean))].sort();
+  return { districts, municipalities };
+}
+
+export function recordMatchesLocalArea(record, form = {}) {
+  const j = record?.jurisdiction;
+  if (!j) return false;
+  if (record.authorityLevel === 'central') return true;
+  if (j.state !== form.state) return false;
+  if (record.authorityLevel === 'municipal') {
+    return Boolean(form.district && form.municipality &&
+      j.district === form.district && j.municipality === form.municipality);
+  }
+  return !j.district || j.district === form.district;
+}
+
+function hasObservedConflictingPhases(form) {
+  const green = (key) => form[key] === 'Showing green simultaneously';
+  return form.incidentCategory === 'conflicting_signal_phases' ||
+    ((green('north') || green('south')) && (green('east') || green('west')));
+}
+
 /**
  * Separates Central, State, District, Municipal, and Institutional responsibilities
  * plus explicit escalation boundaries without assuming municipal custody on highway
  * or institutional intersections.
  */
 export function mapJunctionIssueToAuthorities(caseForm = {}, catalog = []) {
-  const state = typeof caseForm.state === 'string' && caseForm.state.trim() ? caseForm.state.trim() : 'Maharashtra';
+  const state = typeof caseForm.state === 'string' && caseForm.state.trim() ? caseForm.state.trim() : 'Unlisted';
   const roadOwner = ROAD_OWNER_OPTIONS.includes(caseForm.roadOwner) ? caseForm.roadOwner : 'unknown';
   const incidentCategory = INCIDENT_CATEGORIES.includes(caseForm.incidentCategory)
     ? caseForm.incidentCategory
@@ -586,9 +635,9 @@ export function mapJunctionIssueToAuthorities(caseForm = {}, catalog = []) {
     const candidates = catalog.filter(
       (r) =>
         r.authorityLevel === level &&
-        (level === 'central' || level === 'district' || level === 'institutional'
-          ? true
-          : r.jurisdiction?.state === preferredState)
+        (level === 'central' ||
+          (['district', 'institutional'].includes(level) && r.jurisdiction?.state === 'All-India / Central') ||
+          (r.jurisdiction?.state === preferredState && recordMatchesLocalArea(r, caseForm)))
     );
     return (
       candidates.find((r) => r.freshness?.canPresentAsCurrentVerified && r.id !== 'TSJ-IN-ERSS-001') ||
@@ -610,9 +659,7 @@ export function mapJunctionIssueToAuthorities(caseForm = {}, catalog = []) {
   const institutionalRec = findPreferred('institutional');
 
   const isImmediateDanger =
-    incidentCategory === 'conflicting_signal_phases' ||
-    incidentCategory === 'damaged_pole_or_wiring_hazard' ||
-    [caseForm.north, caseForm.south, caseForm.east, caseForm.west].includes('Showing green simultaneously');
+    hasObservedConflictingPhases(caseForm) || incidentCategory === 'damaged_pole_or_wiring_hazard';
 
   const tiers = [
     {
@@ -665,7 +712,7 @@ export function mapJunctionIssueToAuthorities(caseForm = {}, catalog = []) {
       level: 'central',
       title: 'Central Agencies & Emergency Dispatch (112 / NHAI / MoRTH / DEPwD / CPGRAMS)',
       appliesNow: roadOwner === 'national_highway' || isImmediateDanger,
-      availability: (isImmediateDanger ? erssRec : centralRec)?.verificationStatus || 'verified',
+      availability: (isImmediateDanger ? erssRec : centralRec)?.verificationStatus || 'unavailable',
       responsibility:
         'ERSS 112 handles immediate life-safety danger (conflicting greens, fallen poles, live cables); NHAI/MoRTH govern National Highway junctions; DEPwD sets APS/crossing accessibility policy.',
       note: isImmediateDanger
@@ -695,7 +742,7 @@ export function mapJunctionIssueToAuthorities(caseForm = {}, catalog = []) {
       : roadOwner === 'unknown'
         ? 'Junction custodian is marked Unknown. Confirm whether the intersection sits on a Municipal street, State PWD arterial, National Highway, or Institutional road before filing.'
         : roadOwner === 'municipal' && !municipalRec
-          ? `Municipal channel for "${state}" is unavailable locally. Verify your city municipality & Traffic Police portal directly instead of routing to another city.`
+          ? `Select the matching district and municipality for "${state}", or confirm the local municipality and Traffic Police portal directly. No city is inferred from the state.`
           : `Primary jurisdiction selected: ${ROAD_OWNER_LABELS[roadOwner]} (${INCIDENT_CATEGORY_LABELS[incidentCategory] || incidentCategory}).`;
 
   return {
@@ -812,18 +859,10 @@ export function evaluateJunctionSafetyIncident(draft = {}, { referenceDate = new
   // Conflicting traffic directions detection
   const nsArms = ['north', 'south'].map((k) => draft[k] || 'Unchecked');
   const ewArms = ['east', 'west'].map((k) => draft[k] || 'Unchecked');
-  const pedState = draft.pedestrian || 'Unchecked';
-
   const nsGreen = nsArms.includes('Showing green simultaneously');
   const ewGreen = ewArms.includes('Showing green simultaneously');
-  const anyGreen = nsGreen || ewGreen;
   const simultaneousOrthogonalGreens = nsGreen && ewGreen;
-  const vehicleWalkConflict = anyGreen && pedState === 'Operating normally';
-  const hasConflictingDirections =
-    simultaneousOrthogonalGreens ||
-    vehicleWalkConflict ||
-    anyGreen ||
-    draft.incidentCategory === 'conflicting_signal_phases';
+  const hasConflictingDirections = hasObservedConflictingPhases(draft);
 
   const faultyArms = JUNCTION_ARMS.filter(
     (a) => !['Unchecked', 'Operating normally'].includes(draft[a.key] || 'Unchecked')
@@ -908,8 +947,7 @@ export function generateSignalSafetySummary({
   const relevantVerifiedSources = (catalog || [])
     .filter((rec) => {
       if (rec.freshness?.isStale || !rec.freshness?.canPresentAsCurrentVerified) return false;
-      if (rec.authorityLevel === 'central') return true;
-      return rec.jurisdiction?.state === caseForm.state;
+      return recordMatchesLocalArea(rec, caseForm);
     })
     .sort((a, b) => {
       const aState = a.jurisdiction?.state === caseForm.state ? 0 : 1;
@@ -924,7 +962,7 @@ export function generateSignalSafetySummary({
 
   const staleOrExcludedCount = (catalog || []).filter(
     (rec) =>
-      (rec.jurisdiction?.state === caseForm.state || rec.authorityLevel === 'central') &&
+      recordMatchesLocalArea(rec, caseForm) &&
       (rec.freshness?.isStale || !rec.freshness?.canPresentAsCurrentVerified)
   ).length;
 
@@ -936,6 +974,8 @@ export function generateSignalSafetySummary({
     'TRAFFIC SIGNAL FAILURE & JUNCTION SAFETY OBSERVATION SUMMARY (RESIDENT OBSERVATION — UNVERIFIED)',
     `Generated: ${generatedDate}`,
     `State / UT: ${caseForm.state || 'Not specified'}`,
+    `District: ${caseForm.district || 'Not specified'}`,
+    `Municipal authority: ${caseForm.municipality || 'Not specified'}`,
     `Public Intersection / Landmark (non-identifying): ${sanitizePlainText(caseForm.corridorNote || 'Not specified', { max: 140 })}`,
     `Junction Custodian Category: ${ROAD_OWNER_LABELS[caseForm.roadOwner] || 'Unknown'}`,
     `Incident Category: ${INCIDENT_CATEGORY_LABELS[caseForm.incidentCategory] || 'Not specified'}`,
@@ -1102,6 +1142,9 @@ export function validateReviewTransition(currentOverlay, body, nowIso = new Date
   }
 
   const currentRev = Number.isInteger(currentOverlay?.revision) ? currentOverlay.revision : 0;
+  if (expectedRevision === undefined) {
+    return { valid: false, error: 'expectedRevision is required. Reload the review queue.' };
+  }
   if (
     expectedRevision !== undefined &&
     (!Number.isSafeInteger(expectedRevision) || expectedRevision !== currentRev)
@@ -1128,7 +1171,10 @@ export function validateReviewTransition(currentOverlay, body, nowIso = new Date
   if (correctedUrl !== undefined && correctedUrl !== '') {
     const check = normalizeUrlOrNull(correctedUrl);
     if (!check.ok) {
-      return { valid: false, error: 'correctedUrl must be a valid HTTPS URL (or null).' };
+      return { valid: false, error: 'correctedUrl must be an official HTTPS government URL.' };
+    }
+    if (!sameSourceHost(check.url, baseRecord.source.url)) {
+      return { valid: false, error: 'Keep the source authority host. Update the catalog after verifying a domain migration.' };
     }
     nextUrl = check.url;
   }
@@ -1144,6 +1190,9 @@ export function validateReviewTransition(currentOverlay, body, nowIso = new Date
   }
 
   let nextVerifiedDate = currentOverlay?.correctedLastVerifiedDate || baseRecord.source.lastVerifiedDate;
+  if (['approve', 'correct'].includes(action) && (correctedUrl || correctedRequirement) && !correctedLastVerifiedDate) {
+    return { valid: false, error: 'Record the verification date when changing source guidance.' };
+  }
   if (correctedLastVerifiedDate !== undefined && correctedLastVerifiedDate !== '') {
     const todayIso = nowIso.slice(0, 10);
     if (!isValidIsoDate(correctedLastVerifiedDate) || correctedLastVerifiedDate > todayIso) {

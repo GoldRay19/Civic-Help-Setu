@@ -356,6 +356,11 @@ export function handlerFor({
         if (!isJurisdictionPermitted(auth.actor.jurisdiction, record)) {
           return reply(403, { error: 'Reviewer jurisdiction scope does not cover this record.' });
         }
+        const linkedReceipt = parsed.value?.linkedReceiptCode;
+        if (linkedReceipt !== undefined && linkedReceipt !== null && linkedReceipt !== '' &&
+            (typeof linkedReceipt !== 'string' || !/^TSJ-COR-[A-F0-9]{4}-[A-F0-9]{4}$/.test(linkedReceipt))) {
+          return reply(400, { error: 'Invalid linked correction receipt.' });
+        }
 
         const db = await effectiveGetStore();
         if (!db) return reply(503, { error: 'Review store unavailable.' });
@@ -374,6 +379,16 @@ export function handlerFor({
               status: transition.conflict ? 409 : 400,
               error: transition.error,
             };
+          }
+
+          let correctionRef = null;
+          if (linkedReceipt) {
+            correctionRef = db.collection(CORRECTIONS_COLLECTION).doc(linkedReceipt);
+            const correction = await tx.get(correctionRef);
+            const data = correction?.data?.();
+            if (!correction?.exists || data?.recordId !== record.id || data?.status !== 'pending_review') {
+              return { ok: false, status: 409, error: 'Linked correction is missing, resolved, or belongs to another record.' };
+            }
           }
 
           const nextDoc = {
@@ -408,9 +423,9 @@ export function handlerFor({
             linkedReceiptCode: parsed.value?.linkedReceiptCode || null,
           });
 
-          if (typeof parsed.value?.linkedReceiptCode === 'string' && parsed.value.linkedReceiptCode.trim()) {
+          if (correctionRef) {
             tx.set(
-              db.collection(CORRECTIONS_COLLECTION).doc(parsed.value.linkedReceiptCode.trim()),
+              correctionRef,
               { status: 'resolved', resolvedBy: auth.actor.id, resolvedAt: ts },
               { merge: true }
             );
@@ -455,51 +470,55 @@ export function handlerFor({
         if (!db) return reply(503, { error: 'Review store unavailable.' });
 
         const corrRef = db.collection(CORRECTIONS_COLLECTION).doc(receiptCode);
-        const corrDoc = await corrRef.get();
-        if (!corrDoc?.exists) {
-          return reply(404, { error: 'Correction or appeal receipt not found.' });
-        }
-        const corrData = corrDoc.data() || {};
-        if (corrData.recordId === 'CASE-CLASSIFICATION') {
-          if (auth.actor.jurisdiction && auth.actor.jurisdiction !== '*') {
-            return reply(403, { error: 'Reviewer jurisdiction scope does not cover national appeals.' });
-          }
-        } else {
-          const matchedRecord = SIGNAL_SAFETY_SOURCE_CATALOG.find((r) => r.id === corrData.recordId);
-          if (matchedRecord && !isJurisdictionPermitted(auth.actor.jurisdiction, matchedRecord)) {
-            return reply(403, { error: 'Reviewer jurisdiction scope does not cover this record.' });
-          }
-        }
-
         const currentNow = now();
         const ts = currentNow.toISOString();
-        const previousStatus = corrData.status || 'pending_review';
-        const updatedCorrection = {
-          ...corrData,
-          status: resolution,
-          resolutionReason,
-          resolvedBy: auth.actor.id,
-          resolvedAt: ts,
-        };
-        await corrRef.set(updatedCorrection, { merge: true });
-
         const auditId = `COR-${receiptCode}-${currentNow.getTime()}`;
-        await db.collection(AUDIT_COLLECTION).doc(auditId).set({
-          recordId: corrData.recordId || 'CASE-CLASSIFICATION',
-          action: 'correction_decision',
-          receiptCode,
-          previousStatus,
-          nextStatus: resolution,
-          revision: 1,
-          changes: [{ field: 'correctionStatus', before: previousStatus, after: resolution }],
-          reason: resolutionReason,
-          reviewer: auth.actor.id,
-          at: ts,
-        });
+        const decision = await db.runTransaction(async (tx) => {
+          const corrDoc = await tx.get(corrRef);
+          if (!corrDoc?.exists) return { status: 404, error: 'Correction or appeal receipt not found.' };
+          const corrData = corrDoc.data() || {};
+          if (corrData.status !== 'pending_review') {
+            return { status: 409, error: 'This correction has already been reviewed.' };
+          }
+          if (corrData.recordId === 'CASE-CLASSIFICATION') {
+            if (auth.actor.jurisdiction && auth.actor.jurisdiction !== '*') {
+              return { status: 403, error: 'Reviewer jurisdiction scope does not cover national appeals.' };
+            }
+          } else {
+            const matchedRecord = SIGNAL_SAFETY_SOURCE_CATALOG.find((r) => r.id === corrData.recordId);
+            if (!matchedRecord || !isJurisdictionPermitted(auth.actor.jurisdiction, matchedRecord)) {
+              return { status: 403, error: 'Reviewer jurisdiction scope does not cover this record.' };
+            }
+          }
 
+          const previousStatus = corrData.status;
+          const updatedCorrection = {
+            ...corrData,
+            status: resolution,
+            resolutionReason,
+            resolvedBy: auth.actor.id,
+            resolvedAt: ts,
+          };
+          tx.set(corrRef, updatedCorrection, { merge: true });
+          tx.set(db.collection(AUDIT_COLLECTION).doc(auditId), {
+            recordId: corrData.recordId || 'CASE-CLASSIFICATION',
+            action: 'correction_decision',
+            receiptCode,
+            previousStatus,
+            nextStatus: resolution,
+            revision: 1,
+            changes: [{ field: 'correctionStatus', before: previousStatus, after: resolution }],
+            reason: resolutionReason,
+            reviewer: auth.actor.id,
+            at: ts,
+          });
+
+          return { status: 200, correction: updatedCorrection };
+        });
+        if (decision.status !== 200) return reply(decision.status, { error: decision.error });
         return reply(200, {
           ok: true,
-          correction: updatedCorrection,
+          correction: decision.correction,
           auditId,
         });
       }

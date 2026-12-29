@@ -237,6 +237,30 @@ describe('/api/traffic-signal-junction-safety endpoints (#4300)', () => {
     expect(revOk.data.review.revision).toBe(1);
     expect(revOk.data.changes.length).toBeGreaterThan(0);
 
+    const repeatedDecision = await invokeHandler(handler, {
+      method: 'POST',
+      url: '/api/traffic-signal-junction-safety/correction-decision',
+      body: {
+        receiptCode: corrRes.data.receiptCode,
+        resolution: 'dismissed',
+        resolutionReason: 'Review already completed.',
+      },
+    });
+    expect(repeatedDecision.status).toBe(409);
+
+    const wrongReceipt = await invokeHandler(handler, {
+      method: 'POST',
+      url: '/api/traffic-signal-junction-safety/review',
+      body: {
+        recordId: 'TSJ-MH-MCGM-009',
+        action: 'needs_correction',
+        reason: 'Check the municipal source.',
+        expectedRevision: 0,
+        linkedReceiptCode: corrRes.data.receiptCode,
+      },
+    });
+    expect(wrongReceipt.status).toBe(409);
+
     const revConflict = await invokeHandler(handler, {
       method: 'POST',
       url: '/api/traffic-signal-junction-safety/review',

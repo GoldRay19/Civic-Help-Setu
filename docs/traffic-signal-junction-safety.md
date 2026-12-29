@@ -86,3 +86,19 @@ Open `/traffic-signal-junction-safety` (aliases `/junction-safety-coordinator`, 
 | Privacy & Security | Zero Aadhaar/PAN/phones/emails/passwords/OTPs/vehicle plates accepted in notes, drafts, corrections, appeals, or summaries; raster EXIF stripped; executables/HTML/SVG rejected; per-user isolated drafts; Clerk JWT `admin` + jurisdiction scoping + rate limits (`429`) + `409` concurrency check + audit diffs | `src/services/trafficSignalSafetyEvidenceService.test.js`, `tests/traffic-signal-junction-safety-api.test.js`, `npm run lint:security` |
 | Accessibility | Single `<h1>`, paired `<label htmlFor>`, keyboard `tablist` (`ArrowLeft`/`ArrowRight`/`Home`/`End`), `aria-live="polite"`, `role="alert"`, responsive grids (`360px`/`768px`/`1280px`) with zero horizontal overflow, reduced-motion support | `src/features/trafficSignalSafety/JunctionSafetyCoordinator.test.jsx`, `src/pages/TrafficSignalJunctionSafetyPage.test.jsx` |
 | Resilience & Regression | Graceful handling of `loading`, `empty`, `partial_offline`, `network_error`, and `server_error` (`503`); existing `/signal-outage-reports`, `/traffic-signal-outages`, `/learn/pedestrian-crossing-signal-fault-hub`, `/road-safety`, `Navbar`, `Services`, `RouteMetadata`, `ROUTE_PATTERNS`, `STORAGE_INVENTORY_ALLOWLIST`, `locales`, and `api/[...path].js` remain intact | `tests/traffic-signal-junction-safety-regression.test.jsx`, `npm test`, `npm run contracts:check`, `npm run build` |
+
+## 7. Issue #4320 verification and local routing
+
+The existing #4300 workspace already provides the integrated route, private checklist, source directory, review queue and external handoff. Issue #4320 extends that workflow with explicit district and municipal selection. State selection alone does not establish municipal ownership. Where local coverage is unavailable, the workspace shows the remaining applicable tiers and directs the resident to verify the local authority. Selecting a different state or district clears dependent selections.
+
+Source corrections must retain the original official host when one is recorded. Changing a URL or official guidance requires a verification date and the current review revision. Invalid stored URL overrides cannot be presented as verified. A linked correction receipt can only be resolved for its own record while pending. Reviewers remain responsible for confirming source scope and accuracy.
+
+Manual checks
+
+- Select Maharashtra and Mumbai, then change the district. Confirm Mumbai-specific links disappear unless the new location matches their scope.
+- Select an unlisted local area or restore an older draft without a district. Confirm the interface does not invent a local authority.
+- Mark a single approach as green and then mark an orthogonal approach green. Confirm the conflicting-direction warning appears for the latter. Immediate danger should be reported through the official emergency channel.
+- Attempt an off-domain source correction, a stale revision or a receipt linked to another record. Confirm the server rejects it.
+- Review and export a summary. Confirm citations and location reflect the selection and no report is filed automatically.
+
+No storage migration is required. Older drafts may lack local fields and remain usable with an unselected locality. Revert the #4320 changes to restore the previous behavior without deleting audit records or drafts. Run the focused engine, evidence, coordinator, API and regression tests before deployment. Live authority coverage and real authentication and Firestore behavior still require deployment-environment verification.

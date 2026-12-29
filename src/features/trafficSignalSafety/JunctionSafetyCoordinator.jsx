@@ -61,6 +61,7 @@ import {
   evaluateRecordFreshness,
   generateSignalSafetySummary,
   getSignalSafetyCatalog,
+  getSignalSafetyLocalAreas,
   mapJunctionIssueToAuthorities,
   scanForSensitiveInput,
   searchSignalSafetyRecords,
@@ -95,6 +96,8 @@ const STATE_OPTIONS = [...SIGNAL_SAFETY_SUPPORTED_STATES, 'Other / Unlisted Stat
 
 const INITIAL_FORM = {
   state: 'Maharashtra',
+  district: '',
+  municipality: '',
   roadOwner: 'municipal',
   incidentCategory: 'not_selected',
   timeWindow: 'morning_peak',
@@ -373,6 +376,11 @@ function JunctionCoordinatorWorkspace({
         }),
       })),
     [baseCatalogRecords, todayIso, freshnessIntervals]
+  );
+
+  const localAreas = useMemo(
+    () => getSignalSafetyLocalAreas(caseForm.state, catalogRecords, caseForm.district),
+    [caseForm.state, caseForm.district, catalogRecords]
   );
 
   const authorityMap = useMemo(
@@ -694,7 +702,7 @@ function JunctionCoordinatorWorkspace({
                 <select
                   id="tsj-state"
                   value={caseForm.state}
-                  onChange={(e) => updateForm({ state: e.target.value })}
+                  onChange={(e) => updateForm({ state: e.target.value, district: '', municipality: '' })}
                 >
                   {STATE_OPTIONS.map((st) => (
                     <option key={st} value={st}>
@@ -718,6 +726,26 @@ function JunctionCoordinatorWorkspace({
                 </select>
               </div>
             </div>
+
+            <div className="tsj-grid-2">
+              <div>
+                <label htmlFor="tsj-district">District / listed local area</label>
+                <select id="tsj-district" value={caseForm.district || ''}
+                  onChange={(e) => updateForm({ district: e.target.value, municipality: '' })}>
+                  <option value="">Unknown or unlisted</option>
+                  {localAreas.districts.map((district) => <option key={district} value={district}>{district}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="tsj-municipality">Municipal authority</label>
+                <select id="tsj-municipality" value={caseForm.municipality || ''}
+                  onChange={(e) => updateForm({ municipality: e.target.value })}>
+                  <option value="">Unknown or unlisted</option>
+                  {localAreas.municipalities.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </div>
+            </div>
+            <p className="tsj-muted">Select the authority only if it owns the junction. Local links are not inferred from the state.</p>
 
             <div className="tsj-grid-2">
               <div>

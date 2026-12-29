@@ -28,6 +28,7 @@ import {
   SIGNAL_SAFETY_STORAGE_KEY,
 } from '../constants/trafficSignalSafety.js';
 import {
+  getSignalSafetyLocalAreas,
   isValidIsoDate,
   scanForSensitiveInput,
 } from './trafficSignalSafetyEngine.js';
@@ -37,6 +38,7 @@ import {
   stripPngMetadataBytes,
 } from '../utils/imageMetadataStripper.js';
 import { sanitizePlainText } from '../utils/safeContent.js';
+import { SIGNAL_SAFETY_SUPPORTED_STATES } from '../data/trafficSignalSafetyCatalog.js';
 
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -337,8 +339,15 @@ function readScopeMap() {
 
 function sanitizeDraftPayload(payload = {}) {
   const form = payload.caseForm || {};
+  const state = [...SIGNAL_SAFETY_SUPPORTED_STATES, 'Other / Unlisted State or UT'].includes(form.state)
+    ? form.state : 'Other / Unlisted State or UT';
+  const district = getSignalSafetyLocalAreas(state).districts.includes(form.district) ? form.district : '';
+  const municipality = getSignalSafetyLocalAreas(state, undefined, district).municipalities.includes(form.municipality)
+    ? form.municipality : '';
   const cleanForm = {
-    state: sanitizePlainText(form.state || 'Maharashtra', { max: 60, multiline: false }),
+    state,
+    district,
+    municipality,
     roadOwner: ROAD_OWNER_OPTIONS.includes(form.roadOwner) ? form.roadOwner : 'unknown',
     incidentCategory: INCIDENT_CATEGORIES.includes(form.incidentCategory)
       ? form.incidentCategory

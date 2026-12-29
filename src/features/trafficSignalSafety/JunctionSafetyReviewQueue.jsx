@@ -243,7 +243,7 @@ export default function JunctionSafetyReviewQueue({ onCatalogUpdated }) {
 
               <div className="tsj-grid-2">
                 <div>
-                  <label htmlFor="tsj-rev-url">Corrected HTTPS URL (optional)</label>
+                  <label htmlFor="tsj-rev-url">Corrected official HTTPS URL on the same host (optional)</label>
                   <input
                     id="tsj-rev-url"
                     type="url"
@@ -253,7 +253,7 @@ export default function JunctionSafetyReviewQueue({ onCatalogUpdated }) {
                   />
                 </div>
                 <div>
-                  <label htmlFor="tsj-rev-date">Corrected lastVerifiedDate (YYYY-MM-DD, optional)</label>
+                  <label htmlFor="tsj-rev-date">Verification date (required when changing URL or guidance)</label>
                   <input
                     id="tsj-rev-date"
                     type="date"

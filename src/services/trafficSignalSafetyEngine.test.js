@@ -17,6 +17,7 @@ import {
   evaluateRecordFreshness,
   generateSignalSafetySummary,
   getSignalSafetyCatalog,
+  getSignalSafetyLocalAreas,
   ingestSignalSafetyCatalog,
   mapJunctionIssueToAuthorities,
   parseStrictIsoDate,
@@ -28,6 +29,16 @@ import {
 } from './trafficSignalSafetyEngine.js';
 
 describe('trafficSignalSafetyEngine (#4300)', () => {
+  it('does not present an invalid or cross-authority stored URL override as verified', () => {
+    const id = 'TSJ-KA-BBMP-015';
+    for (const correctedUrl of ['https://example.com/', 'https://pwd.delhi.gov.in/']) {
+      const record = getSignalSafetyCatalog({
+        reviewOverlays: { [id]: { statusOverride: 'verified', correctedUrl } },
+      }).find((row) => row.id === id);
+      expect(record.verificationStatus).toBe('unverified');
+      expect(record.freshness.canPresentAsCurrentVerified).toBe(false);
+    }
+  });
   it('validates and ingests the entire bundled multi-state catalog cleanly without duplicates', () => {
     const ingested = ingestSignalSafetyCatalog(SIGNAL_SAFETY_SOURCE_CATALOG);
     expect(ingested.length).toBeGreaterThanOrEqual(22);
@@ -130,6 +141,28 @@ describe('trafficSignalSafetyEngine (#4300)', () => {
     expect(unlisted.tiers.find((t) => t.level === 'municipal').availability).toBe('unlisted_state');
   });
 
+  it('requires an exact local authority before routing municipal reports', () => {
+    const catalog = getSignalSafetyCatalog({ referenceDate: '2026-12-27' });
+    const form = { state: 'Maharashtra', roadOwner: 'municipal' };
+    expect(mapJunctionIssueToAuthorities(form, catalog).tiers.find((t) => t.level === 'municipal').linkedRecord).toBeNull();
+    const areas = getSignalSafetyLocalAreas('Maharashtra', catalog, 'Mumbai');
+    expect(areas.districts).toContain('Mumbai');
+    const municipality = areas.municipalities[0];
+    const mapped = mapJunctionIssueToAuthorities({ ...form, district: 'Mumbai', municipality }, catalog);
+    expect(mapped.tiers.find((t) => t.level === 'municipal').linkedRecord?.jurisdiction.municipality).toBe(municipality);
+    const mismatch = mapJunctionIssueToAuthorities({ ...form, district: 'Pune', municipality }, catalog);
+    expect(mismatch.tiers.find((t) => t.level === 'municipal').linkedRecord).toBeNull();
+  });
+
+  it('does not infer conflicting phases from one arm or a normal pedestrian signal', () => {
+    const single = { north: 'Showing green simultaneously', pedestrian: 'Operating normally' };
+    expect(evaluateJunctionSafetyIncident(single).hasConflictingDirections).toBe(false);
+    expect(mapJunctionIssueToAuthorities(single).isImmediateDanger).toBe(false);
+    const conflicting = { ...single, east: 'Showing green simultaneously' };
+    expect(evaluateJunctionSafetyIncident(conflicting).hasConflictingDirections).toBe(true);
+    expect(mapJunctionIssueToAuthorities(conflicting).isImmediateDanger).toBe(true);
+  });
+
   it('evaluates time-bounded observations, detects simultaneous conflicting traffic directions, and blocks PII/vehicle plates', () => {
     const conflictEval = evaluateJunctionSafetyIncident(
       {
@@ -180,6 +213,8 @@ describe('trafficSignalSafetyEngine (#4300)', () => {
     const summary = generateSignalSafetySummary({
       caseForm: {
         state: 'Maharashtra',
+        district: 'Mumbai',
+        municipality: 'Brihanmumbai Municipal Corporation (BMC)',
         roadOwner: 'municipal',
         incidentCategory: 'signal_blackout',
         timeWindow: 'morning_peak',
@@ -218,6 +253,12 @@ describe('trafficSignalSafetyEngine (#4300)', () => {
     );
     expect(transition.valid).toBe(true);
     expect(transition.nextOverlay.revision).toBe(1);
+
+    const review = { recordId: 'TSJ-KA-BBMP-015', action: 'correct', reason: 'Checked official source.', expectedRevision: 0 };
+    expect(validateReviewTransition(null, { ...review, correctedUrl: 'https://example.com/' }).valid).toBe(false);
+    expect(validateReviewTransition(null, { ...review, correctedUrl: 'https://pwd.delhi.gov.in/' }).valid).toBe(false);
+    expect(validateReviewTransition(null, { ...review, correctedUrl: 'https://bbmp.gov.in/' }).valid).toBe(false);
+    expect(validateReviewTransition(null, { ...review, expectedRevision: undefined }).valid).toBe(false);
 
     const diffs = computeRecordDiff(
       { statusOverride: 'unverified', correctedLastVerifiedDate: '2026-12-25' },
