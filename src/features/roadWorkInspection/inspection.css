@@ -1,0 +1,68 @@
+.rwi {
+  container-type: inline-size;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem) var(--page-gutter, 1rem);
+  color: var(--text-primary, #172033);
+  background: var(--bg-main, white);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ish-feature-tool-panel .rwi { padding: .75rem; border-radius: .75rem; }
+.rwi :is(h1, h2, h3, legend) { font-weight: 700; line-height: 1.24; text-wrap: balance; }
+.rwi h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); letter-spacing: -.025em; }
+.rwi h2 { font-size: 1.4rem; margin: 0 0 1rem; scroll-margin-top: 7rem; }
+.rwi h3 { font-size: 1.1rem; margin: 1rem 0 .5rem; }
+.rwi p { margin: .55rem 0; }
+.rwi .rwi-meta, .rwi footer { display: block; font-size: .9rem; color: var(--text-secondary, #45454f); font-weight: 400; }
+.rwi-kicker, .rwi button, .rwi-steps li { display: flex; align-items: center; gap: .55rem; font-weight: 650; }
+.rwi-kicker { margin-bottom: .8rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.rwi .rwi-notice, .rwi blockquote { padding: .75rem 1rem; background: var(--accent-light, #e0f2fe); border-inline-start: 4px solid var(--focus-ring, #075985); margin: 1rem 0; }
+.rwi-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin: 1.5rem 0 1rem; list-style: none; padding: 0; }
+.rwi-steps li { font-size: .9rem; border-bottom: 3px solid var(--border-main, #ccd6e0); padding: .75rem .25rem; }
+.rwi-steps span { display: grid; place-items: center; flex: none; width: 1.7rem; height: 1.7rem; border: 1px solid; border-radius: 50%; }
+.rwi-steps [aria-current] { border-color: var(--focus-ring, #075985); }
+.rwi-steps [aria-current] span, .rwi .rwi-primary { background: var(--focus-ring, #075985); color: var(--bg-main, white); }
+.rwi-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.rwi-panel, .rwi-sources { min-width: 0; padding: clamp(.9rem, 3cqi, 1.5rem); background: var(--bg-card, white); border: 1px solid var(--border-main, #ccd6e0); border-radius: 1rem; }
+.rwi-sources { background: var(--bg-secondary, #f4f4f5); }
+.rwi-sources h3 { margin-top: 0; }
+.rwi-sources section { margin-top: 1rem; border-top: 1px solid var(--border-main, #ccd6e0); padding-top: 1rem; }
+.rwi a { text-decoration: underline; text-underline-offset: .17em; color: var(--focus-ring, #075985); font-size: .9rem; }
+.rwi fieldset { padding: 0; margin: .85rem 0 0; min-width: 0; border: 0; }
+.rwi legend { font-size: 1.05rem; }
+.rwi label { display: block; margin: .65rem 0; font-weight: 600; }
+.rwi input, .rwi select, .rwi button { font: inherit; color: inherit; accent-color: var(--focus-ring); }
+.rwi :is(select, input[type=date], button), .rwi .rwi-choice {
+  border-radius: .6rem;
+  border: 1px solid var(--text-secondary, #475569);
+  min-height: 44px;
+  padding: .65rem .85rem;
+  background: var(--bg-main, white);
+  cursor: pointer;
+}
+.rwi select, .rwi input[type=date] { display: block; width: 100%; min-width: 0; margin-top: .35rem; font-weight: 400; }
+.rwi .rwi-choice { display: flex; align-items: center; gap: .85rem; font-weight: 400; }
+.rwi .rwi-choice:has(:checked), .rwi .rwi-choice:hover { background: var(--accent-light, #e0f2fe); border-color: var(--focus-ring, #075985); }
+.rwi .rwi-choice input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; }
+.rwi .rwi-actions, .rwi-dates { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+.rwi-dates label { flex: 1 1 12rem; min-width: 0; }
+.rwi :focus-visible { outline: 3px solid var(--focus-ring, #075985); outline-offset: 3px; }
+.rwi button:hover { text-decoration: underline; text-underline-offset: .22em; }
+.rwi ul { padding-inline-start: 1.25rem; }
+.rwi footer { border-top: 1px solid var(--border-main, #ccd6e0); margin-top: 1.5rem; padding-top: 1rem; }
+@container (max-width: 720px) {
+  .rwi-layout { grid-template-columns: minmax(0, 1fr); }
+  .rwi-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rwi-steps li { font-size: .82rem; }
+  .rwi .rwi-actions button { justify-content: center; flex: 1 1 auto; }
+}
+@media print {
+  /* Keep only the plan, its sources and their ancestors in the print layout. */
+  body:has(.rwi-printing) *:not(:has(.rwi-printing), .rwi-printing, .rwi-printing *) { display: none !important; }
+  .rwi { container-type: normal; padding: 0; }
+  .rwi .rwi-actions, .rwi-steps, .rwi footer { display: none; }
+  .rwi-layout { display: block; }
+  .rwi, .rwi * { color: black !important; background: white !important; }
+  .rwi-sources section { break-inside: avoid; }
+}

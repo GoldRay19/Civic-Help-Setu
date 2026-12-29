@@ -1,94 +1,42 @@
-import { createElement as h, useMemo, useState } from 'react';
+import { createElement } from 'react';
+import RoadWorkInspection from '../../features/roadWorkInspection/RoadWorkInspection.jsx';
+import { checklist, roadOwners, sourceLabels } from '../../features/roadWorkInspection/guidance.js';
 
-export const AUTHORITIES_6866 = [
-  {
-    "level": "Local / Field",
-    "body": "Ward / Block / Nodal Field Office",
-    "role": "Initial notice display, site verification, intake acknowledgement, and frontline support."
-  },
-  {
-    "level": "District",
-    "body": "District Collector / Competent Authority",
-    "role": "Formal review, inter-department coordination, SLA enforcement, and official records."
-  },
-  {
-    "level": "State",
-    "body": "State Line Department / Appellate Authority",
-    "role": "State circulars, statutory appeals, budget disclosures, and escalation oversight."
-  },
-  {
-    "level": "National",
-    "body": "Ministry of Road Transport and Highways (MoRTH)",
-    "role": "National policy guidance, statutory standards, and canonical portal reference."
-  }
-];
+// Keep the existing hub identity and summary API. The Learn route and the hub use the same guide.
+export const AUTHORITIES_6866 = ['nhai', 'kerala', 'dhule', 'chennai'].map((id) => {
+  const { level, name, scope } = roadOwners[id];
+  return { level, body: name, role: scope };
+});
 
 export const CHECKLIST_GROUPS_6866 = [
-  {
-    "heading": "Official rule & jurisdiction verification",
-    "items": [
-      "Verify the official notice number, issuing department, jurisdiction, and effective/deadline dates.",
-      "Check whether the matter falls under municipal, district, state, or central authority.",
-      "Distinguish official statutory requirements from general informational guidance."
-    ]
-  },
-  {
-    "heading": "Evidence & documentation packet",
-    "items": [
-      "Record date, location (general only), reference IDs, and objective factual observations.",
-      "Keep copies of acknowledgements, receipts, inspection memos, and published circulars.",
-      "Exclude sensitive personal identifiers (Aadhaar, passwords, OTPs, bank account numbers)."
-    ]
-  },
-  {
-    "heading": "Escalation & follow-up readiness",
-    "items": [
-      "Track response timelines against published service standards or statutory windows.",
-      "Escalate in order through the authority matrix and save every reference number.",
-      "Cross-check status updates directly on the linked official portals."
-    ]
-  }
+  { heading: 'Identify the work', items: checklist.slice(0, 2) },
+  { heading: 'Evidence and contract', items: checklist.slice(2, 4) },
+  { heading: 'Follow-up', items: checklist.slice(4) },
 ];
 
-export const FRESHNESS_STATUSES_6866 = ['active', 'stale', 'conflicting', 'expired', 'unverified'];
+export const FRESHNESS_STATUSES_6866 = Object.keys(sourceLabels);
 
-export function buildPreparationSummary_6866(values, checkedItems = {}) {
-  const fields = journey.workflow.fields || [];
-  const lines = [
-    'PUBLIC ROAD WORK QUALITY INSPECTION AND DEFECT LIABILITY FOLLOW-UP',
-    'Issue: #6866 | Prepared for personal organisation only',
-    '',
-    'CASE DETAILS',
-    ...fields.map((field) => '- ' + field.label + ': ' + (String(values[field.id] || '').trim() || 'Not provided')),
-    '',
-    'AUTHORITY & ESCALATION PATHWAY',
-    ...AUTHORITIES_6866.map((entry) => '- [' + entry.level + '] ' + entry.body + ': ' + entry.role),
-    '',
-    'CHECKLIST STATUS',
-  ];
-
-  CHECKLIST_GROUPS_6866.forEach((group) => {
-    lines.push('[' + group.heading + ']');
-    group.items.forEach((text, index) => {
-      const key = group.heading + ':' + index;
-      lines.push((checkedItems[key] ? '- [x] ' : '- [ ] ') + text);
-    });
-  });
-
-  lines.push(
-    '',
-    'DISCLAIMER',
-    'Verify all rules, deadlines, and eligibility directly on official government/regulator portals.',
-    'Do not include passwords, OTPs, Aadhaar, passport numbers, or bank account credentials.'
-  );
-  return lines.join('\n');
-}
+const fields = [{
+  id: 'purpose', label: 'What do you need help with?', type: 'select', required: true,
+  options: ['Identifying the office', 'Preparing an inspection request', 'Checking a defect clause', 'Following up on a repair'],
+}];
 
 export function validateWorkflowValues_6866(values) {
-  const fields = journey.workflow.fields || [];
-  return fields
-    .filter((field) => field.required && !String(values[field.id] || '').trim())
-    .map((field) => field.label);
+  return fields.filter((field) => !field.options.includes(values?.[field.id])).map((field) => field.label);
+}
+
+export function buildPreparationSummary_6866(values, checkedItems = {}) {
+  return [
+    journey.title, 'Issue: #6866',
+    ...fields.map(({ label, options, id }) => label + ' ' + (options.includes(values?.[id]) ? values[id] : 'Not provided')),
+    'AUTHORITY & ESCALATION PATHWAY',
+    'Match one maintaining office to the stretch. These are separate examples.',
+    ...AUTHORITIES_6866.map(({ level, body, role }) => level + ' — ' + body + ' · ' + role),
+    ...CHECKLIST_GROUPS_6866.flatMap(({ heading, items }) => [
+      heading, ...items.map((text, index) => (checkedItems[heading + ':' + index] ? '[x] ' : '[ ] ') + text),
+    ]),
+    'DISCLAIMER', journey.caution,
+  ].join('\n');
 }
 
 const journey = {
@@ -96,206 +44,26 @@ const journey = {
   id: 'road-work-quality-defect-followup',
   title: 'Public Road Work Quality Inspection and Defect Liability Follow-Up',
   category: 'Roads & Audits',
-  summary: 'Interactive checklist, authority matrix, and session-only case preparation workspace for Public Road Work Quality Inspection and Defect Liability Follow-Up.',
-  lastVerified: '2026-12-28',
+  summary: 'Identify the road authority, check defect liability dates and prepare an inspection or follow-up request.',
+  lastVerified: '2026-12-29',
   status: 'active',
-  tasks: CHECKLIST_GROUPS_6866.flatMap((group) => group.items).slice(0, 8),
-  caution: 'Official requirements vary by jurisdiction and change over time. Verify current rules on official portals. No approval, eligibility, or legal outcome is guaranteed.',
+  tasks: checklist,
+  caution: 'Verify ownership and the project contract. Civic Help Setu cannot assign liability, submit a complaint or guarantee repairs.',
   authorities: AUTHORITIES_6866,
   checklistGroups: CHECKLIST_GROUPS_6866,
   resources: [
-    {"name":"Ministry of Road Transport and Highways (MoRTH)","jurisdiction":"India (Central)","url":"https://morth.nic.in/"},
-    {"name":"Central Public Procurement Portal (CPPP)","jurisdiction":"India (Central)","url":"https://eprocure.gov.in/"}
+    { name: 'Integrated Government Online Directory', jurisdiction: 'India', url: 'https://igod.gov.in/', note: 'Find a government office' },
+    { name: 'Kerala PWD road map', jurisdiction: 'Kerala PWD roads only', url: 'https://pwdrmms.kerala.gov.in/citizen/portal/', note: 'Check the exact road section' },
   ],
   workflow: {
-    title: 'Public Road Work Quality Inspection and Defect Liability Follow-Up planner',
-    description: 'Complete the non-sensitive fields and track checklist progress to generate a printable preparation record.',
-    fields: [
-    {
-        "id": "jurisdiction",
-        "label": "State / District / Local Body (general)",
-        "type": "text",
-        "required": true
-    },
-    {
-        "id": "referenceId",
-        "label": "Notice / Complaint / Case reference (optional)",
-        "type": "text",
-        "required": false
-    },
-    {
-        "id": "stage",
-        "label": "Current stage",
-        "type": "select",
-        "options": [
-            "Initial verification",
-            "Evidence preparation",
-            "Submitted / awaiting response",
-            "Delayed / escalated",
-            "Review / appeal"
-        ],
-        "required": true
-    },
-    {
-        "id": "authorityLevel",
-        "label": "Authority contacted",
-        "type": "select",
-        "options": [
-            "None yet",
-            "Local / Field Office",
-            "District Authority",
-            "State Department",
-            "National Portal / Regulator"
-        ],
-        "required": false
-    },
-    {
-        "id": "summaryNotes",
-        "label": "Non-sensitive factual summary",
-        "type": "textarea",
-        "required": false
-    }
-],
-    documents: CHECKLIST_GROUPS_6866.flatMap((group) => group.items).slice(0, 6),
-    actions: [
-      'Confirm current deadlines and statutory rules on the linked official portals.',
-      'Escalate in order through the authority matrix and save acknowledgement references.',
-      'Never enter passwords, OTPs, Aadhaar, passport numbers, or bank details here.'
-    ]
+    title: 'Road inspection preparation',
+    description: 'Use the guide below for a separate, printable plan with sources specific to the road owner.',
+    fields, documents: checklist,
+    actions: ['Confirm which agency maintains the stretch.', 'Use its published channel and keep the acknowledgement privately.'],
   },
-
-  tool: function Issue6866WorkspaceTool() {
-    const [values, setValues] = useState({});
-    const [checkedItems, setCheckedItems] = useState({});
-    const [generated, setGenerated] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [activeLevel, setActiveLevel] = useState('All');
-
-    const wfFields = journey.workflow.fields || [];
-    const totalItems = useMemo(
-      () => CHECKLIST_GROUPS_6866.reduce((sum, group) => sum + group.items.length, 0),
-      []
-    );
-    const completedItems = useMemo(
-      () => Object.values(checkedItems).filter(Boolean).length,
-      [checkedItems]
-    );
-    const visibleAuthorities = useMemo(
-      () => (activeLevel === 'All' ? AUTHORITIES_6866 : AUTHORITIES_6866.filter((entry) => entry.level === activeLevel)),
-      [activeLevel]
-    );
-
-    const setValue = (id, value) => {
-      setValues((current) => ({ ...current, [id]: value }));
-      setStatusMessage('');
-      setGenerated('');
-    };
-
-    const toggleCheck = (key) => {
-      setCheckedItems((current) => ({ ...current, [key]: !current[key] }));
-    };
-
-    const handleSubmit = (event) => {
-      event.preventDefault();
-      const missing = validateWorkflowValues_6866(values);
-      if (missing.length) {
-        setStatusMessage('Please complete required fields: ' + missing.join(', '));
-        return;
-      }
-      setGenerated(buildPreparationSummary_6866(values, checkedItems));
-      setStatusMessage('Preparation plan generated with ' + completedItems + ' of ' + totalItems + ' checklist items completed.');
-    };
-
-    const handleReset = () => {
-      setValues({});
-      setCheckedItems({});
-      setGenerated('');
-      setStatusMessage('All fields and checklist selections have been reset.');
-    };
-
-    const handleCopy = async () => {
-      if (!generated) return;
-      try {
-        await navigator.clipboard.writeText(generated);
-        setStatusMessage('Preparation plan copied to clipboard.');
-      } catch {
-        setStatusMessage('Clipboard unavailable. Please select and copy the generated plan manually.');
-      }
-    };
-
-    return h('section', { className: 'ish-dedicated-tool', 'aria-label': journey.workflow.title },
-      h('h3', null, journey.workflow.title),
-      h('p', null, journey.workflow.description),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Authority filter' },
-        h('h4', null, 'Official authority & escalation matrix'),
-        h('div', { className: 'ish-tool-actions' },
-          ...['All', ...AUTHORITIES_6866.map((entry) => entry.level)].map((level) =>
-            h('button', {
-              key: level,
-              type: 'button',
-              'aria-pressed': activeLevel === level,
-              onClick: () => setActiveLevel(level)
-            }, level)
-          )
-        ),
-        h('ul', null,
-          ...visibleAuthorities.map((entry) =>
-            h('li', { key: entry.level + '-' + entry.body },
-              h('strong', null, entry.level + ' — ' + entry.body + ': '),
-              entry.role
-            )
-          )
-        )
-      ),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Interactive checklist' },
-        h('h4', null, 'Preparation checklist (' + completedItems + '/' + totalItems + ' completed)'),
-        ...CHECKLIST_GROUPS_6866.map((group) =>
-          h('fieldset', { key: group.heading },
-            h('legend', null, group.heading),
-            ...group.items.map((text, index) => {
-              const key = group.heading + ':' + index;
-              return h('label', { key, className: 'ish-tool-field' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: Boolean(checkedItems[key]),
-                  onChange: () => toggleCheck(key)
-                }),
-                h('span', null, text)
-              );
-            })
-          )
-        )
-      ),
-
-      h('form', { onSubmit: handleSubmit },
-        ...wfFields.map((field) => h('label', { className: 'ish-tool-field', key: field.id },
-          h('span', null, field.label + (field.required ? ' *' : '')),
-          field.type === 'select'
-            ? h('select', { value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required) },
-                h('option', { value: '' }, 'Choose an option'),
-                ...(field.options || []).map((option) => h('option', { key: option, value: option }, option)))
-            : field.type === 'textarea'
-              ? h('textarea', { rows: 3, value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), placeholder: 'Non-sensitive details only' })
-              : h('input', { type: 'text', value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required), placeholder: 'Non-sensitive details only' })
-        )),
-        h('div', { className: 'ish-tool-actions' },
-          h('button', { type: 'submit' }, 'Generate preparation plan'),
-          h('button', { type: 'button', onClick: handleReset }, 'Reset all'),
-          h('button', { type: 'button', onClick: () => window.print(), disabled: !generated }, 'Print plan')
-        )
-      ),
-
-      statusMessage ? h('p', { className: 'ish-tool-status', role: 'status' }, statusMessage) : null,
-      generated ? h('div', { className: 'ish-tool-result' },
-        h('h4', null, 'Generated preparation record'),
-        h('pre', null, generated),
-        h('button', { type: 'button', onClick: handleCopy }, 'Copy plan')
-      ) : null,
-      h('p', { className: 'ish-tool-privacy' }, 'Values stay in the current browser session only. Do not enter Aadhaar, passport numbers, OTPs, passwords, or bank account credentials.')
-    );
-  }
+  tool: function RoadInspectionTool() {
+    return createElement(RoadWorkInspection, { embedded: true });
+  },
 };
 
 export default journey;
