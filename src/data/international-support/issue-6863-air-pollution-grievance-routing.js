@@ -1,301 +1,157 @@
-import { createElement as h, useMemo, useState } from 'react';
+import Workspace from '../../features/airPollutionGrievanceRouting/Workspace.jsx';
+import {
+  BASE_AUTHORITIES_MATRIX,
+  CATEGORY_OPTIONS,
+  CHECKLIST_GROUPS,
+  FRESHNESS_STATUSES,
+  MODULE_META,
+  OFFICIAL_SOURCES,
+  STAGE_OPTIONS,
+  STATE_OPTIONS,
+} from '../../features/airPollutionGrievanceRouting/catalog.js';
+import {
+  detectSensitiveData,
+  redactSensitiveText,
+  safeShareableOfficialUrl,
+} from '../../features/airPollutionGrievanceRouting/privacy.js';
 
-export const AUTHORITIES_6863 = [
+export const AUTHORITIES_6863 = BASE_AUTHORITIES_MATRIX;
+export const CHECKLIST_GROUPS_6863 = CHECKLIST_GROUPS;
+export const FRESHNESS_STATUSES_6863 = FRESHNESS_STATUSES;
+
+const WORKFLOW_FIELDS = [
   {
-    "level": "Local / Field",
-    "body": "Ward / Block / Nodal Field Office",
-    "role": "Initial notice display, site verification, intake acknowledgement, and frontline support."
+    id: 'stateId',
+    label: 'State / Union Territory',
+    type: 'select',
+    options: STATE_OPTIONS.map((item) => item.label),
+    required: true,
   },
   {
-    "level": "District",
-    "body": "District Collector / Competent Authority",
-    "role": "Formal review, inter-department coordination, SLA enforcement, and official records."
+    id: 'categoryId',
+    label: 'Air pollution issue category',
+    type: 'select',
+    options: CATEGORY_OPTIONS.map((item) => item.label),
+    required: true,
   },
   {
-    "level": "State",
-    "body": "State Line Department / Appellate Authority",
-    "role": "State circulars, statutory appeals, budget disclosures, and escalation oversight."
+    id: 'stage',
+    label: 'Current stage',
+    type: 'select',
+    options: STAGE_OPTIONS.map((item) => item.label),
+    required: true,
   },
   {
-    "level": "National",
-    "body": "Central Pollution Control Board (CPCB)",
-    "role": "National policy guidance, statutory standards, and canonical portal reference."
-  }
+    id: 'referenceId',
+    label: 'Official notice / complaint reference (optional, keep private)',
+    type: 'text',
+    required: false,
+  },
+  {
+    id: 'summaryNotes',
+    label: 'Non-sensitive factual summary',
+    type: 'textarea',
+    required: false,
+  },
 ];
 
-export const CHECKLIST_GROUPS_6863 = [
-  {
-    "heading": "Official rule & jurisdiction verification",
-    "items": [
-      "Verify the official notice number, issuing department, jurisdiction, and effective/deadline dates.",
-      "Check whether the matter falls under municipal, district, state, or central authority.",
-      "Distinguish official statutory requirements from general informational guidance."
-    ]
-  },
-  {
-    "heading": "Evidence & documentation packet",
-    "items": [
-      "Record date, location (general only), reference IDs, and objective factual observations.",
-      "Keep copies of acknowledgements, receipts, inspection memos, and published circulars.",
-      "Exclude sensitive personal identifiers (Aadhaar, passwords, OTPs, bank account numbers)."
-    ]
-  },
-  {
-    "heading": "Escalation & follow-up readiness",
-    "items": [
-      "Track response timelines against published service standards or statutory windows.",
-      "Escalate in order through the authority matrix and save every reference number.",
-      "Cross-check status updates directly on the linked official portals."
-    ]
-  }
-];
+export function validateWorkflowValues_6863(values = {}) {
+  return WORKFLOW_FIELDS.filter(
+    (field) => field.required && !String(values[field.id] || '').trim()
+  ).map((field) => field.label);
+}
 
-export const FRESHNESS_STATUSES_6863 = ['active', 'stale', 'conflicting', 'expired', 'unverified'];
+export function buildPreparationSummary_6863(values = {}, checkedItems = {}) {
+  const combinedInput = WORKFLOW_FIELDS.map((field) => String(values[field.id] || '')).join('\n');
+  const sensitiveFindings = detectSensitiveData(combinedInput);
 
-export function buildPreparationSummary_6863(values, checkedItems = {}) {
-  const fields = journey.workflow.fields || [];
   const lines = [
     'AIR POLLUTION GRIEVANCE EVIDENCE AND MULTI-AUTHORITY ROUTING SYSTEM',
-    'Issue: #6863 | Prepared for personal organisation only',
+    `Issue: #${MODULE_META.linkedBaselineIssue} / #${MODULE_META.issueNumber} | Prepared for personal organisation only`,
     '',
     'CASE DETAILS',
-    ...fields.map((field) => '- ' + field.label + ': ' + (String(values[field.id] || '').trim() || 'Not provided')),
+    ...WORKFLOW_FIELDS.map((field) => {
+      const raw = String(values[field.id] || '').trim();
+      return `- ${field.label}: ${raw ? redactSensitiveText(raw) : 'Not provided'}`;
+    }),
     '',
     'AUTHORITY & ESCALATION PATHWAY',
-    ...AUTHORITIES_6863.map((entry) => '- [' + entry.level + '] ' + entry.body + ': ' + entry.role),
+    ...AUTHORITIES_6863.map((entry) => `- [${entry.level}] ${entry.body}: ${entry.role}`),
     '',
     'CHECKLIST STATUS',
   ];
 
   CHECKLIST_GROUPS_6863.forEach((group) => {
-    lines.push('[' + group.heading + ']');
+    lines.push(`[${group.heading}]`);
     group.items.forEach((text, index) => {
-      const key = group.heading + ':' + index;
-      lines.push((checkedItems[key] ? '- [x] ' : '- [ ] ') + text);
+      const key = `${group.heading}:${index}`;
+      lines.push(`${checkedItems[key] ? '- [x] ' : '- [ ] '}${text}`);
     });
   });
+
+  if (sensitiveFindings.length > 0) {
+    lines.push(
+      '',
+      'PRIVACY REDACTION NOTICE',
+      `Detected and redacted: ${sensitiveFindings.map((item) => item.label).join(', ')}.`
+    );
+  }
 
   lines.push(
     '',
     'DISCLAIMER',
+    MODULE_META.scopeDisclaimer,
+    MODULE_META.storagePolicy,
     'Verify all rules, deadlines, and eligibility directly on official government/regulator portals.',
-    'Do not include passwords, OTPs, Aadhaar, passport numbers, or bank account credentials.'
+    'Do not include passwords, OTPs, Aadhaar, PAN, passport numbers, phone numbers, emails, or bank account credentials.'
   );
+
   return lines.join('\n');
 }
 
-export function validateWorkflowValues_6863(values) {
-  const fields = journey.workflow.fields || [];
-  return fields
-    .filter((field) => field.required && !String(values[field.id] || '').trim())
-    .map((field) => field.label);
-}
+const FEATURED_SOURCE_IDS = [
+  'cpcb-main',
+  'moef-main',
+  'cpcb-naaqs',
+  'caqm-ncr',
+  'cpgrams-portal',
+  'india-gov-directory',
+];
 
 const journey = {
   issue: 6863,
   id: 'air-pollution-grievance-routing',
   title: 'Air Pollution Grievance Evidence and Multi-Authority Routing System',
   category: 'Environment & Health',
-  summary: 'Interactive checklist, authority matrix, and session-only case preparation workspace for Air Pollution Grievance Evidence and Multi-Authority Routing System.',
-  lastVerified: '2026-12-28',
+  summary:
+    'Jurisdiction-aware guidance, evidence checklist, source-freshness checks, and privacy-safe multi-authority routing workspace (also available at /learn/air-pollution-grievance-routing).',
+  lastVerified: MODULE_META.defaultReferenceDate,
   status: 'active',
   tasks: CHECKLIST_GROUPS_6863.flatMap((group) => group.items).slice(0, 8),
-  caution: 'Official requirements vary by jurisdiction and change over time. Verify current rules on official portals. No approval, eligibility, or legal outcome is guaranteed.',
+  caution: MODULE_META.scopeDisclaimer,
   authorities: AUTHORITIES_6863,
   checklistGroups: CHECKLIST_GROUPS_6863,
-  resources: [
-    {"name":"Central Pollution Control Board (CPCB)","jurisdiction":"India (Central)","url":"https://cpcb.nic.in/"},
-    {"name":"Ministry of Environment, Forest and Climate Change","jurisdiction":"India (Central)","url":"https://moef.gov.in/"}
-  ],
+  resources: OFFICIAL_SOURCES.filter((src) => FEATURED_SOURCE_IDS.includes(src.id)).map((src) => ({
+    name: src.title,
+    authority: src.authority,
+    jurisdiction: src.geography,
+    ruleVersion: src.ruleVersion,
+    lastVerified: src.lastVerifiedDate,
+    url: safeShareableOfficialUrl(src.url) || src.url,
+  })),
   workflow: {
     title: 'Air Pollution Grievance Evidence and Multi-Authority Routing System planner',
-    description: 'Complete the non-sensitive fields and track checklist progress to generate a printable preparation record.',
-    fields: [
-    {
-        "id": "jurisdiction",
-        "label": "State / District / Local Body (general)",
-        "type": "text",
-        "required": true
-    },
-    {
-        "id": "referenceId",
-        "label": "Notice / Complaint / Case reference (optional)",
-        "type": "text",
-        "required": false
-    },
-    {
-        "id": "stage",
-        "label": "Current stage",
-        "type": "select",
-        "options": [
-            "Initial verification",
-            "Evidence preparation",
-            "Submitted / awaiting response",
-            "Delayed / escalated",
-            "Review / appeal"
-        ],
-        "required": true
-    },
-    {
-        "id": "authorityLevel",
-        "label": "Authority contacted",
-        "type": "select",
-        "options": [
-            "None yet",
-            "Local / Field Office",
-            "District Authority",
-            "State Department",
-            "National Portal / Regulator"
-        ],
-        "required": false
-    },
-    {
-        "id": "summaryNotes",
-        "label": "Non-sensitive factual summary",
-        "type": "textarea",
-        "required": false
-    }
-],
+    description:
+      'Use the guided workspace below to choose safety status, jurisdiction, pollution category, and process stage. All inputs stay in browser memory only.',
+    fields: WORKFLOW_FIELDS,
     documents: CHECKLIST_GROUPS_6863.flatMap((group) => group.items).slice(0, 6),
     actions: [
-      'Confirm current deadlines and statutory rules on the linked official portals.',
-      'Escalate in order through the authority matrix and save acknowledgement references.',
-      'Never enter passwords, OTPs, Aadhaar, passport numbers, or bank details here.'
-    ]
+      'Call 112 (India) immediately if there is acute health distress, gas leak, or active fire.',
+      'Verify current notices, versions, and portal rules directly on the linked official authority sites.',
+      'Never enter Aadhaar, PAN, passport numbers, OTPs, passwords, phone numbers, emails, or bank details.',
+    ],
   },
-
-  tool: function Issue6863WorkspaceTool() {
-    const [values, setValues] = useState({});
-    const [checkedItems, setCheckedItems] = useState({});
-    const [generated, setGenerated] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [activeLevel, setActiveLevel] = useState('All');
-
-    const wfFields = journey.workflow.fields || [];
-    const totalItems = useMemo(
-      () => CHECKLIST_GROUPS_6863.reduce((sum, group) => sum + group.items.length, 0),
-      []
-    );
-    const completedItems = useMemo(
-      () => Object.values(checkedItems).filter(Boolean).length,
-      [checkedItems]
-    );
-    const visibleAuthorities = useMemo(
-      () => (activeLevel === 'All' ? AUTHORITIES_6863 : AUTHORITIES_6863.filter((entry) => entry.level === activeLevel)),
-      [activeLevel]
-    );
-
-    const setValue = (id, value) => {
-      setValues((current) => ({ ...current, [id]: value }));
-      setStatusMessage('');
-      setGenerated('');
-    };
-
-    const toggleCheck = (key) => {
-      setCheckedItems((current) => ({ ...current, [key]: !current[key] }));
-    };
-
-    const handleSubmit = (event) => {
-      event.preventDefault();
-      const missing = validateWorkflowValues_6863(values);
-      if (missing.length) {
-        setStatusMessage('Please complete required fields: ' + missing.join(', '));
-        return;
-      }
-      setGenerated(buildPreparationSummary_6863(values, checkedItems));
-      setStatusMessage('Preparation plan generated with ' + completedItems + ' of ' + totalItems + ' checklist items completed.');
-    };
-
-    const handleReset = () => {
-      setValues({});
-      setCheckedItems({});
-      setGenerated('');
-      setStatusMessage('All fields and checklist selections have been reset.');
-    };
-
-    const handleCopy = async () => {
-      if (!generated) return;
-      try {
-        await navigator.clipboard.writeText(generated);
-        setStatusMessage('Preparation plan copied to clipboard.');
-      } catch {
-        setStatusMessage('Clipboard unavailable. Please select and copy the generated plan manually.');
-      }
-    };
-
-    return h('section', { className: 'ish-dedicated-tool', 'aria-label': journey.workflow.title },
-      h('h3', null, journey.workflow.title),
-      h('p', null, journey.workflow.description),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Authority filter' },
-        h('h4', null, 'Official authority & escalation matrix'),
-        h('div', { className: 'ish-tool-actions' },
-          ...['All', ...AUTHORITIES_6863.map((entry) => entry.level)].map((level) =>
-            h('button', {
-              key: level,
-              type: 'button',
-              'aria-pressed': activeLevel === level,
-              onClick: () => setActiveLevel(level)
-            }, level)
-          )
-        ),
-        h('ul', null,
-          ...visibleAuthorities.map((entry) =>
-            h('li', { key: entry.level + '-' + entry.body },
-              h('strong', null, entry.level + ' — ' + entry.body + ': '),
-              entry.role
-            )
-          )
-        )
-      ),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Interactive checklist' },
-        h('h4', null, 'Preparation checklist (' + completedItems + '/' + totalItems + ' completed)'),
-        ...CHECKLIST_GROUPS_6863.map((group) =>
-          h('fieldset', { key: group.heading },
-            h('legend', null, group.heading),
-            ...group.items.map((text, index) => {
-              const key = group.heading + ':' + index;
-              return h('label', { key, className: 'ish-tool-field' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: Boolean(checkedItems[key]),
-                  onChange: () => toggleCheck(key)
-                }),
-                h('span', null, text)
-              );
-            })
-          )
-        )
-      ),
-
-      h('form', { onSubmit: handleSubmit },
-        ...wfFields.map((field) => h('label', { className: 'ish-tool-field', key: field.id },
-          h('span', null, field.label + (field.required ? ' *' : '')),
-          field.type === 'select'
-            ? h('select', { value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required) },
-                h('option', { value: '' }, 'Choose an option'),
-                ...(field.options || []).map((option) => h('option', { key: option, value: option }, option)))
-            : field.type === 'textarea'
-              ? h('textarea', { rows: 3, value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), placeholder: 'Non-sensitive details only' })
-              : h('input', { type: 'text', value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required), placeholder: 'Non-sensitive details only' })
-        )),
-        h('div', { className: 'ish-tool-actions' },
-          h('button', { type: 'submit' }, 'Generate preparation plan'),
-          h('button', { type: 'button', onClick: handleReset }, 'Reset all'),
-          h('button', { type: 'button', onClick: () => window.print(), disabled: !generated }, 'Print plan')
-        )
-      ),
-
-      statusMessage ? h('p', { className: 'ish-tool-status', role: 'status' }, statusMessage) : null,
-      generated ? h('div', { className: 'ish-tool-result' },
-        h('h4', null, 'Generated preparation record'),
-        h('pre', null, generated),
-        h('button', { type: 'button', onClick: handleCopy }, 'Copy plan')
-      ) : null,
-      h('p', { className: 'ish-tool-privacy' }, 'Values stay in the current browser session only. Do not enter Aadhaar, passport numbers, OTPs, passwords, or bank account credentials.')
-    );
-  }
+  tool: Workspace,
 };
 
 export default journey;
