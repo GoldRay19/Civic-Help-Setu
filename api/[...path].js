@@ -174,6 +174,7 @@ import ruralRoadObservations from "./_lib/handlers/rural-road-observations.js";
 import pensionFamilyTransition from "./_lib/handlers/pension-family-transition.js";
 
 import trafficSignalSafety from "./_lib/handlers/traffic-signal-junction-safety.js";
+import landMutationAudit from "./_lib/handlers/land-mutation-audit.js";
 
 import challanReview from "./_lib/handlers/traffic-echallan-review.js";
 import marketFireSafety from "./_lib/handlers/market-fire-safety.js";
@@ -352,6 +353,7 @@ const baseHandlers = {
   "pension-family-transition": pensionFamilyTransition,
 
   "traffic-signal-junction-safety": trafficSignalSafety,
+  "land-mutation-audit": landMutationAudit,
 
   "traffic-echallan-review": challanReview,
   "market-fire-safety": marketFireSafety,
@@ -911,6 +913,7 @@ export function createApiDispatcher({
 
 
       "traffic-signal-junction-safety",
+      "land-mutation-audit",
 
 
       "traffic-echallan-review",

@@ -1,136 +1,341 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EMPTY_EVENT, EMPTY_SOURCE, buildCaseSummary, sortEvents, sourceIsStale, validateEvent, validateSource } from './engine.js';
+import { useOptionalAuth } from '../../context/AuthContext';
+import { MUTATION_SOURCES, MUTATION_STAGES, PREPARATION_CHECKLIST, LOCAL_AREAS } from './catalog.js';
+import {
+  EMPTY_EVENT, EMPTY_SOURCE, EVENT_STAGES, EVIDENCE_STATES, JURISDICTIONS,
+  buildCaseSummary, compareTimeline, findSources, mapAuthorities, privateTextSafe,
+  sourceState, validateEvent, validateSource,
+} from './engine.js';
 import './workspace.css';
 
-const KEY = 'land-record-mutation-audit-workspace:draft:v1';
-const EMPTY_DRAFT = { parcelLabel: '', jurisdiction: '', events: [], sources: [], notes: '' };
+const LEGACY_KEY = 'land-record-mutation-audit-workspace:draft:v1';
+const EMPTY_DRAFT = { parcelLabel: '', jurisdiction: '', district: '', events: [], sources: [], notes: '', observations: '', checklist: [] };
+const REASONS = ['broken_link', 'wrong_jurisdiction', 'outdated', 'conflict'];
+const LABELS = { broken_link: 'Broken link', wrong_jurisdiction: 'Wrong jurisdiction', outdated: 'Outdated', conflict: 'Conflicting information' };
+const endpoint = '/api/land-mutation-audit/';
 
-function loadDraft() {
-  if (typeof window === 'undefined') return EMPTY_DRAFT;
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(KEY) || 'null');
-    return saved && typeof saved === 'object'
-      ? { ...EMPTY_DRAFT, ...saved, events: Array.isArray(saved.events) ? saved.events : [], sources: Array.isArray(saved.sources) ? saved.sources : [] }
-      : EMPTY_DRAFT;
-  } catch { return EMPTY_DRAFT; }
+async function request(path, { token, body } = {}) {
+  const response = await fetch(endpoint + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Service unavailable.');
+  return data;
 }
 
-function downloadSummary(content) {
+function download(content) {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'land-mutation-case-preparation-summary.txt';
-  anchor.click();
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'land-mutation-objection-preparation.txt';
+  link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function readDraft(key) {
+  const raw = JSON.parse(localStorage.getItem(key) || 'null');
+  if (!raw || !Array.isArray(raw.events) || !Array.isArray(raw.sources)) throw new Error('No valid saved draft.');
+  const text = (value, max) => typeof value === 'string' && value.length <= max && privateTextSafe(value) ? value : '';
+  return {
+    parcelLabel: text(raw.parcelLabel, 100),
+    jurisdiction: JURISDICTIONS.includes(raw.jurisdiction) ? raw.jurisdiction : 'Other / unlisted',
+    district: (LOCAL_AREAS[raw.jurisdiction] || []).includes(raw.district) ? raw.district : '',
+    notes: text(raw.notes, 5000), observations: text(raw.observations, 1200),
+    checklist: Array.isArray(raw.checklist) ? raw.checklist.filter((i) => Number.isInteger(i) && i >= 0 && i < PREPARATION_CHECKLIST.length) : [],
+    events: raw.events.filter((e) => e && validateEvent(e).valid && typeof e.id === 'string'),
+    sources: raw.sources.filter((s) => s && validateSource(s).valid),
+  };
+}
+
 export default function Workspace() {
-  const [draft, setDraft] = useState(loadDraft);
+  const auth = useOptionalAuth();
+  const user = auth?.user;
+  return <MutationWorkspace key={user?.id || 'guest'} user={user} getSessionToken={auth?.getSessionToken} />;
+}
+
+function MutationWorkspace({ user, getSessionToken }) {
+  const storageKey = LEGACY_KEY + ':' + (user?.id ? 'user:' + user.id : 'guest');
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [event, setEvent] = useState(EMPTY_EVENT);
   const [source, setSource] = useState(EMPTY_SOURCE);
-  const [eventErrors, setEventErrors] = useState([]);
-  const [sourceErrors, setSourceErrors] = useState([]);
-  const [notice, setNotice] = useState('');
+  const [catalog, setCatalog] = useState(() => MUTATION_SOURCES.map((s) => ({ ...s, status: 'needs_review' })));
+  const [network, setNetwork] = useState('loading');
+  const [filters, setFilters] = useState({ query: '', jurisdiction: '', district: '', category: '', stage: '' });
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState([]);
+  const [summary, setSummary] = useState('');
+  const [reviewed, setReviewed] = useState(false);
+  const [correctionReason, setCorrectionReason] = useState('outdated');
+  const [queue, setQueue] = useState(null);
+  const [reviewId, setReviewId] = useState('');
+  const [reviewAction, setReviewAction] = useState('revise');
+  const [reviewReason, setReviewReason] = useState('source_checked');
+  const [verifiedOn, setVerifiedOn] = useState('');
+  const [receipt, setReceipt] = useState('');
 
   useEffect(() => {
-    try { window.localStorage.setItem(KEY, JSON.stringify(draft)); }
-    catch { setNotice('Browser storage is unavailable. Export your summary before leaving.'); }
-  }, [draft]);
+    let active = true;
+    request('catalog').then((data) => {
+      if (!active) return;
+      if (Array.isArray(data.sources)) setCatalog(data.reviewState === 'available' ? data.sources : data.sources.map((s) => ({ ...s, status: 'needs_review' })));
+      setNetwork(data.reviewState === 'available' ? 'ready' : 'partial');
+    }).catch(() => { if (active) setNetwork('offline'); });
+    return () => { active = false; };
+  }, []);
 
-  const timeline = useMemo(() => sortEvents(draft.events), [draft.events]);
-  const completed = draft.events.length;
+  const results = useMemo(() => findSources(filters, catalog), [filters, catalog]);
+  const timeline = useMemo(() => compareTimeline(draft.events), [draft.events]);
+  const stageMap = mapAuthorities(draft.jurisdiction, 'objection', catalog, draft.district);
+  function changeDraft(patch) {
+    setDraft((old) => ({ ...old, ...patch }));
+    setSummary('');
+    setReviewed(false);
+  }
   function addEvent(e) {
     e.preventDefault();
     const result = validateEvent(event);
-    setEventErrors(result.errors);
+    setErrors(result.errors);
     if (!result.valid) return;
-    setDraft((current) => ({ ...current, events: [...current.events, { ...event, id: crypto.randomUUID() }] }));
+    changeDraft({ events: [...draft.events, { ...event, id: crypto.randomUUID() }] });
     setEvent(EMPTY_EVENT);
-    setEventErrors([]);
-    setNotice('Event added to this device’s private draft.');
+    setMessage('Observation added to the private chronology.');
   }
   function addSource(e) {
     e.preventDefault();
     const result = validateSource(source);
-    setSourceErrors(result.errors);
+    setErrors(result.errors);
     if (!result.valid) return;
-    setDraft((current) => ({ ...current, sources: [...current.sources, { ...source, id: crypto.randomUUID() }] }));
+    changeDraft({ sources: [...draft.sources, { ...source, status: 'needs_review' }] });
     setSource(EMPTY_SOURCE);
-    setSourceErrors([]);
-    setNotice('Source saved. It remains unverified until you confirm it with the issuing authority.');
+    setMessage('User-entered source saved as unverified.');
   }
-  function update(field, value) { setDraft((current) => ({ ...current, [field]: value })); }
+  function toggleSource(item) {
+    const exists = draft.sources.some((s) => s.id === item.id);
+    changeDraft({ sources: exists ? draft.sources.filter((s) => s.id !== item.id) : [...draft.sources, item] });
+  }
+  function saveDraft() {
+    if (![draft.parcelLabel, draft.jurisdiction, draft.notes, draft.observations].every(privateTextSafe)) {
+      setMessage('Remove personal identifiers or credentials before saving.'); return;
+    }
+    try { localStorage.setItem(storageKey, JSON.stringify(draft)); setMessage('Private draft saved on this device until cleared.'); }
+    catch { setMessage('Storage unavailable. Prepare an export instead.'); }
+  }
+  function restoreDraft() {
+    try {
+      const key = !user?.id && !localStorage.getItem(storageKey) ? LEGACY_KEY : storageKey;
+      const restored = readDraft(key);
+      restored.sources = restored.sources.map((s) => catalog.find((r) => r.id && r.id === s.id) || { ...s, status: 'needs_review' });
+      changeDraft(restored); setErrors([]); setMessage('Local draft restored.');
+    }
+    catch { setMessage('No valid saved draft was found.'); }
+  }
+  function clearDraft() {
+    try {
+      localStorage.removeItem(storageKey);
+      if (!user?.id) localStorage.removeItem(LEGACY_KEY);
+    } catch { /* Storage may be unavailable. */ }
+    changeDraft(EMPTY_DRAFT); setEvent(EMPTY_EVENT); setSource(EMPTY_SOURCE); setErrors([]);
+    setMessage('Current draft and saved copy cleared.');
+  }
+  function prepare() {
+    const fields = [draft.parcelLabel, draft.jurisdiction, draft.notes, draft.observations,
+      ...draft.events.flatMap((e) => [e.description, e.reference || '', e.evidenceNote || ''])];
+    if (!fields.every(privateTextSafe)) { setMessage('Remove personal identifiers or credentials before preparing a summary.'); return; }
+    setSummary(buildCaseSummary(draft)); setReviewed(false); setMessage('Review and edit the dated summary before exporting.');
+  }
+  async function sendCorrection(id) {
+    try {
+      const result = await request('corrections', { body: { sourceId: id, reason: correctionReason } });
+      setMessage('Correction queued for maintainer review. Receipt ' + result.receipt);
+    } catch (error) { setMessage(error.message || 'Correction service unavailable.'); }
+  }
+  async function loadQueue() {
+    try {
+      const token = await getSessionToken?.();
+      if (!token) throw new Error('A verified session is required.');
+      const data = await request('reviews', { token });
+      setQueue(data); setMessage('Review queue loaded.');
+    } catch (error) { setQueue(null); setMessage(error.message); }
+  }
+  async function submitReview(e) {
+    e.preventDefault();
+    try {
+      const token = await getSessionToken?.();
+      if (!token) throw new Error('A verified session is required.');
+      const selected = queue?.sources.find((s) => s.id === reviewId);
+      if (!selected) throw new Error('Select a source.');
+      await request('review', { token, body: { sourceId: reviewId, action: reviewAction,
+        reason: reviewReason, verifiedOn, expectedRevision: selected.revision || 0, receipt: receipt || undefined } });
+      const refreshed = await request('catalog');
+      setCatalog(refreshed.sources.map((s) => refreshed.reviewState === 'available' ? s : { ...s, status: 'needs_review' }));
+      setNetwork(refreshed.reviewState === 'available' ? 'ready' : 'partial');
+      setDraft((old) => ({ ...old, sources: old.sources.map((s) => refreshed.sources.find((r) => r.id === s.id) || s) }));
+      setSummary(''); setReviewed(false); setReceipt('');
+      await loadQueue();
+    } catch (error) { setMessage(error.message); }
+  }
 
   return (
     <main className="mutation-audit">
       <header className="mutation-audit__hero">
         <p className="mutation-audit__eyebrow">Civic Help Setu · Private preparation workspace</p>
         <h1>Land Record Mutation Audit Trail and Objection Preparation</h1>
-        <p>Organise the dates, notices, record extracts and official references relevant to a mutation request. This workspace does not verify ownership, decide title, submit an objection, or replace advice from the competent authority.</p>
+        <p>Compare a recorded status with your copies, note gaps and prepare questions for the responsible revenue office. This workspace cannot determine title, certify ownership or file an objection.</p>
       </header>
-
-      <section className="mutation-audit__panel" aria-labelledby="case-heading">
-        <h2 id="case-heading">Case context</h2>
-        <label>Parcel or record label (avoid full personal identifiers)
-          <input value={draft.parcelLabel} maxLength={100} onChange={(e) => update('parcelLabel', e.target.value)} placeholder="e.g. Plot reference ending 042" />
+      <p role="status" aria-live="polite" className="mutation-audit__notice">{message}</p>
+      <section className="mutation-audit__panel">
+        <h2>1. Identify the jurisdiction</h2>
+        <label>State or jurisdiction
+            <select value={draft.jurisdiction} onChange={(e) => changeDraft({ jurisdiction: e.target.value, district: '' })}>
+            <option value="">Select jurisdiction</option>
+            {JURISDICTIONS.map((j) => <option key={j}>{j}</option>)}
+          </select>
         </label>
-        <label>Revenue jurisdiction
-          <input value={draft.jurisdiction} maxLength={160} onChange={(e) => update('jurisdiction', e.target.value)} placeholder="State · district · tehsil / circle · village" />
+        <label>District (only where listed)
+          <select value={draft.district} onChange={(e) => changeDraft({ district: e.target.value })}>
+            <option value="">Unknown or not listed</option>
+            {(LOCAL_AREAS[draft.jurisdiction] || []).map((d) => <option key={d}>{d}</option>)}
+          </select>
         </label>
-        <p className="mutation-audit__hint">Do not enter Aadhaar numbers, passwords, bank details, full identity numbers, or information about unrelated people.</p>
+        <label>Non-identifying record label
+          <input maxLength={100} value={draft.parcelLabel} onChange={(e) => changeDraft({ parcelLabel: e.target.value })} placeholder="e.g. Record A" />
+        </label>
+        <p>For objections, check the competent revenue or appellate authority shown on the notice. {stageMap.tip}</p>
+        <p className="mutation-audit__hint">Do not enter names, addresses, identity numbers, passwords, OTPs or bank details. No files are uploaded.</p>
+        <details><summary>Understand the workflow</summary>
+          <ol>{MUTATION_STAGES.map((s) => {
+            const mapping = mapAuthorities(draft.jurisdiction, s.id, catalog, draft.district);
+            return <li key={s.id}><strong>{s.label}</strong> · {mapping.authority}. {mapping.tip}
+              <p>{mapping.sources.length ? 'References: ' + mapping.sources.map((r) => r.title + ' (' + sourceState(r) + ')').join('; ') : 'No scoped reference available. Confirm with the local office.'}</p>
+            </li>;
+          })}</ol>
+          <p>Stages are explanatory and may differ by state and case. Confirm the actual procedure with the office.</p>
+        </details>
       </section>
-
-      <section className="mutation-audit__panel" aria-labelledby="timeline-heading">
-        <div className="mutation-audit__section-head"><h2 id="timeline-heading">Mutation chronology</h2><span>{completed} event{completed === 1 ? '' : 's'} recorded</span></div>
+      <section className="mutation-audit__panel">
+        <h2>2. Compare the chronology</h2>
         <form onSubmit={addEvent} className="mutation-audit__form">
-          <label>Date <input type="date" value={event.date} onChange={(e) => setEvent({ ...event, date: e.target.value })} required /></label>
-          <label>Stage
-            <select value={event.stage} onChange={(e) => setEvent({ ...event, stage: e.target.value })}>
-              {['Application submitted', 'Acknowledgement received', 'Notice issued', 'Hearing scheduled', 'Objection filed', 'Field verification', 'Order / entry updated', 'Other'].map((value) => <option key={value}>{value}</option>)}
+          <label>Date <input type="date" required value={event.date} onChange={(e) => setEvent({ ...event, date: e.target.value })} /></label>
+          <label>Stage <select value={event.stage} onChange={(e) => setEvent({ ...event, stage: e.target.value })}>
+            {EVENT_STAGES.map((s) => <option key={s}>{s}</option>)}
+          </select></label>
+          <label className="mutation-audit__wide">What does the recorded status say?
+            <textarea required maxLength={1200} value={event.description} onChange={(e) => setEvent({ ...event, description: e.target.value })} />
+          </label>
+          <label>Evidence comparison <select value={event.evidence} onChange={(e) => setEvent({ ...event, evidence: e.target.value })}>
+            {EVIDENCE_STATES.map((s) => <option key={s}>{s}</option>)}
+          </select></label>
+          <label>Redacted evidence note (optional) <input maxLength={300} value={event.evidenceNote} onChange={(e) => setEvent({ ...event, evidenceNote: e.target.value })} /></label>
+          <label>Redacted reference (optional) <input maxLength={80} value={event.reference} onChange={(e) => setEvent({ ...event, reference: e.target.value })} /></label>
+          {errors.length > 0 && <ul role="alert" className="mutation-audit__errors">{errors.map((x) => <li key={x}>{x}</li>)}</ul>}
+          <button>Add timeline event</button>
+        </form>
+        {timeline.length === 0 ? <p>No events recorded.</p> : <ol className="mutation-audit__timeline">
+          {timeline.map((e) => <li key={e.id}><time dateTime={e.date}>{e.date}</time><strong>{e.stage}</strong>
+            <p>{e.description}</p><p>Resident comparison: {e.comparison}{e.evidenceNote ? ' · ' + e.evidenceNote : ''}</p>
+            {e.reference && <small>Reference: {e.reference}</small>}
+            {e.gapDays !== null && <p>{e.gapDays} days since previous event. Ask the office about unexplained gaps.</p>}
+            <button type="button" className="mutation-audit__remove" onClick={() => changeDraft({ events: draft.events.filter((x) => x.id !== e.id) })}>Remove event</button>
+          </li>)}
+        </ol>}
+      </section>
+      <section className="mutation-audit__panel">
+        <h2>3. Find official references</h2>
+        <p>Matches use title, authority, jurisdiction, category, stage and ID. Results are navigation aids, not eligibility decisions.</p>
+        {network !== 'ready' && <p role="status">{network === 'loading' ? 'Loading review status.' : 'Live review status unavailable. Bundled links may be outdated; verify directly.'}</p>}
+        <div className="mutation-audit__form">
+          <label>Search <input value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} /></label>
+          {['jurisdiction', ...(filters.jurisdiction ? ['district'] : []), 'category', 'stage'].map((field) => <label key={field}>{field}
+            <select value={filters[field]} onChange={(e) => setFilters({
+              ...filters, [field]: e.target.value, ...(field === 'jurisdiction' ? { district: '' } : {}),
+            })}>
+              <option value="">All</option>
+              {(field === 'jurisdiction' ? JURISDICTIONS : field === 'district' ? (LOCAL_AREAS[filters.jurisdiction] || []) : field === 'category' ? ['portal', 'guidance'] : MUTATION_STAGES.map((s) => s.id))
+                .map((v) => <option key={v}>{v}</option>)}
             </select>
-          </label>
-          <label className="mutation-audit__wide">What does the record or notice state?
-            <textarea value={event.description} maxLength={1200} onChange={(e) => setEvent({ ...event, description: e.target.value })} rows={3} required />
-          </label>
-          <label className="mutation-audit__wide">Reference number (optional; redact sensitive values)
-            <input value={event.reference} maxLength={80} onChange={(e) => setEvent({ ...event, reference: e.target.value })} />
-          </label>
-          {eventErrors.length > 0 && <ul className="mutation-audit__errors" role="alert">{eventErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
-          <button type="submit">Add timeline event</button>
-        </form>
-        <ol className="mutation-audit__timeline">
-          {timeline.length === 0 && <li className="mutation-audit__empty">No events yet. Add an acknowledgement, notice, hearing or recorded update to begin the chronology.</li>}
-          {timeline.map((item) => <li key={item.id}><time dateTime={item.date}>{item.date}</time><strong>{item.stage}</strong><p>{item.description}</p>{item.reference && <small>Reference: {item.reference}</small>}<button type="button" className="mutation-audit__remove" onClick={() => setDraft((current) => ({ ...current, events: current.events.filter((entry) => entry.id !== item.id) }))}>Remove</button></li>)}
-        </ol>
-      </section>
-
-      <section className="mutation-audit__panel" aria-labelledby="sources-heading">
-        <h2 id="sources-heading">Official source register</h2>
-        <p>Record the issuing authority and jurisdiction for each rule, status page, notice or procedure you rely on. A source is not independently verified by adding it here.</p>
-        <form onSubmit={addSource} className="mutation-audit__form">
-          <label>Source title <input value={source.title} onChange={(e) => setSource({ ...source, title: e.target.value })} required /></label>
-          <label>Issuing authority <input value={source.authority} onChange={(e) => setSource({ ...source, authority: e.target.value })} required /></label>
-          <label>Jurisdiction <input value={source.jurisdiction} onChange={(e) => setSource({ ...source, jurisdiction: e.target.value })} required /></label>
-          <label>HTTPS URL <input type="url" value={source.url} onChange={(e) => setSource({ ...source, url: e.target.value })} required /></label>
-          <label>Date checked <input type="date" value={source.verifiedOn} onChange={(e) => setSource({ ...source, verifiedOn: e.target.value })} required /></label>
-          {sourceErrors.length > 0 && <ul className="mutation-audit__errors" role="alert">{sourceErrors.map((error) => <li key={error}>{error}</li>)}</ul>}
-          <button type="submit">Add source</button>
-        </form>
+          </label>)}
+          <button type="button" onClick={() => setFilters({ query: '', jurisdiction: '', district: '', category: '', stage: '' })}>Reset filters</button>
+        </div>
+        <p role="status">{results.length} matching references</p>
+        {results.length === 0 && <p>No references match these filters. Reset the filters or confirm the source with the relevant office.</p>}
+        <label>Correction reason <select value={correctionReason} onChange={(e) => setCorrectionReason(e.target.value)}>
+          {REASONS.map((r) => <option key={r} value={r}>{LABELS[r]}</option>)}
+        </select></label>
         <ul className="mutation-audit__sources">
-          {draft.sources.map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.authority} · {item.jurisdiction}</span><a href={item.url} target="_blank" rel="noreferrer">{item.url}</a><small>Checked {item.verifiedOn} · {sourceIsStale(item) ? 'Review due / stale' : 'Review date recorded; verify current applicability'}</small><button type="button" className="mutation-audit__remove" onClick={() => setDraft((current) => ({ ...current, sources: current.sources.filter((entry) => entry.id !== item.id) }))}>Remove</button></li>)}
-          {draft.sources.length === 0 && <li className="mutation-audit__empty">No sources recorded. Do not treat unsourced dates, fees or legal requirements as verified.</li>}
+          {results.map((s) => <li key={s.id}><strong>{s.title}</strong><span>{s.authority} · {s.jurisdiction}</span>
+            <small>{sourceState(s)} · checked {s.verifiedOn} · publication {s.publishedOn || 'not provided'}</small>
+            <a href={s.url} target="_blank" rel="noreferrer">Visit official source (leaves Civic Help Setu)</a>
+            <div className="mutation-audit__actions">
+              <button type="button" onClick={() => toggleSource(s)}>{draft.sources.some((x) => x.id === s.id) ? 'Remove from summary' : 'Include reference'}</button>
+              <button type="button" onClick={() => sendCorrection(s.id)}>Request correction</button>
+            </div>
+          </li>)}
         </ul>
+        <details><summary>Add a private source reference</summary>
+          <form onSubmit={addSource} className="mutation-audit__form">
+            {['title', 'authority', 'jurisdiction', 'url', 'verifiedOn', 'publishedOn'].map((field) => <label key={field}>{field}
+              <input type={field.endsWith('On') ? 'date' : field === 'url' ? 'url' : 'text'}
+                required={field !== 'publishedOn'} maxLength={field === 'url' ? 500 : 160} value={source[field]}
+                onChange={(e) => setSource({ ...source, [field]: e.target.value })} />
+            </label>)}
+            <button>Add private source</button>
+          </form>
+          {errors.length > 0 && <ul role="alert">{errors.map((x) => <li key={x}>{x}</li>)}</ul>}
+        </details>
+        <ul>{draft.sources.map((s, i) => <li key={i}>{s.title} · {sourceState(s)}
+          <button type="button" className="mutation-audit__remove" onClick={() => changeDraft({ sources: draft.sources.filter((_, n) => n !== i) })}>Remove reference</button>
+        </li>)}</ul>
       </section>
-
-      <section className="mutation-audit__panel" aria-labelledby="notes-heading">
-        <h2 id="notes-heading">Draft objection notes</h2>
-        <label>Questions or discrepancies to raise with the competent authority
-          <textarea rows={5} maxLength={5000} value={draft.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Describe the discrepancy neutrally. Separate what an official record states from your observation or question." />
-        </label>
-        <div className="mutation-audit__actions"><button type="button" onClick={() => downloadSummary(buildCaseSummary(draft))}>Export preparation summary</button><button type="button" className="mutation-audit__secondary" onClick={() => { setDraft(EMPTY_DRAFT); setNotice('This browser draft was cleared.'); }}>Clear this device draft</button></div>
+      <section className="mutation-audit__panel">
+        <h2>4. Prepare an objection</h2>
+        <fieldset className="mutation-audit__checklist"><legend>Preparation checklist</legend>
+          {PREPARATION_CHECKLIST.map((item, i) => <label key={item} className="mutation-audit__check">
+            <input type="checkbox" checked={(draft.checklist || []).includes(i)} onChange={(e) => changeDraft({
+              checklist: e.target.checked ? [...(draft.checklist || []), i] : (draft.checklist || []).filter((n) => n !== i),
+            })} /> {item}
+          </label>)}
+        </fieldset>
+        <label>Resident observations (unverified) <textarea maxLength={1200} value={draft.observations} onChange={(e) => changeDraft({ observations: e.target.value })} /></label>
+        <label>Questions for the authority <textarea maxLength={5000} value={draft.notes} onChange={(e) => changeDraft({ notes: e.target.value })} /></label>
+        <div className="mutation-audit__actions">
+          <button type="button" onClick={saveDraft}>Save locally</button>
+          <button type="button" onClick={restoreDraft}>Restore local draft</button>
+          <button type="button" onClick={clearDraft}>Clear draft</button>
+          <button type="button" onClick={prepare}>Prepare dated summary</button>
+        </div>
+        <p className="mutation-audit__hint">Local saving is optional. Saved drafts remain on this device until cleared. Avoid shared devices. No evidence files are stored or sent.</p>
+        {summary && <div className="mutation-audit__summary">
+          <label>Edit summary <textarea rows={12} value={summary} onChange={(e) => { setSummary(e.target.value); setReviewed(false); }} /></label>
+          <label className="mutation-audit__check"><input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /> I reviewed this summary and removed private details.</label>
+          <button type="button" disabled={!reviewed || !privateTextSafe(summary)} onClick={() => download(summary)}>Download reviewed summary</button>
+          <button type="button" disabled={!reviewed || !privateTextSafe(summary)} onClick={() => window.print()}>Print reviewed summary</button>
+          {reviewed && privateTextSafe(summary) && <pre className="mutation-audit__print">{summary}</pre>}
+        </div>}
       </section>
-      <p className="mutation-audit__notice" role="status" aria-live="polite">{notice}</p>
-      <footer className="mutation-audit__footer">Before filing, check the current procedure, limitation period and submission destination directly with the responsible revenue office. Civic Help Setu does not submit or adjudicate mutation objections.</footer>
+      {user?.role === 'admin' && <section className="mutation-audit__panel">
+        <h2>Maintainer source review</h2>
+        <button type="button" onClick={loadQueue}>Load authorized queue</button>
+        {queue && <form className="mutation-audit__form" onSubmit={submitReview}>
+          <label>Source <select required value={reviewId} onChange={(e) => { setReviewId(e.target.value); setReceipt(''); }}>
+            <option value="">Select source</option>{queue.sources.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.status}</option>)}
+          </select></label>
+          <label>Action <select value={reviewAction} onChange={(e) => setReviewAction(e.target.value)}>
+            {['approve', 'revise', 'retire'].map((v) => <option key={v}>{v}</option>)}
+          </select></label>
+          <label>Reason <select value={reviewReason} onChange={(e) => setReviewReason(e.target.value)}>
+            {['source_checked', 'broken_link', 'wrong_jurisdiction', 'outdated', 'conflict', 'withdrawn'].map((v) => <option key={v}>{v}</option>)}
+          </select></label>
+          <label>Verification date for approval <input type="date" value={verifiedOn} onChange={(e) => setVerifiedOn(e.target.value)} /></label>
+          <label>Pending correction <select value={receipt} onChange={(e) => setReceipt(e.target.value)}>
+            <option value="">None</option>{queue.corrections.filter((c) => c.sourceId === reviewId).map((c) => <option key={c.receipt} value={c.receipt}>{LABELS[c.reason]} · {c.receipt}</option>)}
+          </select></label>
+          <button>Save review decision</button>
+          <p>Recent audit entries: {queue.audit.length}. Permissions are checked by the server.</p>
+        </form>}
+      </section>}
+      <footer className="mutation-audit__footer">Check current rules, deadlines and submission channels with the responsible authority. External sites may request information under their own policies. No application has been submitted here.</footer>
     </main>
   );
 }

@@ -26,3 +26,14 @@
 .mutation-audit__footer{border-top:1px solid var(--border-color,#d9e0ea);padding-top:16px}
 @media(max-width:640px){.mutation-audit{padding:14px 12px 36px}.mutation-audit__hero,.mutation-audit__panel{padding:17px}.mutation-audit__form{grid-template-columns:1fr}.mutation-audit__wide,.mutation-audit__errors{grid-column:auto}.mutation-audit__actions{align-items:stretch;flex-direction:column}.mutation-audit__actions button{width:100%}}
 @media print{.mutation-audit{max-width:none;padding:0}.mutation-audit__form,.mutation-audit__actions,.mutation-audit__remove,.mutation-audit__notice{display:none!important}.mutation-audit__panel,.mutation-audit__hero{break-inside:avoid;border:1px solid #888;background:#fff;color:#000}.mutation-audit a{color:#000;overflow-wrap:anywhere}}
+.mutation-audit{overflow-wrap:anywhere}
+.mutation-audit__panel>label,.mutation-audit__summary>label{margin:12px 0}
+.mutation-audit__check{flex-direction:row!important;align-items:center}
+.mutation-audit__check input{width:auto}
+.mutation-audit button:disabled{opacity:.6;cursor:not-allowed}
+.mutation-audit__print{display:none}
+@media print{
+  body:has(.mutation-audit) *{visibility:hidden!important}
+  .mutation-audit__print,.mutation-audit__print *{visibility:visible!important}
+  .mutation-audit__print{display:block;position:absolute;top:0;left:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#000;background:#fff;width:100%;font:12pt/1.5 sans-serif}
+}
