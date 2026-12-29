@@ -1,0 +1,40 @@
+.slw {
+  container-type: inline-size;
+  color: var(--text-primary, #172033);
+  background: var(--bg-main, white);
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.slw h2, .slw h3, .slw h4 { line-height: 1.25; }
+.slw .slw-eyebrow { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.slw-alert { padding: .8rem; border-inline-start: 4px solid var(--focus-ring, #075985); background: var(--accent-light, #e0f2fe); }
+.slw-steps { display: flex; flex-wrap: wrap; gap: 1rem; padding: .8rem 1.5rem; }
+.slw-steps [aria-current] { font-weight: 800; text-decoration: underline; }
+.slw-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.slw-panel, .slw-sources { border: 1px solid var(--text-secondary, #64748b); border-radius: .8rem; padding: 1rem; min-width: 0; background: var(--bg-card, white); }
+.slw-sources section { margin-top: 1rem; border-top: 1px solid var(--border-main, #cbd5e1); padding-top: .7rem; }
+.slw label { display: block; font-weight: 600; margin: .8rem 0; }
+.slw :is(select, input:not([type=radio]), button) { font: inherit; color: inherit; background: var(--bg-main, white); border: 1px solid var(--text-secondary, #64748b); border-radius: .5rem; min-height: 44px; padding: .5rem .7rem; }
+.slw :is(select, input:not([type=radio])) { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; min-width: 0; }
+.slw button { cursor: pointer; margin: .3rem .3rem .3rem 0; }
+.slw button:disabled { opacity: .6; cursor: not-allowed; }
+.slw :focus-visible { outline: 3px solid var(--focus-ring, #075985); outline-offset: 3px; }
+.slw a { color: var(--focus-ring, #075985); text-decoration: underline; }
+.slw fieldset { border: 0; min-width: 0; padding: 0; }
+.slw legend { font-weight: 700; }
+.slw-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.slw-map :is(label, span) { padding: .65rem .25rem; margin: 0; text-align: center; border: 1px solid var(--text-secondary, #64748b); border-radius: .4rem; }
+.slw-map label:has(:checked), .slw-map .slw-selected { background: var(--accent-light, #e0f2fe); border: 2px solid var(--focus-ring, #075985); font-weight: 800; }
+.slw-map input { accent-color: var(--focus-ring, #075985); }
+.slw footer { margin-top: 1rem; }
+@container (max-width: 700px) {
+  .slw-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .slw-layout { display: block; }
+  .slw { color: black; background: white; }
+  .slw-actions, .slw button { display: none; }
+}
