@@ -1,0 +1,586 @@
+/* Mobile-first, accessible styles for Road Accident Victim Emergency Support & Compensation Navigator (#7288) */
+
+.ran-workspace {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+  font-family: inherit;
+}
+
+.ran-top-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ran-lang-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+}
+
+.ran-lang-box label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ran-lang-box select {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 8px;
+  background: var(--surface-card, #ffffff);
+  color: inherit;
+}
+
+.ran-disclaimer {
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  border-left: 4px solid #334155;
+  background: #f1f5f9;
+  border-radius: 6px;
+}
+
+.ran-disclaimer p {
+  margin: 0.25rem 0;
+}
+
+.ran-emergency-banner {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  border: 2px solid #b91c1c;
+  background: #fef2f2;
+  border-radius: 10px;
+  color: #7f1d1d;
+}
+
+.ran-emergency-banner h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.ran-helpline-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.ran-helpline-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.ran-helpline-card--primary {
+  border-color: #dc2626;
+}
+
+.ran-helpline-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+
+.ran-helpline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+}
+
+.ran-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ran-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ran-tab--active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.ran-tabpanel {
+  padding-top: 0.25rem;
+}
+
+.ran-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ran-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+.ran-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.ran-card--primary {
+  border-left: 4px solid #1d4ed8;
+}
+
+.ran-card--emergency {
+  border: 2px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.ran-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.ran-card h3,
+.ran-card h4 {
+  margin: 0 0 0.35rem;
+}
+
+.ran-eyebrow-small {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1e40af;
+}
+
+.ran-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.ran-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.ran-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ran-field--full {
+  grid-column: 1 / -1;
+}
+
+.ran-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ran-field input,
+.ran-field select,
+.ran-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.ran-filter-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.ran-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ran-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.ran-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ran-btn--primary {
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.ran-btn--secondary {
+  border: 1px solid #475569;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.ran-btn--ghost {
+  border: 1px dashed #64748b;
+  background: transparent;
+  color: #0f172a;
+}
+
+.ran-callout {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #334155;
+  background: #f8fafc;
+}
+
+.ran-callout--info {
+  border-left-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.ran-callout--warning {
+  border-left-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.ran-callout--emergency {
+  border-left-color: #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.ran-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.ran-badge--verified {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.ran-badge--stale {
+  color: #9a3412;
+  background: #ffedd5;
+}
+
+.ran-badge--warning {
+  color: #854d0e;
+  background: #fef9c3;
+}
+
+.ran-badge--unavailable {
+  color: #334155;
+  background: #e2e8f0;
+}
+
+.ran-fieldset {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.ran-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.ran-checklist,
+.ran-source-list,
+.ran-simple-list,
+.ran-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ran-checklist__item {
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.65rem;
+}
+
+.ran-checklist__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ran-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.ran-checkbox-label input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.ran-checklist__why {
+  display: block;
+  font-size: 0.9rem;
+  color: #334155;
+  margin-top: 0.2rem;
+}
+
+.ran-checklist__caveat {
+  display: block;
+  font-size: 0.82rem;
+  color: #92400e;
+  margin-top: 0.15rem;
+}
+
+.ran-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.ran-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 0.9rem;
+}
+
+.ran-table th,
+.ran-table td {
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ran-table thead th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.ran-timeline__item {
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #0f172a;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+}
+
+.ran-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.ran-dl {
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ran-dl dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ran-dl dd {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.ran-glossary-row {
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.4rem;
+}
+
+.ran-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 0.85rem;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+}
+
+.ran-estimate-box,
+.ran-success-box {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #86efac;
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.ran-alert {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.ran-warning-list {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.ran-source-links {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.ran-source-links__label {
+  font-weight: 600;
+}
+
+.ran-source-chip {
+  display: inline-block;
+  margin-right: 0.65rem;
+}
+
+.ran-status-note {
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.9rem;
+}
+
+.ran-unavailable-text {
+  color: #475569;
+  font-style: italic;
+}
+
+.ran-muted {
+  color: #475569;
+}
+
+.ran-small {
+  font-size: 0.85rem;
+}
+
+.ran-workspace :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+@media (min-width: 720px) {
+  .ran-top-controls {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .ran-helpline-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ran-form-grid,
+  .ran-grid,
+  .ran-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .ran-helpline-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ran-workspace * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .ran-lang-box,
+  .ran-tablist,
+  .ran-btn-row,
+  .ran-btn {
+    display: none !important;
+  }
+
+  .ran-workspace {
+    max-width: none;
+    padding: 0;
+  }
+
+  .ran-card,
+  .ran-emergency-banner,
+  .ran-disclaimer {
+    break-inside: avoid;
+  }
+}
