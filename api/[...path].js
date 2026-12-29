@@ -224,6 +224,7 @@ import mediationDirectory from "./_lib/handlers/mediation-directory.js";
 import dataQualityLineage from "./_lib/handlers/data-quality-lineage.js";
 import productSafety from "./_lib/handlers/product-safety.js";
 import weighbridgeCalibration from "./_lib/handlers/weighbridge-calibration.js";
+import examLeakGuide from "./_lib/handlers/exam-paper-leak-guide.js";
 import utilityMeterEvidence from "./_lib/handlers/utility-meter-evidence.js";
 import benefitPaymentReversals from "./_lib/handlers/benefit-payment-reversals.js";
 import heatReliefObservations from "./_lib/handlers/heat-relief-observations.js";
@@ -534,6 +535,7 @@ const baseHandlers = {
   "product-safety": productSafety,
   "weighbridge-calibration": weighbridgeCalibration,
   "utility-meter-evidence": utilityMeterEvidence,
+  "exam-paper-leak-guide": examLeakGuide,
   "zk-attribute-proof-verify": zkAttributeProofVerify,
   "school-zone-audits": schoolZoneAudits,
   "civic-draft-sync": civicDraftSync,
@@ -1002,6 +1004,8 @@ export function createApiDispatcher({
       }
       const wrappedHandler = (r, s) => {
         const request = delegatedRoute ? delegatedRequest : r;
+        // Private workspace responses must never be replayed by the shared idempotency store.
+        if (effectiveRoute === "exam-paper-leak-guide") return routeHandler(request, s);
         return idempotencyLayer.execute(
           request,
           s,

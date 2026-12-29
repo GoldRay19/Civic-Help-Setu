@@ -1,0 +1,19 @@
+.elg { max-width: 65rem; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); color: #172536; line-height: 1.55; }
+.elg section { border: 1px solid #8293a5; border-radius: .6rem; padding: clamp(1rem, 2vw, 1.5rem); margin: 1.3rem 0; }
+.elg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.elg label { display: flex; flex-direction: column; gap: .35rem; margin: .65rem 0; font-weight: 600; }
+.elg input, .elg select, .elg textarea { box-sizing: border-box; max-width: 100%; padding: .5rem; font: inherit; color: #172536; background: white; border: 1px solid #687b8e; border-radius: .25rem; }
+.elg textarea { width: 100%; }
+.elg button { background: #174b75; color: white; border: 1px solid #174b75; border-radius: .3rem; padding: .5rem .8rem; font: inherit; cursor: pointer; }
+.elg button:disabled { opacity: .6; cursor: not-allowed; }
+.elg :focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
+.elg .elg-check { flex-direction: row; align-items: center; font-weight: 400; }
+.elg-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.elg a { overflow-wrap: anywhere; }
+.elg-print { display: none; }
+@media print {
+  .elg > * { display: none !important; }
+  .elg > .elg-summary.reviewed { display: block !important; }
+  .elg-summary > * { display: none !important; }
+  .elg-summary > .elg-print { display: block !important; white-space: pre-wrap; overflow-wrap: anywhere; color: #000; }
+}
