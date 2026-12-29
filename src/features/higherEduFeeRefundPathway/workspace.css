@@ -1,0 +1,525 @@
+/* Higher Education Fee Refund & Institutional Grievance Pathway (#7497) */
+
+.hefr-workspace {
+  padding: 2rem 1rem 4rem;
+  color: var(--text-primary, #0f172a);
+  background: var(--bg-primary, transparent);
+}
+
+.hefr-container {
+  max-width: 1160px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.hefr-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.65rem 1rem;
+  background: var(--accent-main, #0284c7);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 6px;
+  z-index: 1000;
+}
+
+.hefr-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.hefr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hefr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.hefr-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hefr-control-inline select,
+.hefr-input,
+.hefr-select,
+.hefr-textarea {
+  padding: 0.48rem 0.68rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.hefr-input,
+.hefr-select,
+.hefr-textarea {
+  width: 100%;
+}
+
+.hefr-textarea {
+  min-height: 88px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.hefr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.46rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hefr-btn:hover:not(:disabled) {
+  border-color: var(--accent-main, #0284c7);
+}
+
+.hefr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hefr-btn--primary {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.hefr-btn--danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.hefr-btn--active {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.hefr-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--glass-bg, rgba(148, 163, 184, 0.14));
+  border: 1px solid var(--border-main, #cbd5e1);
+  color: var(--text-secondary, #334155);
+}
+
+.hefr-banners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.hefr-banner {
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-bg, #f8fafc);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.hefr-banner strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.hefr-banner--info {
+  border-left: 4px solid #0284c7;
+}
+
+.hefr-banner--privacy {
+  border-left: 4px solid #0f766e;
+}
+
+.hefr-banner--offline {
+  grid-column: 1 / -1;
+  border-left: 4px solid #d97706;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.hefr-banner--warning {
+  border-left: 4px solid #d97706;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.hefr-banner--error {
+  border-left: 4px solid #b91c1c;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.hefr-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1.25rem;
+}
+
+.hefr-metric-card {
+  padding: 0.85rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-bg, #ffffff);
+  min-width: 0;
+}
+
+.hefr-metric-value {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-primary, #0f172a);
+}
+
+.hefr-metric-label {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-secondary, #475569);
+  margin-top: 0.2rem;
+}
+
+.hefr-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.55rem;
+  margin-bottom: 1.25rem;
+}
+
+.hefr-tab {
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hefr-tab[aria-selected='true'] {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.hefr-tab--community {
+  border-style: dashed;
+}
+
+.hefr-panel {
+  min-width: 0;
+}
+
+.hefr-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  background: var(--surface-bg, #ffffff);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.hefr-card--community {
+  border: 2px dashed #b45309;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.hefr-card h2,
+.hefr-card h3 {
+  margin-top: 0;
+}
+
+.hefr-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.hefr-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.hefr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.hefr-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary, #0f172a);
+}
+
+.hefr-hint {
+  font-size: 0.78rem;
+  color: var(--text-secondary, #475569);
+}
+
+.hefr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.hefr-badge--current,
+.hefr-badge--indicative_only,
+.hefr-badge--reviewed_reference {
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.hefr-badge--stale,
+.hefr-badge--needs_verification,
+.hefr-badge--pending_recheck {
+  background: rgba(245, 158, 11, 0.18);
+  color: #92400e;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.hefr-badge--conflicting,
+.hefr-badge--conflicting_guidance,
+.hefr-badge--disputed_conflict,
+.hefr-badge--missing_source,
+.hefr-badge--missing_or_incomplete,
+.hefr-badge--unavailable {
+  background: rgba(239, 68, 68, 0.14);
+  color: #991b1b;
+  border-color: rgba(239, 68, 68, 0.38);
+}
+
+.hefr-badge--superseded,
+.hefr-badge--archived_superseded {
+  background: rgba(100, 116, 139, 0.18);
+  color: #334155;
+  border-color: rgba(100, 116, 139, 0.4);
+}
+
+.hefr-badge--unverified {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px dashed #b45309;
+}
+
+.hefr-case-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hefr-case-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  background: var(--surface-bg, #ffffff);
+}
+
+.hefr-case-row--selected {
+  border-color: var(--accent-main, #0284c7);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18);
+}
+
+.hefr-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.hefr-authority-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.hefr-authority-item {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+}
+
+.hefr-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.hefr-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.hefr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hefr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.hefr-table th,
+.hefr-table td {
+  text-align: left;
+  padding: 0.58rem 0.65rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+  vertical-align: top;
+}
+
+.hefr-table th {
+  font-weight: 700;
+  background: var(--glass-bg, rgba(148, 163, 184, 0.12));
+}
+
+.hefr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.hefr-feedback {
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  margin-top: 0.65rem;
+}
+
+.hefr-feedback--error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #991b1b;
+}
+
+.hefr-feedback--ok {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #065f46;
+}
+
+.hefr-workspace a:focus-visible,
+.hefr-workspace button:focus-visible,
+.hefr-workspace input:focus-visible,
+.hefr-workspace select:focus-visible,
+.hefr-workspace textarea:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.hefr-workspace--compact-print {
+  font-size: 0.88rem;
+}
+
+.hefr-workspace--compact-print .hefr-toolbar,
+.hefr-workspace--compact-print .hefr-tablist,
+.hefr-workspace--compact-print .hefr-actions {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .hefr-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .hefr-banners,
+  .hefr-grid-2,
+  .hefr-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .hefr-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hefr-authority-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hefr-workspace * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .hefr-skip-link,
+  .hefr-toolbar,
+  .hefr-tablist,
+  .hefr-actions {
+    display: none !important;
+  }
+
+  .hefr-card {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}
