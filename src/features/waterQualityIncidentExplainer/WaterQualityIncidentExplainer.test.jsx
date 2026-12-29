@@ -1,0 +1,171 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import WaterQualityIncidentExplainer from './WaterQualityIncidentExplainer.jsx';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('WaterQualityIncidentExplainer UI, accessibility, and states', () => {
+  it('renders scope disclaimer, keyboard-accessible tabs, and zero persistence side effects', async () => {
+    const localSet = vi.spyOn(Storage.prototype, 'setItem');
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+      throw new Error('Unexpected network call');
+    });
+
+    const user = userEvent.setup();
+    render(<WaterQualityIncidentExplainer todayOverride="2026-12-29" />);
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByText(/Not a government service, legal determination/i)).toBeTruthy();
+    expect(screen.getByText(/112/)).toBeTruthy();
+
+    const tab1 = screen.getByRole('tab', { name: /1\. Route & Jurisdiction/i });
+    const tab2 = screen.getByRole('tab', { name: /2\. Lab Result Explainer/i });
+    tab1.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(tab2);
+    expect(tab2.getAttribute('aria-selected')).toBe('true');
+
+    await user.keyboard('{End}');
+    expect(screen.getByRole('tab', { name: /4\. Sources & Report Error/i }).getAttribute('aria-selected')).toBe('true');
+
+    await user.keyboard('{Home}');
+    expect(tab1.getAttribute('aria-selected')).toBe('true');
+
+    expect(localSet).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('scopes municipal links strictly and withholds links on simulated conflicting/unavailable data', async () => {
+    const user = userEvent.setup();
+    render(<WaterQualityIncidentExplainer todayOverride="2026-12-29" />);
+
+    const routePanel = screen.getByRole('tabpanel', { name: /1\. Route & Jurisdiction/i });
+    expect(
+      within(routePanel).getByText(/Delhi Jal Board · Daily Drinking Water Quality/i),
+    ).toBeTruthy();
+
+    await user.selectOptions(screen.getByLabelText(/State \/ Union Territory/i), 'maharashtra');
+    await user.selectOptions(
+      screen.getByLabelText(/Local body \/ service limit/i),
+      'maharashtra_other',
+    );
+    expect(within(routePanel).queryByRole('link', { name: /mcgm\.gov\.in/i })).toBeNull();
+    expect(within(routePanel).getByText(/Routing: unavailable/i)).toBeTruthy();
+
+    await user.selectOptions(screen.getByLabelText(/State \/ Union Territory/i), 'delhi');
+    await user.selectOptions(
+      screen.getByLabelText(/Transparent data-gap handling demo/i),
+      'conflicting',
+    );
+    expect(within(routePanel).getByText(/Routing: conflicting/i)).toBeTruthy();
+    expect(
+      within(routePanel).getAllByText(/Actionable link withheld \(conflicting\)/i).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('supports lab result empty state, validation, unit mismatch, and exceedance explanation', async () => {
+    const user = userEvent.setup();
+    render(<WaterQualityIncidentExplainer todayOverride="2026-12-29" />);
+
+    await user.click(screen.getByRole('tab', { name: /2\. Lab Result Explainer/i }));
+    const labPanel = screen.getByRole('tabpanel', { name: /2\. Lab Result Explainer/i });
+    expect(within(labPanel).getByText(/No laboratory readings added yet/i)).toBeTruthy();
+
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    expect(within(labPanel).getByText(/Enter a reported value/i)).toBeTruthy();
+
+    await user.selectOptions(within(labPanel).getByLabelText(/^Parameter$/i), 'arsenic');
+    await user.selectOptions(within(labPanel).getByLabelText(/Unit on report/i), 'µg/L');
+    await user.type(within(labPanel).getByLabelText(/Reported reading/i), '10');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    expect(within(labPanel).getByText(/Unit mismatch \(got µg\/L\)/i)).toBeTruthy();
+
+    await user.selectOptions(within(labPanel).getByLabelText(/^Parameter$/i), 'e_coli');
+    await user.type(within(labPanel).getByLabelText(/Reported reading/i), 'Present');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    expect(within(labPanel).getByText(/Exceeds limit — detectable bacteria/i)).toBeTruthy();
+
+    await user.click(within(labPanel).getByRole('button', { name: /Remove E\. coli reading/i }));
+    expect(within(labPanel).queryByText(/Exceeds limit — detectable bacteria/i)).toBeNull();
+  });
+
+  it('validates incident packet, flags PII, isolates public preview, and handles clipboard error', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('denied'));
+    render(<WaterQualityIncidentExplainer todayOverride="2026-12-29" />);
+
+    await user.click(screen.getByRole('tab', { name: /3\. Evidence & Privacy Packet/i }));
+    await user.click(screen.getByRole('button', { name: /Generate session packet/i }));
+    expect(screen.getByText(/Enter a general area, ward, or village name/i)).toBeTruthy();
+
+    await user.type(screen.getByLabelText(/General area \/ ward \/ village/i), 'Ward 12');
+    await user.type(
+      screen.getByLabelText(/Non-sensitive factual summary/i),
+      'Contact 9876543210 Aadhaar 1234 5678 9012',
+    );
+    expect(screen.getByText(/Sensitive information detected/i)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Generate session packet/i }));
+    const publicCard = screen.getByLabelText(/Public-view safeguard preview/i);
+    expect(publicCard.textContent).not.toContain('9876543210');
+    expect(publicCard.textContent).not.toContain('1234 5678 9012');
+    expect(publicCard.textContent).not.toContain('Ward 12');
+
+    await user.click(screen.getByRole('button', { name: /Copy packet/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Clipboard unavailable\. Select and copy/i)).toBeTruthy();
+    });
+  });
+
+  it('handles loading, empty source filter, correction redaction, offline, and error states', async () => {
+    const user = userEvent.setup();
+    render(
+      <WaterQualityIncidentExplainer
+        todayOverride="2026-12-29"
+        initialError="Simulated workspace load failure"
+      />,
+    );
+
+    expect(screen.getByText(/Simulated workspace load failure/i)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: /Dismiss and retry/i }));
+    expect(screen.queryByText(/Simulated workspace load failure/i)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /Refresh source freshness/i }));
+    expect(screen.getByText(/Checking local source registry and freshness dates/i)).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByText(/Source freshness check complete/i)).toBeTruthy();
+    });
+
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    fireEvent(window, new Event('offline'));
+    expect(screen.getByText(/You appear to be offline/i)).toBeTruthy();
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    fireEvent(window, new Event('online'));
+    expect(screen.queryByText(/You appear to be offline/i)).toBeNull();
+
+    await user.click(screen.getByRole('tab', { name: /4\. Sources & Report Error/i }));
+    const sourcesPanel = screen.getByRole('tabpanel', { name: /4\. Sources & Report Error/i });
+    await user.type(within(sourcesPanel).getByLabelText(/Search sources/i), 'zzzz-no-such-source');
+    expect(within(sourcesPanel).getByText(/No sources match your current filters/i)).toBeTruthy();
+    await user.click(within(sourcesPanel).getByRole('button', { name: /Clear source filters/i }));
+    expect(
+      within(sourcesPanel).getByRole('article', { name: /Ministry of Jal Shakti \(Department of Water Resources\)/i }),
+    ).toBeTruthy();
+
+    await user.selectOptions(screen.getByLabelText(/Issue category/i), 'Broken link');
+    await user.type(
+      screen.getByLabelText(/Description of the issue/i),
+      'Link failed, email me at test@example.com',
+    );
+    await user.click(screen.getByRole('button', { name: /Build correction draft/i }));
+    expect(screen.getByText(/Sensitive patterns were automatically redacted/i)).toBeTruthy();
+    const draft = screen.getByLabelText(/Generated source correction draft/i);
+    expect(draft.textContent).not.toContain('test@example.com');
+    expect(draft.textContent).toContain('[REDACTED]');
+  });
+});
