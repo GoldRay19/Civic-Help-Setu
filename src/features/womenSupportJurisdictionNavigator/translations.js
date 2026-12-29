@@ -1,0 +1,68 @@
+export const UI_COPY = Object.freeze({
+  en: {
+    eyebrow: 'Civic Help Setu · Women Support Governance',
+    title: 'Women Support Service Jurisdiction & Confidentiality Navigator',
+    subtitle:
+      'Explore statutory jurisdictions, understand confidentiality expectations and legal limits, inspect official source dates, and prepare offline without sharing credentials or sensitive case details.',
+    infoBannerTitle: '[INFO ONLY] Informational Guidance — Not an Official Decision or Filing',
+    infoBannerBody:
+      'This tool does not provide legal advice, does not submit complaints to any authority, does not guarantee confidentiality or outcomes, and stores zero data on any server. All formal filings, safety decisions, and confidentiality orders happen only with external statutory authorities.',
+    safetyBanner:
+      'Safe-device reminder: If someone may monitor this device, keep Session-Only mode on and use Quick Clear / Safe Exit when finished. Never enter names, addresses, phone numbers, Aadhaar, OTPs, passwords, or case stories here.',
+    quickClearLabel: 'Quick Clear / Safe Exit',
+    roleLabel: 'Active Role View',
+    languageLabel: 'Language',
+    jurisdictionLabel: 'State / UT Jurisdiction',
+    domainLabel: 'Support Domain',
+    nexusLabel: 'Location Nexus (Where it occurred / applies)',
+    urgencyLabel: 'Urgency Context',
+    saveConsentLabel: 'I consent to saving non-identifying selections locally in this browser (never sent to any server).',
+    saveBtn: 'Save Locally (Opt-In)',
+    purgeBtn: 'Clear & Purge Local Data',
+    exportTxtBtn: 'Download Redacted .txt Guide',
+    exportJsonBtn: 'Download Redacted .json Guide',
+    tabs: [
+      { id: 'navigator', label: '1. Navigator' },
+      { id: 'confidentiality', label: '2. Confidentiality' },
+      { id: 'readiness', label: '3. Readiness' },
+      { id: 'ambiguity', label: '4. Ambiguity Review' },
+      { id: 'roles', label: '5. Roles & Authority' },
+      { id: 'versions', label: '6. Version History' },
+      { id: 'sources', label: '7. Official Sources' },
+      { id: 'corrections', label: '8. Corrections & Glossary' },
+    ],
+  },
+  hi: {
+    eyebrow: 'सिविक हेल्प सेतु · महिला सहायता शासन',
+    title: 'महिला सहायता सेवा क्षेत्राधिकार और गोपनीयता नेविगेटर',
+    subtitle:
+      'वैधानिक क्षेत्राधिकार जानें, गोपनीयता की सीमाएँ और कानूनी अपवाद समझें, आधिकारिक स्रोतों की तिथि देखें, और बिना क्रेडेंशियल या संवेदनशील केस विवरण साझा किए ऑफ़लाइन तैयारी करें।',
+    infoBannerTitle: '[INFO ONLY] केवल सूचनात्मक मार्गदर्शन — कोई आधिकारिक निर्णय या शिकायत दर्ज नहीं',
+    infoBannerBody:
+      'यह उपकरण कानूनी सलाह नहीं देता, किसी प्राधिकरण को शिकायत नहीं भेजता, गोपनीयता या परिणाम की गारंटी नहीं देता, और किसी सर्वर पर कोई डेटा संग्रहीत नहीं करता। सभी औपचारिक निर्णय और गोपनीयता आदेश केवल बाहरी वैधानिक प्राधिकरणों द्वारा लिए जाते हैं।',
+    safetyBanner:
+      'सुरक्षित उपकरण सूचना: यदि इस उपकरण की निगरानी हो सकती है, तो सत्र-केवल (Session-Only) मोड चालू रखें और समाप्त होने पर त्वरित साफ़ करें दबाएँ। यहाँ नाम, पता, फ़ोन, आधार, OTP, पासवर्ड या निजी विवरण न लिखें।',
+    quickClearLabel: 'त्वरित साफ़ करें / सुरक्षित निकास',
+    roleLabel: 'सक्रिय भूमिका दृश्य',
+    languageLabel: 'भाषा',
+    jurisdictionLabel: 'राज्य / केंद्र शासित प्रदेश क्षेत्राधिकार',
+    domainLabel: 'सहायता क्षेत्र',
+    nexusLabel: 'स्थान संबंध (जहाँ मामला लागू होता है)',
+    urgencyLabel: 'तात्कालिकता स्थिति',
+    saveConsentLabel: 'मैं केवल गैर-पहचान योग्य चयन इस ब्राउज़र में स्थानीय रूप से सहेजने की सहमति देता/देती हूँ (किसी सर्वर पर नहीं भेजा जाएगा)।',
+    saveBtn: 'स्थानीय रूप से सहेजें',
+    purgeBtn: 'स्थानीय डेटा हटाएँ',
+    exportTxtBtn: 'संपादित .txt गाइड डाउनलोड करें',
+    exportJsonBtn: 'संपादित .json गाइड डाउनलोड करें',
+    tabs: [
+      { id: 'navigator', label: '1. नेविगेटर' },
+      { id: 'confidentiality', label: '2. गोपनीयता' },
+      { id: 'readiness', label: '3. तैयारी सूची' },
+      { id: 'ambiguity', label: '4. अस्पष्टता समीक्षा' },
+      { id: 'roles', label: '5. भूमिकाएँ और अधिकार' },
+      { id: 'versions', label: '6. संस्करण इतिहास' },
+      { id: 'sources', label: '7. आधिकारिक स्रोत' },
+      { id: 'corrections', label: '8. सुधार और शब्दावली' },
+    ],
+  },
+});
