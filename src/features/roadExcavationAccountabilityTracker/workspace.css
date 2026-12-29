@@ -1,0 +1,538 @@
+/* Road Excavation Permit & Utility Restoration Accountability Tracker (#7485) */
+
+.rexat-workspace {
+  padding: 2rem 1rem 4rem;
+  color: var(--text-primary, #0f172a);
+  background: var(--bg-primary, transparent);
+  box-sizing: border-box;
+}
+
+.rexat-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rexat-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.65rem 1rem;
+  background: var(--accent-main, #0284c7);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 6px;
+  z-index: 1000;
+}
+
+.rexat-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.rexat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rexat-lang-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.rexat-storage-pill {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light, #cbd5e1);
+  color: var(--text-secondary, #475569);
+  background: var(--glass-bg, #f8fafc);
+}
+
+.rexat-chip {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-light, #cbd5e1);
+  background: var(--glass-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rexat-chip--active {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.rexat-chip:focus-visible,
+.rexat-tab:focus-visible,
+.rexat-btn:focus-visible,
+.rexat-field input:focus-visible,
+.rexat-field select:focus-visible,
+.rexat-field textarea:focus-visible,
+.rexat-ext-link:focus-visible {
+  outline: 3px solid var(--accent-main, #0284c7);
+  outline-offset: 2px;
+}
+
+.rexat-disclaimer {
+  border-left: 4px solid #d97706;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+.rexat-callout {
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  margin: 0.9rem 0;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.rexat-callout--info {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+.rexat-callout--warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.rexat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--border-light, #cbd5e1);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.rexat-tab {
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-light, #cbd5e1);
+  background: var(--glass-bg, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.rexat-tab--active {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.rexat-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rexat-card {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.rexat-card--highlight {
+  border-color: var(--accent-main, #0284c7);
+}
+
+.rexat-origin-official {
+  border-top: 4px solid #0284c7;
+}
+
+.rexat-origin-user {
+  border-top: 4px solid #d97706;
+}
+
+.rexat-subcard {
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: var(--glass-bg, #f8fafc);
+}
+
+.rexat-subcard--selected {
+  border-color: var(--accent-main, #0284c7);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+}
+
+.rexat-subcard-title {
+  margin: 0.35rem 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rexat-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.rexat-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rexat-badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.rexat-h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.rexat-h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rexat-muted {
+  color: var(--text-secondary, #475569);
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+}
+
+.rexat-small {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-secondary, #334155);
+  margin: 0.25rem 0;
+}
+
+.rexat-block {
+  display: block;
+}
+
+.rexat-redflag {
+  color: #b91c1c;
+}
+
+.rexat-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rexat-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.rexat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.rexat-field--wide {
+  grid-column: span 2;
+}
+
+.rexat-field--end {
+  justify-content: flex-end;
+}
+
+.rexat-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.rexat-field input,
+.rexat-field select,
+.rexat-field textarea {
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-light, #94a3b8);
+  background: var(--bg-primary, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.rexat-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.rexat-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.85rem;
+}
+
+.rexat-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rexat-filter-row,
+.rexat-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+}
+
+.rexat-btn {
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--accent-main, #0284c7);
+  background: var(--accent-main, #0284c7);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rexat-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rexat-btn--secondary {
+  background: var(--glass-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-light, #94a3b8);
+}
+
+.rexat-btn--danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.rexat-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.rexat-badge--verified {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.rexat-badge--partial,
+.rexat-badge--review_due_soon,
+.rexat-badge--in_review,
+.rexat-badge--needs_official_verification {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.rexat-badge--stale,
+.rexat-badge--missing,
+.rexat-badge--unsupported,
+.rexat-badge--unverified,
+.rexat-badge--open {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.rexat-badge--conflicting,
+.rexat-badge--escalated_externally {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.rexat-badge--resolved_with_note {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.rexat-tier-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-main, #0284c7);
+}
+
+.rexat-origin-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  background: rgba(100, 116, 139, 0.14);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.rexat-dates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+  padding: 0.6rem;
+  background: var(--bg-primary, #ffffff);
+  border-radius: 8px;
+  border: 1px dashed var(--border-light, #cbd5e1);
+}
+
+.rexat-dates-grid dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--text-secondary, #475569);
+  font-weight: 700;
+}
+
+.rexat-dates-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.rexat-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.rexat-stage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rexat-stage-item {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-radius: 8px;
+  background: var(--glass-bg, #f8fafc);
+}
+
+.rexat-stage-item--active {
+  border-color: var(--accent-main, #0284c7);
+  border-left: 4px solid var(--accent-main, #0284c7);
+}
+
+.rexat-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rexat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.rexat-table th,
+.rexat-table td {
+  text-align: left;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border-light, #cbd5e1);
+  vertical-align: top;
+}
+
+.rexat-ext-link {
+  color: var(--accent-main, #0284c7);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.rexat-ext-note {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-secondary, #475569);
+}
+
+.rexat-feedback {
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+
+.rexat-feedback--success {
+  color: #166534;
+}
+
+.rexat-feedback--error {
+  color: #991b1b;
+}
+
+.rexat-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.rexat-check-label {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.rexat-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.rexat-workspace--print .rexat-tabs,
+.rexat-workspace--print .rexat-btn-row {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .rexat-field--wide {
+    grid-column: auto;
+  }
+}
+
+@media print {
+  .rexat-tabs,
+  .rexat-skip-link,
+  .rexat-toolbar,
+  .rexat-btn-row {
+    display: none !important;
+  }
+
+  .rexat-card {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}
