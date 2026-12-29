@@ -1,0 +1,508 @@
+/* Municipal Trade Waste & Bulk Waste Generator Compliance Navigator (#7314) */
+
+.mtwbwg-workspace {
+  --mw-bg: var(--bg-primary, #f8fafc);
+  --mw-surface: var(--card-bg, #ffffff);
+  --mw-surface-alt: var(--bg-secondary, #f1f5f9);
+  --mw-border: var(--border-light, #cbd5e1);
+  --mw-text: var(--text-primary, #0f172a);
+  --mw-muted: var(--text-secondary, #475569);
+  --mw-accent: var(--accent-main, #0369a1);
+  --mw-accent-bg: rgba(3, 105, 161, 0.1);
+  --mw-success: #047857;
+  --mw-success-bg: #ecfdf5;
+  --mw-warning: #b45309;
+  --mw-warning-bg: #fffbeb;
+  --mw-danger: #b91c1c;
+  --mw-danger-bg: #fef2f2;
+  --mw-info: #1d4ed8;
+  --mw-info-bg: #eff6ff;
+  --mw-radius: 12px;
+
+  min-height: 100vh;
+  background: var(--mw-bg);
+  color: var(--mw-text);
+  padding: 1.5rem 1rem 3rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.mtwbwg-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mtwbwg-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  background: var(--mw-accent);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 0 0 8px 0;
+}
+
+.mtwbwg-skip-link:focus {
+  left: 0;
+}
+
+.mtwbwg-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Toolbar */
+.mtwbwg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.mtwbwg-lang-switch {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.mtwbwg-chip {
+  border: 1px solid var(--mw-border);
+  background: var(--mw-surface);
+  color: var(--mw-text);
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mtwbwg-chip:hover {
+  border-color: var(--mw-accent);
+}
+
+.mtwbwg-chip--active {
+  background: var(--mw-accent);
+  border-color: var(--mw-accent);
+  color: #ffffff;
+}
+
+.mtwbwg-meta-pill {
+  font-size: 0.8rem;
+  color: var(--mw-muted);
+  background: var(--mw-surface-alt);
+  border: 1px solid var(--mw-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+}
+
+/* Notices */
+.mtwbwg-notice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.mtwbwg-alert {
+  padding: 0.9rem 1rem;
+  border-radius: var(--mw-radius);
+  border: 1px solid var(--mw-border);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 0.85rem;
+}
+
+.mtwbwg-notice-grid .mtwbwg-alert {
+  margin-bottom: 0;
+}
+
+.mtwbwg-alert p {
+  margin: 0.3rem 0 0;
+}
+
+.mtwbwg-alert--info {
+  background: var(--mw-info-bg);
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+
+.mtwbwg-alert--danger {
+  background: var(--mw-danger-bg);
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+
+.mtwbwg-alert--warning {
+  background: var(--mw-warning-bg);
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+.mtwbwg-alert--success {
+  background: var(--mw-success-bg);
+  border-color: #6ee7b7;
+  color: #064e3b;
+}
+
+/* Tabs */
+.mtwbwg-tablist-wrap {
+  margin: 1.25rem 0 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mtwbwg-tablist {
+  display: flex;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--mw-border);
+  padding-bottom: 0.45rem;
+  min-width: max-content;
+}
+
+.mtwbwg-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mw-muted);
+  padding: 0.6rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mtwbwg-tab:hover {
+  background: var(--mw-surface-alt);
+  color: var(--mw-text);
+}
+
+.mtwbwg-tab--active {
+  background: var(--mw-accent);
+  color: #ffffff;
+}
+
+.mtwbwg-tab:focus-visible,
+.mtwbwg-btn:focus-visible,
+.mtwbwg-chip:focus-visible,
+.mtwbwg-input:focus-visible,
+.mtwbwg-select:focus-visible,
+.mtwbwg-textarea:focus-visible,
+.mtwbwg-workspace a:focus-visible,
+.mtwbwg-checkbox:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Cards & Grids */
+.mtwbwg-card {
+  background: var(--mw-surface);
+  border: 1px solid var(--mw-border);
+  border-radius: var(--mw-radius);
+  padding: 1.15rem;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.mtwbwg-card h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+
+.mtwbwg-card h3 {
+  font-size: 1.02rem;
+  margin: 0 0 0.4rem;
+}
+
+.mtwbwg-muted {
+  color: var(--mw-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.mtwbwg-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.mtwbwg-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.mtwbwg-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+/* Form Elements */
+.mtwbwg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.mtwbwg-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--mw-text);
+}
+
+.mtwbwg-input,
+.mtwbwg-select,
+.mtwbwg-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--mw-border);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.92rem;
+  color: var(--mw-text);
+  background: var(--mw-surface);
+}
+
+.mtwbwg-input[aria-invalid='true'],
+.mtwbwg-select[aria-invalid='true'],
+.mtwbwg-textarea[aria-invalid='true'] {
+  border-color: var(--mw-danger);
+}
+
+.mtwbwg-field-error {
+  color: var(--mw-danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.mtwbwg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.mtwbwg-btn {
+  border: 1px solid var(--mw-border);
+  background: var(--mw-surface);
+  color: var(--mw-text);
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mtwbwg-btn:hover {
+  border-color: var(--mw-accent);
+}
+
+.mtwbwg-btn--primary {
+  background: var(--mw-accent);
+  border-color: var(--mw-accent);
+  color: #ffffff;
+}
+
+.mtwbwg-btn--danger {
+  background: var(--mw-danger-bg);
+  border-color: #fca5a5;
+  color: var(--mw-danger);
+}
+
+/* Status Badges */
+.mtwbwg-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  letter-spacing: 0.01em;
+}
+
+.mtwbwg-badge--verified {
+  background: var(--mw-success-bg);
+  border-color: #6ee7b7;
+  color: var(--mw-success);
+}
+
+.mtwbwg-badge--aging,
+.mtwbwg-badge--incomplete {
+  background: var(--mw-warning-bg);
+  border-color: #fcd34d;
+  color: var(--mw-warning);
+}
+
+.mtwbwg-badge--stale,
+.mtwbwg-badge--conflicting,
+.mtwbwg-badge--unavailable {
+  background: var(--mw-danger-bg);
+  border-color: #fca5a5;
+  color: var(--mw-danger);
+}
+
+/* Stream Cards */
+.mtwbwg-stream {
+  border-left: 5px solid var(--mw-accent);
+}
+
+.mtwbwg-stream--wet {
+  border-left-color: #16a34a;
+}
+
+.mtwbwg-stream--dry {
+  border-left-color: #2563eb;
+}
+
+.mtwbwg-stream--sanitary {
+  border-left-color: #dc2626;
+}
+
+.mtwbwg-stream--special {
+  border-left-color: #7c3aed;
+}
+
+/* Tables */
+.mtwbwg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mtwbwg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.mtwbwg-table th,
+.mtwbwg-table td {
+  text-align: left;
+  padding: 0.65rem 0.7rem;
+  border-bottom: 1px solid var(--mw-border);
+  vertical-align: top;
+}
+
+.mtwbwg-table th {
+  background: var(--mw-surface-alt);
+  font-weight: 700;
+}
+
+/* Steps & Checklist */
+.mtwbwg-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mtwbwg-list-item {
+  border: 1px solid var(--mw-border);
+  border-radius: 10px;
+  padding: 0.85rem;
+  background: var(--mw-surface-alt);
+}
+
+.mtwbwg-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.mtwbwg-checkbox {
+  margin-top: 0.25rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+
+.mtwbwg-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.mtwbwg-kpi {
+  background: var(--mw-surface-alt);
+  border: 1px solid var(--mw-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.mtwbwg-kpi__value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  display: block;
+}
+
+.mtwbwg-kpi__label {
+  font-size: 0.78rem;
+  color: var(--mw-muted);
+}
+
+.mtwbwg-link {
+  color: var(--mw-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.mtwbwg-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--mw-surface-alt);
+  border: 1px solid var(--mw-border);
+  margin: 0.5rem 0;
+}
+
+.mtwbwg-progress__fill {
+  height: 100%;
+  background: var(--mw-success);
+  transition: width 0.2s ease;
+}
+
+/* Print-friendly compact view */
+.mtwbwg-workspace--compact {
+  background: #ffffff;
+  color: #000000;
+  padding: 0.5rem;
+}
+
+.mtwbwg-workspace--compact .mtwbwg-card {
+  border-color: #64748b;
+  padding: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .mtwbwg-workspace {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .mtwbwg-card {
+    padding: 0.9rem;
+  }
+}
+
+@media print {
+  .mtwbwg-tablist-wrap,
+  .mtwbwg-toolbar,
+  .mtwbwg-skip-link {
+    display: none;
+  }
+}
