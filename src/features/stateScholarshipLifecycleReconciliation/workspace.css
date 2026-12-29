@@ -1,0 +1,651 @@
+/* Styles for Integrated State Scholarship Lifecycle & Disbursement Reconciliation (#7270) */
+
+.ssl-shell {
+  padding: 1.25rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ssl-container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.ssl-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.ssl-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.ssl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ssl-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ssl-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ssl-control-inline select {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.ssl-banner {
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+}
+
+.ssl-banner--info {
+  border-left: 4px solid #0284c7;
+}
+
+.ssl-banner-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.ssl-banner p {
+  margin: 0.25rem 0;
+  line-height: 1.5;
+}
+
+.ssl-banner-meta {
+  font-size: 0.875rem;
+  color: var(--text-secondary, #334155);
+}
+
+.ssl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.9rem 0 1.25rem;
+}
+
+.ssl-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.4rem;
+}
+
+.ssl-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.ssl-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.ssl-tab:focus-visible,
+.ssl-btn:focus-visible,
+.ssl-field input:focus-visible,
+.ssl-field select:focus-visible,
+.ssl-field textarea:focus-visible,
+.ssl-control-inline select:focus-visible,
+.ssl-ext-link:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.ssl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.ssl-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.ssl-card h2 {
+  margin-top: 0;
+  margin-bottom: 0.45rem;
+  font-size: 1.25rem;
+}
+
+.ssl-card h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.ssl-lead {
+  color: var(--text-secondary, #334155);
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+
+.ssl-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+.ssl-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.ssl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ssl-field input,
+.ssl-field select,
+.ssl-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-input, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+  font-weight: 400;
+}
+
+.ssl-checkbox-group {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0;
+}
+
+.ssl-checkbox-group legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.ssl-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.ssl-checkbox-row input,
+.ssl-doc-check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.ssl-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ssl-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.ssl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.ssl-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ssl-btn--primary {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.ssl-btn--secondary {
+  background: var(--surface-card, #f1f5f9);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-main, #94a3b8);
+}
+
+.ssl-btn--danger-outline {
+  background: transparent;
+  color: #b91c1c;
+  border-color: #fca5a5;
+}
+
+.ssl-btn--icon {
+  background: transparent;
+  color: #b91c1c;
+  border-color: var(--border-main, #cbd5e1);
+  padding: 0.45rem 0.65rem;
+}
+
+.ssl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.ssl-badge--verified {
+  color: #065f46;
+  background: #ecfdf5;
+}
+
+.ssl-badge--stale {
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.ssl-badge--conflicting,
+.ssl-badge--expired {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.ssl-badge--unavailable,
+.ssl-badge--unverified {
+  color: #334155;
+  background: #f1f5f9;
+}
+
+.ssl-scheme-list,
+.ssl-doc-list,
+.ssl-source-list,
+.ssl-log-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ssl-scheme-item,
+.ssl-doc-item,
+.ssl-source-item,
+.ssl-log-item {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.ssl-doc-item--done {
+  border-left: 4px solid #059669;
+  background: #f0fdf4;
+}
+
+.ssl-doc-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.ssl-doc-sub {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  margin-top: 0.15rem;
+}
+
+.ssl-doc-tip {
+  margin: 0.45rem 0 0.25rem;
+  line-height: 1.5;
+}
+
+.ssl-doc-mistake {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: #92400e;
+  margin: 0.25rem 0;
+}
+
+.ssl-doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  margin-top: 0.45rem;
+}
+
+.ssl-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+}
+
+.ssl-meta-grid dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #475569);
+}
+
+.ssl-meta-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+}
+
+.ssl-progress-pill {
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.ssl-progress-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.65rem 0 1.1rem;
+}
+
+.ssl-progress-fill {
+  height: 100%;
+  background: #0284c7;
+  transition: width 0.2s ease;
+}
+
+.ssl-result-box,
+.ssl-callout {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-top: 1rem;
+  background: #f8fafc;
+}
+
+.ssl-callout--success {
+  border-left: 4px solid #059669;
+  background: #ecfdf5;
+}
+
+.ssl-callout--warning {
+  border-left: 4px solid #d97706;
+  background: #fffbeb;
+}
+
+.ssl-callout--error {
+  border-left: 4px solid #dc2626;
+  background: #fef2f2;
+}
+
+.ssl-callout--neutral {
+  border-left: 4px solid #0284c7;
+}
+
+.ssl-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ssl-check-item {
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.ssl-check-item--pass {
+  border-left: 4px solid #059669;
+}
+
+.ssl-check-item--fail {
+  border-left: 4px solid #dc2626;
+}
+
+.ssl-check-item--warning,
+.ssl-check-item--check {
+  border-left: 4px solid #d97706;
+}
+
+.ssl-bullet-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.ssl-chain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ssl-chain-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.ssl-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.ssl-stage-grid,
+.ssl-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.ssl-stage-card,
+.ssl-glossary-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.9rem;
+  background: #f8fafc;
+}
+
+.ssl-glossary-card dt {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.ssl-glossary-card dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.ssl-escalation-list {
+  margin: 0.6rem 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ssl-escalation-item--active {
+  background: #ffffff;
+  border: 2px solid #0284c7;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.ssl-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ssl-log-item p {
+  margin: 0.3rem 0 0;
+}
+
+.ssl-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #0369a1;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.ssl-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.875rem;
+}
+
+.ssl-footnote {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  margin: 0.75rem 0 0;
+  line-height: 1.5;
+}
+
+.ssl-pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.85rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ssl-table-wrap {
+  overflow-x: auto;
+}
+
+.ssl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ssl-table th,
+.ssl-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+}
+
+.ssl-table th {
+  background: #f1f5f9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssl-progress-fill {
+    transition: none;
+  }
+}
+
+@media print {
+  .ssl-toolbar,
+  .ssl-tablist,
+  .ssl-skip-link {
+    display: none;
+  }
+
+  .ssl-card {
+    break-inside: avoid;
+    border-color: #000000;
+  }
+}
