@@ -1,0 +1,482 @@
+/* Scoped styles for Consumer Commission E-Filing Readiness & Defect Rectification Navigator (#6077) */
+
+.ccn-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+.ccn-compact {
+  padding: 0.75rem 0.75rem 2rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.ccn-compact .ccn-card {
+  padding: 0.75rem;
+  margin-bottom: 0.65rem;
+  box-shadow: none;
+}
+
+.ccn-compact .ccn-hero-controls {
+  gap: 0.4rem;
+}
+
+.ccn-banner {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-alt, #f8fafc);
+  color: var(--text-primary, #0f172a);
+}
+
+.ccn-banner--disclaimer {
+  border-left: 4px solid #b45309;
+  background: #fffbeb;
+  color: #451a03;
+}
+
+.ccn-banner--privacy {
+  border-left: 4px solid #1d4ed8;
+  background: #eff6ff;
+  color: #172554;
+}
+
+.ccn-banner--offline {
+  border-left: 4px solid #dc2626;
+  background: #fef2f2;
+  color: #450a0a;
+}
+
+.ccn-banner--status {
+  border-left: 4px solid #0f766e;
+  background: #f0fdfa;
+  color: #134e4a;
+}
+
+.ccn-banner strong {
+  font-weight: 700;
+}
+
+.ccn-hero-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface-card, #ffffff);
+  color: #0f172a;
+}
+
+.ccn-control-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.ccn-inline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ccn-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.ccn-tab {
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ccn-tab[aria-selected='true'] {
+  background: #0f3d7a;
+  border-color: #0f3d7a;
+  color: #ffffff;
+}
+
+.ccn-tab:focus-visible,
+.ccn-btn:focus-visible,
+.ccn-page input:focus-visible,
+.ccn-page select:focus-visible,
+.ccn-page textarea:focus-visible,
+.ccn-page a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ccn-card {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1.15rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.ccn-card h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.4rem;
+  color: #0f172a;
+}
+
+.ccn-card h3 {
+  font-size: 1.03rem;
+  margin: 0.9rem 0 0.4rem;
+  color: #0f172a;
+}
+
+.ccn-muted {
+  color: #475569;
+  font-size: 0.87rem;
+}
+
+.ccn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.ccn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ccn-field-wide {
+  grid-column: 1 / -1;
+}
+
+.ccn-page input[type='text'],
+.ccn-page input[type='url'],
+.ccn-page input[type='date'],
+.ccn-page select,
+.ccn-page textarea {
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 400;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ccn-page textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.ccn-btn {
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #0f3d7a;
+  background: #0f3d7a;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ccn-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ccn-btn--secondary {
+  background: #ffffff;
+  color: #0f3d7a;
+}
+
+.ccn-btn--danger {
+  background: #ffffff;
+  color: #991b1b;
+  border-color: #991b1b;
+}
+
+.ccn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  align-items: center;
+}
+
+.ccn-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.35rem 0;
+}
+
+.ccn-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid #64748b;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.ccn-badge--verified {
+  background: #dcfce7;
+  border-color: #15803d;
+  color: #14532d;
+}
+
+.ccn-badge--warning {
+  background: #fef3c7;
+  border-color: #b45309;
+  color: #78350f;
+}
+
+.ccn-badge--danger {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+}
+
+.ccn-badge--user {
+  background: #ede9fe;
+  border-color: #6d28d9;
+  color: #3b0764;
+}
+
+.ccn-badge--muted {
+  background: #e2e8f0;
+  border-color: #475569;
+  color: #1e293b;
+}
+
+.ccn-progress-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 0.45rem 0;
+}
+
+.ccn-progress-fill {
+  height: 100%;
+  background: #0f766e;
+  transition: width 0.2s ease;
+}
+
+.ccn-checklist {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ccn-check-item {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  background: #f8fafc;
+}
+
+.ccn-check-item--done {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.ccn-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.ccn-check-label input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ccn-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.ccn-item-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem;
+  background: #f8fafc;
+}
+
+.ccn-errors {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.9rem 0.65rem 1.8rem;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #7f1d1d;
+}
+
+.ccn-warnings {
+  margin: 0.65rem 0;
+  padding: 0.65rem 0.9rem 0.65rem 1.8rem;
+  border-radius: 6px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
+}
+
+.ccn-jurisdiction-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.ccn-summary-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.9rem;
+  max-height: 440px;
+  overflow: auto;
+}
+
+.ccn-finding {
+  border-left: 4px solid #0f766e;
+  padding: 0.55rem 0.8rem;
+  background: #f8fafc;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 0.5rem;
+}
+
+.ccn-finding--check {
+  border-left-color: #b91c1c;
+  background: #fef2f2;
+}
+
+.ccn-finding--gap {
+  border-left-color: #b45309;
+  background: #fffbeb;
+}
+
+.ccn-history {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.ccn-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.65rem;
+  margin: 0.6rem 0 0;
+}
+
+.ccn-glossary dt {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ccn-glossary dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  color: #334155;
+}
+
+.ccn-table-wrap {
+  overflow-x: auto;
+}
+
+.ccn-footer-meta {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #cbd5e1;
+}
+
+@media (max-width: 640px) {
+  .ccn-page {
+    padding: 0.85rem 0.65rem 2.25rem;
+  }
+
+  .ccn-hero-controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ccn-tab {
+    flex: 1 1 auto;
+    text-align: left;
+  }
+
+  .ccn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .ccn-hero-controls,
+  .ccn-tabs,
+  .ccn-no-print,
+  .ccn-banner--offline {
+    display: none !important;
+  }
+
+  .ccn-card {
+    border: 1px solid #94a3b8;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .ccn-summary-pre {
+    max-height: none;
+    overflow: visible;
+  }
+}
