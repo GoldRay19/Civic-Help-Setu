@@ -1,0 +1,405 @@
+/* Responsive, accessible styles for Social Security Pension Duplicate & Correction Workflow (#7295) */
+
+.ssp-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ssp-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.ssp-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 100;
+}
+
+.ssp-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.ssp-top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ssp-mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.2rem;
+  background: var(--surface-card, #ffffff);
+  gap: 0.25rem;
+}
+
+.ssp-mode-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ssp-mode-btn--active {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.ssp-inline-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ssp-select,
+.ssp-input,
+.ssp-textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.95rem;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ssp-select--compact {
+  width: auto;
+  min-width: 150px;
+}
+
+.ssp-textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.ssp-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin: 0 0 1rem;
+  border: 1px solid transparent;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.ssp-banner--disclaimer {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.ssp-banner--otp {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.ssp-banner--warning {
+  background: #fffbeb;
+  border-color: #d97706;
+  color: #78350f;
+}
+
+.ssp-banner--info {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+.ssp-banner--success {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.ssp-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.ssp-card h2,
+.ssp-card h3 {
+  margin-top: 0;
+}
+
+.ssp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.ssp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ssp-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.ssp-field-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ssp-field-hint {
+  color: var(--text-secondary, #475569);
+  font-size: 0.82rem;
+}
+
+.ssp-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.5rem;
+}
+
+.ssp-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ssp-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.ssp-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.ssp-tag--VERIFIED {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #16a34a;
+}
+
+.ssp-tag--STATE_VARIES {
+  background: #fef3c7;
+  color: #78350f;
+  border-color: #d97706;
+}
+
+.ssp-tag--ESTIMATED,
+.ssp-tag--UNVERIFIED {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border-color: #0284c7;
+}
+
+.ssp-tag--CONFLICTING,
+.ssp-tag--EXPIRED {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #dc2626;
+}
+
+.ssp-tag--UNAVAILABLE {
+  background: #e2e8f0;
+  color: #1e293b;
+  border-color: #64748b;
+}
+
+.ssp-grid-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.ssp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ssp-kpi {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  background: #f8fafc;
+}
+
+.ssp-kpi__value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ssp-kpi__label {
+  font-size: 0.82rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.ssp-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.ssp-btn {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #0f172a;
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ssp-btn--secondary {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #64748b;
+}
+
+.ssp-btn--danger {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.ssp-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ssp-checklist li {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.ssp-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ssp-check-label input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.ssp-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.ssp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ssp-table th,
+.ssp-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ssp-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.ssp-pre {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.ssp-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.ssp-list-plain {
+  padding-left: 1.25rem;
+  margin: 0.4rem 0 0;
+}
+
+.ssp-list-plain li {
+  margin-bottom: 0.5rem;
+}
+
+.ssp-shell :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .ssp-shell {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+  .ssp-tab {
+    flex: 1 1 46%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ssp-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
