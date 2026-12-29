@@ -1,0 +1,454 @@
+/* Styles for Property Registration Appointment, Stamp Duty Reference and Document Defect Navigator (#6454) */
+
+.prn-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.prn-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.prn-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.prn-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.prn-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.prn-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.prn-control-inline input,
+.prn-control-inline select {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.prn-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.prn-banner ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.prn-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+}
+
+.prn-banner--warning,
+.prn-banner--offline {
+  border-color: #b45309;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.prn-banner--success {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.prn-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.prn-sample-bar {
+  margin: 0.75rem 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--border-main, #94a3b8);
+  background: var(--surface-card, #f8fafc);
+}
+
+.prn-sample-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.prn-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.1rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.prn-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prn-tab--active {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #ffffff;
+}
+
+.prn-panel {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.prn-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.prn-panel h2 {
+  margin-top: 0;
+  margin-bottom: 0.45rem;
+  font-size: 1.32rem;
+}
+
+.prn-panel h3 {
+  margin-top: 0.25rem;
+  margin-bottom: 0.45rem;
+  font-size: 1.05rem;
+}
+
+.prn-panel h4 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.prn-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.91rem;
+  line-height: 1.5;
+}
+
+.prn-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0;
+}
+
+.prn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.prn-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.prn-field input,
+.prn-field select,
+.prn-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.93rem;
+}
+
+.prn-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 0;
+  cursor: pointer;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.prn-checkbox-row input {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+}
+
+.prn-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.prn-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--surface-card, #ffffff);
+  margin-top: 0.85rem;
+}
+
+.prn-card--stale,
+.prn-card--conflicting {
+  border-color: #d97706;
+}
+
+.prn-card--unavailable {
+  border-color: #b91c1c;
+}
+
+.prn-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.prn-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.prn-badge--verified {
+  border-color: #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.prn-badge--estimate {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.prn-badge--stale,
+.prn-badge--conflicting,
+.prn-badge--warning,
+.prn-badge--incomplete {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.prn-badge--unavailable {
+  border-color: #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.prn-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.prn-dl dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary, #475569);
+}
+
+.prn-dl dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.prn-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+  margin: 0.9rem 0;
+}
+
+.prn-kpi {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.85rem;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.prn-kpi--total {
+  border-color: #0f4c5c;
+  background: #f0fdfa;
+}
+
+.prn-kpi-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.prn-kpi-value {
+  font-size: 1.35rem;
+  color: #0f172a;
+}
+
+.prn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  align-items: center;
+}
+
+.prn-btn,
+.prn-button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.prn-btn--primary,
+.prn-button-link {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #ffffff;
+}
+
+.prn-btn--subtle {
+  font-size: 0.82rem;
+  background: #ffffff;
+}
+
+.prn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: #0f4c5c;
+  text-decoration: underline;
+}
+
+.prn-pre {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.86rem;
+}
+
+.prn-shell button:focus-visible,
+.prn-shell a:focus-visible,
+.prn-shell input:focus-visible,
+.prn-shell select:focus-visible,
+.prn-shell textarea:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .prn-shell {
+    padding: 1rem 0.65rem 2rem;
+  }
+  .prn-panel {
+    padding: 0.9rem;
+  }
+  .prn-tab {
+    flex: 1 1 46%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prn-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .prn-skip-link,
+  .prn-tablist,
+  .prn-sample-bar,
+  .prn-actions button {
+    display: none !important;
+  }
+  .prn-panel {
+    border: none;
+    padding: 0;
+  }
+}
