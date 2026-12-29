@@ -7,12 +7,14 @@ import journey, {
   validateWorkflowValues_6859,
 } from './issue-6859-child-protection-service-referral.js';
 
-describe('Issue #6859 child-protection-service-referral', () => {
-  it('exports complete issue metadata and official https links', () => {
+describe('Issue #6859 child-protection-service-referral (enhanced by #6879)', () => {
+  it('exports complete issue metadata, route path, and official https links', () => {
     expect(journey.issue).toBe(6859);
+    expect(journey.enhancedByIssue).toBe(6879);
     expect(journey.id).toBe('child-protection-service-referral');
+    expect(journey.routePath).toBe('/learn/child-protection-service-referral');
     expect(journey.tasks.length).toBeGreaterThanOrEqual(5);
-    expect(journey.resources.length).toBeGreaterThanOrEqual(2);
+    expect(journey.resources.length).toBeGreaterThanOrEqual(4);
     journey.resources.forEach((resource) => expect(resource.url).toMatch(/^https:\/\//));
     expect(typeof journey.tool).toBe('function');
   });
@@ -36,18 +38,26 @@ describe('Issue #6859 child-protection-service-referral', () => {
     expect(validateWorkflowValues_6859(complete)).toEqual([]);
   });
 
-  it('generates a structured, privacy-safe preparation summary', () => {
-    const sampleValues = {};
-    journey.workflow.fields.forEach((field) => {
-      sampleValues[field.id] = field.options ? field.options[0] : 'Test entry';
-    });
+  it('generates a structured, PII-redacted preparation summary with JJ Act Sec 74 notice', () => {
+    const sampleValues = {
+      jurisdiction: 'Maharashtra — Pune',
+      referenceId: 'REF-MH-2026-XX04',
+      stage: 'Confirm official authority & local route',
+      authorityLevel: 'District',
+      summaryNotes: 'Child: Test Minor, phone 9876543210, Aadhaar 1234 5678 9012, email a@b.com',
+    };
     const firstGroup = CHECKLIST_GROUPS_6859[0];
-    const checked = { [firstGroup.heading + ':0']: true };
+    const checked = { [`${firstGroup.heading}:0`]: true };
     const summary = buildPreparationSummary_6859(sampleValues, checked);
 
-    expect(summary).toContain('Issue: #6859');
+    expect(summary).toContain('Issue: #6859 (enhanced by #6879)');
     expect(summary).toContain('AUTHORITY & ESCALATION PATHWAY');
-    expect(summary).toContain('[x] ' + firstGroup.items[0]);
+    expect(summary).toContain(`[x] ${firstGroup.items[0]}`);
+    expect(summary).toContain('JJ Act Section 74');
     expect(summary).toContain('DISCLAIMER');
+    expect(summary).not.toContain('Test Minor');
+    expect(summary).not.toContain('9876543210');
+    expect(summary).not.toContain('1234 5678 9012');
+    expect(summary).not.toContain('a@b.com');
   });
 });
