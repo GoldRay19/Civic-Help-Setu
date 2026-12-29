@@ -1,0 +1,17 @@
+.skill-outcome { max-width: 70rem; margin: auto; padding: 1.25rem; color: var(--text-primary, #172337); }
+.skill-outcome section { margin-block: 2rem; }
+.skill-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.skill-outcome label { display: block; margin-block: .5rem; }
+.skill-outcome input, .skill-outcome select, .skill-outcome textarea, .skill-outcome button { font: inherit; max-width: 100%; padding: .4rem; }
+.skill-outcome textarea { display: block; width: 100%; }
+.skill-outcome button { margin: .25rem; cursor: pointer; }
+.skill-outcome button:disabled { cursor: default; }
+.skill-outcome :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.skill-results { padding-left: 1.25rem; }
+.skill-results li { border: 1px solid #94a3b8; padding: .8rem; margin-block: .7rem; }
+.skill-print { display: none; }
+@media print {
+  body:has(.skill-outcome) * { visibility: hidden; }
+  body:has(.skill-outcome) .skill-print, body:has(.skill-outcome) .skill-print * { visibility: visible; }
+  body:has(.skill-outcome) .skill-print { display: block; position: absolute; top: 0; left: 0; white-space: pre-wrap; }
+}
