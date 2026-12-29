@@ -1,301 +1,162 @@
-import { createElement as h, useMemo, useState } from 'react';
+import { createElement as h } from 'react';
+import Workspace from '../../features/electricitySmartMeterDispute/Workspace.jsx';
+import {
+  AUTHORITIES_MATRIX,
+  BASELINE_ISSUE_ID,
+  CHECKLIST_GROUPS,
+  DEFAULT_REFERENCE_DATE,
+  FEATURE_TITLE,
+  ISSUE_ID,
+  LEGACY_FRESHNESS_STATUSES,
+  ROUTE_PATH,
+  SOURCE_CATALOG,
+} from '../../features/electricitySmartMeterDispute/catalog.js';
+import { redactSensitiveText } from '../../features/electricitySmartMeterDispute/privacy.js';
 
-export const AUTHORITIES_6861 = [
-  {
-    "level": "Local / Field",
-    "body": "Ward / Block / Nodal Field Office",
-    "role": "Initial notice display, site verification, intake acknowledgement, and frontline support."
-  },
-  {
-    "level": "District",
-    "body": "District Collector / Competent Authority",
-    "role": "Formal review, inter-department coordination, SLA enforcement, and official records."
-  },
-  {
-    "level": "State",
-    "body": "State Line Department / Appellate Authority",
-    "role": "State circulars, statutory appeals, budget disclosures, and escalation oversight."
-  },
-  {
-    "level": "National",
-    "body": "Ministry of Power (India)",
-    "role": "National policy guidance, statutory standards, and canonical portal reference."
-  }
-];
+export const AUTHORITIES_6861 = AUTHORITIES_MATRIX;
+export const CHECKLIST_GROUPS_6861 = CHECKLIST_GROUPS;
+export const FRESHNESS_STATUSES_6861 = LEGACY_FRESHNESS_STATUSES;
 
-export const CHECKLIST_GROUPS_6861 = [
-  {
-    "heading": "Official rule & jurisdiction verification",
-    "items": [
-      "Verify the official notice number, issuing department, jurisdiction, and effective/deadline dates.",
-      "Check whether the matter falls under municipal, district, state, or central authority.",
-      "Distinguish official statutory requirements from general informational guidance."
-    ]
-  },
-  {
-    "heading": "Evidence & documentation packet",
-    "items": [
-      "Record date, location (general only), reference IDs, and objective factual observations.",
-      "Keep copies of acknowledgements, receipts, inspection memos, and published circulars.",
-      "Exclude sensitive personal identifiers (Aadhaar, passwords, OTPs, bank account numbers)."
-    ]
-  },
-  {
-    "heading": "Escalation & follow-up readiness",
-    "items": [
-      "Track response timelines against published service standards or statutory windows.",
-      "Escalate in order through the authority matrix and save every reference number.",
-      "Cross-check status updates directly on the linked official portals."
-    ]
-  }
-];
-
-export const FRESHNESS_STATUSES_6861 = ['active', 'stale', 'conflicting', 'expired', 'unverified'];
-
-export function buildPreparationSummary_6861(values, checkedItems = {}) {
+export function buildPreparationSummary_6861(values = {}, checkedItems = {}) {
   const fields = journey.workflow.fields || [];
   const lines = [
-    'ELECTRICITY SMART METER DISPUTE AND BILLING ANOMALY INVESTIGATION',
-    'Issue: #6861 | Prepared for personal organisation only',
+    FEATURE_TITLE.toUpperCase(),
+    `Issue: #${BASELINE_ISSUE_ID} (enhanced by #${ISSUE_ID}) | Prepared for personal organisation only`,
     '',
-    'CASE DETAILS',
-    ...fields.map((field) => '- ' + field.label + ': ' + (String(values[field.id] || '').trim() || 'Not provided')),
+    'CASE DETAILS (REDACTED IF SENSITIVE PATTERNS DETECTED)',
+    ...fields.map((field) => {
+      const raw = String(values[field.id] || '').trim();
+      const safe = raw ? redactSensitiveText(raw) : 'Not provided';
+      return `- ${field.label}: ${safe}`;
+    }),
     '',
     'AUTHORITY & ESCALATION PATHWAY',
-    ...AUTHORITIES_6861.map((entry) => '- [' + entry.level + '] ' + entry.body + ': ' + entry.role),
+    ...AUTHORITIES_6861.map((entry) => `- [${entry.level}] ${entry.body}: ${entry.role}`),
     '',
     'CHECKLIST STATUS',
   ];
 
   CHECKLIST_GROUPS_6861.forEach((group) => {
-    lines.push('[' + group.heading + ']');
+    lines.push(`[${group.heading}]`);
     group.items.forEach((text, index) => {
-      const key = group.heading + ':' + index;
-      lines.push((checkedItems[key] ? '- [x] ' : '- [ ] ') + text);
+      const key = `${group.heading}:${index}`;
+      lines.push(`${checkedItems[key] ? '- [x] ' : '- [ ] '}${text}`);
     });
   });
 
   lines.push(
     '',
     'DISCLAIMER',
+    'Civic Help Setu is an information and navigation aid, not a government service, legal determination, meter accuracy test, or emergency dispatch system.',
     'Verify all rules, deadlines, and eligibility directly on official government/regulator portals.',
-    'Do not include passwords, OTPs, Aadhaar, passport numbers, or bank account credentials.'
+    'Do not include passwords, OTPs, Aadhaar, PAN, passport numbers, UPI IDs, or bank account credentials.',
   );
   return lines.join('\n');
 }
 
-export function validateWorkflowValues_6861(values) {
+export function validateWorkflowValues_6861(values = {}) {
   const fields = journey.workflow.fields || [];
   return fields
     .filter((field) => field.required && !String(values[field.id] || '').trim())
     .map((field) => field.label);
 }
 
+const FEATURED_RESOURCE_IDS = [
+  'mop-portal',
+  'cea-metering-regulations',
+  'nch-portal',
+];
+
+const featuredResources = FEATURED_RESOURCE_IDS
+  .map((id) => SOURCE_CATALOG.find((item) => item.id === id))
+  .filter((item) => item && item.status === 'active' && typeof item.url === 'string' && item.url.startsWith('https://'))
+  .map((item) => ({
+    name: item.title,
+    jurisdiction: item.geography,
+    url: item.url,
+    note: `${item.ruleVersion} · Last verified ${item.lastVerifiedDate}`,
+  }));
+
 const journey = {
-  issue: 6861,
+  issue: BASELINE_ISSUE_ID,
+  enhancedByIssue: ISSUE_ID,
   id: 'smart-meter-billing-dispute',
-  title: 'Electricity Smart Meter Dispute and Billing Anomaly Investigation',
+  routePath: `/learn/${ROUTE_PATH}`,
+  title: FEATURE_TITLE,
   category: 'Utilities & Billing',
-  summary: 'Interactive checklist, authority matrix, and session-only case preparation workspace for Electricity Smart Meter Dispute and Billing Anomaly Investigation.',
-  lastVerified: '2026-12-28',
+  summary:
+    'Jurisdiction-aware guidance, billing anomaly arithmetic cross-check, authority escalation matrix, source-freshness indicators, and session-only privacy-safe preparation packet for Electricity Smart Meter Dispute and Billing Anomaly Investigation.',
+  lastVerified: DEFAULT_REFERENCE_DATE,
   status: 'active',
   tasks: CHECKLIST_GROUPS_6861.flatMap((group) => group.items).slice(0, 8),
-  caution: 'Official requirements vary by jurisdiction and change over time. Verify current rules on official portals. No approval, eligibility, or legal outcome is guaranteed.',
+  caution:
+    'Civic Help Setu is an information and navigation aid, not a government service, meter test, legal determination, emergency dispatch system, or guarantee of outcome. Official requirements vary by state, district, and licensee.',
   authorities: AUTHORITIES_6861,
   checklistGroups: CHECKLIST_GROUPS_6861,
-  resources: [
-    {"name":"Ministry of Power (India)","jurisdiction":"India (Central)","url":"https://powermin.gov.in/"},
-    {"name":"National Consumer Helpline (India)","jurisdiction":"India (Central)","url":"https://consumerhelpline.gov.in/"}
-  ],
+  resources: featuredResources,
   workflow: {
     title: 'Electricity Smart Meter Dispute and Billing Anomaly Investigation planner',
-    description: 'Complete the non-sensitive fields and track checklist progress to generate a printable preparation record.',
+    description:
+      'Complete the non-sensitive fields below or use the embedded jurisdiction-aware workspace to review authorities, run a reading cross-check, and prepare a redacted summary.',
     fields: [
-    {
-        "id": "jurisdiction",
-        "label": "State / District / Local Body (general)",
-        "type": "text",
-        "required": true
-    },
-    {
-        "id": "referenceId",
-        "label": "Notice / Complaint / Case reference (optional)",
-        "type": "text",
-        "required": false
-    },
-    {
-        "id": "stage",
-        "label": "Current stage",
-        "type": "select",
-        "options": [
-            "Initial verification",
-            "Evidence preparation",
-            "Submitted / awaiting response",
-            "Delayed / escalated",
-            "Review / appeal"
+      {
+        id: 'jurisdiction',
+        label: 'State / District / Local Body (general)',
+        type: 'text',
+        required: true,
+      },
+      {
+        id: 'referenceId',
+        label: 'Notice / Complaint / Case reference (optional, private only)',
+        type: 'text',
+        required: false,
+      },
+      {
+        id: 'stage',
+        label: 'Current stage',
+        type: 'select',
+        options: [
+          'Initial bill & reading verification',
+          'Evidence preparation',
+          'Internal utility complaint filed / awaiting response',
+          'Meter inspection / lab test requested',
+          'Escalated to CGRF',
+          'Electricity Ombudsman representation',
+          'Section 126/135 separate statutory review',
         ],
-        "required": true
-    },
-    {
-        "id": "authorityLevel",
-        "label": "Authority contacted",
-        "type": "select",
-        "options": [
-            "None yet",
-            "Local / Field Office",
-            "District Authority",
-            "State Department",
-            "National Portal / Regulator"
+        required: true,
+      },
+      {
+        id: 'authorityLevel',
+        label: 'Authority contacted',
+        type: 'select',
+        options: [
+          'None yet',
+          'Local / Field Office',
+          'District Authority / CGRF',
+          'State Regulator / Ombudsman',
+          'National Portal / Regulator',
         ],
-        "required": false
-    },
-    {
-        "id": "summaryNotes",
-        "label": "Non-sensitive factual summary",
-        "type": "textarea",
-        "required": false
-    }
-],
+        required: false,
+      },
+      {
+        id: 'summaryNotes',
+        label: 'Non-sensitive factual summary',
+        type: 'textarea',
+        required: false,
+      },
+    ],
     documents: CHECKLIST_GROUPS_6861.flatMap((group) => group.items).slice(0, 6),
     actions: [
-      'Confirm current deadlines and statutory rules on the linked official portals.',
-      'Escalate in order through the authority matrix and save acknowledgement references.',
-      'Never enter passwords, OTPs, Aadhaar, passport numbers, or bank details here.'
-    ]
+      'Confirm the exact distribution licensee / municipal undertaking name printed on your bill header.',
+      'Check whether the notice cites Section 126 or Section 135 before filing at a CGRF.',
+      'Verify current deadlines, fees, and meter-testing procedures on the linked official portals.',
+      'Never enter passwords, OTPs, Aadhaar, PAN, passport numbers, UPI IDs, or bank details here.',
+    ],
   },
-
   tool: function Issue6861WorkspaceTool() {
-    const [values, setValues] = useState({});
-    const [checkedItems, setCheckedItems] = useState({});
-    const [generated, setGenerated] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [activeLevel, setActiveLevel] = useState('All');
-
-    const wfFields = journey.workflow.fields || [];
-    const totalItems = useMemo(
-      () => CHECKLIST_GROUPS_6861.reduce((sum, group) => sum + group.items.length, 0),
-      []
-    );
-    const completedItems = useMemo(
-      () => Object.values(checkedItems).filter(Boolean).length,
-      [checkedItems]
-    );
-    const visibleAuthorities = useMemo(
-      () => (activeLevel === 'All' ? AUTHORITIES_6861 : AUTHORITIES_6861.filter((entry) => entry.level === activeLevel)),
-      [activeLevel]
-    );
-
-    const setValue = (id, value) => {
-      setValues((current) => ({ ...current, [id]: value }));
-      setStatusMessage('');
-      setGenerated('');
-    };
-
-    const toggleCheck = (key) => {
-      setCheckedItems((current) => ({ ...current, [key]: !current[key] }));
-    };
-
-    const handleSubmit = (event) => {
-      event.preventDefault();
-      const missing = validateWorkflowValues_6861(values);
-      if (missing.length) {
-        setStatusMessage('Please complete required fields: ' + missing.join(', '));
-        return;
-      }
-      setGenerated(buildPreparationSummary_6861(values, checkedItems));
-      setStatusMessage('Preparation plan generated with ' + completedItems + ' of ' + totalItems + ' checklist items completed.');
-    };
-
-    const handleReset = () => {
-      setValues({});
-      setCheckedItems({});
-      setGenerated('');
-      setStatusMessage('All fields and checklist selections have been reset.');
-    };
-
-    const handleCopy = async () => {
-      if (!generated) return;
-      try {
-        await navigator.clipboard.writeText(generated);
-        setStatusMessage('Preparation plan copied to clipboard.');
-      } catch {
-        setStatusMessage('Clipboard unavailable. Please select and copy the generated plan manually.');
-      }
-    };
-
-    return h('section', { className: 'ish-dedicated-tool', 'aria-label': journey.workflow.title },
-      h('h3', null, journey.workflow.title),
-      h('p', null, journey.workflow.description),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Authority filter' },
-        h('h4', null, 'Official authority & escalation matrix'),
-        h('div', { className: 'ish-tool-actions' },
-          ...['All', ...AUTHORITIES_6861.map((entry) => entry.level)].map((level) =>
-            h('button', {
-              key: level,
-              type: 'button',
-              'aria-pressed': activeLevel === level,
-              onClick: () => setActiveLevel(level)
-            }, level)
-          )
-        ),
-        h('ul', null,
-          ...visibleAuthorities.map((entry) =>
-            h('li', { key: entry.level + '-' + entry.body },
-              h('strong', null, entry.level + ' — ' + entry.body + ': '),
-              entry.role
-            )
-          )
-        )
-      ),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Interactive checklist' },
-        h('h4', null, 'Preparation checklist (' + completedItems + '/' + totalItems + ' completed)'),
-        ...CHECKLIST_GROUPS_6861.map((group) =>
-          h('fieldset', { key: group.heading },
-            h('legend', null, group.heading),
-            ...group.items.map((text, index) => {
-              const key = group.heading + ':' + index;
-              return h('label', { key, className: 'ish-tool-field' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: Boolean(checkedItems[key]),
-                  onChange: () => toggleCheck(key)
-                }),
-                h('span', null, text)
-              );
-            })
-          )
-        )
-      ),
-
-      h('form', { onSubmit: handleSubmit },
-        ...wfFields.map((field) => h('label', { className: 'ish-tool-field', key: field.id },
-          h('span', null, field.label + (field.required ? ' *' : '')),
-          field.type === 'select'
-            ? h('select', { value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required) },
-                h('option', { value: '' }, 'Choose an option'),
-                ...(field.options || []).map((option) => h('option', { key: option, value: option }, option)))
-            : field.type === 'textarea'
-              ? h('textarea', { rows: 3, value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), placeholder: 'Non-sensitive details only' })
-              : h('input', { type: 'text', value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required), placeholder: 'Non-sensitive details only' })
-        )),
-        h('div', { className: 'ish-tool-actions' },
-          h('button', { type: 'submit' }, 'Generate preparation plan'),
-          h('button', { type: 'button', onClick: handleReset }, 'Reset all'),
-          h('button', { type: 'button', onClick: () => window.print(), disabled: !generated }, 'Print plan')
-        )
-      ),
-
-      statusMessage ? h('p', { className: 'ish-tool-status', role: 'status' }, statusMessage) : null,
-      generated ? h('div', { className: 'ish-tool-result' },
-        h('h4', null, 'Generated preparation record'),
-        h('pre', null, generated),
-        h('button', { type: 'button', onClick: handleCopy }, 'Copy plan')
-      ) : null,
-      h('p', { className: 'ish-tool-privacy' }, 'Values stay in the current browser session only. Do not enter Aadhaar, passport numbers, OTPs, passwords, or bank account credentials.')
-    );
-  }
+    return h(Workspace, { embedded: true });
+  },
 };
 
 export default journey;
