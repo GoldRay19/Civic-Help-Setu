@@ -1,0 +1,497 @@
+/* Styles for Disability Certificate & UDID Cross-State Service Navigator (#7271) */
+
+.dun-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.dun-container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.dun-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.dun-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.dun-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dun-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.dun-control-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dun-control-inline select,
+.dun-field input,
+.dun-field select,
+.dun-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.95rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dun-control-inline select {
+  width: auto;
+}
+
+.dun-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.dun-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+}
+
+.dun-banner--info {
+  border-left: 5px solid #0284c7;
+  background: #f0f9ff;
+}
+
+.dun-banner--warn {
+  border-color: #b45309;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.dun-banner--success {
+  border-color: #047857;
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.dun-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.dun-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.15rem;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.dun-card--highlight {
+  border-left: 5px solid #1d4ed8;
+  background: #f8fafc;
+}
+
+.dun-card--success {
+  border-left: 5px solid #047857;
+  background: #ecfdf5;
+}
+
+.dun-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dun-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.dun-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.dun-fieldset legend {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+}
+
+.dun-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dun-field label,
+.dun-field > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dun-err {
+  color: #991b1b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0.15rem 0 0;
+}
+
+.dun-checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.dun-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.dun-check-inline input,
+.dun-check-label input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.dun-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.dun-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dun-btn--primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.dun-btn:hover {
+  filter: brightness(0.96);
+}
+
+.dun-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.25rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.dun-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dun-tab.is-active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.dun-tabpanel {
+  margin-top: 0.75rem;
+}
+
+.dun-section-title {
+  font-size: 1.35rem;
+  margin: 0;
+}
+
+.dun-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+}
+
+.dun-lead {
+  font-weight: 600;
+}
+
+.dun-meta,
+.dun-muted {
+  color: #475569;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.dun-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dun-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+}
+
+.dun-badge--ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #6ee7b7;
+}
+
+.dun-badge--info {
+  background: #eff6ff;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.dun-badge--warn {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.dun-badge--conflict {
+  background: #fff7ed;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+.dun-badge--bad {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.dun-source-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed #cbd5e1;
+  font-size: 0.85rem;
+}
+
+.dun-source-date {
+  color: #475569;
+}
+
+.dun-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.dun-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.dun-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dun-check-item {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  background: #f8fafc;
+}
+
+.dun-check-item.is-checked {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.dun-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.dun-table-wrap {
+  overflow-x: auto;
+}
+
+.dun-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.dun-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.dun-table th,
+.dun-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dun-table thead th {
+  background: #f1f5f9;
+}
+
+.dun-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dun-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.dun-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.65rem 0;
+  font-size: 0.88rem;
+}
+
+.dun-dl dt {
+  font-weight: 700;
+  color: #334155;
+}
+
+.dun-dl dd {
+  margin: 0.15rem 0 0;
+}
+
+.dun-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.dun-glossary-term {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.dun-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+
+.dun-shell :focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dun-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .dun-header-controls,
+  .dun-tablist,
+  .dun-actions,
+  .dun-skip-link {
+    display: none !important;
+  }
+  .dun-card {
+    break-inside: avoid;
+  }
+}
