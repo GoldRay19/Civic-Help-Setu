@@ -1,301 +1,162 @@
-import { createElement as h, useMemo, useState } from 'react';
+import { createElement as h } from 'react';
+import Workspace from '../../features/consumerCommissionEfilingAssistant/Workspace.jsx';
+import {
+  AUTHORITIES_MATRIX,
+  BASELINE_ISSUE_ID,
+  CHECKLIST_GROUPS,
+  DEFAULT_REFERENCE_DATE,
+  FEATURE_SLUG,
+  FEATURE_TITLE,
+  ISSUE_ID,
+  LEGACY_FRESHNESS_STATUSES,
+  ROUTE_PATH,
+  SOURCE_CATALOG,
+} from '../../features/consumerCommissionEfilingAssistant/catalog.js';
+import { redactSensitiveText } from '../../features/consumerCommissionEfilingAssistant/privacy.js';
 
-export const AUTHORITIES_6860 = [
-  {
-    "level": "Local / Field",
-    "body": "Ward / Block / Nodal Field Office",
-    "role": "Initial notice display, site verification, intake acknowledgement, and frontline support."
-  },
-  {
-    "level": "District",
-    "body": "District Collector / Competent Authority",
-    "role": "Formal review, inter-department coordination, SLA enforcement, and official records."
-  },
-  {
-    "level": "State",
-    "body": "State Line Department / Appellate Authority",
-    "role": "State circulars, statutory appeals, budget disclosures, and escalation oversight."
-  },
-  {
-    "level": "National",
-    "body": "e-Jagriti / e-Daakhil Consumer Portal",
-    "role": "National policy guidance, statutory standards, and canonical portal reference."
-  }
-];
+export const AUTHORITIES_6860 = AUTHORITIES_MATRIX;
+export const CHECKLIST_GROUPS_6860 = CHECKLIST_GROUPS.map((group) => ({
+  heading: group.heading,
+  items: group.items.map((item) => item.text),
+}));
+export const FRESHNESS_STATUSES_6860 = LEGACY_FRESHNESS_STATUSES;
 
-export const CHECKLIST_GROUPS_6860 = [
-  {
-    "heading": "Official rule & jurisdiction verification",
-    "items": [
-      "Verify the official notice number, issuing department, jurisdiction, and effective/deadline dates.",
-      "Check whether the matter falls under municipal, district, state, or central authority.",
-      "Distinguish official statutory requirements from general informational guidance."
-    ]
-  },
-  {
-    "heading": "Evidence & documentation packet",
-    "items": [
-      "Record date, location (general only), reference IDs, and objective factual observations.",
-      "Keep copies of acknowledgements, receipts, inspection memos, and published circulars.",
-      "Exclude sensitive personal identifiers (Aadhaar, passwords, OTPs, bank account numbers)."
-    ]
-  },
-  {
-    "heading": "Escalation & follow-up readiness",
-    "items": [
-      "Track response timelines against published service standards or statutory windows.",
-      "Escalate in order through the authority matrix and save every reference number.",
-      "Cross-check status updates directly on the linked official portals."
-    ]
-  }
-];
-
-export const FRESHNESS_STATUSES_6860 = ['active', 'stale', 'conflicting', 'expired', 'unverified'];
-
-export function buildPreparationSummary_6860(values, checkedItems = {}) {
+export function buildPreparationSummary_6860(values = {}, checkedItems = {}) {
   const fields = journey.workflow.fields || [];
   const lines = [
-    'CONSUMER COMMISSION E-FILING READINESS AND CASE PROGRESS ASSISTANT',
-    'Issue: #6860 | Prepared for personal organisation only',
+    FEATURE_TITLE.toUpperCase(),
+    `Issue: #${BASELINE_ISSUE_ID} (enhanced by #${ISSUE_ID}) | Prepared for personal organisation only`,
     '',
-    'CASE DETAILS',
-    ...fields.map((field) => '- ' + field.label + ': ' + (String(values[field.id] || '').trim() || 'Not provided')),
+    'CASE DETAILS (REDACTED IF SENSITIVE PATTERNS DETECTED)',
+    ...fields.map((field) => {
+      const raw = String(values[field.id] || '').trim();
+      const safe = raw ? redactSensitiveText(raw) : 'Not provided';
+      return `- ${field.label}: ${safe}`;
+    }),
     '',
     'AUTHORITY & ESCALATION PATHWAY',
-    ...AUTHORITIES_6860.map((entry) => '- [' + entry.level + '] ' + entry.body + ': ' + entry.role),
+    ...AUTHORITIES_6860.map((entry) => `- [${entry.level}] ${entry.body}: ${entry.role}`),
     '',
     'CHECKLIST STATUS',
   ];
 
   CHECKLIST_GROUPS_6860.forEach((group) => {
-    lines.push('[' + group.heading + ']');
+    lines.push(`[${group.heading}]`);
     group.items.forEach((text, index) => {
-      const key = group.heading + ':' + index;
-      lines.push((checkedItems[key] ? '- [x] ' : '- [ ] ') + text);
+      const key = `${group.heading}:${index}`;
+      lines.push(`${checkedItems[key] ? '- [x]' : '- [ ]'} ${text}`);
     });
   });
 
   lines.push(
     '',
     'DISCLAIMER',
-    'Verify all rules, deadlines, and eligibility directly on official government/regulator portals.',
-    'Do not include passwords, OTPs, Aadhaar, passport numbers, or bank account credentials.'
+    'Civic Help Setu is an information and navigation aid, not a government service, legal determination, emergency dispatch system, or guarantee of eligibility or outcome.',
+    'Verify all rules, fees, deadlines, and eligibility directly on official government portals (e-Jagriti: https://e-jagriti.gov.in/).',
+    'Do not include passwords, OTPs, Aadhaar, PAN, passport numbers, UPI IDs, or bank account credentials.',
   );
   return lines.join('\n');
 }
 
-export function validateWorkflowValues_6860(values) {
+export function validateWorkflowValues_6860(values = {}) {
   const fields = journey.workflow.fields || [];
   return fields
     .filter((field) => field.required && !String(values[field.id] || '').trim())
     .map((field) => field.label);
 }
 
+const PRIMARY_RESOURCES = SOURCE_CATALOG.filter(
+  (source) =>
+    source.url &&
+    ['ejagriti-portal', 'nch-ingram', 'doca-rules', 'ncdrc-portal', 'ccpa-authority', 'nalsa-legal-aid'].includes(
+      source.id,
+    ),
+).map((source) => ({
+  name: source.name,
+  jurisdiction: source.applicableGeography,
+  url: source.url,
+  note: `${source.freshnessStatus.toUpperCase()} · Last verified ${source.lastVerified} · ${source.ruleVersion}`,
+}));
+
 const journey = {
-  issue: 6860,
-  id: 'consumer-commission-efiling-assistant',
-  title: 'Consumer Commission E-Filing Readiness and Case Progress Assistant',
+  issue: BASELINE_ISSUE_ID,
+  enhancedByIssue: ISSUE_ID,
+  id: FEATURE_SLUG,
+  routePath: ROUTE_PATH,
+  title: FEATURE_TITLE,
   category: 'Consumer Rights',
-  summary: 'Interactive checklist, authority matrix, and session-only case preparation workspace for Consumer Commission E-Filing Readiness and Case Progress Assistant.',
-  lastVerified: '2026-12-28',
+  summary:
+    'Jurisdiction-aware workflow covering central, state, district, and local-body consumer authorities, e-Jagriti process stages, Rule 7 vs G.S.R. 912(E) conflict alerts, and privacy-safe preparation packets.',
+  lastVerified: DEFAULT_REFERENCE_DATE,
   status: 'active',
   tasks: CHECKLIST_GROUPS_6860.flatMap((group) => group.items).slice(0, 8),
-  caution: 'Official requirements vary by jurisdiction and change over time. Verify current rules on official portals. No approval, eligibility, or legal outcome is guaranteed.',
+  caution:
+    'Information and navigation aid only — not a government service, legal determination, emergency dispatch system, or guarantee of eligibility or outcome. Official requirements vary by jurisdiction and change over time. Note: e-Daakhil and CONFONET are transitioning/integrated into e-Jagriti (launched 2025-01-01).',
   authorities: AUTHORITIES_6860,
   checklistGroups: CHECKLIST_GROUPS_6860,
-  resources: [
-    {"name":"e-Jagriti / e-Daakhil Consumer Portal","jurisdiction":"India (Central)","url":"https://edaakhil.nic.in/"},
-    {"name":"National Consumer Helpline (India)","jurisdiction":"India (Central)","url":"https://consumerhelpline.gov.in/"}
-  ],
+  resources: PRIMARY_RESOURCES,
   workflow: {
-    title: 'Consumer Commission E-Filing Readiness and Case Progress Assistant planner',
-    description: 'Complete the non-sensitive fields and track checklist progress to generate a printable preparation record.',
+    title: `${FEATURE_TITLE} planner`,
+    description:
+      'Complete non-sensitive fields and use the embedded jurisdiction-aware workspace below to prepare for e-Jagriti filing or track case progress.',
     fields: [
-    {
-        "id": "jurisdiction",
-        "label": "State / District / Local Body (general)",
-        "type": "text",
-        "required": true
-    },
-    {
-        "id": "referenceId",
-        "label": "Notice / Complaint / Case reference (optional)",
-        "type": "text",
-        "required": false
-    },
-    {
-        "id": "stage",
-        "label": "Current stage",
-        "type": "select",
-        "options": [
-            "Initial verification",
-            "Evidence preparation",
-            "Submitted / awaiting response",
-            "Delayed / escalated",
-            "Review / appeal"
+      {
+        id: 'jurisdiction',
+        label: 'State / District / Local Body (general)',
+        type: 'text',
+        required: true,
+      },
+      {
+        id: 'referenceId',
+        label: 'Non-sensitive reminder label (do NOT enter case/diary IDs publicly)',
+        type: 'text',
+        required: false,
+      },
+      {
+        id: 'stage',
+        label: 'Current stage',
+        type: 'select',
+        options: [
+          'Initial verification',
+          'Evidence preparation',
+          'Submitted / awaiting scrutiny',
+          'Admitted / notice issued',
+          'Mediation / hearing',
+          'Delayed / portal mismatch',
+          'Order / execution / appeal',
         ],
-        "required": true
-    },
-    {
-        "id": "authorityLevel",
-        "label": "Authority contacted",
-        "type": "select",
-        "options": [
-            "None yet",
-            "Local / Field Office",
-            "District Authority",
-            "State Department",
-            "National Portal / Regulator"
+        required: true,
+      },
+      {
+        id: 'authorityLevel',
+        label: 'Authority contacted',
+        type: 'select',
+        options: [
+          'None yet',
+          'Local / Field Office / NCH (1915)',
+          'District Commission (DCDRC)',
+          'State Commission (SCDRC)',
+          'National Commission (NCDRC) / CCPA',
         ],
-        "required": false
-    },
-    {
-        "id": "summaryNotes",
-        "label": "Non-sensitive factual summary",
-        "type": "textarea",
-        "required": false
-    }
-],
+        required: false,
+      },
+      {
+        id: 'summaryNotes',
+        label: 'Non-sensitive factual summary',
+        type: 'textarea',
+        required: false,
+      },
+    ],
     documents: CHECKLIST_GROUPS_6860.flatMap((group) => group.items).slice(0, 6),
     actions: [
-      'Confirm current deadlines and statutory rules on the linked official portals.',
-      'Escalate in order through the authority matrix and save acknowledgement references.',
-      'Never enter passwords, OTPs, Aadhaar, passport numbers, or bank details here.'
-    ]
+      'Verify current jurisdiction limits, filing fees, and bench notices directly on e-Jagriti (https://e-jagriti.gov.in/).',
+      'Check Rule 7 (2020) vs G.S.R. 912(E) (2021) fee-heading conflicts before making payments.',
+      'Never enter passwords, OTPs, Aadhaar, PAN, passport numbers, UPI IDs, or bank credentials here.',
+    ],
   },
-
   tool: function Issue6860WorkspaceTool() {
-    const [values, setValues] = useState({});
-    const [checkedItems, setCheckedItems] = useState({});
-    const [generated, setGenerated] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [activeLevel, setActiveLevel] = useState('All');
-
-    const wfFields = journey.workflow.fields || [];
-    const totalItems = useMemo(
-      () => CHECKLIST_GROUPS_6860.reduce((sum, group) => sum + group.items.length, 0),
-      []
-    );
-    const completedItems = useMemo(
-      () => Object.values(checkedItems).filter(Boolean).length,
-      [checkedItems]
-    );
-    const visibleAuthorities = useMemo(
-      () => (activeLevel === 'All' ? AUTHORITIES_6860 : AUTHORITIES_6860.filter((entry) => entry.level === activeLevel)),
-      [activeLevel]
-    );
-
-    const setValue = (id, value) => {
-      setValues((current) => ({ ...current, [id]: value }));
-      setStatusMessage('');
-      setGenerated('');
-    };
-
-    const toggleCheck = (key) => {
-      setCheckedItems((current) => ({ ...current, [key]: !current[key] }));
-    };
-
-    const handleSubmit = (event) => {
-      event.preventDefault();
-      const missing = validateWorkflowValues_6860(values);
-      if (missing.length) {
-        setStatusMessage('Please complete required fields: ' + missing.join(', '));
-        return;
-      }
-      setGenerated(buildPreparationSummary_6860(values, checkedItems));
-      setStatusMessage('Preparation plan generated with ' + completedItems + ' of ' + totalItems + ' checklist items completed.');
-    };
-
-    const handleReset = () => {
-      setValues({});
-      setCheckedItems({});
-      setGenerated('');
-      setStatusMessage('All fields and checklist selections have been reset.');
-    };
-
-    const handleCopy = async () => {
-      if (!generated) return;
-      try {
-        await navigator.clipboard.writeText(generated);
-        setStatusMessage('Preparation plan copied to clipboard.');
-      } catch {
-        setStatusMessage('Clipboard unavailable. Please select and copy the generated plan manually.');
-      }
-    };
-
-    return h('section', { className: 'ish-dedicated-tool', 'aria-label': journey.workflow.title },
-      h('h3', null, journey.workflow.title),
-      h('p', null, journey.workflow.description),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Authority filter' },
-        h('h4', null, 'Official authority & escalation matrix'),
-        h('div', { className: 'ish-tool-actions' },
-          ...['All', ...AUTHORITIES_6860.map((entry) => entry.level)].map((level) =>
-            h('button', {
-              key: level,
-              type: 'button',
-              'aria-pressed': activeLevel === level,
-              onClick: () => setActiveLevel(level)
-            }, level)
-          )
-        ),
-        h('ul', null,
-          ...visibleAuthorities.map((entry) =>
-            h('li', { key: entry.level + '-' + entry.body },
-              h('strong', null, entry.level + ' — ' + entry.body + ': '),
-              entry.role
-            )
-          )
-        )
-      ),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Interactive checklist' },
-        h('h4', null, 'Preparation checklist (' + completedItems + '/' + totalItems + ' completed)'),
-        ...CHECKLIST_GROUPS_6860.map((group) =>
-          h('fieldset', { key: group.heading },
-            h('legend', null, group.heading),
-            ...group.items.map((text, index) => {
-              const key = group.heading + ':' + index;
-              return h('label', { key, className: 'ish-tool-field' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: Boolean(checkedItems[key]),
-                  onChange: () => toggleCheck(key)
-                }),
-                h('span', null, text)
-              );
-            })
-          )
-        )
-      ),
-
-      h('form', { onSubmit: handleSubmit },
-        ...wfFields.map((field) => h('label', { className: 'ish-tool-field', key: field.id },
-          h('span', null, field.label + (field.required ? ' *' : '')),
-          field.type === 'select'
-            ? h('select', { value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required) },
-                h('option', { value: '' }, 'Choose an option'),
-                ...(field.options || []).map((option) => h('option', { key: option, value: option }, option)))
-            : field.type === 'textarea'
-              ? h('textarea', { rows: 3, value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), placeholder: 'Non-sensitive details only' })
-              : h('input', { type: 'text', value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required), placeholder: 'Non-sensitive details only' })
-        )),
-        h('div', { className: 'ish-tool-actions' },
-          h('button', { type: 'submit' }, 'Generate preparation plan'),
-          h('button', { type: 'button', onClick: handleReset }, 'Reset all'),
-          h('button', { type: 'button', onClick: () => window.print(), disabled: !generated }, 'Print plan')
-        )
-      ),
-
-      statusMessage ? h('p', { className: 'ish-tool-status', role: 'status' }, statusMessage) : null,
-      generated ? h('div', { className: 'ish-tool-result' },
-        h('h4', null, 'Generated preparation record'),
-        h('pre', null, generated),
-        h('button', { type: 'button', onClick: handleCopy }, 'Copy plan')
-      ) : null,
-      h('p', { className: 'ish-tool-privacy' }, 'Values stay in the current browser session only. Do not enter Aadhaar, passport numbers, OTPs, passwords, or bank account credentials.')
-    );
-  }
+    return h(Workspace, { embedded: true, referenceDate: DEFAULT_REFERENCE_DATE });
+  },
 };
 
 export default journey;
