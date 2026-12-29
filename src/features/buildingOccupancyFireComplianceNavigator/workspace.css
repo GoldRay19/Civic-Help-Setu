@@ -1,0 +1,626 @@
+/* Building Occupancy and Fire Compliance Public-Record Navigator (#7486)
+ * Mobile-first, accessible, high-contrast styles with >=44px touch targets,
+ * non-color-only badges, clear Official vs. Unverified visual separation,
+ * prefers-reduced-motion support, and clean @media print output.
+ */
+
+.bofr-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.bofr-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  border: 2px solid #0284c7;
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--text-primary, #0f172a);
+  line-height: 1.45;
+}
+
+.bofr-emergency {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  border: 2px solid #b45309;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.bofr-emergency--active {
+  border-color: #b91c1c;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.bofr-emergency__header {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+}
+
+.bofr-emergency__header h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+}
+
+.bofr-emergency__header p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.bofr-emergency__fieldset {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.bofr-emergency__fieldset legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.bofr-emergency__grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.bofr-check-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-card, #ffffff);
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+
+.bofr-emergency__alert {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: #991b1b;
+  color: #ffffff;
+}
+
+.bofr-emergency__contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.bofr-emergency__call-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #991b1b;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bofr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+}
+
+.bofr-toolbar__left,
+.bofr-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bofr-offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary, #334155);
+}
+
+.bofr-privacy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.bofr-status-toast {
+  margin-bottom: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #0284c7;
+  background: rgba(2, 132, 199, 0.1);
+  font-size: 0.9rem;
+}
+
+.bofr-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.55rem;
+}
+
+.bofr-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.bofr-tab--active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.bofr-panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bofr-card {
+  padding: 1.15rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+}
+
+.bofr-card--unverified {
+  border-style: dashed;
+  border-width: 2px;
+  border-color: #b45309;
+  background: rgba(245, 158, 11, 0.04);
+}
+
+.bofr-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.bofr-card__header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.bofr-form-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.bofr-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.bofr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.bofr-field--wide {
+  grid-column: 1 / -1;
+}
+
+.bofr-field input,
+.bofr-field select,
+.bofr-field textarea {
+  min-height: 44px;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-input, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.92rem;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.bofr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bofr-btn--primary {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+.bofr-btn--secondary {
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-main, #94a3b8);
+}
+
+.bofr-btn--danger {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+.bofr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid currentColor;
+}
+
+.bofr-badge--official,
+.bofr-badge--verified {
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.bofr-badge--derived {
+  color: #075985;
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.bofr-badge--unverified,
+.bofr-badge--outdated,
+.bofr-badge--incomplete,
+.bofr-badge--severity-medium {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+.bofr-badge--conflicting,
+.bofr-badge--severity-high {
+  color: #991b1b;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.bofr-badge--illustrative {
+  color: #5b21b6;
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.bofr-badge--unavailable {
+  color: #334155;
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.bofr-highlight-grid,
+.bofr-record-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.bofr-subcard,
+.bofr-record-card,
+.bofr-conflict-card,
+.bofr-stage-card,
+.bofr-note-card,
+.bofr-source-card {
+  padding: 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.bofr-subcard h3,
+.bofr-record-card h3,
+.bofr-conflict-card h3,
+.bofr-stage-card h3,
+.bofr-note-card h3,
+.bofr-source-card h3 {
+  margin: 0.35rem 0;
+  font-size: 0.98rem;
+}
+
+.bofr-record-card__top,
+.bofr-conflict-card__top,
+.bofr-note-card__top,
+.bofr-source-card__top,
+.bofr-audit-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.bofr-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bofr-scenarios {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-main, #cbd5e1);
+}
+
+.bofr-scenarios__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.bofr-scenarios__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bofr-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #b45309;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.bofr-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.bofr-trace-list,
+.bofr-stage-list,
+.bofr-audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.bofr-trace-item,
+.bofr-audit-item {
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+}
+
+.bofr-trace-item__top,
+.bofr-stage-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bofr-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.bofr-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.bofr-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  cursor: pointer;
+}
+
+.bofr-stage-tag {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: #0369a1;
+}
+
+.bofr-conflict-list,
+.bofr-note-list,
+.bofr-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 0.75rem;
+}
+
+.bofr-inline-form {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-main, #cbd5e1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.bofr-review-saved {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding: 0.55rem;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #065f46;
+  font-size: 0.88rem;
+}
+
+.bofr-official-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: #0369a1;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.bofr-unavailable-link {
+  font-size: 0.86rem;
+  color: #475569;
+  font-style: italic;
+}
+
+.bofr-draft-output {
+  margin-top: 0.9rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  overflow-x: auto;
+}
+
+.bofr-draft-output pre {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+}
+
+.bofr-glossary {
+  margin: 0.85rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bofr-glossary__item {
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+}
+
+.bofr-glossary__item dt {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.bofr-glossary__item dd {
+  margin: 0;
+  color: var(--text-secondary, #334155);
+}
+
+.bofr-strong {
+  font-weight: 700;
+}
+
+.bofr-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.86rem;
+}
+
+.bofr-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+}
+
+.bofr-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.bofr-error-text {
+  color: #991b1b;
+  font-weight: 600;
+  margin: 0;
+}
+
+.bofr-page :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bofr-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .bofr-toolbar,
+  .bofr-tablist,
+  .bofr-scenarios,
+  .bofr-btn {
+    display: none !important;
+  }
+
+  .bofr-page {
+    padding: 0;
+    color: #000000;
+  }
+
+  .bofr-card {
+    break-inside: avoid;
+    border-color: #000000;
+  }
+}
