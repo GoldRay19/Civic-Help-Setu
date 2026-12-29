@@ -1,3 +1,4 @@
+import ServiceGuarantee from '../features/serviceGuarantee/ServiceGuarantee';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getAllServices } from '../services/serviceCatalog';
@@ -67,6 +68,8 @@ export default function JurisdictionRequirementComparisonPage({
           Compare verified public service records side by side across states or districts (up to {MAX_COMPARED_JURISDICTIONS} records).
         </p>
       </header>
+
+      <ServiceGuarantee />
 
       <div
         role="note"

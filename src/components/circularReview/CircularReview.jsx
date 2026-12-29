@@ -2,12 +2,132 @@ import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { can } from '../../services/accessControl';
 import { safeHttpUrl } from '../../utils/safeContent';
-import { catalogue, align, notes, languages, reviewPacket } from './model';
+import {
+  catalogue,
+  align,
+  compareVersions,
+  notes,
+  languages,
+  reviewPacket,
+  JURISDICTION_GUIDANCE,
+  PROCESS_STAGES,
+  DOCUMENT_PREP_ITEMS,
+  STATUS_EXPLANATIONS,
+} from './model';
 import './review.css';
 
 const loadRecords = async () => (await import('./records')).records;
-function Review({ record, lang, storageKey }) {
+
+function GuidedCheck({ record }) {
+  const [level, setLevel] = useState(record.jurisdictionLevel || '');
+  const [stage, setStage] = useState('');
+  const [prepared, setPrepared] = useState({});
+  const levelInfo = level ? JURISDICTION_GUIDANCE[level] : null;
+  const stageInfo = stage ? PROCESS_STAGES[stage] : null;
+  const mismatch =
+    Boolean(level) &&
+    level !== 'unsure' &&
+    record.jurisdictionLevel &&
+    level !== record.jurisdictionLevel;
+  const preparedCount = DOCUMENT_PREP_ITEMS.filter((item) => prepared[item.id]).length;
+
+  return (
+    <fieldset className="cr-fieldset">
+      <legend>Guided authority, stage and document check</legend>
+      <p className="cr-note">
+        Selections below stay in memory only and reset when you leave or reload.
+        Do not share Aadhaar, PAN, case numbers, addresses, or private notice scans.
+      </p>
+      <label>
+        Which authority issued your notice?
+        <select
+          value={level}
+          onChange={(e) => {
+            setLevel(e.target.value);
+            setStage('');
+          }}
+        >
+          <option value="">Choose a jurisdiction level</option>
+          <option value="central">Central government</option>
+          <option value="state">State or union territory</option>
+          <option value="district">District or subdivision</option>
+          <option value="local">Local body (municipal or panchayat)</option>
+          <option value="unsure">Unsure which authority issued it</option>
+        </select>
+      </label>
+      <div role="status" aria-live="polite">
+        {levelInfo && (
+          <div className="cr-guidance">
+            <p>
+              <strong>Authority check ({levelInfo.label}):</strong>{' '}
+              {levelInfo.authorityGuide}
+            </p>
+            <p>
+              <strong>Official source:</strong> {levelInfo.sourceGuide}
+            </p>
+            <p>
+              <strong>Language &amp; legal meaning:</strong>{' '}
+              {levelInfo.legalLanguageNote}
+            </p>
+            <p>
+              <strong>Safe escalation:</strong> {levelInfo.escalation}
+            </p>
+          </div>
+        )}
+        {mismatch && (
+          <p className="cr-warning">
+            <strong>Jurisdiction mismatch:</strong> This archived notice is{' '}
+            {record.jurisdictionLevel} ({record.geography}). It does not establish
+            rules or wording for a {level} notice. Verify the matching authority
+            portal before relying on any translation.
+          </p>
+        )}
+      </div>
+
+      {level && (
+        <>
+          <label>
+            What stage are you at?
+            <select value={stage} onChange={(e) => setStage(e.target.value)}>
+              <option value="">Choose a review stage</option>
+              {Object.entries(PROCESS_STAGES).map(([key, info]) => (
+                <option key={key} value={key}>
+                  {info.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div role="status" aria-live="polite">
+            {stageInfo && <p className="cr-guidance">{stageInfo.guidance}</p>}
+          </div>
+        </>
+      )}
+
+      <fieldset className="cr-checklist">
+        <legend>
+          Document preparation checklist ({preparedCount} of{' '}
+          {DOCUMENT_PREP_ITEMS.length} prepared)
+        </legend>
+        {DOCUMENT_PREP_ITEMS.map((item) => (
+          <label key={item.id} className="cr-check-item">
+            <input
+              type="checkbox"
+              checked={Boolean(prepared[item.id])}
+              onChange={(e) =>
+                setPrepared((prev) => ({ ...prev, [item.id]: e.target.checked }))
+              }
+            />
+            <span>{item.label}</span>
+          </label>
+        ))}
+      </fieldset>
+    </fieldset>
+  );
+}
+
+function Review({ record, records, lang, storageKey, offline }) {
   const rows = record.clauses.map((row) => ({ ...row, ...align(row, lang) }));
+  const diffs = compareVersions(records, record.id);
   const options = (row) =>
     notes.filter(
       (note) =>
@@ -63,40 +183,90 @@ function Review({ record, lang, storageKey }) {
       setMessage('Cannot prepare review. Check permissions and flags.');
     }
   }
+  const sourceHref = safeHttpUrl(record.url);
+  const linkAvailable = Boolean(sourceHref) && !offline && record.status !== 'unavailable';
+  const freshness = record.freshness || { level: 'Unknown', days: null, stale: true };
+  const levelLabel =
+    JURISDICTION_GUIDANCE[record.jurisdictionLevel]?.label ||
+    record.jurisdictionLevel ||
+    'Unknown level';
+  const activeStatuses = record.flags.length ? record.flags : [record.status];
+
   const evidence = (
     <>
       <h3>
         {record.id} · {record.title} · {languages[lang]} review
       </h3>
       <p>
-        {record.authority} · {record.jurisdiction}
+        <strong>Authority:</strong> {record.authority} ·{' '}
+        <strong>Jurisdiction:</strong> {levelLabel} ·{' '}
+        <strong>Geography:</strong> {record.geography || record.jurisdiction}
       </p>
       <p>
-        <a href={safeHttpUrl(record.url)} target="_blank" rel="noreferrer">
-          Original English circular (PDF, opens in new tab)
-        </a>{' '}
+        <strong>Official source:</strong>{' '}
+        {linkAvailable ? (
+          <a href={sourceHref} target="_blank" rel="noopener noreferrer">
+            Original English circular (PDF, opens in new tab)
+          </a>
+        ) : (
+          <span>
+            {record.status === 'unavailable'
+              ? 'Official link currently unavailable'
+              : 'Offline — official link unavailable right now'}
+          </span>
+        )}{' '}
         · Published {record.published}
       </p>
+      <p className="cr-url">{record.url}</p>
       <p>
-        <strong>
-          {record.flags.length
-            ? 'Review needed — ' + record.flags.join(', ')
-            : 'English source checked'}
-        </strong>{' '}
-        · Last check {record.checked}
+        <strong>Freshness:</strong> {freshness.level}
+        {freshness.days !== null ? ` (${freshness.days} days since check)` : ''} ·{' '}
+        <strong>Last verified:</strong> {record.checked}
       </p>
       <p>
-        Registry v{record.version} · {record.reason}
+        <strong>Rule version:</strong> {record.ruleVersion || 'Not recorded'} ·{' '}
+        <strong>Registry snapshot:</strong> v{record.version} · {record.reason}
       </p>
+      <div role="status" aria-live="polite">
+        <p>
+          <strong>
+            {record.flags.length
+              ? 'Review needed — ' + record.flags.join(', ')
+              : 'English source checked'}
+          </strong>
+        </p>
+        <ul className="cr-status-list">
+          {activeStatuses.map((statusKey) => (
+            <li key={statusKey}>
+              <strong>{statusKey}:</strong>{' '}
+              {STATUS_EXPLANATIONS[statusKey] ||
+                'Verify this notice directly with the issuing authority.'}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {diffs.length > 0 && (
+        <div className="cr-guidance">
+          <strong>Revision history changes</strong>
+          <ul>
+            {diffs.map((diff) => (
+              <li key={`${diff.from}-${diff.to}`}>
+                v{diff.from} → v{diff.to}: {diff.changes.join(', ')}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p>
         Required for review — compare each excerpt with the original and record
         a decision. Optional — keep the PDF and any later correction. Check
-        updates directly with CBSE.
+        updates directly with the issuing authority.
       </p>
     </>
   );
   return (
     <>
+      <GuidedCheck key={record.id + ':' + record.version} record={record} />
       {evidence}
       <h3>2. Check meaning and terminology</h3>
       <p>
@@ -104,7 +274,7 @@ function Review({ record, lang, storageKey }) {
         Check the context and numbers before deciding. All notes are personal
         and unofficial.
       </p>
-      <p role="status">
+      <p role="status" aria-live="polite">
         {count} of {rows.length} reviewed. {message}
       </p>
       {rows.map((row, i) => (
@@ -143,19 +313,36 @@ function Review({ record, lang, storageKey }) {
           </label>
         </article>
       ))}
+      <details className="cr-status-guide">
+        <summary>What each verification status means</summary>
+        <ul>
+          {Object.entries(STATUS_EXPLANATIONS).map(([key, explanation]) => (
+            <li key={key}>
+              <strong>{key}:</strong> {explanation}
+            </li>
+          ))}
+        </ul>
+      </details>
       <h3>3. Prepare your summary</h3>
       <p>
-        Only note choices are saved in this tab for this version and language.
-        Nothing is submitted. Clear your review on shared devices.
+        Only predefined note choices are saved in this tab for this version and
+        language. Nothing is submitted or sent to a server. Clear your review on
+        shared devices.
       </p>
-      <button className="btn" onClick={print}>
+      <p className="cr-note">
+        Found a wording error or broken official link? Report the public notice
+        ID, clause key, language, version, and official URL through the
+        project&apos;s Incorrect Information issue template — omit personal data.
+      </p>
+      <button type="button" className="btn" onClick={print}>
         Print review
       </button>
-      <button className="btn" onClick={() => save(null)}>
+      <button type="button" className="btn" onClick={() => save(null)}>
         Clear review
       </button>
       {can('civictranslationmemory.review') && (
         <button
+          type="button"
           className="btn"
           disabled={count !== rows.length}
           onClick={download}
@@ -181,7 +368,7 @@ function Review({ record, lang, storageKey }) {
   );
 }
 
-function Workspace({ records }) {
+function Workspace({ records, offline }) {
   const [index, setIndex] = useState(0);
   const [lang, setLang] = useState('hi');
   const first = useRef(null);
@@ -201,8 +388,9 @@ function Workspace({ records }) {
           onChange={(e) => setIndex(Number(e.target.value))}
         >
           {records.map((r, i) => (
-            <option key={r.id + r.version} value={i}>
-              {r.id} · v{r.version} {r.flags.join(', ')}
+            <option key={r.id + ':' + r.version} value={i}>
+              {r.id} · v{r.version} ({r.jurisdictionLevel}){' '}
+              {r.flags.join(', ')}
             </option>
           ))}
         </select>
@@ -217,7 +405,14 @@ function Workspace({ records }) {
           ))}
         </select>
       </label>
-      <Review key={key} storageKey={key} record={record} lang={lang} />
+      <Review
+        key={key}
+        storageKey={key}
+        record={record}
+        records={records}
+        lang={lang}
+        offline={offline}
+      />
     </>
   );
 }
@@ -242,7 +437,12 @@ export default function CircularReview({ offline, load = loadRecords }) {
         Compare archived English circulars with independent Hindi and Marathi
         drafts. These examples cover selected passages only.
       </p>
-      <div role="status">
+      <p className="cr-note">
+        <strong>Information and navigation aid only.</strong> Civic Help Setu
+        does not deliver or approve government services, make legal
+        determinations, dispatch emergencies, or guarantee outcomes.
+      </p>
+      <div role="status" aria-live="polite">
         {offline && (
           <p>
             Offline. Uncached records and official links may be unavailable.
@@ -253,9 +453,14 @@ export default function CircularReview({ offline, load = loadRecords }) {
         {phase === 'empty' && 'No circulars available.'}
       </div>
       {phase === 'ready' ? (
-        <Workspace records={records} />
+        <Workspace records={records} offline={offline} />
       ) : (
-        <button className="btn" disabled={phase === 'loading'} onClick={open}>
+        <button
+          type="button"
+          className="btn"
+          disabled={phase === 'loading'}
+          onClick={open}
+        >
           {phase === 'idle' ? 'Review circulars' : 'Retry'}
         </button>
       )}

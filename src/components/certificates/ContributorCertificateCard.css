@@ -370,3 +370,43 @@
     color: #0f172a;
   }
 }
+
+
+/* Repository-owner handwritten acknowledgement on the formal certificate */
+.cc-owner-acknowledgement {
+  display: grid;
+  justify-items: center;
+  gap: .12rem;
+  width: fit-content;
+  min-width: 190px;
+  margin: 1.4rem auto .25rem;
+  padding: .45rem 1.2rem .2rem;
+  border-top: 1px solid rgba(169,132,61,.55);
+  text-align: center;
+}
+.cc-owner-script {
+  display: block;
+  color: #25436b;
+  font-family: "Segoe Script", "Brush Script MT", "URW Chancery L", cursive;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+  transform: rotate(-3deg);
+  text-shadow: .35px .35px 0 rgba(37,67,107,.35);
+}
+.cc-owner-acknowledgement strong {
+  margin-top: .15rem;
+  color: #263b53;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: .8rem;
+  letter-spacing: .04em;
+}
+.cc-owner-acknowledgement small {
+  color: #657080;
+  font-size: .68rem;
+}
+@media print {
+  .cc-owner-script { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

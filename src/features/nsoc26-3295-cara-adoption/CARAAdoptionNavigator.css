@@ -1,0 +1,567 @@
+.cara-page {
+  width: min(1180px, calc(100% - 2rem));
+  margin: auto;
+  padding: 2rem 0 4rem;
+  color: var(--text-primary, #172033);
+}
+
+.cara-page h1 {
+  max-width: 980px;
+  margin: .3rem 0 .7rem;
+  font-size: clamp(1.85rem, 4vw, 2.7rem);
+  line-height: 1.12;
+}
+
+.cara-page h2 {
+  margin: 0;
+  font-size: 1.38rem;
+}
+
+.cara-page h3 {
+  margin: .8rem 0 .4rem;
+  font-size: 1.02rem;
+}
+
+.cara-page small {
+  color: var(--accent-main, #2563eb);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+.cara-hero > p {
+  max-width: 900px;
+  color: var(--text-secondary, #526174);
+  line-height: 1.6;
+}
+
+.cara-critical,
+.cara-warning,
+.cara-no-match,
+.cara-privacy,
+.cara-footer {
+  display: flex;
+  gap: .65rem;
+  align-items: flex-start;
+  padding: .85rem .95rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .75rem;
+  background: var(--bg-secondary, #f8fafc);
+  color: var(--text-secondary, #526174);
+  font-size: .83rem;
+  line-height: 1.5;
+}
+
+.cara-critical svg,
+.cara-warning svg,
+.cara-no-match svg,
+.cara-privacy svg,
+.cara-footer svg {
+  flex: none;
+}
+
+.cara-critical svg,
+.cara-warning svg,
+.cara-danger-note {
+  color: #92400e;
+}
+
+.cara-no-match svg,
+.cara-privacy svg,
+.cara-footer svg {
+  color: var(--accent-main, #2563eb);
+}
+
+.cara-warning p,
+.cara-no-match p,
+.cara-privacy p,
+.cara-footer p {
+  margin: 0;
+}
+
+.cara-panel {
+  margin: 1.2rem 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 1rem;
+  background: var(--bg-card, #fff);
+}
+
+.cara-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin-bottom: .8rem;
+}
+
+.cara-pathway-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.cara-pathway {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+  min-width: 0;
+  padding: .9rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #172033);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cara-pathway strong {
+  font-size: .92rem;
+}
+
+.cara-pathway span {
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.cara-pathway--active {
+  border-color: var(--accent-main, #2563eb);
+  box-shadow: inset 0 0 0 1px var(--accent-main, #2563eb);
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.cara-page button:focus-visible,
+.cara-page input:focus-visible,
+.cara-page select:focus-visible,
+.cara-page textarea:focus-visible,
+.cara-pathway:focus-visible {
+  outline: 3px solid var(--accent-main, #2563eb);
+  outline-offset: 2px;
+}
+
+.cara-pathway-summary {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: .4rem .8rem;
+  margin-top: .9rem;
+  padding: .8rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .65rem;
+  font-size: .82rem;
+}
+
+.cara-pathway-summary p {
+  margin: 0;
+  color: var(--text-secondary, #526174);
+  line-height: 1.45;
+}
+
+.cara-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: .7rem;
+  margin: .9rem 0;
+}
+
+.cara-source-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .35rem;
+  min-width: 0;
+  padding: .8rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.cara-source-card strong {
+  font-size: .85rem;
+  line-height: 1.4;
+}
+
+.cara-source-card p {
+  margin: 0;
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+.cara-source-card span {
+  color: var(--text-secondary, #526174);
+  font-size: .7rem;
+}
+
+.cara-source-card a,
+.cara-reference-grid a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-top: auto;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.cara-documents,
+.cara-safeguards {
+  margin-top: 1rem;
+  padding: .85rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.cara-documents ul,
+.cara-safeguards ul,
+.cara-privacy ul,
+.cara-page > .cara-panel > ul {
+  padding-inline-start: 1.25rem;
+  margin: .55rem 0 0;
+}
+
+.cara-documents li,
+.cara-safeguards li,
+.cara-privacy li,
+.cara-page > .cara-panel > ul li {
+  padding: .24rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.cara-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem;
+  margin-top: .8rem;
+}
+
+.cara-reference-grid a {
+  align-items: flex-start;
+  padding: .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .6rem;
+}
+
+.cara-reference-grid a small {
+  display: block;
+  color: var(--text-secondary, #526174);
+  font-size: .68rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cara-steps {
+  display: grid;
+  gap: .55rem;
+  margin: .9rem 0;
+}
+
+.cara-step {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  padding: .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .6rem;
+}
+
+.cara-step > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: 50%;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.cara-step p {
+  margin: .1rem 0;
+  color: var(--text-secondary, #526174);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.cara-danger-note {
+  padding: .7rem;
+  border-inline-start: 3px solid #b45309;
+  background: var(--bg-secondary, #fffbeb);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.cara-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+
+.cara-progress-header > div {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+}
+
+.cara-progress-header strong {
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cara-progress-header span,
+.cara-muted {
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.cara-page button,
+.cara-followup-form button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.4rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--accent-main, #2563eb);
+  border-radius: .55rem;
+  background: var(--accent-main, #2563eb);
+  color: white;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cara-page .cara-secondary {
+  border-color: var(--border-main, #d7dee8);
+  background: transparent;
+  color: var(--text-primary, #172033);
+}
+
+.cara-progress-track {
+  height: .65rem;
+  overflow: hidden;
+  margin: .65rem 0 1rem;
+  border-radius: 99px;
+  background: var(--bg-secondary, #e5e7eb);
+}
+
+.cara-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-main, #2563eb);
+}
+
+.cara-stage-list {
+  display: grid;
+  gap: .5rem;
+}
+
+.cara-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .6rem;
+  cursor: pointer;
+}
+
+.cara-stage input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: .2rem;
+  accent-color: var(--accent-main, #2563eb);
+}
+
+.cara-stage span {
+  display: grid;
+  gap: .2rem;
+  color: var(--text-secondary, #526174);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.cara-stage strong {
+  color: var(--text-primary, #172033);
+  font-size: .76rem;
+}
+
+.cara-note-editor {
+  display: grid;
+  gap: .65rem;
+  margin-top: 1rem;
+  padding: .85rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.cara-note-editor h3 {
+  margin: 0;
+}
+
+.cara-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.cara-page input,
+.cara-page select,
+.cara-page textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .7rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .55rem;
+  background: var(--bg-primary, #fff);
+  color: inherit;
+  font: inherit;
+}
+
+.cara-followup-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: .65rem;
+  margin: .8rem 0;
+}
+
+.cara-schedule {
+  margin: .9rem 0;
+  padding: .9rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+}
+
+.cara-schedule h3 {
+  margin-top: 0;
+}
+
+.cara-schedule ol {
+  display: grid;
+  gap: .5rem;
+  padding-inline-start: 1.4rem;
+}
+
+.cara-schedule li {
+  padding: .55rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .5rem;
+}
+
+.cara-schedule time {
+  display: block;
+  font-size: .88rem;
+  font-weight: 800;
+}
+
+.cara-schedule li span,
+.cara-schedule li small {
+  display: block;
+  margin-top: .2rem;
+  color: var(--text-secondary, #526174);
+  font-size: .77rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cara-warning-text {
+  color: #92400e;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.cara-saved-note {
+  margin: 0;
+  padding: .5rem;
+  border-inline-start: 2px solid var(--accent-main, #2563eb);
+  color: var(--text-secondary, #526174);
+  font-size: .78rem;
+}
+
+.cara-privacy {
+  margin-top: 1rem;
+}
+
+.cara-privacy > div {
+  min-width: 0;
+}
+
+.cara-privacy strong {
+  display: block;
+  margin-bottom: .3rem;
+}
+
+.cara-privacy ul {
+  margin-bottom: 0;
+}
+
+.cara-error {
+  color: #b91c1c;
+  font-size: .83rem;
+}
+
+.cara-success {
+  padding: .7rem 1rem;
+  border: 1px solid #86efac;
+  border-radius: .6rem;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.cara-footer {
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 820px) {
+  .cara-followup-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cara-followup-form button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cara-page {
+    width: calc(100% - 1rem);
+    padding-top: 1rem;
+  }
+
+  .cara-panel {
+    padding: .85rem;
+  }
+
+  .cara-pathway-grid,
+  .cara-reference-grid,
+  .cara-followup-form {
+    grid-template-columns: 1fr;
+  }
+
+  .cara-pathway-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .cara-page button {
+    width: 100%;
+  }
+
+  .cara-progress-header {
+    align-items: flex-start;
+  }
+}

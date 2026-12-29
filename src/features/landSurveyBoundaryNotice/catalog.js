@@ -641,3 +641,277 @@ export const SAMPLE_SURVEY_NOTICES = [
     notes: 'Sample preparation note: record names are illustrative; confirm which documents apply with the issuing office.',
   },
 ].map((notice) => ({ ...notice, recordOrigin: 'synthetic_fixture' }));
+
+
+/**
+ * Boundary Demarcation Processes by State
+ * Each entry maps a state ID to its boundary demarcation procedure,
+ * competent officer, application reference format, and official fee source.
+ */
+export const BOUNDARY_DEMARCATION_PROCESSES = {
+  mh: {
+    name: 'Boundary Demarcation (Mojni)',
+    competentOffice: 'Taluka Inspector of Land Records (TILR)',
+    applicationFormat: 'e-Mojni / Hissa Demarcation Application',
+    feeSource: 'Mahabhumi portal fee schedule',
+    description: 'Application for field measurement and boundary demarcation. Includes panchnama preparation and adjoining holder notice.',
+  },
+  ka: {
+    name: 'Boundary Demarcation (Phodi)',
+    competentOffice: 'Assistant Director of Land Records (ADLR)',
+    applicationFormat: 'Phodi / Hadbasth Application',
+    feeSource: 'Karnataka land records portal fee schedule',
+    description: 'Application for measurement and demarcation with Hadbasth preparation.',
+  },
+  up: {
+    name: 'Boundary Demarcation (Hadbandi)',
+    competentOffice: 'Sub-Divisional Magistrate (SDM) / Tehsildar',
+    applicationFormat: 'Section 24 Hadbandi Application',
+    feeSource: 'UP Revenue Code fee schedule',
+    description: 'Boundary demarcation under UP Revenue Code Sec. 24. Includes gata correlation and minimula process.',
+  },
+  tn: {
+    name: 'Boundary Demarcation (Sub-division Survey)',
+    competentOffice: 'Firka Surveyor / Tahsildar',
+    applicationFormat: 'Boundary Demarcation / Sub-division Survey Notice',
+    feeSource: 'Tamil Nadu e-Services fee schedule',
+    description: 'Field measurement and sub-division survey with Firka/Taluk surveyor oversight.',
+  },
+  rj: {
+    name: 'Boundary Demarcation (Seemagyan)',
+    competentOffice: 'Board of Revenue / Tehsildar',
+    applicationFormat: 'Seemagyan / Pathargadi Application',
+    feeSource: 'Rajasthan Apna Khata fee schedule',
+    description: 'Boundary demarcation with pathargadi (marking) and hearing process.',
+  },
+  other: {
+    name: 'Boundary Demarcation',
+    competentOffice: 'State Revenue / Survey Settlement Department',
+    applicationFormat: 'Official Boundary Demarcation Application',
+    feeSource: 'State land records portal fee schedule',
+    description: 'General boundary demarcation process. Confirm competent office with issuing authority.',
+  },
+};
+
+/**
+ * Area Correction Processes by State
+ * Each entry maps a state ID to its area correction procedure,
+ * competent officer, application reference format, and official fee source.
+ */
+export const AREA_CORRECTION_PROCESSES = {
+  mh: {
+    name: 'Area Correction (Patrak/ferfar)',
+    competentOffice: 'Taluka Inspector of Land Records (TILR)',
+    applicationFormat: 'e-Mojni Corrigendum / Ferfar Application',
+    feeSource: 'Mahabhumi portal correction fees',
+    description: 'Application for recorded area correction after survey revision or measurement error.',
+  },
+  ka: {
+    name: 'Area Correction (RTC/Mutation)',
+    competentOffice: 'Assistant Director of Land Records (ADLR)',
+    applicationFormat: 'RTC Mutation Application',
+    feeSource: 'Karnataka land records correction fees',
+    description: 'Application for area correction in RTC/pahani through mutation register.',
+  },
+  up: {
+    name: 'Area Correction (Khatauni/Khasra)',
+    competentOffice: 'Sub-Divisional Magistrate (SDM) / Tehsildar',
+    applicationFormat: 'Khasra Correction Application',
+    feeSource: 'UP Revenue Code correction fees',
+    description: 'Area correction in khatauni/khasra through correction entry in revenue records.',
+  },
+  tn: {
+    name: 'Area Correction (Chitta/Patta)',
+    competentOffice: 'Tahsildar / Firka Surveyor',
+    applicationFormat: 'Chitta/Patta Correction Application',
+    feeSource: 'Tamil Nadu e-Services correction fees',
+    description: 'Area correction in chitta or patta extract through revision application.',
+  },
+  rj: {
+    name: 'Area Correction (Jamabandi)',
+    competentOffice: 'Board of Revenue / Tehsildar',
+    applicationFormat: 'Jamabandi Mutation Application',
+    feeSource: 'Rajasthan Apna Khata correction fees',
+    description: 'Area correction in jamabandi through mutation entry.',
+  },
+  other: {
+    name: 'Area Correction',
+    competentOffice: 'State Revenue / Land Records Department',
+    applicationFormat: 'Official Area Correction Application',
+    feeSource: 'State land records portal correction fees',
+    description: 'General area correction process. Confirm competent office with issuing authority.',
+  },
+};
+
+/**
+ * Subdivision Processes by State
+ * Each entry maps a state ID to its subdivision procedure,
+ * competent officer, application reference format, and official fee source.
+ */
+export const SUBDIVISION_PROCESSES = {
+  mh: {
+    name: 'Subdivision (Partition / Joint Parcels)',
+    competentOffice: 'Taluka Inspector of Land Records (TILR)',
+    applicationFormat: 'e-Mojni Partition Application',
+    feeSource: 'Mahabhumi portal partition fees',
+    description: 'Application for land subdivision/partition among co-sharers/joint khatedars. Requires joint parcel declaration and co-sharer notice.',
+  },
+  ka: {
+    name: 'Subdivision (Division of Survey No.)',
+    competentOffice: 'Assistant Director of Land Records (ADLR)',
+    applicationFormat: 'Hissa Division Application',
+    feeSource: 'Karnataka land records subdivision fees',
+    description: 'Application for subdivision of survey number into sub-survey numbers. Requires co-sharer consent and re-survey.',
+  },
+  up: {
+    name: 'Subdivision (Gata Partition)',
+    competentOffice: 'Sub-Divisional Magistrate (SDM) / Tehsildar',
+    applicationFormat: 'Gata Partition Application',
+    feeSource: 'UP Revenue Code partition fees',
+    description: 'Land partition among legal heirs or co-owners. Requires SDM approval and registered partition deed.',
+  },
+  tn: {
+    name: 'Subdivision (TSLR / FMB Revision)',
+    competentOffice: 'Tahsildar / Firka Surveyor',
+    applicationFormat: 'FMB Revision / Sub-division Application',
+    feeSource: 'Tamil Nadu e-Services subdivision fees',
+    description: 'Subdivision with FMB (Field Measurement Book) revision. New survey numbers issued after re-measurement.',
+  },
+  rj: {
+    name: 'Subdivision (Chak / Murabba Partition)',
+    competentOffice: 'Board of Revenue / Tehsildar',
+    applicationFormat: 'Chak/Murabba Partition Application',
+    feeSource: 'Rajasthan Apna Khata partition fees',
+    description: 'Partition of land into chak or murabba units. Requires co-owner consent and survey revision.',
+  },
+  other: {
+    name: 'Subdivision',
+    competentOffice: 'State Revenue / Land Records Department',
+    applicationFormat: 'Official Subdivision Application',
+    feeSource: 'State land records portal subdivision fees',
+    description: 'General subdivision process. Confirm competent office with issuing authority.',
+  },
+};
+
+/**
+ * Record Mutation Processes by State
+ * Each entry maps a state ID to its record mutation procedure,
+ * competent officer, application reference format, and official fee source.
+ */
+export const RECORD_MUTATION_PROCESSES = {
+  mh: {
+    name: 'Record Mutation (Ferfar / 8A Khata)',
+    competentOffice: 'Taluka Inspector of Land Records (TILR)',
+    applicationFormat: 'e-Mojni Mutation / Ferfar Application',
+    feeSource: 'Mahabhumi portal mutation fees',
+    description: 'Application for Record of Rights mutation. Updates 7/12 extract and 8A khata with new owner/area details.',
+  },
+  ka: {
+    name: 'Record Mutation (RTC/Mutation Register)',
+    competentOffice: 'Assistant Director of Land Records (ADLR)',
+    applicationFormat: 'RTC Mutation Register Entry',
+    feeSource: 'Karnataka land records mutation fees',
+    description: 'Application for entry in RTC/pahani mutation register. Updates land record with ownership change or area correction.',
+  },
+  up: {
+    name: 'Record Mutation (Khatauni Entry)',
+    competentOffice: 'Sub-Divisional Magistrate (SDM) / Tehsildar',
+    applicationFormat: 'Khatauni Mutation Application',
+    feeSource: 'UP Revenue Code mutation fees',
+    description: 'Mutation entry in khatauni record. Updates record of rights with ownership transfer or inheritance.',
+  },
+  tn: {
+    name: 'Record Mutation (Patta Transfer)',
+    competentOffice: 'Tahsildar / Revenue Inspector',
+    applicationFormat: 'Patta Transfer Application',
+    feeSource: 'Tamil Nadu e-Services mutation fees',
+    description: 'Application for patta transfer/mutation. Transfers land record title with new patta issuance.',
+  },
+  rj: {
+    name: 'Record Mutation (Jamabandi Update)',
+    competentOffice: 'Board of Revenue / Tehsildar',
+    applicationFormat: 'Jamabandi Mutation Application',
+    feeSource: 'Rajasthan Apna Khata mutation fees',
+    description: 'Mutation entry in jamabandi record. Updates land record with ownership change or transfer.',
+  },
+  other: {
+    name: 'Record Mutation',
+    competentOffice: 'State Revenue / Land Records Department',
+    applicationFormat: 'Official Mutation Application',
+    feeSource: 'State land records portal mutation fees',
+    description: 'General mutation process. Confirm competent office with issuing authority.',
+  },
+};
+
+/**
+ * Neighbour Notice / Objection Procedures by State
+ * Each entry maps a state ID to its neighbour notice and objection procedure.
+ */
+export const NEIGHBOUR_NOTICE_PROCEDURES = {
+  mh: {
+    name: 'Neighbour Notice & Objection (Mojni)',
+    description: 'After e-Mojni demarcation, adjoining holder notices are served. Objections must be filed within the prescribed period with the TILR. The office records discrepancies and issues a corrigendum if warranted. Map comparisons are documented but do not determine legal boundary.',
+    steps: [
+      'Serving notice to adjoining parcel holders as per e-Mojni procedure',
+      'Recording observable differences between map versions by source and date',
+      'Filing written objection with TILR within the specified period',
+      'Office verification of objection and issuance of corrigendum or confirmation',
+      'Direct verification with issuing office required for any schedule change',
+    ],
+  },
+  ka: {
+    name: 'Neighbour Notice & Objection (Phodi)',
+    description: 'After Phodi/Hadbasth demarcation, adjoining holder notices are served. Objections are submitted to ADLR. The department records field observations and issues a revised measurement sheet if discrepancies are verified.',
+    steps: [
+      'Serving notice to adjoining parcel holders as per Phodi procedure',
+      'Listing observable differences between map versions by source and date',
+      'Submitting written objection with ADLR',
+      'Office verification of field measurements and revised Hadbasth if applicable',
+      'Direct verification with issuing office required for any schedule change',
+    ],
+  },
+  up: {
+    name: 'Neighbour Notice & Objection (Hadbandi)',
+    description: 'After Hadbandi demarcation under UP Revenue Code, adjoining gata holders are served notice. Objections are submitted to the SDM/Tehsildar. The court records discrepancies and may order a fresh measurement or correlation table.',
+    steps: [
+      'Serving notice to adjoining gata holders as per Section 24 procedure',
+      'Recording baseline map differences and gata correlation observations',
+      'Filing written objection with SDM/Tehsildar court',
+      'Hearing date scheduled; court may order fresh Hadbandi or correlation table',
+      'Direct verification with issuing office required for any date change',
+    ],
+  },
+  tn: {
+    name: 'Neighbour Notice & Objection (Sub-division)',
+    description: 'After boundary demarcation/sub-division survey, adjoining patta holders are served notice. Objections are submitted to the Tahsildar. The surveyor records field measurements and issues a revised FMB sketch if discrepancies are verified.',
+    steps: [
+      'Serving notice to adjoining patta holders as per sub-division survey procedure',
+      'Documenting observed differences between FMB sketches and village survey maps',
+      'Submitting written objection with Tahsildar',
+      'Surveyor verification of field measurements and revised FMB if applicable',
+      'Direct verification with issuing office required for any date change',
+    ],
+  },
+  rj: {
+    name: 'Neighbour Notice & Objection (Seemagyan)',
+    description: 'After Seemagyan/Pathargadi demarcation, adjoining chak/murabba holders are served notice. Objections are submitted to the Tehsildar. The department records boundary marking and may issue a revised Bhu Naksha.',
+    steps: [
+      'Serving notice to adjoining chak/murabba holders as per Seemagyan procedure',
+      'Recording boundary marking observations and Bhu Naksha differences',
+      'Submitting written objection with Tehsildar',
+      'Department verification of pathargadi and revised Bhu Naksha if applicable',
+      'Direct verification with issuing office required for any schedule change',
+    ],
+  },
+  other: {
+    name: 'Neighbour Notice & Objection',
+    description: 'General neighbour notice and objection process. Procedures vary by state. Confirm with the issuing office for the applicable process.',
+    steps: [
+      'Serving notice to affected adjoining parcel holders',
+      'Documenting observed differences between document versions by source and date',
+      'Submitting written objection with the issuing office',
+      'Office verification and issuance of correction or confirmation',
+      'Direct verification with issuing office required for any schedule change',
+    ],
+  },
+};

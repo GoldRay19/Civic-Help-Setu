@@ -1,0 +1,467 @@
+/* Styles for Public Legal Aid Eligibility, Lawyer Assignment & Follow-Up Tracker (#6946) */
+
+.pla-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.pla-container {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.pla-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  z-index: 50;
+}
+
+.pla-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.pla-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pla-inline-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.pla-header-controls select,
+.pla-select,
+.pla-input,
+.pla-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.pla-header-controls select {
+  width: auto;
+}
+
+.pla-textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.pla-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.75rem;
+}
+
+.pla-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pla-tab--active {
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  border-color: var(--accent-main, #0369a1);
+}
+
+.pla-tab:focus-visible,
+.pla-btn:focus-visible,
+.pla-select:focus-visible,
+.pla-input:focus-visible,
+.pla-textarea:focus-visible,
+.pla-shell a:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+.pla-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pla-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--surface-card, #ffffff);
+  box-sizing: border-box;
+}
+
+.pla-card h3 {
+  margin-top: 0;
+}
+
+.pla-alert {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  border: 1px solid transparent;
+}
+
+.pla-alert--info {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(3, 105, 161, 0.35);
+}
+
+.pla-alert--warning {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.pla-alert--danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(185, 28, 28, 0.4);
+}
+
+.pla-form-grid,
+.pla-meta-grid,
+.pla-escalation-grid,
+.pla-filter-row,
+.pla-tracker-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.pla-field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  font-size: 0.92rem;
+}
+
+.pla-decision-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.pla-check-inline,
+.pla-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.pla-check-inline input,
+.pla-check-label input {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.pla-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pla-check-item {
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.pla-check-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text-secondary, #475569);
+  font-size: 0.9rem;
+}
+
+.pla-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.pla-pill--req {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pla-badge {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pla-badge--verified {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pla-badge--outdated {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pla-badge--conflicting {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.pla-badge--incomplete {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.pla-badge--unavailable {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.pla-provenance__head,
+.pla-source-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pla-meta-grid dt {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #475569);
+  font-weight: 700;
+}
+
+.pla-meta-grid dd {
+  margin: 0.2rem 0 0;
+  word-break: break-word;
+}
+
+.pla-progress-wrap {
+  margin: 0.75rem 0;
+}
+
+.pla-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.pla-progress-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.pla-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-main, #0369a1);
+}
+
+.pla-summary-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #e2e8f0);
+}
+
+.pla-stage-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pla-stage-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 0.75rem;
+  align-items: flex-start;
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.85rem;
+}
+
+.pla-stage-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.pla-stage-item h4,
+.pla-escalation-item h4,
+.pla-source-item h4 {
+  margin: 0 0 0.25rem;
+}
+
+.pla-escalation-item,
+.pla-source-item {
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.85rem;
+}
+
+.pla-source-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pla-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pla-callout {
+  margin-top: 1rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.pla-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.82rem;
+  overflow-x: auto;
+  background: rgba(15, 23, 42, 0.06);
+  padding: 0.75rem;
+  border-radius: 6px;
+}
+
+.pla-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+}
+
+.pla-glossary-item {
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.pla-glossary-item dt {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.pla-glossary-item dd {
+  margin: 0;
+  color: var(--text-secondary, #475569);
+}
+
+.pla-storage-bar {
+  margin-top: 1.25rem;
+}
+
+.pla-btn-row,
+.pla-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.pla-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pla-btn--primary {
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  border-color: var(--accent-main, #0369a1);
+}
+
+.pla-muted {
+  color: var(--text-secondary, #475569);
+}
+
+.pla-small {
+  font-size: 0.88rem;
+}
+
+.pla-bullet-list {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.pla-status {
+  margin: 0.65rem 0 0;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .pla-shell {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .pla-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

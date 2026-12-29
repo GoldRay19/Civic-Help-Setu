@@ -404,6 +404,7 @@ export default function TenderClarificationHistoryWorkspace({
           </div>
         </header>
 
+        <p><a href="/learn/procurement-blackout-timeline">Explore historical tender timelines and contact restrictions</a></p>
         <DeadlineMonitor />
 
         {loading && (

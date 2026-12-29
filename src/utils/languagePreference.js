@@ -44,3 +44,51 @@ export const resetLanguage = () => {
   }
   return SOURCE_LANGUAGE;
 };
+
+/**
+ * Reports whether the current choice is persisted in browser storage.
+ * This is diagnostic only: a blocked storage API never prevents the
+ * LanguageProvider from applying a selection for the current session.
+ */
+export const getLanguagePreferenceStatus = (storage) => {
+  try {
+    const target = storage === undefined ? globalThis.localStorage : storage;
+    if (!target || typeof target.getItem !== 'function') {
+      return {
+        storageAvailable: false,
+        persisted: false,
+        storedLanguage: SOURCE_LANGUAGE,
+        usesDefault: true,
+        reason: 'storage-unavailable',
+      };
+    }
+
+    const saved = target.getItem(LANGUAGE_KEY);
+    if (saved === null) {
+      return {
+        storageAvailable: true,
+        persisted: false,
+        storedLanguage: SOURCE_LANGUAGE,
+        usesDefault: true,
+        reason: 'default',
+      };
+    }
+
+    const supported = LANGUAGE_CODES.includes(saved);
+    return {
+      storageAvailable: true,
+      persisted: supported,
+      storedLanguage: normalizeLanguage(saved),
+      usesDefault: !supported,
+      reason: supported ? 'saved' : 'unsupported-saved-value',
+    };
+  } catch {
+    return {
+      storageAvailable: false,
+      persisted: false,
+      storedLanguage: SOURCE_LANGUAGE,
+      usesDefault: true,
+      reason: 'storage-unavailable',
+    };
+  }
+};

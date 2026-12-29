@@ -1,0 +1,46 @@
+# Land acquisition planner · #4337
+
+## Use and scope
+
+Residents, families and support workers can open **Learn → Land acquisition notices, awards and objections** at `/learn/land-acquisition-planner` or follow the link from the boundary survey workspace. The planner complements the preliminary notice guide, the #5206 rehabilitation checklist and #3384 award explainer. It reuses the Learn registry, survey parcel masking, #3384 freshness policy, shared IST calendar validation, Clerk roles and server abuse controls.
+
+1. Search by district, authority, statutory term or phrase. Filters intersect. Open the original in a separate tab. The directory filters never change the private case.
+2. Choose the case district before entering data. Other districts retain national references with local applicability unresolved. Confirm the law, office, filing method and hearing date on the latest signed notice.
+3. Add notices, corrections, hearings, representations and acknowledgements as separate dated events. Use a short parcel alias. Add a revised hearing to preserve both dates. Keep the source blank if the match is uncertain.
+4. Mark available evidence, compare a single award's printed figures and choose a follow-up. The worksheet adds entered land, assets, other additions and signed adjustments in integer paise. Difference means entered sum less printed total. Avoid counting an item twice. Blank lines stay unknown. No statutory rates, shares, entitlement, legal deadlines or payment conclusions are computed.
+5. Check the private preview before enabling print or text download. There is no government filing, payment or legal representation through this tool. Seek qualified assistance promptly on disputes.
+
+## Sources and responsibilities
+
+| Record | Source and scope | What to verify |
+| --- | --- | --- |
+| National statute | [Gazette publication, 27 September 2013](https://cdn.s3waas.gov.in/s30e01938fc48a2cfb5f2217fbfb00722d/uploads/2018/07/2018071274.pdf#page=1), [India Code commencement metadata](https://www.indiacode.nic.in/indiacode/handle/123456789/2121?view_type=browse) | Confirm applicability, state amendments and the operative notification before using these sections. |
+| Objections | [Section 15](https://upload.indiacode.nic.in/showfile?actid=AC_CEN_18_43_00003_201330_1517807327433&filename=a2013-30.pdf&type=actfile#page=17) | Where applicable, written objections and hearing with the Collector, decision by the appropriate government. |
+| Award and disputes | [Section 23](https://upload.indiacode.nic.in/showfile?actid=AC_CEN_18_43_00003_201330_1517807327433&filename=a2013-30.pdf&type=actfile#page=20) and [section 64](https://upload.indiacode.nic.in/showfile?actid=AC_CEN_18_43_00003_201330_1517807327433&filename=a2013-30.pdf&type=actfile#page=35) | Collector's award and conditional reference through the Collector to the Authority. Ask counsel to check acceptance, dispute type and limitation. |
+| Local publishers | [Nashik LAQ 29/2026](https://nashik.gov.in/en/notice/publication-of-the-preliminary-notification-issued-under-section-11-of-the-land-acquisition-proposal/), [Nashik awards](https://nashik.gov.in/en/document-category/land-acquisition-awards/), [Pune awards](https://pune.gov.in/en/document-category/land-acquisition-awards/) | Selected index entries only. Check linked files for the named officer and submission route. Index dates describe listings. Each project stands alone. |
+| Assistance | [NALSA legal aid](https://nalsa.gov.in/legal-aid/) | District Legal Services Authority can advise about assistance. Eligibility requires confirmation. |
+
+Content maintainers own `src/features/landAcquisition/catalog.js`. Compare the original wording, ensure public access without credentials and omit personal schedules. Verify all links before release, after any change report and at least every 90 days. There is no automated source polling. At day 91 a warning appears. Reopen the page for a new IST reference day. Unknown publication dates stay unknown. Only the supplier's dated source can establish a deadline. Hindi and English explanations are unofficial.
+
+For another jurisdiction add an office key, authority, area and HTTPS host. Add a stable unique ID, positive integer version, office, kind, title, URL, checked date, en and hi summaries. Use ISO calendar dates for published, effective, listed and ended where known. Keep listing end separate from effective dates. Update URL constraints for new source shapes. Invalid or duplicate IDs are omitted with a partial-data warning. Keep the same ID and increment version on edits. Submit a reviewed Git change documenting the source delta, run tests, then have a scoped site administrator check the deployed version. Git retains the content history.
+
+## Privacy and operation
+
+Case data lives in React memory. Clearing the case, leaving the page, reloading or switching accounts discards the in-app case. A downloaded file or print spool can still reveal dates, amounts and context. Users control retention and sharing. The optional local import accepts a UTF-8 text list up to 1024 bytes with one exact category code per line, for example `map` followed by `proof` on another line. The importer discards the filename, bytes and metadata and retains only recognised categories. It cannot remove metadata from the original on disk. Never attach deeds, IDs or financial documents.
+
+Use the existing Node setup and lockfile (`npm ci`, `npm run dev`). A Vite-only session supports private preparation. Use the repository's API deployment with server-only `FIREBASE_SERVICE_ACCOUNT`, `CLERK_SECRET_KEY` and existing Clerk client setup for live reviews. Firestore's default deny rule must cover the new collection. No client SDK writes are needed.
+
+* GET `/api/land-acquisition` returns projected reviews by source with revision, version, checked date, state and pending reason codes. No-store responses bypass replay. Review downtime leaves local preparation available and visibly unconfirmed.
+* POST accepts exactly `id, version, revision, action, reason`. Anonymous report reasons are broken, changed, conflict and appeal. They flag site content only. Community reports remain unverified. Clerk admins with matching district, area, state or global scope can withhold for a selected reason or approve with reason checked after confirming the original. Approval updates the IST review date. A reported error can be reconsidered through the same control. Withheld summaries are visible only in the reviewer preview. Public source metadata stays visible. Review the entries marked pending or reported before publishing.
+* Each Firestore transaction updates `landAcquisitionReviews/{id}` and creates an immutable application-level `events/{revision}` with before/after, timestamp, action, source digest, fingerprint and pseudonymous reviewer. A replay of the same decision returns current state. Resolve a 409 by refreshing reviews. Changed content compared with a stored digest starts withheld. The shared limiter allows 60 reads and 12 writes per client per minute per warm instance. Production operators should monitor aggregate abuse at the edge.
+* No migration of resident data is needed. The collection is additive and created on first write. Back up review documents including event subcollections before schema changes. Roll back the route and handler together and preserve audit data. For content rollback, restore the reviewed text in a higher source version and recheck it before approval. Never reuse an ID for a different project.
+
+## Verification and release checks
+
+Run `npx vitest run src/features/landAcquisition tests/land-acquisition.test.js src/features/landSurveyBoundaryNotice src/learn/LearnRoutes.test.jsx src/services/issue3384LandAcquisitionAwardExplainerService.test.js tests/municipal-checklists.test.js`. Run `npm run build` then `node tests/land-acquisition-browser.mjs` with CHROME_PATH set outside macOS. Browser tests use a local preview and synthetic transaction store.
+
+* Every displayed reference should have an authority, jurisdiction, URL and verification date. Test a changed version, a 91-day-old source, a duplicate and an absent publication date.
+* At 320, 768 and 1280 CSS pixels and at 200% zoom expect no horizontal page scrolling. With keyboard and a screen reader, check labelled controls, announced counts, duplicate errors, focus returning to the event selector and focus after clear. Repeat in Hindi.
+* On a slow connection expect one initial review request, no automatic PDF downloads and an eight-second timeout. Disconnect after loading and confirm editing, checklists and reviewed text export work offline. Reconnect and refresh.
+* Confirm zero case data in network payloads, URLs, application storage and analytics. Test disguised files, masked parcels and a print preview before and after consent. Changing an amount should disable export again.
+* On staging verify 401/403 for unauthorised decisions, one audit event per revision after retry, 429 on excessive requests and persistence after a cold start. Verify that a withheld summary disappears for a signed-out visitor. The test double does not exercise live Clerk or Firestore credentials.

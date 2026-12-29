@@ -62,6 +62,7 @@ import {
   Languages,
   MonitorCheck,
   EyeOff,
+  Flame,
   Globe2,
   Accessibility,
 } from 'lucide-react';
@@ -96,6 +97,16 @@ const PATH_ALIASES = {
     '/tenant-deposit-dispute',
     '/deposit-dispute-ledger',
     '/rent-authority-routes',
+  ],
+  '/fisherfolk-closure-relief': [
+    '/fisherfolk-closure-relief',
+    '/marine-accident-support',
+    '/fisher-registration-navigator',
+  ],
+  '/crop-loss-compensation-tracker': [
+    '/crop-loss-compensation-tracker',
+    '/crop-loss-evidence-tracker',
+    '/multi-agency-crop-claim-tracker',
   ],
   '/irrigation-canal': [
     '/irrigation-canal',
@@ -181,6 +192,12 @@ const PATH_ALIASES = {
     '/apprenticeship-evidence-explorer',
     '/services/apprenticeship-compliance-explorer',
   ],
+  '/msw-facility-compliance': [
+    '/msw-facility-compliance',
+    '/msw-facility-compliance-explorer',
+    '/services/msw-facility-compliance-explorer',
+    '/learn/msw-facility-compliance-explorer',
+  ],
   '/public-childcare-explorer': [
     '/public-childcare-explorer',
     '/childcare-facility-explorer',
@@ -203,17 +220,40 @@ const PATH_ALIASES = {
     '/services/school-midday-meal-oversight',
     '/learn/school-meal-oversight',
   ],
+  '/school-meal-inspection-register': [
+    '/school-meal-inspection-register',
+    '/services/school-meal-inspection-register',
+    '/learn/5231-public-government-school-meal-quality-inspection',
+  ],
   '/footpath-resolution': [
     '/footpath-resolution',
     '/footpath-encroachment-planner',
     '/services/footpath-resolution',
     '/learn/footpath-resolution',
   ],
+
+  '/pension-family-transition': [
+    '/pension-family-transition',
+    '/services/pension-family-transition',
+    '/learn/5233-public-government-pension-family-benefit-transition',
+  ],
+
+  '/traffic-signal-junction-safety': [
+    '/traffic-signal-junction-safety',
+    '/junction-safety-coordinator',
+    '/services/traffic-signal-junction-safety',
+    '/learn/traffic-signal-junction-safety',
+  ],
   '/traffic-echallan-review': [
     '/traffic-echallan-review',
     '/echallan-evidence-review',
     '/services/traffic-echallan-review',
     '/learn/traffic-echallan-review',
+  ],
+  '/market-fire-safety-tracker': [
+    '/market-fire-safety-tracker',
+    '/local-market-fire-safety',
+    '/services/market-fire-safety-tracker',
   ],
   '/road-excavation-tracker': [
     '/road-excavation-tracker',
@@ -230,6 +270,12 @@ const PATH_ALIASES = {
     '/parking-fee-dispute',
     '/parking-receipt-verification',
     '/services/parking-fee-dispute',
+  ],
+  '/government-college-anti-ragging-navigator': [
+    '/government-college-anti-ragging-navigator',
+    '/college-anti-ragging-navigator',
+    '/services/government-college-anti-ragging-navigator',
+    '/learn/government-college-anti-ragging-navigator',
   ],
   '/patient-rights-workflow': [
     '/patient-rights-workflow',
@@ -482,6 +528,19 @@ const EXPLORE_LINKS = [
   { to: '/guides/senior-citizen-maintenance-tribunal', label: 'Senior Citizen Tribunal Guide', icon: Scale },
   { to: '/utility-bill-correction', activeTarget: '/utility-bill-correction', label: 'Utility Bill Correction', icon: ReceiptText },
   { to: '/disability-pension-verification', activeTarget: '/disability-pension-verification', label: 'Disability Pension Verification', icon: HeartPulse },
+  { to: '/disha-early-intervention-directory', activeTarget: '/disha-early-intervention-directory', label: 'Disha Early Intervention Directory', icon: HeartPulse },
+  { to: '/disability-student-hostel-grants', activeTarget: '/disability-student-hostel-grants', label: 'Disability Student Hostel & Boarding Support', icon: GraduationCap },
+  { to: '/disability-livelihood-allowance-directory', activeTarget: '/disability-livelihood-allowance-directory', label: 'Disability Livelihood Allowance Directory', icon: ReceiptText },
+  { to: '/disability-pension-payment-tracker', activeTarget: '/disability-pension-payment-tracker', label: 'Disability Pension Payment Tracker', icon: HeartPulse },
+  { to: '/disability-marriage-assistance-guide', activeTarget: '/disability-marriage-assistance-guide', label: 'Disability Marriage Assistance Guide', icon: HeartHandshake },
+  { to: '/accessible-school-transport-allowance', activeTarget: '/accessible-school-transport-allowance', label: 'Accessible School Transport & Escort Support', icon: BusFront },
+  { to: '/speech-hearing-support-finder', activeTarget: '/speech-hearing-support-finder', label: 'Speech, Hearing & Communication Support', icon: Accessibility },
+  { to: '/disability-research-fellowship-guide', activeTarget: '/disability-research-fellowship-guide', label: 'Disability Research Fellowship Guide', icon: GraduationCap },
+  { to: '/disability-scholarship-finder', activeTarget: '/disability-scholarship-finder', label: 'Disability Scholarship Finder', icon: GraduationCap },
+  { to: '/handwritten-intake', activeTarget: '/handwritten-intake', label: 'Handwritten Counter Intake', icon: FileText },
+  { to: '/vikaas-day-care-finder', activeTarget: '/vikaas-day-care-finder', label: 'Vikaas Day-care Centre Finder', icon: HeartHandshake },
+  { to: '/sahyogi-caregiver-support', activeTarget: '/sahyogi-caregiver-support', label: 'Sahyogi Caregiver Training & Support', icon: HeartHandshake },
+  { to: '/pension-family-transition', labelKey: 'nav.pensionFamilyTransition', fallback: 'Pension Family Benefit Transition', icon: HeartHandshake },
   { to: '/student-document-attestation', activeTarget: '/student-document-attestation', label: 'Student Document Attestation', icon: Globe2 },
   { to: '/senior-citizen-home-visits', activeTarget: '/senior-citizen-home-visits', label: 'Senior Citizen Home Visits', icon: Home },
   { to: '/accessible-building-report', activeTarget: '/accessible-building-report', label: 'Accessible Building Reports', icon: Building2 },
@@ -507,6 +566,9 @@ const EXPLORE_LINKS = [
   { to: '/nearby', labelKey: 'nav.nearby', fallback: 'Nearby Centers', icon: MapPin },
   { to: '/birth-record-parent-detail-correction', label: 'Birth Record Parent Detail Correction', icon: BookOpen },
   { to: '/office-token-monitor', labelKey: 'nav.officeTokenMonitor', fallback: 'Office Token & Disruption Monitor', icon: MonitorCheck },
+  { to: '/learn/public-ev-charging-directory', label: 'Public EV Charging Reliability Directory', icon: Zap },
+  { to: '/learn/public-bus-stop-accessibility-audit', label: 'Public Bus Stop Accessibility Audit', icon: Accessibility },
+  { to: '/learn/public-drinking-water-point-directory', label: 'Public Drinking-Water Point Directory', icon: Droplets },
   { to: '/crematorium-directory', label: 'Crematorium Directory', icon: Users },
   { to: '/public-cemetery-burial-record-maintenance-guide', label: 'Public Cemetery Burial Records & Maintenance', icon: FileText },
   { to: '/cemetery-navigator', labelKey: 'nav.cemeteryNavigator', fallback: 'Cemetery Land Record & Grievance', icon: Landmark },
@@ -519,9 +581,11 @@ const EXPLORE_LINKS = [
   { to: '/street-vendor-hygiene-directory', labelKey: 'nav.streetFoodHygieneDirectory', fallback: 'Street Food Hygiene & Support', icon: Store },
   { to: '/inland-port-customs-directory', labelKey: 'nav.inlandPortCustoms', fallback: 'Inland Port Customs Directory', icon: Landmark },
   { to: '/agricultural-procurement-dispute', labelKey: 'nav.agriculturalProcurementDispute', fallback: 'Agricultural Procurement Dispute Builder', icon: Wheat },
+  { to: '/crop-loss-compensation-tracker', label: 'Crop-Loss Compensation & Claim Tracker', icon: Wheat },
   { to: '/water-tanker', label: 'Water Tanker Tracker', icon: Droplets },
   { to: '/cooperative-housing', labelKey: 'nav.cooperativeHousing', fallback: 'Cooperative Housing & Registrar', icon: Building2 },
   { to: '/tenant-deposit-dispute', labelKey: 'nav.tenantDepositDispute', fallback: 'Tenant Deposit Dispute & Legal Aid', icon: Scale },
+  { to: '/fisherfolk-closure-relief', label: 'Fisherfolk Closure Relief & Marine Support', icon: Anchor },
   { to: '/public-housing-allotment', labelKey: 'nav.publicHousingAllotment', fallback: 'Public Housing Draw & Waitlist', icon: Building2 },
   { to: '/mediation-directory', labelKey: 'nav.mediationDirectory', fallback: 'Mediation Directory & Suitability Triage', icon: Scale },
   { to: '/data-quality-lineage', labelKey: 'nav.dataQualityPortal', fallback: 'Public Data Quality & Lineage', icon: Database },
@@ -577,6 +641,7 @@ const EXPLORE_LINKS = [
   { to: '/service-centre-receipt-recovery', label: 'Service Centre Receipt Recovery', icon: ReceiptText },
   { to: '/parking-fee-dispute', labelKey: 'nav.parkingFeeDispute', fallback: 'Parking Fee & Receipt Check', icon: ReceiptText },
   { to: '/traffic-echallan-review', labelKey: 'nav.trafficChallanReview', fallback: 'Traffic E-Challan Review', icon: FileSearch },
+  { to: '/market-fire-safety-tracker', labelKey: 'nav.marketFireSafetyTracker', fallback: 'Market Fire Safety Tracker', icon: Flame },
   { to: '/rental-checklist', label: 'Rental Checklist', icon: KeyRound },
   { to: '/address-change-planner', labelKey: 'nav.addressChange', fallback: 'Address Change Planner', icon: Navigation },
   { to: '/safe-migration-game', labelKey: 'nav.safeMigrationGame', fallback: 'Safe Migration Planning Game', icon: Compass },
@@ -617,6 +682,7 @@ const EXPLORE_LINKS = [
   { to: '/noise-pollution-workspace', label: 'Noise Pollution & Curfew', icon: Volume2 },
   { to: '/solid-waste-workspace', label: 'Solid Waste & NGT', icon: Recycle },
   { to: '/msw-route-reconciliation', label: 'MSW Collection Route Reconciliation & Missed-Pickup', icon: Recycle },
+  { to: '/msw-facility-compliance', label: 'MSW Facility Compliance Disclosure Explorer', icon: Recycle },
   { to: '/route-planning', label: 'Route Planning & Audit', icon: Route },
   { to: '/bus-contract-performance', labelKey: 'nav.busContractPortal', fallback: 'Bus Contract & Missed Trips', icon: Route },
   { to: '/clinical-establishment-workspace', label: 'Clinical Establishment & Patient Rights', icon: HeartPulse },
@@ -679,6 +745,7 @@ const EXPLORE_LINKS = [
   { to: '/government-school-building-safety', labelKey: 'nav.governmentSchoolBuildingSafety', fallback: 'School Building Safety Audit', icon: School },
   { to: '/pedestrian-barrier-map', labelKey: 'nav.pedestrianBarriers', fallback: 'Pedestrian Barrier Map', icon: Navigation },
   { to: '/footpath-resolution', labelKey: 'nav.footpathResolution', fallback: 'Footpath & Walking Route Planner', icon: Navigation },
+  { to: '/traffic-signal-junction-safety', labelKey: 'nav.trafficSignalSafety', fallback: 'Signal Failure & Junction Safety', icon: AlertTriangle },
   { to: '/tree-health', labelKey: 'nav.treeHealth', fallback: 'Tree Health Inventory', icon: Trees },
   { to: '/urban-tree-census-register', labelKey: 'nav.urbanTreeCensusRegister', fallback: 'Urban Tree Census & Objection Register', icon: Trees },
   { to: '/learn/climate-adaptation-town-planner', labelKey: 'nav.climateTownPlanner', fallback: 'Climate Adaptation Town Planner', icon: Trees },
@@ -713,6 +780,7 @@ const EXPLORE_LINKS = [
   { to: '/disability-udid-navigator', label: 'Student Disability Certificate and UDID Access Navigator' },
   { to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide' },
   { to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder' },
+  { to: '/government-college-anti-ragging-navigator', labelKey: 'nav.governmentCollegeAntiRaggingNavigator', fallback: 'Government College Anti-Ragging Navigator', icon: ShieldAlert },
   { to: '/university-grievance-ombudsperson', label: 'University Student Grievance & Ombudsperson Tracker', icon: GraduationCap },
   { to: '/university-affiliation-monitor', label: 'University Affiliation & Course Intake Monitor', icon: GraduationCap },
   { to: '/abc-credit-transfer', label: 'Student Academic Bank of Credits (ABC) Account and Credit Transfer Guide' },
@@ -810,6 +878,8 @@ const EXPLORE_LINKS = [
   { to: '/pds-inspection-disclosure', label: 'Public Distribution Shop Inspection & Stock Disclosure', icon: FileText },
   { to: '/international-support', label: 'International Support Navigator', icon: Globe2 },
   { to: '/nsoc26-guides', label: 'Guide', icon: BookOpen },
+  { to: '/language-preferences', labelKey: 'nav.languagePreferences', fallback: 'Language Preferences', icon: Languages },
+  { to: '/public-park-maintenance-directory', label: 'Public Park Directory', icon: Trees },
 ];
 
 const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
@@ -1809,6 +1879,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               })}
 
               {renderNavLink({
+                to: '/school-meal-inspection-register',
+                activeTarget: '/school-meal-inspection-register',
+                label: t('nav.schoolMealInspectionRegister', 'School Meal Inspection Register'),
+                icon: School,
+              })}
+
+              {renderNavLink({
                 to: '/community-facilities',
                 label: 'Community Facilities',
                 icon: Home,
@@ -1998,6 +2075,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/traffic-echallan-review',
                 label: t('nav.trafficChallanReview', 'Traffic E-Challan Review'),
                 icon: FileSearch,
+              })}
+
+              {renderNavLink({
+                to: '/market-fire-safety-tracker',
+                activeTarget: '/market-fire-safety-tracker',
+                label: t('nav.marketFireSafetyTracker', 'Market Fire Safety Tracker'),
+                icon: Flame,
               })}
 
               {renderNavLink({
@@ -2547,6 +2631,20 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               })}
 
               {renderNavLink({
+
+                to: '/pension-family-transition',
+                activeTarget: '/pension-family-transition',
+                label: t('nav.pensionFamilyTransition', 'Pension Family Benefit Transition'),
+                icon: HeartHandshake,
+
+                to: '/traffic-signal-junction-safety',
+                activeTarget: '/traffic-signal-junction-safety',
+                label: t('nav.trafficSignalSafety', 'Signal Failure & Junction Safety'),
+                icon: AlertTriangle,
+
+              })}
+
+              {renderNavLink({
                 to: '/tree-health',
                 activeTarget: '/tree-health',
                 label: t('nav.treeHealth', 'Tree Health Inventory'),
@@ -2652,6 +2750,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
 
               {renderNavLink({ to: '/campus-harassment-options', label: 'Student Sexual Harassment at Higher-Education Institution Reporting Guide', activeTarget: '/campus-harassment-options' })}
               {renderNavLink({ to: '/anti-ragging-support', label: 'Student Anti-Ragging Complaint and Support Route Finder', activeTarget: '/anti-ragging-support' })}
+              {renderNavLink({
+                to: '/government-college-anti-ragging-navigator',
+                activeTarget: '/government-college-anti-ragging-navigator',
+                label: t('nav.governmentCollegeAntiRaggingNavigator', 'Government College Anti-Ragging Navigator'),
+                icon: ShieldAlert,
+              })}
               {renderNavLink({
                 to: '/university-grievance-ombudsperson',
                 activeTarget: '/university-grievance-ombudsperson',

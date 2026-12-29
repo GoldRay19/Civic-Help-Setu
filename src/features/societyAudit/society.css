@@ -1,0 +1,38 @@
+.society-audit {
+  overflow-wrap: anywhere;
+  margin-block: 1rem;
+  line-height: 1.55;
+}
+.society-audit :is(h3, h4, p, li, label, article) {
+  display: block;
+  margin-block: 0.8rem;
+}
+.society-audit article {
+  padding: 0.8rem;
+  border-inline-start: 4px solid #14745e;
+  background: #eff8f5;
+  color: #152e37;
+}
+.society-audit article :is(p, strong, span) {
+  color: #152e37;
+}
+.society-audit article a[href] {
+  color: #094579;
+  text-decoration: underline;
+}
+.society-audit select {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 44px;
+  font: inherit;
+  background: white;
+  color: #172e40;
+  border: 1px solid #53677a;
+  border-radius: 0.4rem;
+  padding: 0.45rem;
+}
+.society-audit :focus-visible {
+  outline: 3px solid #b65000;
+  outline-offset: 3px;
+}

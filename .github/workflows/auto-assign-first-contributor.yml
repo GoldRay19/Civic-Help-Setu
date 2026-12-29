@@ -1,5 +1,4 @@
-
-name: Auto Assign First Contributor While Owner Is Away
+name: Auto Assign First Contributor While Maintainer Is Away
 
 on:
   issue_comment:
@@ -26,7 +25,7 @@ jobs:
             const username = comment.user.login;
             const body = comment.body || "";
 
-            // Temporary workflow: 26 December 2026, India time.
+            // Temporary workflow: 28–30 December 2026, India time.
             const today = new Intl.DateTimeFormat("en-CA", {
               timeZone: "Asia/Kolkata",
               year: "numeric",
@@ -41,8 +40,8 @@ jobs:
               day: "2-digit"
             }).format(new Date(comment.created_at));
 
-            if (today !== "2026-12-26" || commentDate !== today) {
-              core.info("Temporary assignment period has ended.");
+            if (today < "2026-12-28" || today > "2026-12-30" || commentDate !== today) {
+              core.info("Outside the temporary assignment period (28–30 December 2026).");
               return;
             }
 
@@ -84,19 +83,23 @@ jobs:
               assignees: [username]
             });
 
-            // Explain the automatic assignment.
+            // Explain the temporary arrangement and apologize for inconvenience.
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: issue.number,
               body:
-                `@${username} has been automatically assigned to this issue/PR ` +
-                `because your comment expressed an intention to claim or take ` +
-                `up the work.\n\n` +
-                `The repository owner is out of station today ` +
-                `(26 December 2026), so this temporary workflow is handling ` +
-                `assignments to keep contributions moving.\n\n` +
-                `Thank you for contributing!`
+                `Hello @${username},
+
+            You have been automatically assigned to this issue/PR because you were the first eligible contributor to express interest by commenting with "assign" or "claim".
+
+            **A note from the maintainer:** The maintainer is currently out of station for a few days and will have limited availability to monitor the repository and process assignments personally. To avoid holding up contributors or leaving work waiting unnecessarily, a temporary GitHub Actions workflow has been enabled to handle first-come-first-served assignments from **28 to 30 December 2026 (India time)**.
+
+            During this temporary period, eligible contributors who express interest will be assigned automatically, provided the issue/PR has not already been assigned. This automation is intended to keep contributor assignments moving while the maintainer is away. **PR/issue reviews, difficulty labels, and merging will be handled by the maintainer when they return.** Until then, pending reviews, labels, and merges may need to wait. Assignment does not guarantee approval or merging, and the usual project guidelines and quality standards will continue to apply.
+
+            The maintainer sincerely apologises for any inconvenience this temporary arrangement may cause and appreciates your patience, understanding, and continued contributions to Civic-Help-Setu.
+
+            **Thank you for being part of the project!**`
             });
 
             core.info(`Assigned to contributor: ${username}`);
