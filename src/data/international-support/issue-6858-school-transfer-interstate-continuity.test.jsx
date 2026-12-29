@@ -7,12 +7,14 @@ import journey, {
   validateWorkflowValues_6858,
 } from './issue-6858-school-transfer-interstate-continuity.js';
 
-describe('Issue #6858 school-transfer-interstate-continuity', () => {
-  it('exports complete issue metadata and official https links', () => {
+describe('Issue #6858 school-transfer-interstate-continuity (enhanced by #6878)', () => {
+  it('exports complete issue metadata, route path, and official https links', () => {
     expect(journey.issue).toBe(6858);
+    expect(journey.enhancedByIssue).toBe(6878);
     expect(journey.id).toBe('school-transfer-interstate-continuity');
+    expect(journey.routePath).toBe('/learn/school-transfer-interstate-continuity');
     expect(journey.tasks.length).toBeGreaterThanOrEqual(5);
-    expect(journey.resources.length).toBeGreaterThanOrEqual(2);
+    expect(journey.resources.length).toBeGreaterThanOrEqual(4);
     journey.resources.forEach((resource) => expect(resource.url).toMatch(/^https:\/\//));
     expect(typeof journey.tool).toBe('function');
   });
@@ -36,18 +38,27 @@ describe('Issue #6858 school-transfer-interstate-continuity', () => {
     expect(validateWorkflowValues_6858(complete)).toEqual([]);
   });
 
-  it('generates a structured, privacy-safe preparation summary', () => {
-    const sampleValues = {};
-    journey.workflow.fields.forEach((field) => {
-      sampleValues[field.id] = field.options ? field.options[0] : 'Test entry';
-    });
+  it('generates a structured, PII-redacted preparation summary', () => {
+    const sampleValues = {
+      jurisdiction: 'Maharashtra — Pune District',
+      referenceId: 'REF-MH-2026-XX04',
+      stage: 'TC requested / awaiting school action',
+      authorityLevel: 'District',
+      summaryNotes:
+        'Student name: Aarav Sample, Aadhaar 1234 5678 9012, PEN: 12345678901, phone 9876543210, email parent@example.com',
+    };
     const firstGroup = CHECKLIST_GROUPS_6858[0];
-    const checked = { [firstGroup.heading + ':0']: true };
+    const checked = { [`${firstGroup.heading}:0`]: true };
     const summary = buildPreparationSummary_6858(sampleValues, checked);
 
-    expect(summary).toContain('Issue: #6858');
+    expect(summary).toContain('Issue: #6858 (enhanced by #6878)');
     expect(summary).toContain('AUTHORITY & ESCALATION PATHWAY');
-    expect(summary).toContain('[x] ' + firstGroup.items[0]);
+    expect(summary).toContain(`[x] ${firstGroup.items[0]}`);
     expect(summary).toContain('DISCLAIMER');
+    expect(summary).not.toContain('Aarav Sample');
+    expect(summary).not.toContain('1234 5678 9012');
+    expect(summary).not.toContain('12345678901');
+    expect(summary).not.toContain('9876543210');
+    expect(summary).not.toContain('parent@example.com');
   });
 });
