@@ -1,0 +1,45 @@
+.pdsd-workspace {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #fff;
+  color: #182536;
+  line-height: 1.55;
+}
+.pdsd-workspace h1, .pdsd-workspace h2, .pdsd-workspace h3 { line-height: 1.25; }
+.pdsd-workspace fieldset { border: 1px solid #64748b; padding: 1rem; margin-block: 1rem; min-width: 0; }
+.pdsd-workspace legend, .pdsd-workspace label { font-weight: 600; }
+.pdsd-workspace .pdsd-field { display: grid; gap: .35rem; margin-block: .8rem; }
+.pdsd-workspace select {
+  font: inherit;
+  color: #182536;
+  background: #fff;
+  border: 1px solid #64748b;
+  border-radius: .3rem;
+  padding: .6rem;
+  width: 100%;
+  max-width: 34rem;
+}
+.pdsd-workspace button {
+  font: inherit;
+  color: #fff;
+  background: #164e82;
+  border: 1px solid #164e82;
+  border-radius: .3rem;
+  padding: .5rem .9rem;
+  margin: .4rem .5rem .4rem 0;
+  cursor: pointer;
+}
+.pdsd-workspace a { color: #124f89; text-decoration: underline; overflow-wrap: anywhere; }
+.pdsd-workspace :focus-visible { outline: 3px solid #005fcc; outline-offset: 3px; }
+.pdsd-workspace .pdsd-error { color: #a11919; }
+.pdsd-workspace .pdsd-notice { background: #fff7e8; color: #422900; border-left: 4px solid #945500; padding: 1rem; margin-block: 1rem; }
+.pdsd-workspace .pdsd-sources { padding-left: 1.5rem; }
+.pdsd-workspace .pdsd-sources li { border-bottom: 1px solid #cbd5e1; padding: .75rem 0; }
+.pdsd-workspace .pdsd-sources p { margin: .25rem 0; overflow-wrap: anywhere; }
+.pdsd-workspace .pdsd-checklist { display: grid; gap: .6rem; }
+.pdsd-workspace .pdsd-checklist label { font-weight: 400; }
+@media print {
+  .pdsd-workspace form, .pdsd-workspace button { display: none; }
+  .pdsd-workspace { padding: 0; }
+}
