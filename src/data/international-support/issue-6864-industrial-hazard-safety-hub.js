@@ -1,94 +1,43 @@
-import { createElement as h, useMemo, useState } from 'react';
+import IndustrialHazardSafetyHub from '../../features/industrialHazardSafetyHub/Workspace.jsx';
+import { CHECKLIST, CONCERNS, REGIONS, SOURCES, STAGES } from '../../features/industrialHazardSafetyHub/catalog.js';
 
 export const AUTHORITIES_6864 = [
-  {
-    "level": "Local / Field",
-    "body": "Ward / Block / Nodal Field Office",
-    "role": "Initial notice display, site verification, intake acknowledgement, and frontline support."
-  },
-  {
-    "level": "District",
-    "body": "District Collector / Competent Authority",
-    "role": "Formal review, inter-department coordination, SLA enforcement, and official records."
-  },
-  {
-    "level": "State",
-    "body": "State Line Department / Appellate Authority",
-    "role": "State circulars, statutory appeals, budget disclosures, and escalation oversight."
-  },
-  {
-    "level": "National",
-    "body": "National Disaster Management Authority (NDMA)",
-    "role": "National policy guidance, statutory standards, and canonical portal reference."
-  }
+  { level: 'Local', body: 'Municipal or local body', role: 'Check whether the local body handles the public-area concern.' },
+  { level: 'District', body: 'District administration', role: 'Check district coordination and the published local contact.' },
+  { level: 'State', body: 'State pollution board or industrial safety directorate', role: 'Check the authority responsible for the type of concern.' },
+  { level: 'National', body: 'Ministry of Home Affairs', role: 'Find emergency response information for immediate danger.' },
 ];
 
 export const CHECKLIST_GROUPS_6864 = [
-  {
-    "heading": "Official rule & jurisdiction verification",
-    "items": [
-      "Verify the official notice number, issuing department, jurisdiction, and effective/deadline dates.",
-      "Check whether the matter falls under municipal, district, state, or central authority.",
-      "Distinguish official statutory requirements from general informational guidance."
-    ]
-  },
-  {
-    "heading": "Evidence & documentation packet",
-    "items": [
-      "Record date, location (general only), reference IDs, and objective factual observations.",
-      "Keep copies of acknowledgements, receipts, inspection memos, and published circulars.",
-      "Exclude sensitive personal identifiers (Aadhaar, passwords, OTPs, bank account numbers)."
-    ]
-  },
-  {
-    "heading": "Escalation & follow-up readiness",
-    "items": [
-      "Track response timelines against published service standards or statutory windows.",
-      "Escalate in order through the authority matrix and save every reference number.",
-      "Cross-check status updates directly on the linked official portals."
-    ]
-  }
+  { heading: 'Safety and observations', items: CHECKLIST.slice(0, 3) },
+  { heading: 'Records and official channels', items: CHECKLIST.slice(3) },
+  { heading: 'Follow-up', items: ['Check the receiving office for published follow-up instructions.'] },
+];
+export const FRESHNESS_STATUSES_6864 = ['verified', 'stale', 'conflicting', 'unavailable', 'unverified'];
+
+const fields = [
+  { id: 'region', label: 'State or territory', type: 'select', options: REGIONS, required: true },
+  { id: 'concern', label: 'Concern type', type: 'select', options: CONCERNS, required: true },
+  { id: 'stage', label: 'Reporting stage', type: 'select', options: STAGES, required: true },
 ];
 
-export const FRESHNESS_STATUSES_6864 = ['active', 'stale', 'conflicting', 'expired', 'unverified'];
-
-export function buildPreparationSummary_6864(values, checkedItems = {}) {
-  const fields = journey.workflow.fields || [];
-  const lines = [
-    'INDUSTRIAL HAZARD INCIDENT REPORTING AND PUBLIC SAFETY INFORMATION HUB',
-    'Issue: #6864 | Prepared for personal organisation only',
-    '',
-    'CASE DETAILS',
-    ...fields.map((field) => '- ' + field.label + ': ' + (String(values[field.id] || '').trim() || 'Not provided')),
-    '',
-    'AUTHORITY & ESCALATION PATHWAY',
-    ...AUTHORITIES_6864.map((entry) => '- [' + entry.level + '] ' + entry.body + ': ' + entry.role),
-    '',
-    'CHECKLIST STATUS',
-  ];
-
-  CHECKLIST_GROUPS_6864.forEach((group) => {
-    lines.push('[' + group.heading + ']');
-    group.items.forEach((text, index) => {
-      const key = group.heading + ':' + index;
-      lines.push((checkedItems[key] ? '- [x] ' : '- [ ] ') + text);
-    });
-  });
-
-  lines.push(
-    '',
-    'DISCLAIMER',
-    'Verify all rules, deadlines, and eligibility directly on official government/regulator portals.',
-    'Do not include passwords, OTPs, Aadhaar, passport numbers, or bank account credentials.'
-  );
-  return lines.join('\n');
+export function validateWorkflowValues_6864(values = {}) {
+  return fields.filter(field => field.required && !field.options.includes(values[field.id])).map(field => field.label);
 }
 
-export function validateWorkflowValues_6864(values) {
-  const fields = journey.workflow.fields || [];
-  return fields
-    .filter((field) => field.required && !String(values[field.id] || '').trim())
-    .map((field) => field.label);
+export function buildPreparationSummary_6864(values = {}, checkedItems = {}) {
+  return [
+    'INDUSTRIAL HAZARD INCIDENT REPORTING',
+    'Issue: #6864 | Prepared for personal organisation only',
+    ...fields.map(field => field.label + ': ' + (field.options.includes(values[field.id]) ? values[field.id] : 'Not provided')),
+    'AUTHORITY & ESCALATION PATHWAY',
+    ...AUTHORITIES_6864.map(entry => entry.level + ': ' + entry.body + ' — ' + entry.role),
+    'CHECKLIST STATUS',
+    ...CHECKLIST_GROUPS_6864.flatMap(group => [group.heading, ...group.items.map((item, index) =>
+      (checkedItems[group.heading + ':' + index] ? '[x] ' : '[ ] ') + item)]),
+    'DISCLAIMER',
+    'Verify the responsible authority and current process on official pages. No report has been submitted.',
+  ].join('\n');
 }
 
 const journey = {
@@ -96,206 +45,23 @@ const journey = {
   id: 'industrial-hazard-safety-hub',
   title: 'Industrial Hazard Incident Reporting and Public Safety Information Hub',
   category: 'Safety & Environment',
-  summary: 'Interactive checklist, authority matrix, and session-only case preparation workspace for Industrial Hazard Incident Reporting and Public Safety Information Hub.',
-  lastVerified: '2026-12-28',
+  summary: 'Find official information and prepare a privacy-safe reporting checklist.',
+  lastVerified: SOURCES.emergency.verified,
   status: 'active',
-  tasks: CHECKLIST_GROUPS_6864.flatMap((group) => group.items).slice(0, 8),
-  caution: 'Official requirements vary by jurisdiction and change over time. Verify current rules on official portals. No approval, eligibility, or legal outcome is guaranteed.',
+  tasks: CHECKLIST,
+  caution: 'This hub does not dispatch responders, accept reports or determine responsibility.',
   authorities: AUTHORITIES_6864,
   checklistGroups: CHECKLIST_GROUPS_6864,
-  resources: [
-    {"name":"National Disaster Management Authority (NDMA)","jurisdiction":"India (Central)","url":"https://ndma.gov.in/"},
-    {"name":"Ministry of Labour and Employment","jurisdiction":"India (Central)","url":"https://labour.gov.in/"}
-  ],
+  resources: [SOURCES.emergency, SOURCES.directory].map(source => ({
+    name: source.title, jurisdiction: source.geography, url: source.url, note: 'Official starting point',
+  })),
   workflow: {
-    title: 'Industrial Hazard Incident Reporting and Public Safety Information Hub planner',
-    description: 'Complete the non-sensitive fields and track checklist progress to generate a printable preparation record.',
-    fields: [
-    {
-        "id": "jurisdiction",
-        "label": "State / District / Local Body (general)",
-        "type": "text",
-        "required": true
-    },
-    {
-        "id": "referenceId",
-        "label": "Notice / Complaint / Case reference (optional)",
-        "type": "text",
-        "required": false
-    },
-    {
-        "id": "stage",
-        "label": "Current stage",
-        "type": "select",
-        "options": [
-            "Initial verification",
-            "Evidence preparation",
-            "Submitted / awaiting response",
-            "Delayed / escalated",
-            "Review / appeal"
-        ],
-        "required": true
-    },
-    {
-        "id": "authorityLevel",
-        "label": "Authority contacted",
-        "type": "select",
-        "options": [
-            "None yet",
-            "Local / Field Office",
-            "District Authority",
-            "State Department",
-            "National Portal / Regulator"
-        ],
-        "required": false
-    },
-    {
-        "id": "summaryNotes",
-        "label": "Non-sensitive factual summary",
-        "type": "textarea",
-        "required": false
-    }
-],
-    documents: CHECKLIST_GROUPS_6864.flatMap((group) => group.items).slice(0, 6),
-    actions: [
-      'Confirm current deadlines and statutory rules on the linked official portals.',
-      'Escalate in order through the authority matrix and save acknowledgement references.',
-      'Never enter passwords, OTPs, Aadhaar, passport numbers, or bank details here.'
-    ]
+    title: 'Industrial hazard reporting preparation',
+    description: 'Choose general options only. Verify the responsible office on the official site.',
+    fields,
+    documents: CHECKLIST.slice(3),
+    actions: ['Use the dedicated navigator below for jurisdiction-specific guidance.'],
   },
-
-  tool: function Issue6864WorkspaceTool() {
-    const [values, setValues] = useState({});
-    const [checkedItems, setCheckedItems] = useState({});
-    const [generated, setGenerated] = useState('');
-    const [statusMessage, setStatusMessage] = useState('');
-    const [activeLevel, setActiveLevel] = useState('All');
-
-    const wfFields = journey.workflow.fields || [];
-    const totalItems = useMemo(
-      () => CHECKLIST_GROUPS_6864.reduce((sum, group) => sum + group.items.length, 0),
-      []
-    );
-    const completedItems = useMemo(
-      () => Object.values(checkedItems).filter(Boolean).length,
-      [checkedItems]
-    );
-    const visibleAuthorities = useMemo(
-      () => (activeLevel === 'All' ? AUTHORITIES_6864 : AUTHORITIES_6864.filter((entry) => entry.level === activeLevel)),
-      [activeLevel]
-    );
-
-    const setValue = (id, value) => {
-      setValues((current) => ({ ...current, [id]: value }));
-      setStatusMessage('');
-      setGenerated('');
-    };
-
-    const toggleCheck = (key) => {
-      setCheckedItems((current) => ({ ...current, [key]: !current[key] }));
-    };
-
-    const handleSubmit = (event) => {
-      event.preventDefault();
-      const missing = validateWorkflowValues_6864(values);
-      if (missing.length) {
-        setStatusMessage('Please complete required fields: ' + missing.join(', '));
-        return;
-      }
-      setGenerated(buildPreparationSummary_6864(values, checkedItems));
-      setStatusMessage('Preparation plan generated with ' + completedItems + ' of ' + totalItems + ' checklist items completed.');
-    };
-
-    const handleReset = () => {
-      setValues({});
-      setCheckedItems({});
-      setGenerated('');
-      setStatusMessage('All fields and checklist selections have been reset.');
-    };
-
-    const handleCopy = async () => {
-      if (!generated) return;
-      try {
-        await navigator.clipboard.writeText(generated);
-        setStatusMessage('Preparation plan copied to clipboard.');
-      } catch {
-        setStatusMessage('Clipboard unavailable. Please select and copy the generated plan manually.');
-      }
-    };
-
-    return h('section', { className: 'ish-dedicated-tool', 'aria-label': journey.workflow.title },
-      h('h3', null, journey.workflow.title),
-      h('p', null, journey.workflow.description),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Authority filter' },
-        h('h4', null, 'Official authority & escalation matrix'),
-        h('div', { className: 'ish-tool-actions' },
-          ...['All', ...AUTHORITIES_6864.map((entry) => entry.level)].map((level) =>
-            h('button', {
-              key: level,
-              type: 'button',
-              'aria-pressed': activeLevel === level,
-              onClick: () => setActiveLevel(level)
-            }, level)
-          )
-        ),
-        h('ul', null,
-          ...visibleAuthorities.map((entry) =>
-            h('li', { key: entry.level + '-' + entry.body },
-              h('strong', null, entry.level + ' — ' + entry.body + ': '),
-              entry.role
-            )
-          )
-        )
-      ),
-
-      h('div', { className: 'ish-tool-section', 'aria-label': 'Interactive checklist' },
-        h('h4', null, 'Preparation checklist (' + completedItems + '/' + totalItems + ' completed)'),
-        ...CHECKLIST_GROUPS_6864.map((group) =>
-          h('fieldset', { key: group.heading },
-            h('legend', null, group.heading),
-            ...group.items.map((text, index) => {
-              const key = group.heading + ':' + index;
-              return h('label', { key, className: 'ish-tool-field' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: Boolean(checkedItems[key]),
-                  onChange: () => toggleCheck(key)
-                }),
-                h('span', null, text)
-              );
-            })
-          )
-        )
-      ),
-
-      h('form', { onSubmit: handleSubmit },
-        ...wfFields.map((field) => h('label', { className: 'ish-tool-field', key: field.id },
-          h('span', null, field.label + (field.required ? ' *' : '')),
-          field.type === 'select'
-            ? h('select', { value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required) },
-                h('option', { value: '' }, 'Choose an option'),
-                ...(field.options || []).map((option) => h('option', { key: option, value: option }, option)))
-            : field.type === 'textarea'
-              ? h('textarea', { rows: 3, value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), placeholder: 'Non-sensitive details only' })
-              : h('input', { type: 'text', value: values[field.id] || '', onChange: (e) => setValue(field.id, e.target.value), required: Boolean(field.required), placeholder: 'Non-sensitive details only' })
-        )),
-        h('div', { className: 'ish-tool-actions' },
-          h('button', { type: 'submit' }, 'Generate preparation plan'),
-          h('button', { type: 'button', onClick: handleReset }, 'Reset all'),
-          h('button', { type: 'button', onClick: () => window.print(), disabled: !generated }, 'Print plan')
-        )
-      ),
-
-      statusMessage ? h('p', { className: 'ish-tool-status', role: 'status' }, statusMessage) : null,
-      generated ? h('div', { className: 'ish-tool-result' },
-        h('h4', null, 'Generated preparation record'),
-        h('pre', null, generated),
-        h('button', { type: 'button', onClick: handleCopy }, 'Copy plan')
-      ) : null,
-      h('p', { className: 'ish-tool-privacy' }, 'Values stay in the current browser session only. Do not enter Aadhaar, passport numbers, OTPs, passwords, or bank account credentials.')
-    );
-  }
+  tool: IndustrialHazardSafetyHub,
 };
-
 export default journey;
