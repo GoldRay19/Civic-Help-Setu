@@ -1,0 +1,10 @@
+.hospital-disclosure { max-width: 72rem; margin: 0 auto; padding: 1.25rem; color: var(--text-primary, #172337); }
+.hospital-disclosure section { margin-block: 2rem; }
+.disclosure-filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+.hospital-disclosure label { display: block; margin-block: .4rem; }
+.hospital-disclosure input, .hospital-disclosure select, .hospital-disclosure button { font: inherit; padding: .45rem; max-width: 100%; }
+.hospital-disclosure :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.disclosure-table { overflow-x: auto; }
+.hospital-disclosure table { border-collapse: collapse; width: 100%; text-align: left; }
+.hospital-disclosure caption { text-align: left; font-weight: 600; padding-block: .5rem; }
+.hospital-disclosure th, .hospital-disclosure td { border: 1px solid #94a3b8; padding: .65rem; vertical-align: top; }
