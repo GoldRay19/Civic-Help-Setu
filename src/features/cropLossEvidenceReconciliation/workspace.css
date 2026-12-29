@@ -1,0 +1,55 @@
+.crop-workspace {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: clamp(.75rem, 3vw, 2rem);
+  color: #183041;
+  background: #f1f6f7;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.crop-workspace :is(header, section, .crop-card) {
+  min-width: 0;
+  padding: clamp(.8rem, 2.5vw, 1.5rem);
+  margin-block: 1rem;
+  background: white;
+  border: 1px solid #a9bdc4;
+  border-radius: .7rem;
+}
+.crop-workspace header { border-top: .4rem solid #165c58; }
+.crop-workspace :is(h1,h2,h3,h4,p,label,small) { color: inherit; }
+.crop-workspace h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2; }
+.crop-workspace :is(label,small) { display: block; }
+.crop-workspace label { font-weight: 600; }
+.crop-workspace :is(button,input,select) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #57727a;
+  border-radius: .35rem;
+}
+.crop-workspace :is(input:not([type=checkbox]),select) { width: 100%; min-width: 0; display: block; }
+.crop-workspace input[type=checkbox] { min-height: auto; width: 1.2rem; height: 1.2rem; accent-color: #165c58; vertical-align: middle; }
+.crop-workspace button { cursor: pointer; color: white; background: #165c58; margin: .4rem .4rem .4rem 0; }
+.crop-workspace button:disabled { cursor: default; color: #43535a; background: #e7edef; }
+.crop-workspace a { color: #075778; text-decoration: underline; }
+.crop-workspace :focus-visible { outline: 3px solid #a43b08; outline-offset: 3px; }
+.crop-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .8rem; }
+.crop-grid > * { min-width: 0; }
+.crop-field { margin-block: .8rem; max-width: 38rem; }
+.crop-field small { font-weight: 400; }
+.crop-warning { color: #743600; background: #fff3dc; padding: .5rem; }
+.crop-progress { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; padding-inline-start: 1.5rem; }
+.crop-progress [aria-current=step] { font-weight: 700; text-decoration: underline; }
+.crop-print pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.crop-workspace fieldset { min-width: 0; }
+@media print {
+  body:has(.crop-print) :is(nav,footer,aside),
+  .crop-workspace > :not(:has(.crop-print)),
+  .crop-workspace section:has(.crop-print) > :not(.crop-print),
+  .crop-print > :is(label,button) { display: none !important; }
+  .crop-workspace, .crop-workspace .crop-print { background: white; color: black; border: 0; margin: 0; padding: 0; }
+}
