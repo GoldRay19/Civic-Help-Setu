@@ -1,0 +1,98 @@
+/**
+ * @file translations.js
+ * @description Plain-language bilingual UI strings (English & Hindi) and neutral
+ * discreet-mode labels for Issue #7291.
+ */
+
+const COPY = {
+  en: {
+    eyebrow: 'Confidential Civic Service Guide',
+    badge: 'Independent Platform',
+    title: 'Domestic Violence Protection and One-Stop Centre Service Navigator',
+    subtitle:
+      'Find official Sakhi One Stop Centre services, PWDVA protection pathways, free legal aid, emergency shelter info, and verified sources — without sharing personal narratives.',
+    discreetTitle: 'Local Weather & Community Reference Guide',
+    discreetSubtitle: 'Quick-reference civic reading view. Toggle Discreet Mode off when safe.',
+    discreetBadge: 'Discreet View',
+    discreetOn: 'Discreet Mode: On',
+    discreetOff: 'Discreet Mode',
+    quickExit: 'Quick Exit',
+    clearSession: 'Clear Session',
+    langToggle: 'हिन्दी',
+    disclaimerTitle: 'Independent Informational Platform — Important Safeguards',
+    sessionOnlyLabel: 'Session-Only Mode (Default — zero bytes saved on this device)',
+    persistOptInLabel: 'Allow saving non-identifying checklist & selections on this device',
+    tabs: {
+      route: 'Support Finder',
+      pathways: 'Steps & Rules',
+      checklist: 'Checklist',
+      availability: 'Limits & Legal Aid',
+      sources: 'Official Sources',
+      safety: 'Safety & Glossary',
+      admin: 'Admin Maintenance',
+    },
+    formHeading: 'Confidential Jurisdiction-Aware Finder',
+    formSub: 'Select only general categories. Do NOT enter names, phone numbers, addresses, FIR numbers, or descriptions of violence.',
+    stateLabel: 'State / Union Territory',
+    urgencyLabel: 'Current urgency',
+    contextLabel: 'Who is seeking support?',
+    areaLabel: 'Area type',
+    evidenceRiskLabel: 'Device & safety preference',
+    needsLabel: 'Support pathways to review (select at least one)',
+    updateBtn: 'Update Guidance',
+    resetBtn: 'Reset Defaults',
+    successBanner: 'Guidance updated using local official-source rules. Nothing was sent to any server.',
+    validationHeading: 'Please fix the highlighted selections:',
+    loadingTitle: 'Loading service directory',
+    loadingMessage: 'Preparing verified local guidance and official source records...',
+    errorTitle: 'Unable to display guidance',
+    errorMessage: 'A local error occurred while building the support view. You can still call 112 or 181 directly.',
+  },
+  hi: {
+    eyebrow: 'गोपनीय नागरिक सेवा मार्गदर्शिका',
+    badge: 'स्वतंत्र प्लेटफ़ॉर्म',
+    title: 'घरेलू हिंसा संरक्षण एवं वन स्टॉप सेंटर सेवा नेविगेटर',
+    subtitle:
+      'सखी वन स्टॉप सेंटर, PWDVA संरक्षण मार्ग, निःशुल्क कानूनी सहायता, आपातकालीन आश्रय और सत्यापित स्रोतों की जानकारी — बिना कोई व्यक्तिगत घटना विवरण साझा किए।',
+    discreetTitle: 'स्थानीय मौसम एवं सामुदायिक संदर्भ मार्गदर्शिका',
+    discreetSubtitle: 'त्वरित पठन मोड। सुरक्षित होने पर डिस्क्रीट मोड बंद करें।',
+    discreetBadge: 'डिस्क्रीट व्यू',
+    discreetOn: 'डिस्क्रीट मोड: चालू',
+    discreetOff: 'डिस्क्रीट मोड',
+    quickExit: 'क्विक एग्ज़िट',
+    clearSession: 'सत्र हटाएं',
+    langToggle: 'English',
+    disclaimerTitle: 'स्वतंत्र सूचनात्मक प्लेटफ़ॉर्म — महत्वपूर्ण सुरक्षा सूचना',
+    sessionOnlyLabel: 'केवल सत्र मोड (डिफ़ॉल्ट — इस उपकरण पर कोई डेटा सेव नहीं)',
+    persistOptInLabel: 'इस उपकरण पर गैर-पहचान चेकलिस्ट और चयन सेव करने की अनुमति दें',
+    tabs: {
+      route: 'सहायता खोजक',
+      pathways: 'चरण व नियम',
+      checklist: 'चेकलिस्ट',
+      availability: 'सीमाएं व कानूनी सहायता',
+      sources: 'आधिकारिक स्रोत',
+      safety: 'सुरक्षा व शब्दावली',
+      admin: 'एडमिन रखरखाव',
+    },
+    formHeading: 'गोपनीय राज्य-आधारित सहायता खोजक',
+    formSub: 'केवल सामान्य श्रेणियाँ चुनें। नाम, फ़ोन नंबर, पता, FIR नंबर या हिंसा का विवरण कभी दर्ज न करें।',
+    stateLabel: 'राज्य / केंद्र शासित प्रदेश',
+    urgencyLabel: 'वर्तमान तात्कालिकता',
+    contextLabel: 'सहायता कौन चाहता है?',
+    areaLabel: 'क्षेत्र का प्रकार',
+    evidenceRiskLabel: 'उपकरण और सुरक्षा प्राथमिकता',
+    needsLabel: 'देखने योग्य सहायता मार्ग (कम से कम एक चुनें)',
+    updateBtn: 'मार्गदर्शन अपडेट करें',
+    resetBtn: 'डिफ़ॉल्ट रीसेट करें',
+    successBanner: 'स्थानीय आधिकारिक-स्रोत नियमों से मार्गदर्शन अपडेट किया गया। किसी सर्वर पर कुछ नहीं भेजा गया।',
+    validationHeading: 'कृपया चिह्नित चयनों को ठीक करें:',
+    loadingTitle: 'सेवा निर्देशिका लोड हो रही है',
+    loadingMessage: 'सत्यापित स्थानीय मार्गदर्शन और आधिकारिक स्रोत रिकॉर्ड तैयार किए जा रहे हैं...',
+    errorTitle: 'मार्गदर्शन दिखाने में असमर्थ',
+    errorMessage: 'सहायता दृश्य तैयार करते समय स्थानीय त्रुटि हुई। आप सीधे 112 या 181 पर कॉल कर सकते हैं।',
+  },
+};
+
+export function getCopy(language = 'en') {
+  return COPY[language === 'hi' ? 'hi' : 'en'];
+}
