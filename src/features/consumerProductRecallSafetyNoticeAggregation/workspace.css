@@ -1,0 +1,504 @@
+/* Scoped styles for Consumer Product Recall & Public Safety Notice Aggregation (#7488) */
+
+.cpr-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.cpr-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.cpr-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.cpr-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.cpr-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.cpr-inline-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cpr-inline-control select,
+.cpr-inline-control input[type='date'],
+.cpr-field input,
+.cpr-field select,
+.cpr-field textarea {
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cpr-inline-control select,
+.cpr-inline-control input[type='date'] {
+  width: auto;
+}
+
+.cpr-checkbox-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cpr-checkbox-control input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #1d4ed8;
+}
+
+.cpr-banner {
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin: 0.85rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.cpr-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+}
+
+.cpr-banner--warning {
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+}
+
+.cpr-banner--emergency {
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.cpr-banner--privacy {
+  border-left: 5px solid #0f766e;
+  background: #f0fdfa;
+}
+
+.cpr-banner--success {
+  border-left: 5px solid #15803d;
+  background: #f0fdf4;
+}
+
+.cpr-stage-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.65rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cpr-stage-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: var(--surface-card, #ffffff);
+  font-size: 0.84rem;
+}
+
+.cpr-stage-card strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.88rem;
+}
+
+.cpr-stage-card--complete {
+  border-top: 4px solid #15803d;
+}
+
+.cpr-stage-card--attention {
+  border-top: 4px solid #b45309;
+}
+
+.cpr-stage-card--in_progress,
+.cpr-stage-card--pending {
+  border-top: 4px solid #64748b;
+}
+
+.cpr-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.cpr-tab {
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cpr-tab[aria-selected='true'] {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.cpr-tab:focus-visible,
+.cpr-btn:focus-visible,
+.cpr-link:focus-visible,
+.cpr-field input:focus-visible,
+.cpr-field select:focus-visible,
+.cpr-field textarea:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.cpr-panel {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.cpr-panel h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.28rem;
+}
+
+.cpr-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.cpr-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.cpr-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+
+.cpr-metric {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.7rem;
+  background: #f8fafc;
+}
+
+.cpr-metric__label {
+  display: block;
+  font-size: 0.78rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.cpr-metric__value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.cpr-filter-grid,
+.cpr-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin: 0.9rem 0;
+}
+
+.cpr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cpr-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.cpr-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.cpr-card-list {
+  display: grid;
+  gap: 0.95rem;
+  margin-top: 1rem;
+}
+
+.cpr-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.cpr-card--conflict {
+  border-left: 5px solid #b45309;
+}
+
+.cpr-card--user {
+  border-left: 5px solid #6d28d9;
+  background: #faf5ff;
+}
+
+.cpr-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+
+.cpr-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.cpr-badge--official {
+  background: #dbeafe;
+  color: #1e3a8a;
+  border-color: #93c5fd;
+}
+
+.cpr-badge--manufacturer {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.cpr-badge--user {
+  background: #ede9fe;
+  color: #5b21b6;
+  border-color: #c4b5fd;
+}
+
+.cpr-badge--danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.cpr-badge--warn {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+.cpr-badge--ok {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.cpr-badge--neutral {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.cpr-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.45rem 0.9rem;
+  margin: 0.65rem 0;
+  font-size: 0.85rem;
+}
+
+.cpr-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.cpr-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid #1e3a8a;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cpr-btn--secondary {
+  background: #ffffff;
+  color: #1e3a8a;
+}
+
+.cpr-btn--danger {
+  background: #ffffff;
+  color: #991b1b;
+  border-color: #991b1b;
+}
+
+.cpr-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.cpr-table-wrap {
+  overflow-x: auto;
+  margin: 0.85rem 0;
+}
+
+.cpr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.cpr-table th,
+.cpr-table td {
+  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cpr-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.cpr-row-diff td {
+  background: #fffbeb;
+}
+
+.cpr-checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.cpr-checklist-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+  accent-color: #1e3a8a;
+}
+
+.cpr-audit-list {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cpr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Compact / low-bandwidth mode */
+.cpr-compact .cpr-stage-strip,
+.cpr-compact .cpr-metrics {
+  display: none;
+}
+
+.cpr-compact .cpr-card,
+.cpr-compact .cpr-panel {
+  padding: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .cpr-shell {
+    padding: 1rem 0.65rem 2rem;
+  }
+  .cpr-panel {
+    padding: 0.9rem;
+  }
+  .cpr-tab {
+    flex: 1 1 calc(50% - 0.3rem);
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpr-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .cpr-skip-link,
+  .cpr-controls-bar,
+  .cpr-tablist,
+  .cpr-btn-row,
+  .no-print {
+    display: none !important;
+  }
+  .cpr-panel,
+  .cpr-card {
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+}
