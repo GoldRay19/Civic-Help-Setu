@@ -121,9 +121,11 @@
     "migrantWelfarePortability": "Migrant Welfare Portability",
     "gharaundaGuide": "Gharaunda Adult Group-Home Guide",
     "labourRightsScenario": "Labour Rights Scenario Engine",
+    "marketFireSafetyTracker": "Market Fire Safety Tracker",
     "parkingFeeDispute": "Parking Fee & Receipt Check",
     "pdsEposCaseBuilder": "PDS ePoS & Ration Denial",
     "anganwadiSupplyNavigator": "Anganwadi Service & Nutrition Navigator",
+    "schoolMealInspectionRegister": "School Meal Inspection Register",
     "schoolMealOversight": "School Midday Meal Oversight",
     "footpathResolution": "Footpath & Walking Route Planner",
     "pensionFamilyTransition": "Pension Family Benefit Transition",
@@ -1378,6 +1380,16 @@
     "subtitle": "Organize public records, authority-specific checklists, dated factual observations, and a redacted printable follow-up summary.",
     "disclaimer": "Independent civic-information guide — not a government authority. Does not file complaints, verify live case status, or guarantee outcomes."
   },
+  "schoolMealInspectionRegister": {
+    "title": "Public Government School Meal Quality Inspection and Corrective Action Register",
+    "subtitle": "Auditable register for published school meal inspection summaries, food-safety observations, corrective actions with owners and due dates, follow-up visits, and separated community observations.",
+    "tabs": {
+      "register": "1. Inspection Register",
+      "community": "2. Community Observations & Moderation",
+      "evidence": "3. Private Evidence, Reminders & Export",
+      "audit": "4. Aggregation & Audit History"
+    }
+  },
   "schoolMealOversight": {
     "eyebrow": "PM POSHAN / School Meal Oversight Workspace",
     "badge": "No account required · Local-only evidence",
@@ -1475,6 +1487,22 @@
     "eyebrow": "Higher Education Safety · Confidential Information Navigator",
     "title": "Public Government College Anti-Ragging Complaint Process and Support Referral Navigator",
     "subtitle": "Find verified official anti-ragging reporting channels, emergency safety guidance, supported confidentiality rules, counselling and legal-aid referrals, and a device-local preparation checklist."
+  },
+  "marketFireSafety": {
+    "backServices": "All Services",
+    "fireNocGuideLink": "Building Fire NOC Guide",
+    "eyebrow": "Market Life-Safety & Corrective Action Transparency",
+    "badge": "No account required · Local-only evidence",
+    "title": "Local Market Fire Safety Inspection & Corrective Action Transparency Tracker",
+    "subtitle": "Surface verified fire and electrical inspection disclosures across local markets, distinguish statutory requirements from unverified community observations, document blocked exits, unsafe wiring, and extinguisher access privately, and track corrective-action follow-up.",
+    "subtitlePlain": "Check fire inspection rules, spot missing or old records, report blocked market exits, unsafe wiring, or blocked fire extinguishers in your private log, and find the right municipal, fire, or electricity office without filing anything automatically.",
+    "resetFilters": "Reset filters",
+    "tabs": {
+      "report": "1. Hazard Report & Authority Map",
+      "disclosures": "2. Inspection Disclosures & Appeals",
+      "evidence": "3. Private Evidence & Checklist",
+      "summary": "4. Editable Summary & Export"
+    }
   },
   "languagePreferences": {
     "eyebrow": "Accessibility and language",

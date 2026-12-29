@@ -1,0 +1,28 @@
+.mutation-audit{max-width:980px;margin:0 auto;padding:24px 18px 56px;color:var(--text-primary,#172033)}
+.mutation-audit__hero{padding:28px;border-radius:18px;background:var(--surface-secondary,#f3f6fb);margin-bottom:18px}
+.mutation-audit__eyebrow{font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary,#526078)}
+.mutation-audit__hero h1{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.15;margin:.5rem 0}
+.mutation-audit__hero p{max-width:72ch;line-height:1.65}
+.mutation-audit__panel{padding:22px;margin:16px 0;border:1px solid var(--border-color,#d9e0ea);border-radius:16px;background:var(--surface-primary,#fff)}
+.mutation-audit__panel h2{font-size:1.25rem;margin:0 0 14px}
+.mutation-audit label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.94rem}
+.mutation-audit input,.mutation-audit select,.mutation-audit textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--border-color,#b9c4d2);border-radius:9px;background:var(--surface-primary,#fff);color:inherit;font:inherit}
+.mutation-audit input:focus-visible,.mutation-audit select:focus-visible,.mutation-audit textarea:focus-visible,.mutation-audit button:focus-visible,.mutation-audit a:focus-visible{outline:3px solid var(--focus-ring,#2563eb);outline-offset:2px}
+.mutation-audit__hint,.mutation-audit__footer{font-size:.88rem;line-height:1.6;color:var(--text-secondary,#526078)}
+.mutation-audit__form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.mutation-audit__wide,.mutation-audit__errors{grid-column:1/-1}
+.mutation-audit button{justify-self:start;border:0;border-radius:9px;padding:10px 16px;background:var(--primary,#2456a6);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.mutation-audit__section-head,.mutation-audit__actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mutation-audit__timeline,.mutation-audit__sources{list-style:none;padding:0;margin:18px 0 0}
+.mutation-audit__timeline li,.mutation-audit__sources li{padding:14px 0;border-top:1px solid var(--border-color,#e1e6ee)}
+.mutation-audit__timeline time,.mutation-audit__timeline strong,.mutation-audit__sources strong,.mutation-audit__sources span,.mutation-audit__sources a,.mutation-audit__sources small{display:block;margin:4px 0}
+.mutation-audit__timeline time,.mutation-audit__sources small{font-size:.82rem;color:var(--text-secondary,#526078)}
+.mutation-audit__remove{background:transparent!important;color:var(--text-secondary,#526078)!important;padding:4px 0!important;text-decoration:underline}
+.mutation-audit__empty{color:var(--text-secondary,#526078);font-style:italic}
+.mutation-audit__errors{color:#b42318;margin:0;padding-left:20px}
+.mutation-audit__actions{justify-content:flex-start;margin-top:14px}
+.mutation-audit .mutation-audit__secondary{background:transparent;border:1px solid var(--border-color,#b9c4d2);color:inherit}
+.mutation-audit__notice{min-height:1.5em;color:var(--text-secondary,#526078)}
+.mutation-audit__footer{border-top:1px solid var(--border-color,#d9e0ea);padding-top:16px}
+@media(max-width:640px){.mutation-audit{padding:14px 12px 36px}.mutation-audit__hero,.mutation-audit__panel{padding:17px}.mutation-audit__form{grid-template-columns:1fr}.mutation-audit__wide,.mutation-audit__errors{grid-column:auto}.mutation-audit__actions{align-items:stretch;flex-direction:column}.mutation-audit__actions button{width:100%}}
+@media print{.mutation-audit{max-width:none;padding:0}.mutation-audit__form,.mutation-audit__actions,.mutation-audit__remove,.mutation-audit__notice{display:none!important}.mutation-audit__panel,.mutation-audit__hero{break-inside:avoid;border:1px solid #888;background:#fff;color:#000}.mutation-audit a{color:#000;overflow-wrap:anywhere}}

@@ -548,6 +548,7 @@ const StreetFoodHygieneDirectoryPage = lazy(() => import('./pages/StreetFoodHygi
 const UrbanTreeCensusRegisterPage = lazy(() => import('./pages/UrbanTreeCensusRegisterPage'));
 const AnganwadiSupplyNavigatorPage = lazy(() => import('./pages/AnganwadiSupplyNavigatorPage'));
 const SchoolMealOversightPage = lazy(() => import('./pages/SchoolMealOversightPage'));
+const SchoolMealInspectionRegisterPage = lazy(() => import('./pages/SchoolMealInspectionRegisterPage'));
 const FootpathResolutionPage = lazy(() => import('./pages/FootpathResolutionPage'));
 const TrafficSignalJunctionSafetyPage = lazy(() => import('./pages/TrafficSignalJunctionSafetyPage'));
 const RoadExcavationTrackerPage = lazy(() => import('./pages/RoadExcavationTrackerPage'));
@@ -580,6 +581,7 @@ const AbuseDashboardPage = lazy(() => import('./components/abuse-control-plane/A
 const CostCarbonGovernorWorkspacePage = lazy(() => import('./pages/CostCarbonGovernorWorkspace'));
 const TrafficChallanWorkspace = lazy(() => import('./pages/TrafficChallanWorkspace'));
 const TrafficChallanReviewPage = lazy(() => import('./pages/TrafficChallanReviewPage'));
+const MarketFireSafetyTrackerPage = lazy(() => import('./pages/MarketFireSafetyTrackerPage'));
 const FoodSafetyWorkspace = lazy(() => import('./pages/FoodSafetyWorkspace'));
 const WorkflowCompletionAnalyticsWorkspace = lazy(() => import('./pages/WorkflowCompletionAnalyticsWorkspace'));
 const ContactVerificationCampaignWorkspace = lazy(() => import('./pages/ContactVerificationCampaignWorkspace'));
@@ -1603,6 +1605,9 @@ function AppRoot() {
                             <Route path="/traffic-echallan-review" element={<TrafficChallanReviewPage />} />
                             <Route path="/echallan-evidence-review" element={<TrafficChallanReviewPage />} />
                             <Route path="/services/traffic-echallan-review" element={<TrafficChallanReviewPage />} />
+                            <Route path="/market-fire-safety-tracker" element={<MarketFireSafetyTrackerPage />} />
+                            <Route path="/local-market-fire-safety" element={<MarketFireSafetyTrackerPage />} />
+                            <Route path="/services/market-fire-safety-tracker" element={<MarketFireSafetyTrackerPage />} />
                             <Route path="/food-safety-workspace" element={<FoodSafetyWorkspace />} />
                             <Route path="/fssai-redressal" element={<FoodSafetyWorkspace />} />
                             <Route path="/food-adulteration-audit" element={<FoodSafetyWorkspace />} />
@@ -1708,6 +1713,8 @@ function AppRoot() {
                             <Route path="/school-midday-meal-oversight" element={<SchoolMealOversightPage />} />
                             <Route path="/school-meal-oversight" element={<SchoolMealOversightPage />} />
                             <Route path="/services/school-midday-meal-oversight" element={<SchoolMealOversightPage />} />
+                            <Route path="/school-meal-inspection-register" element={<SchoolMealInspectionRegisterPage />} />
+                            <Route path="/services/school-meal-inspection-register" element={<SchoolMealInspectionRegisterPage />} />
                             <Route path="/footpath-resolution" element={<FootpathResolutionPage />} />
                             <Route path="/footpath-encroachment-planner" element={<FootpathResolutionPage />} />
                             <Route path="/services/footpath-resolution" element={<FootpathResolutionPage />} />

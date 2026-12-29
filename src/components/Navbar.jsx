@@ -62,6 +62,7 @@ import {
   Languages,
   MonitorCheck,
   EyeOff,
+  Flame,
   Globe2,
   Accessibility,
 } from 'lucide-react';
@@ -219,6 +220,11 @@ const PATH_ALIASES = {
     '/services/school-midday-meal-oversight',
     '/learn/school-meal-oversight',
   ],
+  '/school-meal-inspection-register': [
+    '/school-meal-inspection-register',
+    '/services/school-meal-inspection-register',
+    '/learn/5231-public-government-school-meal-quality-inspection',
+  ],
   '/footpath-resolution': [
     '/footpath-resolution',
     '/footpath-encroachment-planner',
@@ -243,6 +249,11 @@ const PATH_ALIASES = {
     '/echallan-evidence-review',
     '/services/traffic-echallan-review',
     '/learn/traffic-echallan-review',
+  ],
+  '/market-fire-safety-tracker': [
+    '/market-fire-safety-tracker',
+    '/local-market-fire-safety',
+    '/services/market-fire-safety-tracker',
   ],
   '/road-excavation-tracker': [
     '/road-excavation-tracker',
@@ -624,6 +635,7 @@ const EXPLORE_LINKS = [
   { to: '/service-centre-receipt-recovery', label: 'Service Centre Receipt Recovery', icon: ReceiptText },
   { to: '/parking-fee-dispute', labelKey: 'nav.parkingFeeDispute', fallback: 'Parking Fee & Receipt Check', icon: ReceiptText },
   { to: '/traffic-echallan-review', labelKey: 'nav.trafficChallanReview', fallback: 'Traffic E-Challan Review', icon: FileSearch },
+  { to: '/market-fire-safety-tracker', labelKey: 'nav.marketFireSafetyTracker', fallback: 'Market Fire Safety Tracker', icon: Flame },
   { to: '/rental-checklist', label: 'Rental Checklist', icon: KeyRound },
   { to: '/address-change-planner', labelKey: 'nav.addressChange', fallback: 'Address Change Planner', icon: Navigation },
   { to: '/safe-migration-game', labelKey: 'nav.safeMigrationGame', fallback: 'Safe Migration Planning Game', icon: Compass },
@@ -1860,6 +1872,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
               })}
 
               {renderNavLink({
+                to: '/school-meal-inspection-register',
+                activeTarget: '/school-meal-inspection-register',
+                label: t('nav.schoolMealInspectionRegister', 'School Meal Inspection Register'),
+                icon: School,
+              })}
+
+              {renderNavLink({
                 to: '/community-facilities',
                 label: 'Community Facilities',
                 icon: Home,
@@ -2049,6 +2068,13 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 activeTarget: '/traffic-echallan-review',
                 label: t('nav.trafficChallanReview', 'Traffic E-Challan Review'),
                 icon: FileSearch,
+              })}
+
+              {renderNavLink({
+                to: '/market-fire-safety-tracker',
+                activeTarget: '/market-fire-safety-tracker',
+                label: t('nav.marketFireSafetyTracker', 'Market Fire Safety Tracker'),
+                icon: Flame,
               })}
 
               {renderNavLink({

@@ -1,143 +1,25 @@
 export const FEATURE = {
-  "slug": "ayushman-bharat-health-card-name-correction",
-  "title": "Ayushman Bharat Health Card Name Correction and Beneficiary Record Help Guide",
-  "summary": "A privacy-conscious guide to official Ayushman Bharat beneficiary name-correction and health-card retrieval channels.",
-  "warning": "This is a preparation guide, not a beneficiary lookup or record-correction service. Confirm state-specific processes with the official PM-JAY/state health agency. Never enter Aadhaar or other full identity numbers, OTPs, login credentials or health records in this workspace.",
-  "groups": [
-    "Scheme and authority",
-    "Beneficiary record issue",
-    "Proof and correction preparation",
-    "Official correction and retrieval",
-    "Privacy and grievance follow-up"
+  slug: 'ayushman-bharat-health-card-name-correction',
+  title: 'Ayushman Bharat Card Download and Correction Guide',
+  summary: 'A source-first guide to checking PM-JAY beneficiary records, correcting mismatches through the competent authority and retrieving an Ayushman card safely.',
+  warning: 'This workspace does not check beneficiary eligibility, access health records or change a card. Confirm the applicable process with the National Health Authority or the relevant State Health Agency. Never enter Aadhaar numbers, OTPs, passwords or medical records here.',
+  groups: ['Confirm scheme and jurisdiction', 'Find and verify beneficiary record', 'Prepare a correction request', 'Retrieve the card', 'Resolve errors and protect privacy'],
+  tasks: [
+    { id:'check-1', group:'Confirm scheme and jurisdiction', label:'Confirm whether the request concerns PM-JAY or a state-linked health assurance scheme; do not assume every state uses the same workflow.', required:true },
+    { id:'check-2', group:'Confirm scheme and jurisdiction', label:'Identify the responsible State Health Agency, National Health Authority channel or authorised assistance point for the beneficiary’s state.', required:true },
+    { id:'check-3', group:'Confirm scheme and jurisdiction', label:'Open the current official PM-JAY or State Health Agency page and record its title, HTTPS URL, issuing authority and date checked.', required:true },
+    { id:'check-4', group:'Find and verify beneficiary record', label:'Use only the official beneficiary identification channel; keep OTPs and identity numbers out of this workspace and never share them with an intermediary.', required:true },
+    { id:'check-5', group:'Find and verify beneficiary record', label:'Check whether the issue is card download, beneficiary record not found, name mismatch, demographic mismatch or a state portability issue.', required:true },
+    { id:'check-6', group:'Find and verify beneficiary record', label:'If the record is not found, confirm the scheme and family eligibility route with the official helpline or State Health Agency instead of assuming ineligibility.', required:true },
+    { id:'check-7', group:'Prepare a correction request', label:'Compare the displayed spelling with the supporting identity document and note the exact field that needs correction without copying full identity numbers.', required:true },
+    { id:'check-8', group:'Prepare a correction request', label:'Check the current official list of accepted proof documents and whether correction must be handled by a beneficiary helpdesk, authorised centre or State Health Agency.', required:true },
+    { id:'check-9', group:'Prepare a correction request', label:'Prepare copies only as instructed by the competent authority; retain the original acknowledgement and avoid sending documents to unofficial contacts.', required:true },
+    { id:'check-10', group:'Retrieve the card', label:'After confirming the beneficiary record, follow the official card download or e-card retrieval instructions for the current portal or authorised channel.', required:true },
+    { id:'check-11', group:'Retrieve the card', label:'Check that the downloaded card belongs to the intended beneficiary and that visible details are legible before printing or sharing it securely.', required:true },
+    { id:'check-12', group:'Resolve errors and protect privacy', label:'For failed OTP, unavailable record, download error or unresolved mismatch, record the error text and date; do not retry through unofficial websites.', required:true },
+    { id:'check-13', group:'Resolve errors and protect privacy', label:'Use the official PM-JAY grievance or State Health Agency escalation route and keep the acknowledgement for follow-up.', required:true },
+    { id:'check-14', group:'Resolve errors and protect privacy', label:'Remove downloaded copies from shared devices and do not post cards, QR codes, health details or identity documents publicly.', required:true },
   ],
-  "tasks": [
-    {
-      "id": "check-1",
-      "group": "Scheme and authority",
-      "label": "Identify the competent authority, scheme owner and jurisdiction for Ayushman Bharat PM-JAY scheme scope and competent state/national authority.",
-      "required": true
-    },
-    {
-      "id": "check-2",
-      "group": "Scheme and authority",
-      "label": "Locate the current official portal, prescribed form or notice for Ayushman Bharat PM-JAY scheme scope and competent state/national authority; record its publication and effective dates.",
-      "required": true
-    },
-    {
-      "id": "check-3",
-      "group": "Scheme and authority",
-      "label": "Check the applicable eligibility, document, deadline or facility-specific requirements for Ayushman Bharat PM-JAY scheme scope and competent state/national authority; distinguish mandatory rules from general guidance.",
-      "required": true
-    },
-    {
-      "id": "check-4",
-      "group": "Scheme and authority",
-      "label": "Record the official source title, HTTPS URL and last-verified date for Ayushman Bharat PM-JAY scheme scope and competent state/national authority; mark unavailable details unverified.",
-      "required": true
-    },
-    {
-      "id": "check-5",
-      "group": "Beneficiary record issue",
-      "label": "Identify the competent authority, scheme owner and jurisdiction for name mismatch, beneficiary record discrepancy and card retrieval issue categories.",
-      "required": true
-    },
-    {
-      "id": "check-6",
-      "group": "Beneficiary record issue",
-      "label": "Locate the current official portal, prescribed form or notice for name mismatch, beneficiary record discrepancy and card retrieval issue categories; record its publication and effective dates.",
-      "required": true
-    },
-    {
-      "id": "check-7",
-      "group": "Beneficiary record issue",
-      "label": "Check the applicable eligibility, document, deadline or facility-specific requirements for name mismatch, beneficiary record discrepancy and card retrieval issue categories; distinguish mandatory rules from general guidance.",
-      "required": true
-    },
-    {
-      "id": "check-8",
-      "group": "Beneficiary record issue",
-      "label": "Record the official source title, HTTPS URL and last-verified date for name mismatch, beneficiary record discrepancy and card retrieval issue categories; mark unavailable details unverified.",
-      "required": true
-    },
-    {
-      "id": "check-9",
-      "group": "Proof and correction preparation",
-      "label": "Identify the competent authority, scheme owner and jurisdiction for officially accepted proof and document checklist for name correction.",
-      "required": true
-    },
-    {
-      "id": "check-10",
-      "group": "Proof and correction preparation",
-      "label": "Locate the current official portal, prescribed form or notice for officially accepted proof and document checklist for name correction; record its publication and effective dates.",
-      "required": true
-    },
-    {
-      "id": "check-11",
-      "group": "Proof and correction preparation",
-      "label": "Check the applicable eligibility, document, deadline or facility-specific requirements for officially accepted proof and document checklist for name correction; distinguish mandatory rules from general guidance.",
-      "required": true
-    },
-    {
-      "id": "check-12",
-      "group": "Proof and correction preparation",
-      "label": "Record the official source title, HTTPS URL and last-verified date for officially accepted proof and document checklist for name correction; mark unavailable details unverified.",
-      "required": true
-    },
-    {
-      "id": "check-13",
-      "group": "Official correction and retrieval",
-      "label": "Identify the competent authority, scheme owner and jurisdiction for authorised beneficiary identification, correction request and card download channels.",
-      "required": true
-    },
-    {
-      "id": "check-14",
-      "group": "Official correction and retrieval",
-      "label": "Locate the current official portal, prescribed form or notice for authorised beneficiary identification, correction request and card download channels; record its publication and effective dates.",
-      "required": true
-    },
-    {
-      "id": "check-15",
-      "group": "Official correction and retrieval",
-      "label": "Check the applicable eligibility, document, deadline or facility-specific requirements for authorised beneficiary identification, correction request and card download channels; distinguish mandatory rules from general guidance.",
-      "required": true
-    },
-    {
-      "id": "check-16",
-      "group": "Official correction and retrieval",
-      "label": "Record the official source title, HTTPS URL and last-verified date for authorised beneficiary identification, correction request and card download channels; mark unavailable details unverified.",
-      "required": true
-    },
-    {
-      "id": "check-17",
-      "group": "Privacy and grievance follow-up",
-      "label": "Identify the competent authority, scheme owner and jurisdiction for official grievance escalation, record privacy and status follow-up.",
-      "required": true
-    },
-    {
-      "id": "check-18",
-      "group": "Privacy and grievance follow-up",
-      "label": "Locate the current official portal, prescribed form or notice for official grievance escalation, record privacy and status follow-up; record its publication and effective dates.",
-      "required": true
-    },
-    {
-      "id": "check-19",
-      "group": "Privacy and grievance follow-up",
-      "label": "Check the applicable eligibility, document, deadline or facility-specific requirements for official grievance escalation, record privacy and status follow-up; distinguish mandatory rules from general guidance.",
-      "required": false
-    },
-    {
-      "id": "check-20",
-      "group": "Privacy and grievance follow-up",
-      "label": "Record the official source title, HTTPS URL and last-verified date for official grievance escalation, record privacy and status follow-up; mark unavailable details unverified.",
-      "required": false
-    }
-  ],
-  "sourceTypes": [
-    "Official PM-JAY portal",
-    "National Health Authority notice",
-    "State Health Agency publication",
-    "Authorised hospital/CSC notice",
-    "Official grievance channel"
-  ]
+  sourceTypes: ['National Health Authority / PM-JAY portal', 'State Health Agency publication', 'Official beneficiary helpdesk notice', 'Official grievance channel']
 };
-export const EMPTY_SOURCE = {authority:'',jurisdiction:'',title:'',url:'',publishedAt:'',verifiedAt:'',section:'',status:'unverified'};
+export const EMPTY_SOURCE = { authority:'', jurisdiction:'', title:'', url:'', publishedAt:'', verifiedAt:'', section:'', status:'unverified' };

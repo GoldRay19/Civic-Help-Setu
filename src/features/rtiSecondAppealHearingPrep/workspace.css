@@ -1,0 +1,476 @@
+/* RTI Information Commission Second Appeal & Hearing Preparation (#6948) */
+
+.rsa-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3.5rem;
+  color: var(--text-primary, #0f172a);
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.rsa-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.rsa-toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rsa-pill-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.rsa-pill-btn:hover {
+  border-color: var(--accent-main, #0284c7);
+}
+
+.rsa-pill-btn[aria-pressed='true'],
+.rsa-pill-btn--active {
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  border-color: var(--accent-main, #0369a1);
+}
+
+.rsa-banner {
+  border-radius: 10px;
+  padding: 0.95rem 1.15rem;
+  margin-bottom: 1.1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  line-height: 1.5;
+}
+
+.rsa-banner--scope {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: #d97706;
+}
+
+.rsa-banner--offline {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: #b91c1c;
+}
+
+.rsa-banner--privacy {
+  background: rgba(14, 165, 233, 0.08);
+  border-color: #0284c7;
+}
+
+.rsa-banner__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.rsa-banner__body {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+/* Controls grid */
+.rsa-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.15rem;
+  margin-bottom: 1.25rem;
+  box-sizing: border-box;
+}
+
+.rsa-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .rsa-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rsa-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rsa-page {
+    padding: 2rem 1.5rem 4rem;
+  }
+}
+
+.rsa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rsa-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.rsa-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+  margin: 0;
+}
+
+.rsa-input,
+.rsa-select,
+.rsa-textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text-primary, #0f172a);
+  background: var(--surface-input, #ffffff);
+}
+
+.rsa-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.rsa-error-text {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0.25rem 0 0;
+}
+
+/* Tabs */
+.rsa-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.45rem;
+  padding: 0.35rem 0.1rem 0.6rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  scrollbar-width: thin;
+}
+
+.rsa-tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px 8px 0 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #334155);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rsa-tab:hover {
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--text-primary, #0f172a);
+}
+
+.rsa-tab[aria-selected='true'] {
+  color: var(--accent-main, #0369a1);
+  border-color: var(--border-main, #cbd5e1);
+  border-bottom-color: var(--surface-card, #ffffff);
+  background: var(--surface-card, #ffffff);
+  font-weight: 700;
+}
+
+/* Non-color-only badges */
+.rsa-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.rsa-badge--verified {
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.rsa-badge--outdated {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.rsa-badge--conflicting {
+  color: #9a3412;
+  background: rgba(234, 88, 12, 0.14);
+}
+
+.rsa-badge--unavailable {
+  color: #991b1b;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.rsa-badge--incomplete {
+  color: #3730a3;
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.rsa-badge--demo {
+  color: #334155;
+  background: rgba(100, 116, 139, 0.16);
+}
+
+/* Provenance box */
+.rsa-provenance {
+  border-left: 4px solid var(--accent-main, #0369a1);
+  background: rgba(14, 165, 233, 0.05);
+  border-radius: 0 8px 8px 0;
+  padding: 0.85rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.88rem;
+}
+
+.rsa-provenance__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.rsa-provenance__dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.rsa-provenance__dl dt {
+  font-weight: 700;
+  color: var(--text-secondary, #475569);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.rsa-provenance__dl dd {
+  margin: 0.1rem 0 0;
+  word-break: break-word;
+}
+
+.rsa-link {
+  color: var(--accent-main, #0369a1);
+  text-decoration: underline;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* Lists & Checklists */
+.rsa-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.rsa-checklist__item {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.rsa-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.rsa-check-label input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.rsa-item-detail {
+  margin: 0.35rem 0 0 1.9rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #475569);
+  line-height: 1.45;
+}
+
+.rsa-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.3);
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.rsa-progress__bar {
+  height: 100%;
+  background: var(--accent-main, #0369a1);
+  transition: width 180ms ease;
+}
+
+/* Buttons */
+.rsa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.rsa-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rsa-btn--primary {
+  background: var(--accent-main, #0369a1);
+  border-color: var(--accent-main, #0369a1);
+  color: #ffffff;
+}
+
+.rsa-btn--danger {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.rsa-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Notices & stats */
+.rsa-notice-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.rsa-notice-list li {
+  margin-bottom: 0.35rem;
+}
+
+.rsa-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.rsa-stat-box {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.7rem;
+  text-align: center;
+}
+
+.rsa-stat-box__num {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.rsa-stat-box__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary, #475569);
+}
+
+.rsa-code-preview {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 0.9rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.rsa-timeline-box {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.rsa-stage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rsa-stage-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+
+.rsa-stage-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.rsa-stage-card p {
+  margin: 0.2rem 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Focus & motion */
+.rsa-page :focus-visible {
+  outline: 3px solid var(--accent-main, #0284c7);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsa-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .rsa-toolbar,
+  .rsa-tablist,
+  .rsa-actions,
+  .no-print {
+    display: none !important;
+  }
+  .rsa-card {
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,342 @@
+/* Public Government School Meal Quality Inspection & Corrective Action Register (#5231) */
+/* Scoped prefix: .smir-* */
+
+.smir-page {
+  --smir-bg: var(--bg-page, #f8fafc);
+  --smir-surface: var(--bg-card, #ffffff);
+  --smir-surface-alt: #f1f5f9;
+  --smir-text: var(--text-primary, #0f172a);
+  --smir-muted: var(--text-secondary, #475569);
+  --smir-border: var(--border-main, #cbd5e1);
+  --smir-accent: #0f4c81;
+  --smir-accent-soft: #e0f2fe;
+  --smir-official: #15803d;
+  --smir-official-bg: #ecfdf5;
+  --smir-community: #b45309;
+  --smir-community-bg: #fffbeb;
+  --smir-stale: #b91c1c;
+  --smir-stale-bg: #fef2f2;
+  --smir-private: #6d28d9;
+  --smir-private-bg: #f5f3ff;
+  --smir-radius: 10px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  color: var(--smir-text);
+  line-height: 1.5;
+}
+
+.smir-page *,
+.smir-page *::before,
+.smir-page *::after {
+  box-sizing: border-box;
+}
+
+.smir-page :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.smir-banner {
+  border: 1px solid var(--smir-border);
+  border-left: 4px solid var(--smir-accent);
+  background: var(--smir-accent-soft);
+  color: #0c4a6e;
+  border-radius: var(--smir-radius);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.smir-banner--warn {
+  border-left-color: var(--smir-community);
+  background: var(--smir-community-bg);
+  color: #78350f;
+}
+
+.smir-banner--error {
+  border-left-color: var(--smir-stale);
+  background: var(--smir-stale-bg);
+  color: #7f1d1d;
+}
+
+.smir-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.smir-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.smir-stat-card {
+  background: var(--smir-surface);
+  border: 1px solid var(--smir-border);
+  border-radius: var(--smir-radius);
+  padding: 0.85rem 1rem;
+}
+
+.smir-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--smir-text);
+}
+
+.smir-stat-value--stale {
+  color: var(--smir-stale);
+}
+
+.smir-stat-label {
+  font-size: 0.82rem;
+  color: var(--smir-muted);
+}
+
+.smir-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--smir-border);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.smir-tab {
+  border: 1px solid var(--smir-border);
+  background: var(--smir-surface);
+  color: var(--smir-text);
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.smir-tab[aria-selected='true'] {
+  background: var(--smir-accent);
+  color: #ffffff;
+  border-color: var(--smir-accent);
+}
+
+.smir-card {
+  background: var(--smir-surface);
+  border: 1px solid var(--smir-border);
+  border-radius: var(--smir-radius);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.smir-card--official {
+  border-left: 4px solid var(--smir-official);
+}
+
+.smir-card--community {
+  border-left: 4px solid var(--smir-community);
+  background: #fffdf7;
+}
+
+.smir-card--guidance {
+  border-left: 4px solid var(--smir-accent);
+}
+
+.smir-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.smir-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.smir-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--smir-text);
+}
+
+.smir-field input,
+.smir-field select,
+.smir-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--smir-border);
+  border-radius: 6px;
+  background: var(--smir-surface);
+  color: var(--smir-text);
+  font: inherit;
+}
+
+.smir-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.smir-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.smir-btn {
+  border: 1px solid var(--smir-border);
+  background: var(--smir-surface);
+  color: var(--smir-text);
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.smir-btn--primary {
+  background: var(--smir-accent);
+  color: #ffffff;
+  border-color: var(--smir-accent);
+}
+
+.smir-btn--danger {
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+.smir-btn--success {
+  background: #15803d;
+  color: #ffffff;
+  border-color: #15803d;
+}
+
+.smir-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.smir-badge--official {
+  background: var(--smir-official-bg);
+  color: var(--smir-official);
+  border: 1px solid #86efac;
+}
+
+.smir-badge--community {
+  background: var(--smir-community-bg);
+  color: var(--smir-community);
+  border: 1px solid #fcd34d;
+}
+
+.smir-badge--stale {
+  background: var(--smir-stale-bg);
+  color: var(--smir-stale);
+  border: 1px solid #fca5a5;
+}
+
+.smir-badge--neutral {
+  background: var(--smir-surface-alt);
+  color: var(--smir-muted);
+  border: 1px solid var(--smir-border);
+}
+
+.smir-badge--private {
+  background: var(--smir-private-bg);
+  color: var(--smir-private);
+  border: 1px solid #ddd6fe;
+}
+
+.smir-subpanel {
+  border: 1px solid var(--smir-border);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  margin-top: 0.75rem;
+  background: var(--smir-surface-alt);
+}
+
+.smir-subpanel--official {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.smir-subpanel--community {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.smir-subpanel--conflict {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.smir-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.smir-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.smir-modal {
+  width: min(640px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--smir-surface);
+  border-radius: var(--smir-radius);
+  padding: 1.25rem;
+  border: 1px solid var(--smir-border);
+}
+
+.smir-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+}
+
+.smir-timeline li {
+  border-left: 2px solid var(--smir-border);
+  padding: 0.35rem 0 0.35rem 0.75rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.smir-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .smir-page {
+    padding: 0.85rem 0.65rem 2.5rem;
+  }
+}

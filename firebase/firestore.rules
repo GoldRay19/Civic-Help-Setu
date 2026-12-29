@@ -934,6 +934,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Local Market Fire Safety Inspection & Corrective Action Transparency Tracker (#4335): server API only.
+    // Private community drafts and redacted evidence metadata stay browser-local per user scope.
+    match /marketFireSafetyReviews/{recordId} {
+      allow read, write: if false;
+    }
+    match /marketFireSafetyCorrections/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /marketFireSafetyAudit/{auditId} {
+      allow read, write: if false;
+    }
+
 
     // Traffic Signal Failure & Junction Safety Incident Coordination System (#4300): server API only.
     // Private resident drafts remain strictly browser-local per user scope (zero Aadhaar, vehicle plates, contacts, or raw files).
@@ -978,6 +990,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /pensionFamilyTransitionAudit/{auditId} {
+      allow read, write: if false;
+    }
+
+    // Public Government School Meal Quality Inspection and Corrective Action Register (#5231): server API only.
+    // Local custom drafts, reminders, and evidence metadata stay browser-local per user scope (zero child PII or raw files).
+    match /schoolMealInspectionRecords/{recordId} {
+      allow read, write: if false;
+    }
+    match /schoolMealInspectionObservations/{receiptCode} {
+      allow read, write: if false;
+    }
+    match /schoolMealInspectionAudit/{auditId} {
       allow read, write: if false;
     }
 
