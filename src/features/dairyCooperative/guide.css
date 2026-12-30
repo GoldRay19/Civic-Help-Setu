@@ -1,0 +1,35 @@
+.dairy-guide {
+  --surface-card: var(--bg-surface);
+  --surface-muted: var(--bg-secondary);
+  --accent-main: var(--focus-ring);
+}
+
+.dairy-guide .cse-banner {
+  background: var(--accent-light);
+  color: var(--text-primary);
+  border-color: var(--border-interactive);
+  margin-block: 1rem;
+}
+
+.dairy-guide :is(p, h2, h3) {
+  margin-block: 0.65rem;
+}
+
+.dairy-guide a {
+  color: var(--focus-ring);
+  text-decoration: underline;
+}
+
+.dairy-guide :is(select, button, input[type="date"]) {
+  min-height: 44px;
+}
+
+.dairy-guide input[type="date"] {
+  padding: 0.5rem;
+  font: inherit;
+  max-width: 100%;
+  border: 1px solid var(--border-interactive);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
