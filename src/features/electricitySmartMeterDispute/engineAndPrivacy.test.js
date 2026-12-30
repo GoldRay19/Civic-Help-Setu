@@ -17,6 +17,7 @@ import {
 } from './engine.js';
 import {
   detectSensitiveData,
+  hasEmbeddedUrlCredentials,
   redactSensitiveText,
   safeOfficialHttpsUrl,
   safeShareableOfficialUrl,
@@ -139,6 +140,50 @@ describe('catalog integrity and source freshness', () => {
     expect(invalidExpires.status).toBe('unverified');
     expect(invalidExpires.linkAllowed).toBe(false);
     expect(invalidExpires.dateIntegrityIssues.some((i) => i.includes('expiresOn'))).toBe(true);
+
+    const futureEffective = evaluateSourceFreshness(
+      {
+        id: 'future-eff-1',
+        url: 'https://powermin.gov.in/',
+        publishedDate: '2026-12-20',
+        effectiveDate: '2027-01-15',
+        lastVerifiedDate: '2026-12-28',
+        status: 'active',
+      },
+      '2026-12-29',
+    );
+    expect(futureEffective.status).toBe('unverified');
+    expect(futureEffective.label).toBe('Not yet effective');
+    expect(futureEffective.linkAllowed).toBe(false);
+
+    const expiresBeforeEffective = evaluateSourceFreshness(
+      {
+        id: 'eff-exp-1',
+        url: 'https://powermin.gov.in/',
+        effectiveDate: '2026-06-01',
+        expiresOn: '2026-05-01',
+        lastVerifiedDate: '2026-12-28',
+        reviewAfterDays: 0,
+        status: 'active',
+      },
+      '2026-12-29',
+    );
+    expect(expiresBeforeEffective.status).toBe('unverified');
+    expect(expiresBeforeEffective.dateIntegrityIssues).toContain('expiresOn is earlier than effectiveDate');
+    expect(expiresBeforeEffective.dateIntegrityIssues).toContain('Invalid reviewAfterDays');
+
+    const conflictingWithCorruptDate = evaluateSourceFreshness(
+      {
+        id: 'conflict-bad-1',
+        url: 'https://powermin.gov.in/',
+        lastVerifiedDate: '2026-02-30',
+        status: 'conflicting',
+      },
+      '2026-12-29',
+    );
+    expect(conflictingWithCorruptDate.status).toBe('conflicting');
+    expect(conflictingWithCorruptDate.reason).toContain('Metadata check flagged:');
+    expect(conflictingWithCorruptDate.dateIntegrityIssues.length).toBeGreaterThan(0);
   });
 
   it('catches duplicate IDs, non-allowlisted URLs, and invalid metadata in validateSourceCatalog', () => {
@@ -167,6 +212,7 @@ describe('catalog integrity and source freshness', () => {
           status: 'bogus',
           url: null,
           publishedDate: '2026-05-01',
+          effectiveDate: '2026-06-01',
           expiresOn: '2026-04-01',
           lastVerifiedDate: '2026-12-28',
         },
@@ -179,6 +225,7 @@ describe('catalog integrity and source freshness', () => {
     expect(problems.some((p) => p.includes('invalid effectiveDate'))).toBe(true);
     expect(problems.some((p) => p.includes('invalid reviewAfterDays'))).toBe(true);
     expect(problems.some((p) => p.includes('expiresOn precedes publishedDate'))).toBe(true);
+    expect(problems.some((p) => p.includes('expiresOn precedes effectiveDate'))).toBe(true);
   });
 });
 
@@ -262,6 +309,15 @@ describe('billing anomaly arithmetic cross-check', () => {
       baselineAvgUnits: '120',
     });
     expect(drop.status).toBe('flagged-low');
+
+    const zeroUnits = analyzeBillingAnomaly({
+      currentUnits: '0',
+      baselineAvgUnits: '120',
+    });
+    expect(zeroUnits.status).toBe('flagged-low');
+    expect(zeroUnits.ratio).toBe(0);
+    expect(zeroUnits.headline).toContain('Zero billed units');
+    expect(zeroUnits.caveats.some((c) => c.includes('stuck/non-communicating'))).toBe(true);
   });
 
   it('detects reading-delta mismatches and meter rollovers/replacements', () => {
@@ -322,12 +378,17 @@ describe('privacy safeguards and URL hygiene', () => {
       'pan: abcde1234f',
       'Phone 9876543210',
       'Alt +91 98765-43210',
+      'Grouped +91 987-654-3210',
+      'Grouped4 9876 543 210',
       'Landline-style 09123456789',
       'Email citizen@example.org',
       'UPI user@okicici',
       'UPI2 USER@YBL',
+      'UPI3 payuser@ptsbi',
       'IFSC SBIN0001234',
       'Consumer no. 987654321012',
+      'a/c no: 1234567890',
+      'acct id 99887766',
       'meter serial number is AB123456',
       'IVRS No: 98765432',
       'Passport: A1234567',
@@ -346,11 +407,16 @@ describe('privacy safeguards and URL hygiene', () => {
     expect(cleaned).not.toContain('abcde1234f');
     expect(cleaned).not.toContain('9876543210');
     expect(cleaned).not.toContain('98765-43210');
+    expect(cleaned).not.toContain('987-654-3210');
+    expect(cleaned).not.toContain('9876 543 210');
     expect(cleaned).not.toContain('09123456789');
     expect(cleaned).not.toContain('citizen@example.org');
     expect(cleaned).not.toContain('user@okicici');
     expect(cleaned).not.toContain('USER@YBL');
+    expect(cleaned).not.toContain('payuser@ptsbi');
     expect(cleaned).not.toContain('SBIN0001234');
+    expect(cleaned).not.toContain('1234567890');
+    expect(cleaned).not.toContain('99887766');
     expect(cleaned).not.toContain('AB123456');
     expect(cleaned).not.toContain('98765432');
     expect(cleaned).not.toContain('A1234567');
@@ -362,12 +428,20 @@ describe('privacy safeguards and URL hygiene', () => {
     expect(safeOfficialHttpsUrl('https://powermin.gov.in.evil.example/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
     expect(safeOfficialHttpsUrl('https://user:pass@powermin.gov.in/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
     expect(safeOfficialHttpsUrl('javascript:alert(1)', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
+    expect(hasEmbeddedUrlCredentials('https://user:pass@powermin.gov.in/')).toBe(true);
+    expect(hasEmbeddedUrlCredentials('https://powermin.gov.in/')).toBe(false);
     expect(
       safeShareableOfficialUrl(
         'https://wss.mahadiscom.in/ICRS/RegisterComplaint.aspx?Lang=en-US&token=secret123#frag',
         ALLOWED_OFFICIAL_HOSTS,
       ),
     ).toBe('https://wss.mahadiscom.in/ICRS/RegisterComplaint.aspx?Lang=en-US');
+    expect(
+      safeShareableOfficialUrl(
+        'https://wss.mahadiscom.in/ICRS/RegisterComplaint.aspx?Lang=en%20US&uiActionName=9876543210@okicici',
+        ALLOWED_OFFICIAL_HOSTS,
+      ),
+    ).toBe('https://wss.mahadiscom.in/ICRS/RegisterComplaint.aspx');
   });
 
   it('strips private fields from public preview and correction drafts', () => {
@@ -380,6 +454,9 @@ describe('privacy safeguards and URL hygiene', () => {
       upi: 'me@okicici',
       ifsc: 'SBIN0001234',
       caNumber: '123456789',
+      docketNumber: 'DKT-123',
+      address: '12 Main St',
+      mobile: '9876543210',
       meterReadings: '14200 -> 14840',
       billAmounts: 'Rs 9000',
       generalArea: 'Nagpur · phone 9876543210',
@@ -391,6 +468,9 @@ describe('privacy safeguards and URL hygiene', () => {
     expect(publicSafe.upi).toBeUndefined();
     expect(publicSafe.ifsc).toBeUndefined();
     expect(publicSafe.caNumber).toBeUndefined();
+    expect(publicSafe.docketNumber).toBeUndefined();
+    expect(publicSafe.address).toBeUndefined();
+    expect(publicSafe.mobile).toBeUndefined();
     expect(publicSafe.meterReadings).toBeUndefined();
     expect(publicSafe.billAmounts).toBeUndefined();
     expect(publicSafe.generalArea).not.toContain('9876543210');
@@ -448,6 +528,17 @@ describe('privacy safeguards and URL hygiene', () => {
     expect(draft.draftText).not.toContain('112233');
     expect(draft.draftText).not.toContain('9876543210');
     expect(draft.draftText).not.toContain('me@example.com');
+
+    const credentialUrlDraft = buildCorrectionReportDraft({
+      sourceTitle: 'PowerMin',
+      sourceUrl: 'https://user:pass@powermin.gov.in/?phone=9876543210',
+      description: 'Checking link',
+    });
+    expect(credentialUrlDraft.redacted).toBe(true);
+    expect(credentialUrlDraft.safeUrl).toBeNull();
+    expect(credentialUrlDraft.redactedLabels).toContain('Embedded URL credentials');
+    expect(credentialUrlDraft.draftText).not.toContain('user:pass');
+    expect(credentialUrlDraft.draftText).not.toContain('9876543210');
   });
 
   it('provides offline fallback guidance', () => {

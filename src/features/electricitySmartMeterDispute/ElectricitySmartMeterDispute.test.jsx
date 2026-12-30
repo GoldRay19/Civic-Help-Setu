@@ -23,6 +23,7 @@ describe('ElectricitySmartMeterDispute UI', () => {
     );
     expect(screen.getAllByText(/Action link withheld:/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/Last verified:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Effective:/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Source URL:/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Withheld pending verification/i).length).toBeGreaterThanOrEqual(2);
 
@@ -77,6 +78,7 @@ describe('ElectricitySmartMeterDispute UI', () => {
     await user.type(curUnits, '-5');
     expect(screen.getByText(/must be a non-negative number/i)).toBeTruthy();
     expect(curUnits.getAttribute('aria-invalid')).toBe('true');
+    expect(curUnits.getAttribute('aria-describedby')).toBeTruthy();
 
     await user.clear(curUnits);
     await user.type(screen.getByLabelText(/Previous meter reading/i), '14200');
@@ -114,6 +116,7 @@ describe('ElectricitySmartMeterDispute UI', () => {
     expect(screen.getByText(/Please complete required fields/i)).toBeTruthy();
     expect(stageSelect.getAttribute('aria-invalid')).toBe('true');
     expect(stageSelect.getAttribute('aria-describedby')).toBeTruthy();
+    expect(document.activeElement).toBe(stageSelect);
 
     await user.selectOptions(
       screen.getByLabelText(/Current process stage/i),
@@ -199,5 +202,53 @@ describe('ElectricitySmartMeterDispute UI', () => {
     expect(draftHeading.parentElement.textContent).toContain('Rule / notice version:');
     expect(draftHeading.parentElement.textContent).toContain('Last verified date:');
     expect(draftHeading.parentElement.textContent).toContain('Current source status:');
+  });
+
+  it('refocuses form when reporting from Tab 4, clears linked metadata, flags URL credentials, and shows loading banner on Tab 1', async () => {
+    const user = userEvent.setup();
+    render(
+      <ElectricitySmartMeterDispute
+        referenceDate="2026-12-29"
+        initialLoading
+      />,
+    );
+
+    expect(screen.getByText(/Checking official source metadata/i)).toBeTruthy();
+    await user.click(screen.getByRole('tab', { name: /4\. Sources & Report Error/i }));
+
+    // Clear initialLoading via refresh completion check isn't needed to test manual URL check
+    const urlInput = screen.getByLabelText(/Public official URL/i);
+    await user.type(urlInput, 'https://user:secret@powermin.gov.in/?phone=9876543210');
+    expect(screen.getByText(/Embedded URL credentials/i)).toBeTruthy();
+    expect(urlInput.getAttribute('aria-describedby')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Build privacy-safe correction draft/i }));
+    expect(screen.getByText(/URL withheld:/i)).toBeTruthy();
+    expect(screen.getByText(/Sensitive information masked/i)).toBeTruthy();
+
+    // Editing a field clears the stale draft preview
+    await user.type(screen.getByLabelText(/Description of correction needed/i), 'Updated note');
+    expect(screen.queryByRole('heading', { name: /Correction report draft/i })).toBeNull();
+  });
+
+  it('moves focus to correction form even when already on Tab 4 and supports clearing linked source metadata', async () => {
+    const user = userEvent.setup();
+    render(<ElectricitySmartMeterDispute referenceDate="2026-12-29" />);
+
+    await user.click(screen.getByRole('tab', { name: /4\. Sources & Report Error/i }));
+    const reportButtons = screen.getAllByRole('button', { name: /Report outdated \/ wrong info/i });
+    await user.click(reportButtons[0]);
+
+    const titleInput = screen.getByLabelText(/Source title \/ reference/i);
+    expect(document.activeElement).toBe(titleInput);
+    expect(screen.getByText(/Linked source:/i)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Clear linked source/i }));
+    expect(screen.queryByText(/Linked source:/i)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /Build privacy-safe correction draft/i }));
+    const draftHeading = screen.getByRole('heading', { name: /Correction report draft/i });
+    expect(draftHeading.parentElement.textContent).toContain('Source ID: unspecified');
+    expect(draftHeading.parentElement.textContent).toContain('Rule / notice version: Not specified');
   });
 });

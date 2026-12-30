@@ -14,6 +14,7 @@ import {
 } from './catalog.js';
 import {
   detectSensitiveData,
+  hasEmbeddedUrlCredentials,
   redactSensitiveText,
   safeOfficialHttpsUrl,
   safeShareableOfficialUrl,
@@ -97,6 +98,22 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
     issues.push('expiresOn is earlier than publishedDate');
   }
 
+  if (
+    isValidIsoDate(source.effectiveDate) &&
+    isValidIsoDate(source.expiresOn) &&
+    source.expiresOn < source.effectiveDate
+  ) {
+    issues.push('expiresOn is earlier than effectiveDate');
+  }
+
+  if (
+    source.reviewAfterDays !== undefined &&
+    source.reviewAfterDays !== null &&
+    (!Number.isInteger(source.reviewAfterDays) || source.reviewAfterDays <= 0)
+  ) {
+    issues.push('Invalid reviewAfterDays');
+  }
+
   const safeUrl = source.url ? safeOfficialHttpsUrl(source.url, ALLOWED_OFFICIAL_HOSTS) : null;
   const shareableUrl = source.url
     ? safeShareableOfficialUrl(source.url, ALLOWED_OFFICIAL_HOSTS)
@@ -116,6 +133,8 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       ? source.reviewAfterDays
       : STALE_AFTER_DAYS;
 
+  const issueSuffix = issues.length > 0 ? ` Metadata check flagged: ${issues.join('; ')}.` : '';
+
   if (declaredStatus === 'unavailable') {
     return {
       status: 'unavailable',
@@ -126,7 +145,7 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       badgeTone: 'danger',
       ageDays,
       dateIntegrityIssues: issues,
-      reason: source.note || 'Official portal link is currently unavailable or not monitored live.',
+      reason: `${source.note || 'Official portal link is currently unavailable or not monitored live.'}${issueSuffix}`,
       fallbackNote: 'Use your printed bill helpline, subdivision office counter receipt, or registered post.',
     };
   }
@@ -147,11 +166,12 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       badgeTone: 'danger',
       ageDays,
       dateIntegrityIssues: issues,
-      reason:
+      reason: `${
         source.expiredNote ||
         (isExpiredByDate
           ? `This notice or circular expired on ${source.expiresOn}.`
-          : source.note || 'This notice or circular has been superseded.'),
+          : source.note || 'This notice or circular has been superseded.')
+      }${issueSuffix}`,
       fallbackNote: 'Use the current active notification listed for this jurisdiction instead.',
     };
   }
@@ -166,15 +186,21 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       badgeTone: 'warning',
       ageDays,
       dateIntegrityIssues: issues,
-      reason: source.conflictNote || source.note || 'Conflicting or draft-versus-notified guidance detected.',
+      reason: `${source.conflictNote || source.note || 'Conflicting or draft-versus-notified guidance detected.'}${issueSuffix}`,
       fallbackNote: 'Clickable action link is withheld pending verification. Check the official Gazette and your SERC Supply Code.',
     };
   }
 
-  if (issues.length > 0 || declaredStatus === 'unverified' || !safeUrl) {
+  const isNotYetEffective =
+    issues.length === 0 &&
+    isValidIsoDate(today) &&
+    isValidIsoDate(source.effectiveDate) &&
+    source.effectiveDate > today;
+
+  if (issues.length > 0 || isNotYetEffective || declaredStatus === 'unverified' || !safeUrl) {
     return {
       status: 'unverified',
-      label: 'Unverified',
+      label: isNotYetEffective ? 'Not yet effective' : 'Unverified',
       linkAllowed: false,
       safeUrl: null,
       shareableUrl: null,
@@ -184,7 +210,9 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       reason:
         issues.length > 0
           ? `Metadata check flagged: ${issues.join('; ')}.`
-          : source.note || 'Official URL or verification record is incomplete.',
+          : isNotYetEffective
+            ? `Effective date (${source.effectiveDate}) is after reference date ${today}. Confirm whether prior rules still apply.`
+            : source.note || 'Official URL or verification record is incomplete.',
       fallbackNote: 'Confirm directly with your issuing licensee, SERC, or Ministry of Power.',
     };
   }
@@ -270,6 +298,14 @@ export function validateSourceCatalog(sources = SOURCE_CATALOG, today = DEFAULT_
       source.expiresOn < source.publishedDate
     ) {
       problems.push(`${source.id}: expiresOn precedes publishedDate`);
+    }
+
+    if (
+      isValidIsoDate(source.effectiveDate) &&
+      isValidIsoDate(source.expiresOn) &&
+      source.expiresOn < source.effectiveDate
+    ) {
+      problems.push(`${source.id}: expiresOn precedes effectiveDate`);
     }
 
     if (
@@ -512,6 +548,12 @@ export function analyzeBillingAnomaly(input = {}) {
         caveats.push(
           'Proposed Ministry of Power draft amendments mention an automatic 30-day review when consumption exceeds 5× (or drops below 1/5th of) the prior 6-cycle average — CONFIRM whether this exact threshold is notified and adopted by your State Electricity Regulatory Commission (SERC) before citing it.',
         );
+      } else if (ratio === 0) {
+        status = 'flagged-low';
+        headline = 'Zero billed units flagged (0× the 6-cycle average)';
+        caveats.push(
+          'Zero billed units against a positive 6-cycle average may reflect vacancy or disconnection, OR a stuck/non-communicating smart meter that can trigger a later catch-up bill. Verify the physical display promptly.',
+        );
       } else if (ratio > 0 && ratio < 0.2) {
         status = 'flagged-low';
         headline = `Unusually low consumption flagged (${ratio}× the 6-cycle average)`;
@@ -734,6 +776,8 @@ export function buildCorrectionReportDraft({
 } = {}) {
   const rawUrl = String(sourceUrl || '').trim();
   const safeUrl = rawUrl ? safeShareableOfficialUrl(rawUrl, ALLOWED_OFFICIAL_HOSTS) : null;
+  const urlHasCredentials = hasEmbeddedUrlCredentials(rawUrl);
+  const urlSensitivity = detectSensitiveData(rawUrl);
   const urlWithheldReason =
     rawUrl && !safeUrl
       ? 'Entered URL was withheld because it is not a credential-free HTTPS URL on an allowlisted official host.'
@@ -742,6 +786,7 @@ export function buildCorrectionReportDraft({
   const combinedRaw = [
     sourceId,
     sourceTitle,
+    sourceUrl,
     sourceVersion,
     lastVerifiedDate,
     sourceStatus,
@@ -752,6 +797,11 @@ export function buildCorrectionReportDraft({
     .filter(Boolean)
     .join('\n');
   const sensitive = detectSensitiveData(combinedRaw);
+  const redactedLabels = [...sensitive.labels];
+  if (urlHasCredentials && !redactedLabels.includes('Embedded URL credentials')) {
+    redactedLabels.push('Embedded URL credentials');
+  }
+  const hasRedaction = sensitive.hasSensitiveData || urlHasCredentials || urlSensitivity.hasSensitiveData;
 
   const safeIssueType = redactSensitiveText(issueType).trim() || 'Outdated or broken official link';
   const safeGeography = redactSensitiveText(geography).trim() || 'Not specified';
@@ -783,8 +833,8 @@ export function buildCorrectionReportDraft({
 
   return {
     draftText,
-    redacted: sensitive.hasSensitiveData,
-    redactedLabels: sensitive.labels,
+    redacted: hasRedaction,
+    redactedLabels,
     safeUrl,
     urlWithheldReason,
   };
