@@ -1,0 +1,100 @@
+import { useMemo, useState } from 'react';
+import { filterChecklist, getCompletionPercent } from './PublicExaminationDuplicateCertificatePlannerWorkflow';
+import { CheckCircle2, Circle, ClipboardList, FileText, Search, ShieldCheck, ArrowRight, RotateCcw } from 'lucide-react';
+import './PublicExaminationDuplicateCertificatePlanner.css';
+
+const serviceName = "Public examination certificate duplicate copy application planner";
+const workflow = [
+  { id: '1', title: "Examining board or university identified", detail: "Identify the original examining board or authority" },
+  { id: '2', title: "Roll number, year and examination details checked", detail: "Use its official duplicate-certificate application instructions" },
+  { id: '3', title: "Duplicate certificate application route confirmed", detail: "Confirm fee, affidavit or loss-report requirements before payment" },
+  { id: '4', title: "Identity proof and supporting declaration requirements checked", detail: "Retain the application and payment acknowledgement" },
+  { id: '5', title: "Fee and payment method verified from official source", detail: "Track dispatch and verify the certificate on receipt" },
+  { id: '6', title: "Dispatch or collection reference tracked", detail: "Identify the original examining board or authority" },
+];
+const guidance = [
+  "Identify the original examining board or authority",
+  "Use its official duplicate-certificate application instructions",
+  "Confirm fee, affidavit or loss-report requirements before payment",
+  "Retain the application and payment acknowledgement",
+  "Track dispatch and verify the certificate on receipt"
+];
+
+export default function PublicExaminationDuplicateCertificatePlanner() {
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState([]);
+  const [notes, setNotes] = useState('');
+  const [reference, setReference] = useState('');
+  const [stage, setStage] = useState('Preparation');
+  const [submitted, setSubmitted] = useState(false);
+  const visibleItems = useMemo(() => filterChecklist(workflow, query), [query]);
+  const completed = selected.length;
+  const progress = getCompletionPercent(completed, workflow.length);
+  const toggleItem = (id) => setSelected((current) => current.includes(id)
+    ? current.filter((value) => value !== id) : [...current, id]);
+  const reset = () => {
+    setSelected([]); setNotes(''); setReference('');
+    setStage('Preparation'); setSubmitted(false);
+  };
+  const saveFollowUp = (event) => { event.preventDefault(); setSubmitted(true); };
+
+  return (
+    <main className="civic-service-page">
+      <section className="civic-service-hero">
+        <div className="civic-service-eyebrow"><ShieldCheck size={16} /> CIVIC HELP SETU · PUBLIC SERVICE GUIDE</div>
+        <div className="civic-service-hero-grid">
+          <div>
+            <h1>{serviceName}</h1>
+            <p className="civic-service-lead">Organise the required information, prepare a clear request, and keep a traceable record of every follow-up step.</p>
+            <div className="civic-service-notice"><ShieldCheck size={18} /><span>Use the competent authority's official instructions. This planner does not submit an application or verify live service status.</span></div>
+          </div>
+          <div className="civic-service-progress-card">
+            <span className="civic-service-muted">Preparation progress</span><strong>{progress}%</strong>
+            <div className="civic-service-progress"><span style={{ width: progress + '%' }} /></div>
+            <small>{completed} of {workflow.length} checklist items completed</small>
+          </div>
+        </div>
+      </section>
+      <section className="civic-service-layout">
+        <div className="civic-service-main">
+          <article className="civic-service-panel">
+            <div className="civic-service-panel-heading"><div><span className="civic-service-kicker">STEP 01</span><h2>Preparation checklist</h2></div><ClipboardList size={22} /></div>
+            <p className="civic-service-muted">Tick each item only after checking it against the relevant official instructions.</p>
+            <label className="civic-service-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a checklist item" /></label>
+            <div className="civic-service-checklist">
+              {visibleItems.map((item) => {
+                const done = selected.includes(item.id);
+                return <button type="button" key={item.id} className={done ? 'civic-check-row is-done' : 'civic-check-row'} onClick={() => toggleItem(item.id)}>
+                  {done ? <CheckCircle2 size={20} /> : <Circle size={20} />}
+                  <span><strong>{item.title}</strong><small>{item.detail}</small></span>
+                </button>;
+              })}
+              {visibleItems.length === 0 && <p className="civic-service-empty">No checklist item matches that search.</p>}
+            </div>
+          </article>
+          <article className="civic-service-panel">
+            <div className="civic-service-panel-heading"><div><span className="civic-service-kicker">STEP 02</span><h2>Recommended process</h2></div><ArrowRight size={22} /></div>
+            <ol className="civic-service-steps">
+              {guidance.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{step}</strong><small>Keep a dated note of the action and any acknowledgement received.</small></div></li>)}
+            </ol>
+          </article>
+          <article className="civic-service-panel">
+            <div className="civic-service-panel-heading"><div><span className="civic-service-kicker">STEP 03</span><h2>Follow-up record</h2></div><FileText size={22} /></div>
+            <form className="civic-service-form" onSubmit={saveFollowUp}>
+              <label>Current stage<select value={stage} onChange={(event) => setStage(event.target.value)}><option>Preparation</option><option>Request submitted</option><option>Acknowledgement received</option><option>Under review</option><option>Response received</option><option>Escalation required</option><option>Closed</option></select></label>
+              <label>Application or acknowledgement reference<input value={reference} onChange={(event) => setReference(event.target.value)} placeholder="Enter a reference (avoid sensitive identifiers)" /></label>
+              <label>Follow-up notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={4} placeholder="Record dates, office contacted, response received, and next action." /></label>
+              <div className="civic-service-form-actions"><button className="civic-service-primary" type="submit">Update local tracker</button><button className="civic-service-secondary" type="button" onClick={reset}><RotateCcw size={16} /> Reset</button></div>
+              {submitted && <p className="civic-service-success" role="status">Tracker updated in this page session. Copy your notes to a secure personal record before leaving.</p>}
+            </form>
+          </article>
+        </div>
+        <aside className="civic-service-aside">
+          <article className="civic-service-panel civic-service-side-panel"><span className="civic-service-kicker">QUICK REFERENCE</span><h2>Before you contact an office</h2><ul><li>Use only the official department or local authority channel.</li><li>Ask for the current form, fee, timeline and required documents.</li><li>Keep copies of submissions and acknowledgement receipts.</li><li>Do not share passwords, OTPs or unnecessary personal records.</li></ul></article>
+          <article className="civic-service-panel civic-service-side-panel"><span className="civic-service-kicker">TRACKER SNAPSHOT</span><h2>Your progress</h2><div className="civic-service-stat"><strong>{completed}</strong><span>Checklist items complete</span></div><div className="civic-service-stat"><strong>{stage}</strong><span>Current stage</span></div><div className="civic-service-stat"><strong>{reference ? 'Added' : '—'}</strong><span>Reference recorded</span></div></article>
+          <article className="civic-service-panel civic-service-side-panel"><span className="civic-service-kicker">IMPORTANT</span><h2>Privacy and accuracy</h2><p>Keep sensitive documents on your own device. This page keeps entries in component state only; it does not send them to a government office or save them to an account.</p></article>
+        </aside>
+      </section>
+    </main>
+  );
+}
