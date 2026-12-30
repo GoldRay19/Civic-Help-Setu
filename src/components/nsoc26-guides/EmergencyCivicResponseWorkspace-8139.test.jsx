@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import guide from '../../data/nsoc26-guides/8139-emergency-roadwork-excavation-hazard-reporting.js';
+import * as domainRules from '../../features/nsoc26-8139-roadwork/domainRules.js';
+import { roadworkFixtures } from '../../features/nsoc26-8139-roadwork/domainFixtures.js';
 import {
   classifyRoadworkUrgency,
   classifyRoadworkNoticeStatus,
