@@ -47,6 +47,7 @@ it('opens the district workflow, filters, reports privately and shows corrected 
   expect(JSON.parse(request.mock.calls[2][1].body)).toEqual({
     site: row.site,
     category: 'missing',
+    service: 'roads',
     zone: 'entry',
   });
   fireEvent.click(card.getByText('Check history'));
@@ -112,4 +113,122 @@ it('loads a private district report and confirms the expected version before a s
     action: 'correct',
     band: 'limited',
   });
+});
+it('combines verified access and services by ward, flags stale incidents and provides a keyboard map alternative', async () => {
+  const site = 'chennai70';
+  const at = row.checked - 1800000;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      result({
+        updates: [
+          { ...row, site },
+          { ...row, site: 'chennai77', stock: { ...row.stock, ramp: 'no' } },
+        ],
+        incidents: [
+          {
+            site,
+            category: 'urgent',
+            zone: 'vicinity',
+            service: 'water',
+            history: [
+              { stage: 'submitted', at },
+              { stage: 'verified', at, owner: 'water' },
+            ],
+          },
+        ],
+      }),
+    ),
+  );
+  render(<Directory />);
+  await screen.findByText(/Stale update/);
+  expect(screen.getByText(/Community report · unverified/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText('Verified service'), {
+    target: { value: 'water' },
+  });
+  fireEvent.change(screen.getByLabelText('Verified accessibility'), {
+    target: { value: 'ramp' },
+  });
+  expect(screen.getAllByText('Limited places')).toHaveLength(1);
+  fireEvent.change(screen.getByLabelText('Chennai ward'), {
+    target: { value: '77' },
+  });
+  expect(screen.getByText(/No match/)).toBeTruthy();
+  expect(screen.queryByText(/Stale update/)).toBeNull();
+  fireEvent.change(screen.getByLabelText('Chennai ward'), {
+    target: { value: '70' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Site map' }));
+  expect(
+    screen.getByRole('link', { name: /Ward 70/ }).getAttribute('href'),
+  ).toBe('#camp-chennai70');
+  fireEvent.click(screen.getByText(/Low bandwidth/));
+  expect(screen.queryByRole('figure')).toBeNull();
+  fireEvent.click(screen.getByText('हिन्दी'));
+  expect(screen.getByLabelText('चेन्नई वार्ड').value).toBe('70');
+  await screen.findByText(/पुरानी सूचना/);
+});
+it('requires confirmation for a versioned incident referral in the staff queue', async () => {
+  const item = {
+    site: 'chennai70',
+    district: 'chennai',
+    category: 'urgent',
+    zone: 'entry',
+    service: 'health',
+    created: 1000,
+    id: 'example',
+    history: [
+      { stage: 'submitted', at: 1000 },
+      { stage: 'verified', at: 1500, owner: 'health' },
+    ],
+  };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(result({ items: [item] }))
+    .mockResolvedValueOnce(result({ updates: [] }))
+    .mockResolvedValueOnce(result({ ok: true }));
+  vi.stubGlobal('fetch', request);
+  render(<Review getToken={async () => 'session'} />);
+  fireEvent.click(screen.getByText('District relief camp coordination'));
+  fireEvent.click(screen.getByText(/Load latest checks/));
+  const form = within(await screen.findByRole('article'));
+  expect(form.getByRole('checkbox').required).toBe(true);
+  expect(form.queryByText(/Mark reviewed/)).toBeNull();
+  fireEvent.click(form.getByRole('checkbox'));
+  fireEvent.click(form.getByText(/Publish incident update/));
+  await screen.findByText(/Action recorded/);
+  expect(JSON.parse(request.mock.calls[2][1].body)).toEqual({
+    action: 'advance',
+    stage: 'referred',
+    id: item.id,
+    previous: 2,
+    confirmed: true,
+  });
+});
+it('keeps emergency contacts when a feed contains a report without verification', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi
+      .fn()
+      .mockResolvedValue(
+        result({
+          updates: [],
+          incidents: [
+            {
+              site: 'chennai70',
+              category: 'urgent',
+              zone: 'entry',
+              service: 'power',
+              history: [{ stage: 'submitted', at: 1000 }],
+            },
+          ],
+        }),
+      ),
+  );
+  render(<Directory />);
+  await screen.findByText(/Checks unavailable/);
+  expect(screen.getByRole('link', { name: '1077' }).getAttribute('href')).toBe(
+    'tel:1077',
+  );
+  expect(screen.queryByText(/Disruption verified/)).toBeNull();
 });

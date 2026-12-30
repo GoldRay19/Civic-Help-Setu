@@ -10,6 +10,11 @@ import {
   zones,
   categories,
   districts,
+  stages,
+  services,
+  transitions,
+  incidentStep,
+  owners,
 } from './model';
 function Options({ items }) {
   return Object.entries(items).map(([key, value]) => (
@@ -52,7 +57,7 @@ export default function Review({ getToken }) {
           'Latest versions loaded. Pending reports shown: ' + data.items.length,
         );
       } else if (data.ok) {
-        if (body.action === 'reviewed')
+        if (body.action === 'reviewed' || body.action === 'advance')
           set((items) => items.filter((item) => item.id !== body.id));
         else update(null);
         say('Action recorded. Reload before publishing again.');
@@ -93,18 +98,67 @@ export default function Review({ getToken }) {
             {camps[r.site].name} · {categories[r.category][0]} ·{' '}
             {zones[r.zone][0]} · {new Date(r.created).toISOString()}
             <p>
-              Unverified. Relay to{' '}
+              Report {r.id} · {r.service && services[r.service][0]} ·{' '}
+              {stages[r.history?.at(-1).stage || 'submitted'][0]}. Relay to{' '}
               <a href={districts[r.district].contact}>
                 {districts[r.district].authority[0]}
               </a>{' '}
               and independently confirm conditions.
             </p>
-            <button
-              type="button"
-              onClick={() => submit({ action: 'reviewed', id: r.id })}
-            >
-              Mark reviewed
-            </button>
+            {r.duplicateOf && (
+              <p>
+                Linked to original report {r.duplicateOf}. Review the original
+                for publication.
+              </p>
+            )}
+            {r.service && !r.duplicateOf && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const data = new FormData(e.currentTarget);
+                  submit({
+                    action: 'advance',
+                    id: r.id,
+                    confirmed: data.has('confirmed'),
+                    previous: r.history.length,
+                    stage: data.get('stage'),
+                  });
+                }}
+              >
+                <p>
+                  Responsible team ·{' '}
+                  {owners[r.history.at(-1).owner || r.service][0]}
+                </p>
+                <label>
+                  Public update
+                  <select name="stage">
+                    {transitions[r.history.at(-1).stage]
+                      .filter((stage) =>
+                        incidentStep(r, stage, r.history.at(-1).at),
+                      )
+                      .map((key) => (
+                        <option key={key} value={key}>
+                          {stages[key][0]}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  <input type="checkbox" name="confirmed" required /> I
+                  confirmed this event with the district. Referrals and
+                  escalations must be sent separately.
+                </label>
+                <button>Publish incident update</button>
+              </form>
+            )}
+            {!(r.history?.length > 1) && (
+              <button
+                type="button"
+                onClick={() => submit({ action: 'reviewed', id: r.id })}
+              >
+                Mark reviewed without publishing
+              </button>
+            )}
           </article>
         ))}
         {index && (

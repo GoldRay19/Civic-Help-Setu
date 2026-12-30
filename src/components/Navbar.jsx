@@ -2,6 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Shield,
+  Activity,
+  Ambulance,
+  Baby,
+  Eye,
+  IdCard,
+  Pill,
+  Search,
+  Utensils,
+  Wrench,
   Menu,
   X,
   User,
