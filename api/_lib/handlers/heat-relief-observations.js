@@ -12,6 +12,8 @@
  */
 
 import { createRateLimiter, createSingleFlight } from '../abuseGuard.js';
+import { coordinate } from '../heatCoordination.js';
+import { getFirestoreAdmin } from '../firebaseAdmin.js';
 import { bearerToken } from '../firebaseToken.js';
 import { resolveRole } from '../../../src/services/roleService.js';
 import { inspectStringForPII } from '../../../src/services/piiLeakageGuardService.js';
@@ -91,7 +93,8 @@ export async function defaultVerifyHeatActor(req) {
       typeof user?.publicMetadata?.jurisdiction === 'string' && user.publicMetadata.jurisdiction.trim()
         ? user.publicMetadata.jurisdiction.trim()
         : '*';
-    return { ok: true, actorId: claims.sub, role, jurisdiction };
+    return { ok: true, actorId: claims.sub, role, jurisdiction,
+      missingJurisdiction: !user?.publicMetadata?.jurisdiction?.trim() };
   } catch {
     return { ok: false, status: 401, error: 'Invalid or expired authentication token.' };
   }
@@ -190,7 +193,7 @@ export function validateObservationPayload(body, referenceTime = new Date()) {
     errors.push('Private residential door/flat number detected. Location descriptions must use public landmarks.');
   }
   if (body.reporterName || body.citizenName || hasSensitiveKeys(body)) {
-    errors.push('Personal identifiers (names, Aadhaar, OTP, password, biometrics) are strictly prohibited.');
+    errors.push('Personal names are strictly excluded. Do not include Aadhaar, OTP, passwords or biometrics.');
   }
 
   const piiViolations = findPiiInObject(body);
@@ -204,6 +207,7 @@ export function validateObservationPayload(body, referenceTime = new Date()) {
 export function createHeatReliefDirectoryHandler({
   verifyActor = defaultVerifyHeatActor,
   getStore = getProductionHeatReliefDirectoryStore,
+  database = getFirestoreAdmin,
   rateLimiter = defaultRateLimiter,
 } = {}) {
   return async function handler(req, res) {
@@ -217,6 +221,8 @@ export function createHeatReliefDirectoryHandler({
     const segments = pathname.split('/').filter(Boolean);
     const rest = segments[0] === 'api' ? segments.slice(2) : segments.slice(1);
 
+    const coordination = rest.length === 0 && query.coordination === '1';
+    if (coordination && method === 'GET') return coordinate({ req, res, database });
     const store = getStore();
 
     // GET /audit-log (Admin-gated)
@@ -261,6 +267,10 @@ export function createHeatReliefDirectoryHandler({
           retryAfterSeconds,
         });
       }
+    }
+
+    if (coordination && method === 'POST') {
+      return coordinate({ req, res, body: parseBody(req.body), verifyActor, database });
     }
 
     // POST /facilities (Admin-gated + jurisdiction-checked verified municipal/DDMA facility registration)
