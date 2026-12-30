@@ -1,0 +1,526 @@
+/* Urban Flooding Hotspot Reporting & Drainage Accountability Dashboard (#6915) */
+/* Scoped strictly under .ufda-shell; supports dark default and [data-theme="light"] */
+
+.ufda-shell {
+  --ufda-bg: var(--bg-main, #07090f);
+  --ufda-surface: var(--bg-card, #111622);
+  --ufda-surface-alt: #182032;
+  --ufda-border: rgba(255, 255, 255, 0.16);
+  --ufda-border-strong: rgba(255, 255, 255, 0.3);
+  --ufda-text: var(--text-primary, #f8fafc);
+  --ufda-muted: var(--text-secondary, #cbd5e1);
+  --ufda-accent: #38bdf8;
+  --ufda-accent-bg: rgba(56, 189, 248, 0.14);
+  --ufda-accent-ink: #020617;
+  --ufda-ok: #4ade80;
+  --ufda-ok-bg: rgba(34, 197, 94, 0.15);
+  --ufda-warn: #fbbf24;
+  --ufda-warn-bg: rgba(245, 158, 11, 0.16);
+  --ufda-danger: #f87171;
+  --ufda-danger-bg: rgba(239, 68, 68, 0.17);
+  --ufda-info: #c4b5fd;
+  --ufda-info-bg: rgba(139, 92, 246, 0.16);
+  --ufda-focus: var(--focus-ring, #7dd3fc);
+
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+  color: var(--ufda-text);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  line-height: 1.55;
+}
+
+[data-theme="light"] .ufda-shell {
+  --ufda-bg: #f8fafc;
+  --ufda-surface: #ffffff;
+  --ufda-surface-alt: #f1f5f9;
+  --ufda-border: #cbd5e1;
+  --ufda-border-strong: #94a3b8;
+  --ufda-text: #0f172a;
+  --ufda-muted: #334155;
+  --ufda-accent: #0369a1;
+  --ufda-accent-bg: #e0f2fe;
+  --ufda-accent-ink: #ffffff;
+  --ufda-ok: #166534;
+  --ufda-ok-bg: #dcfce7;
+  --ufda-warn: #92400e;
+  --ufda-warn-bg: #fef3c7;
+  --ufda-danger: #991b1b;
+  --ufda-danger-bg: #fee2e2;
+  --ufda-info: #5b21b6;
+  --ufda-info-bg: #ede9fe;
+  --ufda-focus: #075985;
+}
+
+.ufda-shell *,
+.ufda-shell *::before,
+.ufda-shell *::after {
+  box-sizing: border-box;
+}
+
+.ufda-shell :focus-visible {
+  outline: 3px solid var(--ufda-focus);
+  outline-offset: 2px;
+}
+
+.ufda-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  background: var(--ufda-accent);
+  color: var(--ufda-accent-ink);
+  font-weight: 700;
+  border-radius: 0.45rem;
+  text-decoration: none;
+}
+
+.ufda-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.ufda-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ufda-border);
+}
+
+.ufda-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ufda-accent);
+}
+
+.ufda-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+  line-height: 1.2;
+}
+
+.ufda-subtitle {
+  margin: 0;
+  color: var(--ufda-muted);
+  max-width: 72ch;
+}
+
+.ufda-utility-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.ufda-scope-banner {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--ufda-border-strong);
+  border-left: 4px solid var(--ufda-accent);
+  background: var(--ufda-accent-bg);
+  font-size: 0.92rem;
+}
+
+.ufda-alert {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--ufda-border-strong);
+  font-size: 0.94rem;
+}
+
+.ufda-alert--danger {
+  background: var(--ufda-danger-bg);
+  border-color: var(--ufda-danger);
+}
+
+.ufda-alert--warn {
+  background: var(--ufda-warn-bg);
+  border-color: var(--ufda-warn);
+}
+
+.ufda-alert--ok {
+  background: var(--ufda-ok-bg);
+  border-color: var(--ufda-ok);
+}
+
+.ufda-alert--info {
+  background: var(--ufda-info-bg);
+  border-color: var(--ufda-info);
+}
+
+.ufda-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.25rem 0 1rem;
+  padding: 0.35rem;
+  background: var(--ufda-surface);
+  border: 1px solid var(--ufda-border);
+  border-radius: 0.7rem;
+}
+
+.ufda-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ufda-muted);
+  font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.ufda-tab:hover {
+  color: var(--ufda-text);
+  background: var(--ufda-surface-alt);
+}
+
+.ufda-tab[aria-selected="true"] {
+  background: var(--ufda-accent);
+  color: var(--ufda-accent-ink);
+  border-color: var(--ufda-accent);
+}
+
+.ufda-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ufda-card {
+  background: var(--ufda-surface);
+  border: 1px solid var(--ufda-border);
+  border-radius: 0.75rem;
+  padding: clamp(0.95rem, 2.2vw, 1.35rem);
+}
+
+.ufda-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.2rem;
+}
+
+.ufda-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.02rem;
+}
+
+.ufda-muted {
+  color: var(--ufda-muted);
+  margin: 0.25rem 0;
+  font-size: 0.92rem;
+}
+
+.ufda-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.ufda-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.ufda-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+}
+
+.ufda-kpi {
+  background: var(--ufda-surface-alt);
+  border: 1px solid var(--ufda-border);
+  border-radius: 0.6rem;
+  padding: 0.8rem 0.95rem;
+}
+
+.ufda-kpi-value {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ufda-kpi-label {
+  font-size: 0.82rem;
+  color: var(--ufda-muted);
+}
+
+.ufda-fieldset {
+  border: 1px solid var(--ufda-border);
+  border-radius: 0.65rem;
+  padding: 0.9rem 1rem;
+  margin: 0;
+}
+
+.ufda-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.ufda-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ufda-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.ufda-input,
+.ufda-select,
+.ufda-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--ufda-border-strong);
+  border-radius: 0.45rem;
+  background: var(--ufda-surface-alt);
+  color: var(--ufda-text);
+  font: inherit;
+}
+
+.ufda-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.ufda-field-error {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ufda-danger);
+  font-weight: 600;
+}
+
+.ufda-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.ufda-checkbox-row input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.ufda-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--ufda-border-strong);
+  background: var(--ufda-surface-alt);
+  color: var(--ufda-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.ufda-btn:hover:not(:disabled) {
+  border-color: var(--ufda-accent);
+}
+
+.ufda-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ufda-btn--primary {
+  background: var(--ufda-accent);
+  color: var(--ufda-accent-ink);
+  border-color: var(--ufda-accent);
+}
+
+.ufda-btn--danger {
+  border-color: var(--ufda-danger);
+  color: var(--ufda-danger);
+}
+
+.ufda-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ufda-badge--ok { color: var(--ufda-ok); background: var(--ufda-ok-bg); }
+.ufda-badge--warn { color: var(--ufda-warn); background: var(--ufda-warn-bg); }
+.ufda-badge--danger { color: var(--ufda-danger); background: var(--ufda-danger-bg); }
+.ufda-badge--info { color: var(--ufda-info); background: var(--ufda-info-bg); }
+.ufda-badge--accent { color: var(--ufda-accent); background: var(--ufda-accent-bg); }
+
+.ufda-meta-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.55rem;
+  margin: 0.65rem 0;
+  padding: 0.65rem;
+  background: var(--ufda-surface-alt);
+  border-radius: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.ufda-meta-list dt {
+  color: var(--ufda-muted);
+  font-weight: 600;
+}
+
+.ufda-meta-list dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.ufda-source-link {
+  color: var(--ufda-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
+.ufda-steps {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ufda-step {
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--ufda-border);
+  background: var(--ufda-surface-alt);
+}
+
+.ufda-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ufda-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ufda-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.ufda-table th,
+.ufda-table td {
+  padding: 0.6rem 0.65rem;
+  border-bottom: 1px solid var(--ufda-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ufda-table th {
+  background: var(--ufda-surface-alt);
+  font-weight: 700;
+}
+
+.ufda-progress-track {
+  width: 100%;
+  height: 0.65rem;
+  background: var(--ufda-surface-alt);
+  border: 1px solid var(--ufda-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.4rem 0 0.75rem;
+}
+
+.ufda-progress-fill {
+  height: 100%;
+  background: var(--ufda-ok);
+  transition: width 0.2s ease;
+}
+
+.ufda-preview-box {
+  padding: 0.85rem;
+  border-radius: 0.55rem;
+  border: 1px dashed var(--ufda-border-strong);
+  background: var(--ufda-surface-alt);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9rem;
+}
+
+.ufda-empty {
+  padding: 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--ufda-border-strong);
+  border-radius: 0.65rem;
+  background: var(--ufda-surface-alt);
+}
+
+.ufda-shell[data-low-bandwidth="true"] .ufda-progress-fill {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ufda-shell *,
+  .ufda-shell *::before,
+  .ufda-shell *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .ufda-tablist {
+    flex-direction: column;
+  }
+  .ufda-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media print {
+  .ufda-skip-link,
+  .ufda-utility-row,
+  .ufda-tablist,
+  .ufda-no-print {
+    display: none !important;
+  }
+  .ufda-shell {
+    color: #000000;
+    background: #ffffff;
+    max-width: none;
+    padding: 0;
+  }
+  .ufda-card {
+    border-color: #333333;
+    break-inside: avoid;
+  }
+}
