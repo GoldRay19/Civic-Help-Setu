@@ -153,12 +153,33 @@ describe('pecuniary, territorial, fee, and limitation checks', () => {
     expect(kinds).toContain('unverified');
     expect(kinds).toContain('safety');
     expect(result.territorial.requiresPermission).toBe(true);
+    expect(result.territorial.statusLabel).toBe('Commission permission may be required');
+    expect(result.findingSources.forum.freshness.status).toBe('verified');
+    expect(result.authorityHierarchy.every((t) => Boolean(t.source?.freshness))).toBe(true);
     expect(result.authorityHierarchy.map((t) => t.level)).toEqual([
       'central',
       'state',
       'district',
       'local',
     ]);
+
+    const incompleteCustom = resolveAuthorityAndJurisdiction(
+      {
+        stateId: 'delhi',
+        considerationRupees: '100000',
+        useCustomRule: true,
+        customRuleDate: '',
+        customDistrictUpToRupees: '5000000',
+        customStateUpToRupees: '4000000',
+      },
+      '2026-12-30'
+    );
+    expect(incompleteCustom.limitVersion.builtIn).toBe(true);
+    expect(
+      incompleteCustom.warnings.some(
+        (w) => w.kind === 'incomplete' && w.text.includes('Custom Gazette notification')
+      )
+    ).toBe(true);
   });
 
   it('supports user-entered newer notifications while flagging them unverified', () => {
@@ -204,12 +225,24 @@ describe('pecuniary, territorial, fee, and limitation checks', () => {
 
     const outside = evaluateLimitation('2023-01-01', '', '2026-12-30');
     expect(outside.status).toBe('outside_window');
+
+    const futureCause = evaluateLimitation('2027-02-01', '', '2026-12-30');
+    expect(futureCause.status).toBe('conflicting');
+    expect(futureCause.hasConflict).toBe(true);
+    expect(futureCause.headline).toContain('after the planned filing date');
   });
 
   it('evaluates territorial states for district and higher tiers', () => {
     expect(evaluateTerritorialGrounds({}, 'district').status).toBe('incomplete');
+    expect(evaluateTerritorialGrounds({}, 'district').statusLabel).toBe('Territorial link needed');
     expect(evaluateTerritorialGrounds({}, 'state').status).toBe('verify_higher_tier');
+    expect(evaluateTerritorialGrounds({}, 'state').statusLabel).toBe(
+      'Confirm State / National bench rules'
+    );
     expect(evaluateTerritorialGrounds({ causeAroseHere: true }, 'district').status).toBe('matched');
+    expect(evaluateTerritorialGrounds({ causeAroseHere: true }, 'district').statusLabel).toBe(
+      'Territorial link matched'
+    );
   });
 });
 
@@ -230,6 +263,14 @@ describe('source freshness, checklists, status explanations, and exports', () =>
       url: 'javascript:alert(1)',
     };
     expect(evaluateSourceFreshness(insecure, '2026-12-30').status).toBe('incomplete');
+
+    const futureVerified = {
+      ...byId['src-ejagriti'],
+      lastVerifiedDate: '2027-02-15',
+    };
+    expect(evaluateSourceFreshness(futureVerified, '2026-12-30').status).toBe('incomplete');
+    expect(evaluateSourceFreshness(futureVerified, '2026-12-30').label).toBe('Future date');
+
     expect(validateSourceRecord(byId['src-ejagriti']).valid).toBe(true);
     expect(validateSourceRecord(byId['src-incomplete-local-example']).valid).toBe(false);
   });
@@ -265,13 +306,15 @@ describe('source freshness, checklists, status explanations, and exports', () =>
     const csv = buildProgressCsv([
       {
         shortLabel: '=SUM(A1:A2)',
-        stateId: 'delhi',
+        stateId: '9876543210',
         forumLevel: 'district',
-        stage: 'defect_raised',
+        stage: 'Case No. 44/2026',
         notes: 'Contact user@example.com',
       },
     ]);
     expect(csv).toContain(`"'=SUM(A1:A2)"`);
+    expect(csv).toContain('[REDACTED_PHONE]');
+    expect(csv).toContain('[REDACTED_CASE_REF]');
     expect(csv).toContain('[REDACTED_EMAIL]');
 
     const draft = buildCorrectionDraft({

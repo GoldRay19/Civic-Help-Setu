@@ -37,6 +37,13 @@ export const FORUM_LABELS = {
   national: 'National Consumer Disputes Redressal Commission (NCDRC)',
 };
 
+export const TERRITORIAL_STATUS_LABELS = {
+  matched: 'Territorial link matched',
+  permission_flag: 'Commission permission may be required',
+  incomplete: 'Territorial link needed',
+  verify_higher_tier: 'Confirm State / National bench rules',
+};
+
 export function formatRupeesFromPaise(paise) {
   if (!Number.isInteger(paise)) return 'Not specified';
   if (paise === 0) return '₹0 (Nil)';
@@ -173,6 +180,18 @@ export function evaluateSourceFreshness(source, referenceDate = DEFAULT_REFERENC
     };
   }
 
+  if (ageDays !== null && ageDays < 0) {
+    return {
+      status: 'incomplete',
+      label: 'Future date',
+      ageDays,
+      safeUrl,
+      shareUrl,
+      reason: `Verification date (${source.lastVerifiedDate}) is after the selected reference date (${effectiveRef}). Check the reference date or review snapshot metadata.`,
+      needsVerification: true,
+    };
+  }
+
   if (ageDays !== null && ageDays > STALE_AFTER_DAYS) {
     return {
       status: 'stale',
@@ -290,6 +309,25 @@ export function evaluateLimitation(causeDate, secondaryCauseDate, filingDate) {
     };
   }
 
+  const futureDates = dates.filter((entry) => daysBetweenIso(entry.date, effectiveFiling) < 0);
+  if (futureDates.length > 0) {
+    return {
+      status: 'conflicting',
+      headline: 'Cause-of-action date is after the planned filing date',
+      detail:
+        'A filing date normally follows the date the cause of action arose. Check your selected dates (or the reference date) before relying on the 2-year limitation indicator.',
+      deadlines: dates.map((entry) => ({
+        label: entry.label,
+        startDate: entry.date,
+        deadlineDate: addCalendarYears(entry.date, 2),
+        daysRemaining: daysBetweenIso(effectiveFiling, addCalendarYears(entry.date, 2)),
+        band: 'future_start',
+      })),
+      hasConflict: true,
+      sourceId: 'src-cpa-2019',
+    };
+  }
+
   const deadlines = dates.map((entry) => {
     const deadlineDate = addCalendarYears(entry.date, 2);
     const daysRemaining = daysBetweenIso(effectiveFiling, deadlineDate);
@@ -361,6 +399,7 @@ export function evaluateTerritorialGrounds(input = {}, forumLevel = 'district') 
   if (forumLevel !== 'district') {
     return {
       status: 'verify_higher_tier',
+      statusLabel: TERRITORIAL_STATUS_LABELS.verify_higher_tier,
       grounds: [],
       requiresPermission: false,
       note: 'For State and National Commissions, confirm territorial and branch-bench rules directly on e-Jagriti and Sections 47/58 of CPA 2019 (not fully mapped in this district-level helper).',
@@ -377,6 +416,7 @@ export function evaluateTerritorialGrounds(input = {}, forumLevel = 'district') 
   if (grounds.length === 0) {
     return {
       status: 'incomplete',
+      statusLabel: TERRITORIAL_STATUS_LABELS.incomplete,
       grounds: [],
       requiresPermission,
       note: 'Select at least one Sec. 34(2) territorial link to confirm District Commission eligibility. If none applies in your planned district, check another commission zone.',
@@ -386,6 +426,7 @@ export function evaluateTerritorialGrounds(input = {}, forumLevel = 'district') 
   if (requiresPermission) {
     return {
       status: 'permission_flag',
+      statusLabel: TERRITORIAL_STATUS_LABELS.permission_flag,
       grounds,
       requiresPermission: true,
       note: 'When multiple opposite parties exist and only some reside or operate in the district, Section 34(2)(b) may require District Commission permission (or acquiescence). Flag this for legal-aid/registry review.',
@@ -394,6 +435,7 @@ export function evaluateTerritorialGrounds(input = {}, forumLevel = 'district') 
 
   return {
     status: 'matched',
+    statusLabel: TERRITORIAL_STATUS_LABELS.matched,
     grounds,
     requiresPermission: false,
     note: 'At least one District Commission territorial link under Section 34(2) is selected. In metro cities with multiple zones, confirm exact PIN/jurisdiction mapping on e-Jagriti.',
@@ -412,10 +454,16 @@ export function resolveAuthorityAndJurisdiction(input = {}, referenceDate = DEFA
   const isUnfairContract = disputeType === 'unfair_contract';
 
   let customRule = null;
-  if (input.useCustomRule && isValidIsoDate(input.customRuleDate)) {
+  let customRuleIncomplete = false;
+  if (input.useCustomRule) {
     const dParsed = parseConsiderationInput(input.customDistrictUpToRupees);
     const sParsed = parseConsiderationInput(input.customStateUpToRupees);
-    if (dParsed.ok && sParsed.ok && sParsed.valuePaise > dParsed.valuePaise) {
+    if (
+      isValidIsoDate(input.customRuleDate) &&
+      dParsed.ok &&
+      sParsed.ok &&
+      sParsed.valuePaise > dParsed.valuePaise
+    ) {
       customRule = {
         title: redactConsumerNote(input.customRuleTitle || 'Newer notification entered by user', {
           max: 120,
@@ -425,6 +473,8 @@ export function resolveAuthorityAndJurisdiction(input = {}, referenceDate = DEFA
         districtUpToPaise: dParsed.valuePaise,
         stateUpToPaise: sParsed.valuePaise,
       };
+    } else {
+      customRuleIncomplete = true;
     }
   }
 
@@ -485,6 +535,12 @@ export function resolveAuthorityAndJurisdiction(input = {}, referenceDate = DEFA
       text: `Your planned forum (${FORUM_LABELS[input.plannedForum]}) differs from the rule-based tier (${FORUM_LABELS[forumLevel]}). Verify consideration paid, dispute category, and latest notifications before filing.`,
     });
   }
+  if (customRuleIncomplete) {
+    warnings.push({
+      kind: 'incomplete',
+      text: 'Custom Gazette notification fields are incomplete or invalid — showing the latest built-in verified rule until valid date and limits are entered.',
+    });
+  }
   if (!limitVersion.builtIn) {
     warnings.push({
       kind: 'unverified',
@@ -528,19 +584,31 @@ export function resolveAuthorityAndJurisdiction(input = {}, referenceDate = DEFA
     });
   }
 
+  const decorateSource = (sourceId) => {
+    const src = getSourceById(sourceId);
+    return src ? { ...src, freshness: evaluateSourceFreshness(src, effectiveRef) } : null;
+  };
+
   const recommendedSources = [
-    getSourceById('src-ejagriti'),
-    getSourceById(limitVersion.sourceId),
-    getSourceById('src-fee-2023'),
-    getSourceById('src-cpa-2019'),
-    disputeType === 'ecommerce' ? getSourceById('src-ecommerce-2020') : null,
-    getSourceById('src-nalsa'),
-  ]
-    .filter(Boolean)
-    .map((source) => ({
-      ...source,
-      freshness: evaluateSourceFreshness(source, effectiveRef),
-    }));
+    decorateSource('src-ejagriti'),
+    decorateSource(limitVersion.sourceId),
+    decorateSource('src-fee-2023'),
+    decorateSource('src-cpa-2019'),
+    disputeType === 'ecommerce' ? decorateSource('src-ecommerce-2020') : null,
+    decorateSource('src-nalsa'),
+  ].filter(Boolean);
+
+  const findingSources = {
+    forum: decorateSource(limitVersion.sourceId),
+    fee: decorateSource('src-fee-2023'),
+    territorial: decorateSource('src-cpa-2019'),
+    limitation: decorateSource('src-cpa-2019'),
+  };
+
+  const evaluatedHierarchy = AUTHORITY_HIERARCHY.map((tier) => ({
+    ...tier,
+    source: decorateSource(tier.sourceId),
+  }));
 
   return {
     referenceDate: effectiveRef,
@@ -556,7 +624,8 @@ export function resolveAuthorityAndJurisdiction(input = {}, referenceDate = DEFA
     feeEstimate,
     territorial,
     limitation,
-    authorityHierarchy: AUTHORITY_HIERARCHY,
+    authorityHierarchy: evaluatedHierarchy,
+    findingSources,
     warnings,
     recommendedSources,
     disclaimer:
@@ -596,7 +665,7 @@ export function buildReadinessSummary(result, readiness, checkedIds = [], privat
   const checkedSet = new Set(Array.isArray(checkedIds) ? checkedIds : []);
   const lines = [
     GUIDE_META.title.toUpperCase(),
-    `Issue: #${GUIDE_META.issueNumber} | Rule version: ${GUIDE_META.ruleVersion}`,
+    `Issues: #${GUIDE_META.relatedIssues.join(', #')} | Rule version: ${GUIDE_META.ruleVersion}`,
     `Reference date: ${result.referenceDate} | Planned filing date: ${result.filingDate}`,
     '',
     'FORUM & FEE ESTIMATE (INFORMATIONAL ONLY)',
@@ -658,9 +727,9 @@ export function buildProgressCsv(entries = []) {
   const rows = entries.map((entry) =>
     [
       redactConsumerNote(entry.shortLabel || '', { max: 100, multiline: false }),
-      entry.stateId || '',
-      entry.forumLevel || '',
-      entry.stage || '',
+      redactConsumerNote(entry.stateId || '', { max: 40, multiline: false }),
+      redactConsumerNote(entry.forumLevel || '', { max: 20, multiline: false }),
+      redactConsumerNote(entry.stage || '', { max: 40, multiline: false }),
       entry.checkedDate || '',
       entry.nextActionDate || '',
       entry.sourceConfirmed ? 'Yes' : 'No',
@@ -684,7 +753,7 @@ export function buildCorrectionDraft(draft = {}, referenceDate = DEFAULT_REFEREN
   const safeUrl = draft.officialUrl ? safeShareableHttpsUrl(draft.officialUrl) : '';
 
   const lines = [
-    `# Source Correction / Gap Draft — ${GUIDE_META.title} (#${GUIDE_META.issueNumber})`,
+    `# Source Correction / Gap Draft — ${GUIDE_META.title} (#${GUIDE_META.relatedIssues.join(' / #')})`,
     '',
     `- **Issue type:** ${redactConsumerNote(draft.issueType || 'unspecified', { max: 50, multiline: false })}`,
     `- **Affected source / section:** ${sanitizedSourceId}`,

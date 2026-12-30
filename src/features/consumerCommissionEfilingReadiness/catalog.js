@@ -13,6 +13,7 @@
 export const GUIDE_META = {
   id: 'consumer-commission-efiling-readiness',
   issueNumber: 6900,
+  relatedIssues: [6900, 6920],
   title: 'Consumer Commission E-Filing Readiness and Case Progress Assistant',
   ruleVersion: 'CPA-2019 / G.S.R. 912(E) / G.S.R. 606(E) / e-Jagriti (2025 consolidation)',
   lastReviewedDate: '2026-12-30',
