@@ -1,0 +1,798 @@
+/**
+ * @file catalog.js
+ * @description Statutory references, central/state/district/local-body authority
+ * profiles, pecuniary & fee tables, e-filing checklists, official process stages,
+ * case-status explanations, escalation options, and transparent edge-case records
+ * for the Consumer Commission E-Filing Readiness and Case Progress Assistant (#6900).
+ *
+ * All entries explicitly record issuingAuthority, url, lastVerifiedDate,
+ * applicableGeography, ruleVersion, dataStatus, and dataKind.
+ * No invented URLs, unverified fees, or guaranteed outcomes are included.
+ */
+
+export const GUIDE_META = {
+  id: 'consumer-commission-efiling-readiness',
+  issueNumber: 6900,
+  title: 'Consumer Commission E-Filing Readiness and Case Progress Assistant',
+  ruleVersion: 'CPA-2019 / G.S.R. 912(E) / G.S.R. 606(E) / e-Jagriti (2025 consolidation)',
+  lastReviewedDate: '2026-12-30',
+  reviewCadenceDays: 180,
+};
+
+export const LAKH_PAISE = 100000 * 100;
+export const CRORE_PAISE = 100 * LAKH_PAISE;
+export const NEAR_LIMIT_SHARE = 0.1;
+
+/**
+ * Pecuniary jurisdiction versions verified against India Code and Department of
+ * Consumer Affairs Gazette notifications (checked 2026-12-11, re-checked 2026-12-30).
+ * Strictly determined by the value of goods or services paid as consideration —
+ * NOT total compensation claimed.
+ */
+export const PECUNIARY_LIMIT_VERSIONS = [
+  {
+    id: 'cpa_2019_enacted',
+    title: 'Consumer Protection Act, 2019 (Sections 34, 47, 58 as enacted)',
+    effectiveFrom: null,
+    effectiveTo: '2021-12-29',
+    districtUpToPaise: 1 * CRORE_PAISE,
+    stateUpToPaise: 10 * CRORE_PAISE,
+    unfairContractStateUpToPaise: 10 * CRORE_PAISE,
+    sourceId: 'src-cpa-2019',
+    builtIn: true,
+  },
+  {
+    id: 'gsr_912e_2021',
+    title: 'Consumer Protection (Jurisdiction) Rules, 2021 — G.S.R. 912(E)',
+    effectiveFrom: '2021-12-30',
+    effectiveTo: null,
+    districtUpToPaise: 50 * LAKH_PAISE,
+    stateUpToPaise: 2 * CRORE_PAISE,
+    unfairContractStateUpToPaise: 10 * CRORE_PAISE,
+    sourceId: 'src-jurisdiction-2021',
+    builtIn: true,
+  },
+];
+
+/**
+ * Rule 7(2) complaint filing fee table under Consumer Protection (Consumer
+ * Disputes Redressal Commissions) Rules, 2020, as substituted by G.S.R. 892(E)
+ * (2022-12-21) and G.S.R. 606(E) (2023-08-17). Upper limits are inclusive.
+ */
+export const FEE_TABLE_EFFECTIVE_FROM = '2022-12-21';
+export const FEE_TABLE_BANDS = [
+  { upToPaise: 5 * LAKH_PAISE, feePaise: 0 },
+  { upToPaise: 10 * LAKH_PAISE, feePaise: 20000 },
+  { upToPaise: 20 * LAKH_PAISE, feePaise: 40000 },
+  { upToPaise: 50 * LAKH_PAISE, feePaise: 100000 },
+  { upToPaise: 1 * CRORE_PAISE, feePaise: 200000 },
+  { upToPaise: 2 * CRORE_PAISE, feePaise: 250000 },
+  { upToPaise: 4 * CRORE_PAISE, feePaise: 300000 },
+  { upToPaise: 6 * CRORE_PAISE, feePaise: 400000 },
+  { upToPaise: 8 * CRORE_PAISE, feePaise: 500000 },
+  { upToPaise: 10 * CRORE_PAISE, feePaise: 600000 },
+  { upToPaise: Infinity, feePaise: 750000 },
+];
+
+/**
+ * Official sources plus transparent edge-case entries demonstrating stale,
+ * superseded, unavailable, conflicting, and incomplete records.
+ */
+export const OFFICIAL_SOURCES = [
+  {
+    id: 'src-ejagriti',
+    title: 'e-Jagriti Unified Consumer Commission E-Filing & Case Status Portal',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    authorityLevel: 'central',
+    url: 'https://e-jagriti.gov.in/',
+    lastVerifiedDate: '2026-12-30',
+    applicableGeography: 'All-India (DCDRC, SCDRC, NCDRC — confirm specific bench onboarding)',
+    ruleVersion: 'e-Jagriti unified portal (consolidated 2025-01-01)',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Single-window portal consolidating e-Daakhil, CONFONET, NCDRC CMS, and OCMS. Portal home is a dynamic web app; help manuals and onboarding status vary by commission.',
+  },
+  {
+    id: 'src-doca-acts',
+    title: 'Department of Consumer Affairs — Consumer Protection Acts & Rules',
+    issuingAuthority: 'Ministry of Consumer Affairs, Food & Public Distribution',
+    authorityLevel: 'central',
+    url: 'https://consumeraffairs.gov.in/pages/consumer-protection-acts',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India',
+    ruleVersion: 'CPA 2019 Rules & Gazette Amendments Repository',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Official repository hosting Gazette notifications including G.S.R. 912(E), G.S.R. 892(E), and G.S.R. 606(E).',
+  },
+  {
+    id: 'src-cpa-2019',
+    title: 'Consumer Protection Act, 2019 (Act No. 35 of 2019)',
+    issuingAuthority: 'India Code / Legislative Department, Government of India',
+    authorityLevel: 'central',
+    url: 'https://www.indiacode.nic.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India',
+    ruleVersion: 'Sections 34, 35, 36, 38, 41, 47, 51, 58, 67, 69, 74',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Covers jurisdiction, electronic filing, 21-day admissibility rule, limitation (2 years), mediation cells, and appeal windows (45 days to State, 30 days to National/Supreme Court with 50% pre-deposit).',
+  },
+  {
+    id: 'src-jurisdiction-2021',
+    title: 'Consumer Protection (Jurisdiction of Commissions) Rules, 2021',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    authorityLevel: 'central',
+    url: 'https://consumeraffairs.gov.in/pages/consumer-protection-acts',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India',
+    ruleVersion: 'G.S.R. 912(E), effective 2021-12-30',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Sets consideration-paid limits: District up to ₹50 lakh, State above ₹50 lakh up to ₹2 crore, National above ₹2 crore. Unfair-contract complaints remain governed by Sec. 47/58 (State up to ₹10 crore, National above).',
+  },
+  {
+    id: 'src-fee-2023',
+    title: 'Consumer Protection (Commissions) Amendment Rules — Filing Fee Table',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    authorityLevel: 'central',
+    url: 'https://consumeraffairs.gov.in/pages/consumer-protection-acts',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India (confirm State Commission fee-payment mode)',
+    ruleVersion: 'Rule 7(2), G.S.R. 606(E) (2023-08-17); same amounts as G.S.R. 892(E) (2022-12-21)',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Nil up to ₹5 lakh consideration paid; slabs from ₹200 up to ₹7,500 above ₹10 crore. Check State Commission practice for e-payment gateways and fee-exemption circulars.',
+  },
+  {
+    id: 'src-ecommerce-2020',
+    title: 'Consumer Protection (E-Commerce) Rules, 2020',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    authorityLevel: 'central',
+    url: 'https://consumeraffairs.gov.in/pages/consumer-protection-acts',
+    lastVerifiedDate: '2026-12-30',
+    applicableGeography: 'All-India (marketplace & inventory e-commerce entities)',
+    ruleVersion: 'G.S.R. 462(E), notified 2020-07-23',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Mandates India-based Grievance Officer acknowledgement within 48 hours and resolution within 1 month — helpful pre-filing documentation before escalating to a commission.',
+  },
+  {
+    id: 'src-nch-1915',
+    title: 'National Consumer Helpline (NCH 1915)',
+    issuingAuthority: 'Department of Consumer Affairs, Government of India',
+    authorityLevel: 'central',
+    url: 'https://consumerhelpline.gov.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India (pre-litigation convergence portal & toll-free 1915)',
+    ruleVersion: 'Active pre-litigation platform',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Pre-litigation redressal only — filing on NCH is not a Consumer Commission case and does not stop or extend the 2-year statutory limitation period.',
+  },
+  {
+    id: 'src-ncdrc',
+    title: 'National Consumer Disputes Redressal Commission (NCDRC)',
+    issuingAuthority: 'National Consumer Disputes Redressal Commission',
+    authorityLevel: 'central',
+    url: 'https://ncdrc.nic.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India (National tier & appeals from State Commissions)',
+    ruleVersion: 'NCDRC official website',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Check official cause lists, practice directions, defect-cure notices, and appellate procedures directly on NCDRC or e-Jagriti.',
+  },
+  {
+    id: 'src-nalsa',
+    title: 'National Legal Services Authority (NALSA) & DLSA Legal Aid',
+    issuingAuthority: 'National Legal Services Authority',
+    authorityLevel: 'district',
+    url: 'https://nalsa.gov.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'All-India (via SLSA at state level and DLSA in districts)',
+    ruleVersion: 'Legal Services Authorities Act, 1987',
+    dataStatus: 'verified',
+    dataKind: 'official_reference',
+    note: 'Locate District Legal Services Authority (DLSA) or Taluk Legal Services Committee for free/eligible legal-aid advice on limitation, territorial permission, or drafting.',
+  },
+  {
+    id: 'src-edaakhil-legacy',
+    title: 'Legacy e-Daakhil Portal (Consolidated into e-Jagriti)',
+    issuingAuthority: 'National Consumer Disputes Redressal Commission / DoCA',
+    authorityLevel: 'central',
+    url: 'https://edaakhil.nic.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'Legacy national portal (replaced 2025-01-01)',
+    ruleVersion: 'Legacy pre-2025 e-filing portal',
+    dataStatus: 'superseded',
+    dataKind: 'official_reference',
+    supersedeNote: 'Consolidated into e-Jagriti (https://e-jagriti.gov.in/) effective 2025-01-01. Unreachable from automated check on 2026-12-11.',
+    note: 'Do not rely on old bookmarks or third-party PDFs directing new filings to e-Daakhil without checking e-Jagriti first.',
+  },
+  {
+    id: 'src-confonet-legacy',
+    title: 'Legacy CONFONET Case Status Portal (Consolidated into e-Jagriti)',
+    issuingAuthority: 'NIC / Department of Consumer Affairs',
+    authorityLevel: 'central',
+    url: 'https://confonet.nic.in/',
+    lastVerifiedDate: '2026-12-11',
+    applicableGeography: 'Legacy national case-status system (replaced 2025-01-01)',
+    ruleVersion: 'Legacy CONFONET portal',
+    dataStatus: 'unavailable',
+    dataKind: 'official_reference',
+    supersedeNote: 'Case status, cause lists, and orders moved into e-Jagriti (https://e-jagriti.gov.in/). Did not respond during check on 2026-12-11.',
+    note: 'If a local registry notice still prints a CONFONET URL, check e-Jagriti or ask the commission registry for the active case-status link.',
+  },
+  {
+    id: 'src-state-stale-example',
+    title: 'State Commission Filing Format & Local Checklist Circular (Example)',
+    issuingAuthority: 'State Consumer Disputes Redressal Commission (Registry Notice)',
+    authorityLevel: 'state',
+    url: 'https://e-jagriti.gov.in/',
+    lastVerifiedDate: '2026-04-15',
+    applicableGeography: 'State-level practice variation (verify locally)',
+    ruleVersion: 'State registry checklist — pre-refresh snapshot',
+    dataStatus: 'verified',
+    dataKind: 'illustrative_edge_case',
+    note: 'Deliberately retained with an older verification date (>180 days before 2026-12-30) to demonstrate stale-source warnings when state circulars await re-verification.',
+  },
+  {
+    id: 'src-conflict-example',
+    title: 'Conflicting Guidance Example — "₹1 Crore District Limit / Include Compensation"',
+    issuingAuthority: 'Unverified secondary / outdated summary (Flagged)',
+    authorityLevel: 'state',
+    url: 'https://consumeraffairs.gov.in/pages/consumer-protection-acts',
+    lastVerifiedDate: '2026-12-30',
+    applicableGeography: 'All-India comparison warning',
+    ruleVersion: 'Outdated vs G.S.R. 912(E) (2021-12-30)',
+    dataStatus: 'conflicting',
+    dataKind: 'illustrative_edge_case',
+    note: 'Older articles often cite the enacted ₹1 crore limit or add compensation to the consideration paid. Current G.S.R. 912(E) caps District Commission at ₹50 lakh consideration paid (excluding compensation claimed).',
+  },
+  {
+    id: 'src-incomplete-local-example',
+    title: 'Local / District Registry Physical-Copy & PDF Size Circular (Incomplete)',
+    issuingAuthority: 'District Commission Registry / Local Filing Counter',
+    authorityLevel: 'district',
+    url: '',
+    lastVerifiedDate: '',
+    applicableGeography: 'District-specific (varies by State Commission rules)',
+    ruleVersion: 'Missing notice version & direct PDF link',
+    dataStatus: 'incomplete',
+    dataKind: 'illustrative_edge_case',
+    note: 'Exact PDF upload size caps, affidavit stamp rules, and number of hard-copy sets vary by district registry and are not verified centrally. Confirm directly with the registry or e-Jagriti help manual.',
+  },
+];
+
+/**
+ * State / UT profiles highlighting legitimate variations without fabricating
+ * unverified state URLs.
+ */
+export const STATE_PROFILES = [
+  {
+    id: 'maharashtra',
+    name: 'Maharashtra',
+    stateCommissionLabel: 'Maharashtra State Consumer Disputes Redressal Commission (Mumbai & Circuit Benches)',
+    languageNote: 'English/Marathi filing conventions vary by bench — verify translation requirements with the registry.',
+    portalNote: 'Use e-Jagriti; verify any State Commission circuit bench listing (e.g., Pune, Nagpur, Aurangabad) before filing.',
+    localBodyNote: 'District Consumer Protection Council, DLSA Legal Aid Clinic, and Municipal Weights & Measures / Consumer Guidance cells handle pre-filing awareness.',
+    feeModeNote: 'Not verified centrally — confirm Bharat Kosh / State Treasury / e-Jagriti payment gateway availability.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'delhi',
+    name: 'Delhi (NCT)',
+    stateCommissionLabel: 'Delhi State Consumer Disputes Redressal Commission (Multiple District Commissions by zone)',
+    languageNote: 'Confirm English/Hindi filing format and PDF bookmarking instructions in the latest Delhi State Commission notice.',
+    portalNote: 'Confirm your exact District Commission zone (East, West, North, South, Central, New Delhi, etc.) on e-Jagriti.',
+    localBodyNote: 'DLSA front offices, Delhi Consumer Protection Council, and local mediation cells operate across judicial districts.',
+    feeModeNote: 'Not verified centrally — check e-Jagriti payment options and latest registry notice.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'karnataka',
+    name: 'Karnataka',
+    stateCommissionLabel: 'Karnataka State Consumer Disputes Redressal Commission (Bengaluru)',
+    languageNote: 'Confirm English/Kannada document and certified-translation rules with the district registry.',
+    portalNote: 'Use e-Jagriti; note Bengaluru Urban has multiple District Commissions — match exact PIN/zone.',
+    localBodyNote: 'District Legal Services Authority, local consumer guidance centres, and Legal Metrology inspectorates for packaging/weight disputes.',
+    feeModeNote: 'Not verified centrally — verify fee gateway and DD fallback rules if e-payment fails.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'tamil_nadu',
+    name: 'Tamil Nadu',
+    stateCommissionLabel: 'Tamil Nadu State Consumer Disputes Redressal Commission (Chennai & Circuit Bench)',
+    languageNote: 'Verify Tamil/English annexure translation rules with the receiving commission registry.',
+    portalNote: 'Use e-Jagriti; verify Madurai circuit bench jurisdiction if applicable.',
+    localBodyNote: 'District consumer information centres, Legal Metrology, and DLSA free legal aid clinics.',
+    feeModeNote: 'Not verified centrally — verify accepted payment modes on e-Jagriti before submitting.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'uttar_pradesh',
+    name: 'Uttar Pradesh',
+    stateCommissionLabel: 'Uttar Pradesh State Consumer Disputes Redressal Commission (Lucknow)',
+    languageNote: 'Hindi/English filing acceptance varies — confirm affidavit format with the district commission.',
+    portalNote: 'Use e-Jagriti; caution: older printed notices sometimes still reference e-Daakhil or pre-2021 pecuniary limits.',
+    localBodyNote: 'District Legal Services Authority, Block/Tehsil legal-aid desks, and District Supply / Consumer Protection Council offices.',
+    feeModeNote: 'Not verified centrally — check live e-Jagriti payment screen for current treasury routing.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'gujarat',
+    name: 'Gujarat',
+    stateCommissionLabel: 'Gujarat State Consumer Disputes Redressal Commission (Ahmedabad)',
+    languageNote: 'Verify Gujarati/English translation expectations with the district commission registry.',
+    portalNote: 'Use e-Jagriti; confirm additional district commission benches for metro cities.',
+    localBodyNote: 'Grahak Suraksha / local consumer education centres, DLSA, and Weights & Measures offices.',
+    feeModeNote: 'Not verified centrally — verify active payment options on e-Jagriti.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'west_bengal',
+    name: 'West Bengal',
+    stateCommissionLabel: 'West Bengal State Consumer Disputes Redressal Commission (Kolkata & Regional Benches)',
+    languageNote: 'Verify Bengali/English annexure requirements with the registry.',
+    portalNote: 'Use e-Jagriti; check regional bench assignments (e.g., Siliguri/Asansol) where notified.',
+    localBodyNote: 'Consumer Affairs & Fair Business Practices regional offices, DLSA, and municipal consumer helpdesks.',
+    feeModeNote: 'Not verified centrally — confirm payment mode and hard-copy submission rules.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'rajasthan',
+    name: 'Rajasthan',
+    stateCommissionLabel: 'Rajasthan State Consumer Disputes Redressal Commission (Jaipur & Circuit Benches)',
+    languageNote: 'Verify Hindi/English documentation requirements with the bench registry.',
+    portalNote: 'Use e-Jagriti; verify Jodhpur/other circuit bench jurisdiction for appeals.',
+    localBodyNote: 'District Legal Services Authority, Consumer Protection Council, and local municipal/block grievance counters.',
+    feeModeNote: 'Not verified centrally — check e-Jagriti fee confirmation receipt rules.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'kerala',
+    name: 'Kerala',
+    stateCommissionLabel: 'Kerala State Consumer Disputes Redressal Commission (Thiruvananthapuram)',
+    languageNote: 'Verify Malayalam/English translation requirements directly with the registry.',
+    portalNote: 'Use e-Jagriti; confirm latest e-filing vs physical-set rules from the commission notice.',
+    localBodyNote: 'Local Self-Government consumer awareness cells, Legal Metrology, and KELSA/DLSA legal aid.',
+    feeModeNote: 'Not verified centrally — check live e-Jagriti payment instructions.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'jammu_kashmir',
+    name: 'Jammu & Kashmir (UT)',
+    stateCommissionLabel: 'UT Consumer Disputes Redressal Commission (Check latest UT notification)',
+    languageNote: 'Verify transitional rules, active bench sitting days, and document language directly with the UT registry.',
+    portalNote: 'UT onboarding and bench status may differ from other states — verify directly on e-Jagriti and UT Department notices before relying on standard workflows.',
+    localBodyNote: 'District Legal Services Authority (DLSA) and Department of Food, Civil Supplies & Consumer Affairs field offices.',
+    feeModeNote: 'Not verified centrally — confirm directly with the UT commission registry.',
+    dataStatus: 'unverified',
+  },
+  {
+    id: 'other',
+    name: 'Other State / UT (Fallback)',
+    stateCommissionLabel: 'State / UT Consumer Disputes Redressal Commission',
+    languageNote: 'Verify local language and certified-translation rules directly with the commission registry.',
+    portalNote: 'Locate your State and District Commission via e-Jagriti; if not listed or unreachable, contact the State Consumer Affairs department or DLSA.',
+    localBodyNote: 'District Consumer Protection Council, DLSA / Taluk Legal Services Committee, and Local Municipal / Block Consumer Helpdesks or Legal Metrology.',
+    feeModeNote: 'Not verified centrally — confirm payment mode and hard-copy filing sets locally.',
+    dataStatus: 'unverified',
+  },
+];
+
+/**
+ * Multi-tier public authority structure accurately representing Central, State,
+ * District, and Local-Body roles.
+ */
+export const AUTHORITY_HIERARCHY = [
+  {
+    level: 'central',
+    levelLabel: 'Central / National',
+    body: 'Department of Consumer Affairs, NCDRC, e-Jagriti & NCH 1915',
+    role: 'Enacts CPA 2019 rules (pecuniary limits & fee table), runs the unified e-Jagriti portal and NCH 1915 pre-litigation helpline, and adjudicates National Commission claims (> ₹2 crore consideration paid; unfair contracts > ₹10 crore) and appeals from State Commissions.',
+    caveat: 'NCH 1915 is pre-litigation only — it does not file a Consumer Commission case or stop the 2-year limitation clock.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    level: 'state',
+    levelLabel: 'State / Union Territory',
+    body: 'State Consumer Disputes Redressal Commission (SCDRC) & State Consumer Affairs Dept.',
+    role: 'Adjudicates original complaints above ₹50 lakh up to ₹2 crore consideration paid (unfair contracts up to ₹10 crore), hears appeals from District Commissions (Sec. 41, 45 days + 50% pre-deposit), and issues state-specific registry practice circulars.',
+    caveat: 'Bench locations, language rules, PDF size limits, and physical-copy rules vary by State/UT.',
+    sourceId: 'src-doca-acts',
+  },
+  {
+    level: 'district',
+    levelLabel: 'District',
+    body: 'District Consumer Disputes Redressal Commission (DCDRC), Consumer Mediation Cell (Sec. 74) & DLSA',
+    role: 'Primary forum for complaints up to ₹50 lakh consideration paid (G.S.R. 912(E)). Includes attached Consumer Mediation Cell for neutral settlement and District Legal Services Authority (DLSA) for eligible free legal-aid guidance.',
+    caveat: 'Metro cities (e.g., Bengaluru, Delhi, Mumbai) have multiple District Commissions mapped to zones — confirm exact territorial match.',
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    level: 'local',
+    levelLabel: 'Local Body / Frontline',
+    body: 'Taluk Legal Services Committee, Municipal Consumer Helpdesk / Grahak Suvidha Kendra & Legal Metrology Inspector',
+    role: 'Non-adjudicatory local support: legal-aid intake, basic consumer awareness, packaging/MRP/weights-and-measures complaints (Legal Metrology), and local utility/service grievance counters before formal filing.',
+    caveat: 'Local bodies, municipal counters, and Panchayats cannot pass Consumer Commission orders or award statutory compensation under CPA 2019.',
+    sourceId: 'src-nalsa',
+  },
+];
+
+export const DISPUTE_TYPE_META = {
+  goods_defect: {
+    label: 'Defective goods',
+    extraGuidance: 'Preserve invoice/bill, warranty/guarantee card, serial/batch info (stored privately), defect photos, and repair/job-sheet records.',
+  },
+  service_deficiency: {
+    label: 'Deficiency in service',
+    extraGuidance: 'Keep service agreement/booking receipt, payment proof, timeline of promises vs actual delivery, and written escalation emails.',
+  },
+  ecommerce: {
+    label: 'E-commerce / online marketplace',
+    extraGuidance: 'Under E-Commerce Rules, 2020, Grievance Officers must acknowledge within 48 hours and resolve within 1 month — save ticket timestamps (without posting IDs publicly).',
+  },
+  unfair_contract: {
+    label: 'Unfair contract',
+    extraGuidance: 'Under Sections 47(1)(a)(ii) and 58(1)(a)(ii), unfair-contract complaints are heard directly by the State Commission (up to ₹10 crore) or National Commission (above ₹10 crore) — not the District Commission.',
+  },
+  unfair_trade_practice: {
+    label: 'Unfair trade practice / misleading ad',
+    extraGuidance: 'Archive dated advertisements, price-tag screenshots, terms & conditions shown at purchase, and billing discrepancy proofs.',
+  },
+  product_liability: {
+    label: 'Product liability (harm/injury/loss)',
+    extraGuidance: 'Preserve medical/damage records privately (never paste personal health records here) and consult qualified legal aid promptly on forum & urgent relief.',
+  },
+};
+
+/**
+ * Interactive document readiness checklist items.
+ */
+export const CHECKLIST_ITEMS = [
+  // Core statutory & identity/account prep (do not upload raw IDs here)
+  {
+    id: 'chk-jurisdiction-match',
+    group: 'Jurisdiction & Limitation Check',
+    label: 'Confirm commission tier using consideration actually paid (not compensation claimed)',
+    detail: 'Verify against G.S.R. 912(E) limits or unfair-contract routing (State/National).',
+    requiredFor: ['all'],
+    sourceId: 'src-jurisdiction-2021',
+  },
+  {
+    id: 'chk-territorial-basis',
+    group: 'Jurisdiction & Limitation Check',
+    label: 'Verify territorial ground under Sec. 34(2) (your residence, OP business/branch, or cause of action)',
+    detail: 'If multiple opposite parties exist and only some reside in the district, check whether commission permission is required.',
+    requiredFor: ['all'],
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'chk-limitation-window',
+    group: 'Jurisdiction & Limitation Check',
+    label: 'Check the 2-year limitation period under Sec. 69 (or prepare condonation application notes)',
+    detail: 'NCH 1915 or seller emails do not automatically stop the statutory clock — seek legal aid if dates conflict or exceed 2 years.',
+    requiredFor: ['all'],
+    sourceId: 'src-cpa-2019',
+  },
+  // Core evidence packet
+  {
+    id: 'chk-invoice-or-payment',
+    group: 'Evidence & Annexures Packet',
+    label: 'Invoice, bill, or alternate proof of payment (bank/UPI receipt redacted for sharing)',
+    detail: 'If invoice is missing, keep payment confirmation, order email, and explain the missing invoice factually.',
+    requiredFor: ['all'],
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'chk-chronology',
+    group: 'Evidence & Annexures Packet',
+    label: 'Dated synopsis & list of events (numbered chronology)',
+    detail: 'Include purchase date, defect/deficiency discovery date, complaints sent, and replies/refusals received.',
+    requiredFor: ['all'],
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'chk-correspondence',
+    group: 'Evidence & Annexures Packet',
+    label: 'Prior written complaint / legal notice and opposite-party reply (or proof of no reply)',
+    detail: 'Save full email headers, screenshots with timestamps, or speed-post tracking acknowledgements privately.',
+    requiredFor: ['all'],
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'chk-relief-proof',
+    group: 'Evidence & Annexures Packet',
+    label: 'Evidence supporting relief asked for (repair estimates, photos, loss breakdown)',
+    detail: 'State clearly whether you seek refund, replacement, repair, compensation, or removal of unfair clause.',
+    requiredFor: ['all'],
+    sourceId: 'src-cpa-2019',
+  },
+  // Dispute-specific checks
+  {
+    id: 'chk-warranty',
+    group: 'Dispute-Specific Evidence',
+    label: 'Warranty / guarantee card and service-centre job sheets',
+    detail: 'Keep copies showing coverage period and repeated defect reports.',
+    requiredFor: ['goods_defect', 'product_liability'],
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'chk-ecommerce-grievance',
+    group: 'Dispute-Specific Evidence',
+    label: 'E-commerce Grievance Officer complaint (48h acknowledgement / 1-month resolution check)',
+    detail: 'Keep seller name, marketplace invoice, listing screenshot, and ticket timeline.',
+    requiredFor: ['ecommerce'],
+    sourceId: 'src-ecommerce-2020',
+  },
+  {
+    id: 'chk-contract-clause',
+    group: 'Dispute-Specific Evidence',
+    label: 'Copy of disputed contract / terms highlighting the unfair clause(s)',
+    detail: 'Flag one-sided penalties, unilateral changes, or unreasonable forfeiture terms for State/National scrutiny.',
+    requiredFor: ['unfair_contract'],
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'chk-ad-evidence',
+    group: 'Dispute-Specific Evidence',
+    label: 'Dated screenshot / brochure / label of alleged misleading claim',
+    detail: 'Include source URL or publication date privately to show context at purchase.',
+    requiredFor: ['unfair_trade_practice'],
+    sourceId: 'src-cpa-2019',
+  },
+  // E-filing readiness & procedural checks
+  {
+    id: 'chk-index-pagination',
+    group: 'E-Filing Format & Fee Readiness',
+    label: 'Index with annexure numbers (A-1, A-2...), continuous pagination, and legible PDFs',
+    detail: 'Confirm latest file-size caps, OCR/searchability, and bookmarking instructions in the e-Jagriti manual.',
+    requiredFor: ['efiling_ejagriti'],
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'chk-affidavit-memo',
+    group: 'E-Filing Format & Fee Readiness',
+    label: 'Memo of parties, complaint petition, signed affidavit, and relief prayer',
+    detail: 'Confirm notary/oath/e-sign and hard-copy submission rules with the target commission registry.',
+    requiredFor: ['all'],
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'chk-fee-receipt',
+    group: 'E-Filing Format & Fee Readiness',
+    label: 'Fee tier checked (G.S.R. 606(E)) — nil up to ₹5 lakh consideration paid',
+    detail: 'Save online payment receipt/transaction confirmation privately; check if State fee rules add mode requirements.',
+    requiredFor: ['all'],
+    sourceId: 'src-fee-2023',
+  },
+  {
+    id: 'chk-privacy-hygiene',
+    group: 'E-Filing Format & Fee Readiness',
+    label: 'Separate private originals from public notes (never share Aadhaar/OTP/bank details publicly)',
+    detail: 'Submit identity/address proofs only through the authenticated official e-Jagriti portal or commission counter.',
+    requiredFor: ['all'],
+    sourceId: 'src-ejagriti',
+  },
+];
+
+/**
+ * Official consumer commission process stages and plain-language status explanations.
+ */
+export const PROCESS_STAGES = [
+  {
+    id: 'pre_filing',
+    order: 1,
+    title: 'Pre-Filing Notice & NCH 1915 (Optional)',
+    portalLabels: 'Not yet filed on e-Jagriti',
+    timeline: 'E-commerce officer: 48h ack / 30 days resolution (Rules, 2020); seller notice varies',
+    explanation: 'Send a written notice to the seller/service provider and optionally log a pre-litigation grievance on NCH 1915. Keep proof of delivery.',
+    nextAction: 'Prepare complaint annexures and track your Sec. 69 2-year limitation deadline.',
+    safeEscalation: 'If urgent harm or nearing 2 years, consult DLSA/legal aid immediately rather than waiting on informal replies.',
+    sourceId: 'src-nch-1915',
+  },
+  {
+    id: 'draft_prepared',
+    order: 2,
+    title: 'Draft & Document Readiness',
+    portalLabels: 'Local draft / Portal draft saved',
+    timeline: 'Self-paced (subject to 2-year limitation under Sec. 69)',
+    explanation: 'Your synopsis, memo of parties, affidavit, annexure index, and legible PDFs are prepared before final e-filing submission.',
+    nextAction: 'Double-check pecuniary limit, territorial ground, and exact opposite-party address before paying fees.',
+    safeEscalation: 'Use the e-Jagriti help manual or DLSA clinic to review formatting before submitting.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'submitted_efiling',
+    order: 3,
+    title: 'Submitted / Diary Number Generated',
+    portalLabels: 'Submitted · Pending scrutiny · Diary/Filing ID issued',
+    timeline: 'Immediate acknowledgement on successful submission (varies with gateway settlement)',
+    explanation: 'Submission creates a filing/diary number — it does NOT yet mean the complaint is admitted for hearing.',
+    nextAction: 'Store your acknowledgement privately and check the e-Jagriti dashboard regularly for scrutiny remarks.',
+    safeEscalation: 'If fee was debited but no acknowledgement appears, retain the payment receipt privately and contact e-Jagriti helpdesk.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'under_scrutiny',
+    order: 4,
+    title: 'Registry Scrutiny',
+    portalLabels: 'Under scrutiny · Verification in progress',
+    timeline: 'Not fixed nationally — check commission registry notice',
+    explanation: 'Commission registry staff review documents for legible PDFs, signatures, affidavit, fee amount, jurisdiction particulars, and annexure numbering.',
+    nextAction: 'Monitor official SMS/email/portal alerts for either approval or defect objections.',
+    safeEscalation: 'If scrutiny stalls unusually long, politely inquire with the commission registry quoting your filing reference privately.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'defect_raised',
+    order: 5,
+    title: 'Defect / Objection Raised',
+    portalLabels: 'Defect marked · Returned for correction · Incomplete filing',
+    timeline: 'Check the exact cure deadline printed on the official objection memo',
+    explanation: 'The registry found a procedural or formatting issue (missing pagination, unreadable bill, mismatched value/fee, wrong commission zone, or unsigned affidavit). This is NOT a decision on merits.',
+    nextAction: 'Read each objection verbatim, fix only the listed defects, re-upload clean documents, and keep proof of re-submission.',
+    safeEscalation: 'If an objection is unclear or raises a legal question (e.g., limitation or territorial permission), ask the registry counter or DLSA legal aid.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'admitted',
+    order: 6,
+    title: 'Admissibility & 21-Day Rule (Sec. 36)',
+    portalLabels: 'Admitted · Complaint numbered · Deemed admitted',
+    timeline: 'Ordinarily decided within 21 days of filing (Sec. 36(2)); deemed admitted thereafter (Sec. 36(3))',
+    explanation: 'A complaint cannot be rejected without giving you a reasonable opportunity to be heard. Once admitted, it receives a formal complaint number.',
+    nextAction: 'Save the formal case number privately and watch for notice-service instructions.',
+    safeEscalation: 'If 21 days pass without an order, consult the registry or legal aid about how deemed admission is recorded in that commission.',
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'notice_issued',
+    order: 7,
+    title: 'Notice Issued & Written Version (Sec. 38(2))',
+    portalLabels: 'Notice issued · Awaiting written version / service',
+    timeline: 'Written version ordinarily within 30 days of notice receipt (extendable up to 15 days)',
+    explanation: 'The opposite party is formally notified to submit a written version defending or responding to your complaint.',
+    nextAction: 'Track proof of service (e-notice/postal tracking) and prepare your rejoinder if required.',
+    safeEscalation: 'Verify whether postal/process-fee steps apply locally in your commission.',
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'mediation_referral',
+    order: 8,
+    title: 'Consumer Mediation Cell (Sec. 74)',
+    portalLabels: 'Referred to mediation · Settlement discussion',
+    timeline: 'Voluntary, commission-managed schedule — check referral order',
+    explanation: 'If the commission sees scope for settlement and both parties consent, it may refer the dispute to the attached Consumer Mediation Cell for neutral negotiation.',
+    nextAction: 'Prepare a realistic settlement range privately. Agreements signed in mediation can be recorded as binding settlement orders.',
+    safeEscalation: 'Mediation is voluntary — if it fails, the case returns to the commission for regular adjudication.',
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'hearing_pending',
+    order: 9,
+    title: 'Evidence, Rejoinder & Hearing',
+    portalLabels: 'Listed · Evidence affidavit · Final hearing · Adjourned',
+    timeline: 'Not guaranteed — verify every cause list and adjournment notice',
+    explanation: 'Both sides file evidence affidavits and written arguments; hearings may occur physically or via video conference (VC) as scheduled.',
+    nextAction: 'Verify hearing date, courtroom/VC link, and item number on the official cause list the evening before.',
+    safeEscalation: 'Do not rely on third-party SMS/WhatsApp reminders; always confirm adjournments on e-Jagriti or with the registry.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'reserved_for_order',
+    order: 10,
+    title: 'Reserved for Order',
+    portalLabels: 'Reserved for orders · Pronouncement awaited',
+    timeline: 'Statutory guideline: endeavour to decide within 3 months (5 months if lab testing needed, Sec. 38(7)); actual duration varies',
+    explanation: 'Arguments are complete and the commission is preparing its written order.',
+    nextAction: 'Monitor the cause list and orders section on e-Jagriti for pronouncement date.',
+    safeEscalation: 'If delayed without listing, submit a polite registry status enquiry citing your case number privately.',
+    sourceId: 'src-cpa-2019',
+  },
+  {
+    id: 'order_passed',
+    order: 11,
+    title: 'Final Order / Certified Copy',
+    portalLabels: 'Disposed · Order uploaded · Certified copy ready',
+    timeline: 'Check order pronouncement date — appeal clocks run from order/receipt date as applicable',
+    explanation: 'The commission has issued its order (allowed, partly allowed, dismissed, or settled). Download the official copy promptly and check compliance deadlines.',
+    nextAction: 'Read exact compliance terms and verify certified-copy procedures if planning execution or appeal.',
+    safeEscalation: 'Consult qualified legal aid promptly if you need to understand remedies or calculate an appeal deadline.',
+    sourceId: 'src-ncdrc',
+  },
+  {
+    id: 'execution_or_appeal',
+    order: 12,
+    title: 'Compliance, Execution, or Appeal',
+    portalLabels: 'Execution / Enforcement · Appeal filed',
+    timeline: 'District → State appeal: 45 days (Sec. 41); State → National: 30 days (Sec. 51); National → SC: 30 days (Sec. 67) — 50% pre-deposit rule applies to ordered amounts',
+    explanation: 'If the opposite party does not comply with an order, you may explore execution proceedings. If aggrieved by an order, verify statutory appeal deadlines and mandatory 50% pre-deposit conditions.',
+    nextAction: 'Verify the exact certified-copy dates and statutory section with qualified legal aid before missing a deadline.',
+    safeEscalation: 'Seek DLSA/advocate assistance for execution petitions or appellate drafting — Civic Help Setu cannot assess appeal merits.',
+    sourceId: 'src-cpa-2019',
+  },
+];
+
+/**
+ * Safe escalation pathways and non-legal-advice boundaries.
+ */
+export const ESCALATION_PATHWAYS = [
+  {
+    id: 'esc-grievance-officer',
+    step: 'Step 1 · Seller / E-Commerce Grievance Officer',
+    whenToUse: 'First written attempt before formal dispute filing (recommended, and structured under E-Commerce Rules, 2020).',
+    officialChannel: 'Company Grievance Officer email/ticket portal (48h ack / 30 days resolution under E-Commerce Rules, 2020).',
+    sourceId: 'src-ecommerce-2020',
+  },
+  {
+    id: 'esc-nch',
+    step: 'Step 2 · National Consumer Helpline (1915)',
+    whenToUse: 'Pre-litigation facilitation with participating brands/convergence partners — free to try.',
+    officialChannel: 'https://consumerhelpline.gov.in/ (toll-free 1915)',
+    caveat: 'Does NOT file a Consumer Commission case or stop the 2-year limitation clock.',
+    sourceId: 'src-nch-1915',
+  },
+  {
+    id: 'esc-sector-regulator',
+    step: 'Step 3 · Sector Regulator (Parallel Check)',
+    whenToUse: 'Banking, insurance, telecom, RERA/housing, electricity, or food-safety issues sometimes have specialized ombudsmen or regulators alongside consumer law.',
+    officialChannel: 'Verify applicable sector ombudsman directly before choosing forum (e.g., RBI CMS, IRDAI Bima Bharosa, RERA, CGRF) — URLs not bundled here to avoid stale links.',
+    sourceId: 'src-doca-acts',
+  },
+  {
+    id: 'esc-legal-aid',
+    step: 'Step 4 · District Legal Services Authority (DLSA) / Legal Aid',
+    whenToUse: 'Unsure about pecuniary limits, near-boundary amounts, multiple opposite parties, expired/conflicting limitation dates, or urgent safety/medical loss.',
+    officialChannel: 'https://nalsa.gov.in/',
+    sourceId: 'src-nalsa',
+  },
+  {
+    id: 'esc-ejagriti',
+    step: 'Step 5 · Formal E-Filing via e-Jagriti & Commission Registry',
+    whenToUse: 'Ready to institute a complaint, respond to scrutiny defects, check cause lists, or download official orders.',
+    officialChannel: 'https://e-jagriti.gov.in/',
+    caveat: 'Always double-check registry notices and do not share OTPs, passwords, or payment credentials with intermediaries.',
+    sourceId: 'src-ejagriti',
+  },
+  {
+    id: 'esc-appeal',
+    step: 'Step 6 · Statutory Appeal / Execution Guidance',
+    whenToUse: 'Order non-compliance or disagreement with a final order (check Sec. 41 / 51 / 67 timelines and 50% pre-deposit rules).',
+    officialChannel: 'https://ncdrc.nic.in/ and State/District Commission registry',
+    sourceId: 'src-ncdrc',
+  },
+];
+
+export const GLOSSARY_TERMS = [
+  {
+    term: 'Consideration paid',
+    meaning: 'The actual price paid for goods or services (not compensation or punitive damages claimed). Determines pecuniary jurisdiction and filing fee band under CPA 2019 & G.S.R. 912(E).',
+  },
+  {
+    term: 'e-Jagriti',
+    meaning: 'Unified national digital platform launched by the Department of Consumer Affairs (effective 2025-01-01) replacing e-Daakhil, CONFONET, NCDRC CMS, and OCMS.',
+  },
+  {
+    term: 'Scrutiny defect',
+    meaning: 'A procedural or document formatting objection raised by the commission registry before admission (e.g., illegible scan, missing pagination, fee mismatch). Not a ruling on merits.',
+  },
+  {
+    term: '21-day deemed admission',
+    meaning: 'Under Section 36(2)–(3) of CPA 2019, admissibility is ordinarily decided within 21 days of filing; otherwise it is deemed admitted.',
+  },
+  {
+    term: 'Limitation period (Sec. 69)',
+    meaning: 'Two years from the date the cause of action arose. Commissions may condone delay only if sufficient cause is shown in writing — never guaranteed.',
+  },
+  {
+    term: 'Consumer Mediation Cell',
+    meaning: 'Neutral settlement unit attached to District, State, and National Commissions under Section 74 for voluntary dispute resolution.',
+  },
+  {
+    term: 'Pre-deposit (50%)',
+    meaning: 'When appealing an order awarding an amount (Sec. 41 / 51 / 67), the appellant generally must deposit 50% of the ordered amount as a statutory pre-condition.',
+  },
+];
