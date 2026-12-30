@@ -1,0 +1,574 @@
+.eid-root {
+  --eid-bg: var(--bg-primary, #f8fafc);
+  --eid-surface: var(--bg-secondary, #ffffff);
+  --eid-surface-alt: var(--glass-bg, #f1f5f9);
+  --eid-text: var(--text-primary, #0f172a);
+  --eid-muted: var(--text-secondary, #475569);
+  --eid-border: var(--border-main, #cbd5e1);
+  --eid-accent: var(--accent-main, #0369a1);
+  --eid-accent-soft: rgba(3, 105, 161, 0.12);
+  --eid-success: #047857;
+  --eid-success-bg: rgba(16, 185, 129, 0.14);
+  --eid-warning: #92400e;
+  --eid-warning-bg: rgba(245, 158, 11, 0.16);
+  --eid-danger: #991b1b;
+  --eid-danger-bg: rgba(239, 68, 68, 0.14);
+  min-height: 100vh;
+  padding: 1.25rem 1rem 2.5rem;
+  color: var(--eid-text);
+  background: var(--eid-bg);
+  box-sizing: border-box;
+}
+
+.eid-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.eid-callout {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  border: 1px solid var(--eid-border);
+  border-left-width: 4px;
+  background: var(--eid-surface);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.eid-callout p {
+  margin: 0.25rem 0;
+}
+
+.eid-callout--info {
+  border-left-color: var(--eid-accent);
+  background: var(--eid-accent-soft);
+}
+
+.eid-callout--warning {
+  border-left-color: #d97706;
+  background: var(--eid-warning-bg);
+}
+
+.eid-callout--danger {
+  border-left-color: #dc2626;
+  background: var(--eid-danger-bg);
+}
+
+.eid-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.eid-stat-card {
+  background: var(--eid-surface);
+  border: 1px solid var(--eid-border);
+  border-radius: 10px;
+  padding: 0.8rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.eid-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.eid-stat-label {
+  font-size: 0.84rem;
+  color: var(--eid-muted);
+}
+
+.eid-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid var(--eid-border);
+  padding-bottom: 0.5rem;
+}
+
+.eid-tab {
+  appearance: none;
+  border: 1px solid var(--eid-border);
+  background: var(--eid-surface);
+  color: var(--eid-text);
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.eid-tab.is-active {
+  background: var(--eid-accent);
+  color: #ffffff;
+  border-color: var(--eid-accent);
+}
+
+.eid-root :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.eid-panel {
+  background: var(--eid-surface);
+  border: 1px solid var(--eid-border);
+  border-radius: 12px;
+  padding: 1.15rem;
+  box-sizing: border-box;
+}
+
+.eid-section-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.3rem;
+}
+
+.eid-lead {
+  margin: 0 0 1rem;
+  color: var(--eid-muted);
+  line-height: 1.5;
+}
+
+.eid-filters {
+  background: var(--eid-surface-alt);
+  border: 1px solid var(--eid-border);
+  border-radius: 10px;
+  padding: 0.95rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.eid-field--hero input {
+  font-size: 1rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.eid-quick-langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.eid-chip {
+  appearance: none;
+  border: 1px solid var(--eid-border);
+  background: var(--eid-surface);
+  color: var(--eid-text);
+  border-radius: 99px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eid-chip.is-active {
+  background: var(--eid-accent);
+  border-color: var(--eid-accent);
+  color: #ffffff;
+}
+
+.eid-filter-grid,
+.eid-form-grid,
+.eid-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.eid-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.eid-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.eid-field input,
+.eid-field select,
+.eid-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--eid-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.93rem;
+  color: var(--eid-text);
+  background: var(--eid-surface);
+  font-family: inherit;
+}
+
+.eid-field input[aria-invalid='true'],
+.eid-field select[aria-invalid='true'],
+.eid-field textarea[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.eid-field-error {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--eid-danger);
+}
+
+.eid-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.eid-checkbox-label {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.eid-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border-top: 1px solid var(--eid-border);
+  padding-top: 0.65rem;
+}
+
+.eid-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.eid-btn {
+  appearance: none;
+  border: 1px solid var(--eid-border);
+  background: var(--eid-surface);
+  color: var(--eid-text);
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eid-btn--primary {
+  background: var(--eid-accent);
+  border-color: var(--eid-accent);
+  color: #ffffff;
+}
+
+.eid-link-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--eid-accent);
+  font-weight: 600;
+  font-size: 0.86rem;
+  padding: 0.2rem 0.25rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.eid-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.eid-desk-card {
+  border: 1px solid var(--eid-border);
+  border-left-width: 5px;
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--eid-surface);
+}
+
+.eid-desk-card--success {
+  border-left-color: #059669;
+}
+
+.eid-desk-card--warning {
+  border-left-color: #d97706;
+}
+
+.eid-desk-card--danger {
+  border-left-color: #dc2626;
+}
+
+.eid-desk-card--neutral {
+  border-left-color: #64748b;
+}
+
+.eid-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.eid-card-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.eid-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eid-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+  border: 1px solid var(--eid-border);
+}
+
+.eid-badge--success {
+  background: var(--eid-success-bg);
+  color: var(--eid-success);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.eid-badge--warning {
+  background: var(--eid-warning-bg);
+  color: var(--eid-warning);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.eid-badge--danger {
+  background: var(--eid-danger-bg);
+  color: var(--eid-danger);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.eid-badge--neutral {
+  background: var(--eid-surface-alt);
+  color: var(--eid-muted);
+}
+
+.eid-body {
+  margin: 0.65rem 0;
+  line-height: 1.5;
+}
+
+.eid-meta {
+  margin: 0.2rem 0;
+  font-size: 0.85rem;
+  color: var(--eid-muted);
+  line-height: 1.45;
+}
+
+.eid-muted {
+  color: var(--eid-muted);
+  font-size: 0.88rem;
+}
+
+.eid-inline-tone--success {
+  color: var(--eid-success);
+  font-weight: 600;
+}
+
+.eid-inline-tone--warning {
+  color: var(--eid-warning);
+  font-weight: 600;
+}
+
+.eid-inline-tone--danger {
+  color: var(--eid-danger);
+  font-weight: 600;
+}
+
+.eid-inline-tone--neutral {
+  color: var(--eid-muted);
+  font-weight: 600;
+}
+
+.eid-detail-grid h4 {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 0.94rem;
+}
+
+.eid-compact-list,
+.eid-variant-list,
+.eid-fallback-links {
+  margin: 0.35rem 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.eid-card-footer {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--eid-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.eid-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.eid-check-group {
+  border: 1px solid var(--eid-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  background: var(--eid-surface-alt);
+}
+
+.eid-packet-box,
+.eid-saved-drafts {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--eid-border);
+}
+
+.eid-pre {
+  background: var(--eid-surface-alt);
+  border: 1px solid var(--eid-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  max-height: 280px;
+}
+
+.eid-draft-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.eid-draft-item {
+  border: 1px solid var(--eid-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.eid-draft-text {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.eid-steps {
+  margin: 0;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  line-height: 1.55;
+}
+
+.eid-table-wrap {
+  overflow-x: auto;
+}
+
+.eid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.eid-table th,
+.eid-table td {
+  text-align: left;
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--eid-border);
+  vertical-align: top;
+}
+
+.eid-glossary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.eid-glossary-item {
+  border: 1px solid var(--eid-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: var(--eid-surface-alt);
+}
+
+.eid-glossary-item dt {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.eid-glossary-item dd {
+  margin: 0;
+  color: var(--eid-muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .eid-root {
+    padding: 0.9rem 0.65rem 2rem;
+  }
+
+  .eid-panel {
+    padding: 0.85rem;
+  }
+
+  .eid-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eid-root * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .eid-tablist,
+  .eid-filters,
+  .eid-actions-row {
+    display: none;
+  }
+
+  .eid-root {
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+  }
+
+  .eid-desk-card {
+    break-inside: avoid;
+    border-color: #333333;
+  }
+}
