@@ -1,0 +1,68 @@
+export const UI_COPY = Object.freeze({
+  en: {
+    eyebrow: 'Civic Help Setu · Probation & Aftercare Support',
+    title: 'Probation & Aftercare Public Service Referral Navigator',
+    subtitle:
+      'Find publicly documented probation, rehabilitation, aftercare, counselling, and reintegration services. Check eligibility and cross-jurisdiction rules safely without entering names, case numbers, or sensitive history.',
+    infoBannerTitle: '[INFO ONLY] Public Guidance — Not a Court Order or Official Referral',
+    infoBannerBody:
+      'This tool does not approve eligibility, does not transfer probation orders, does not submit referrals to any government office, and sends zero data to any server. Official decisions happen only with courts, District Probation Officers, CWC/DCPU, DLSA, or authorised departments.',
+    privacyReminder:
+      'Privacy notice: Do not enter names, phone numbers, addresses, Aadhaar, FIR/CNR/prison IDs, OTPs, passwords, or health/case stories. Use Quick Clear / Safe Exit if sharing this device.',
+    quickClear: 'Quick Clear / Safe Exit',
+    languageLabel: 'Language / भाषा',
+    personaLabel: 'Who is using this guide?',
+    homeDistrictLabel: 'Home / Ordering District',
+    currentDistrictLabel: 'Current / Staying District',
+    categoryLabel: 'Support Type',
+    referralModeLabel: 'Referral Path',
+    urgencyLabel: 'How soon is support needed?',
+    nocCheckboxLabel: 'I already have a written transfer order / NOC (or checking what happens if I do)',
+    saveConsentLabel: 'Save only my non-identifying filter choices in this browser (never sent anywhere).',
+    saveBtn: 'Save Locally (Opt-In)',
+    purgeBtn: 'Clear Saved Data',
+    generateBriefBtn: 'Build Redacted Referral Brief',
+    downloadTxtBtn: 'Download .txt Brief',
+    tabs: [
+      { id: 'guided', label: '1. Guided Referral' },
+      { id: 'directory', label: '2. Service Directory' },
+      { id: 'jurisdiction', label: '3. Cross-Jurisdiction' },
+      { id: 'coverage', label: '4. District Coverage' },
+      { id: 'sources', label: '5. Sources & Verification' },
+      { id: 'glossary', label: '6. Plain-Language Guide' },
+    ],
+  },
+  hi: {
+    eyebrow: 'सिविक हेल्प सेतु · परिवीक्षा एवं पश्चात-देखभाल सहायता',
+    title: 'परिवीक्षा और पश्चात-देखभाल जन सेवा रेफ़रल नेविगेटर',
+    subtitle:
+      'सार्वजनिक रूप से दर्ज परिवीक्षा (प्रोबेशन), पुनर्वास, पश्चात-देखभाल (आफ़्टरकेयर), परामर्श और पुनर्एकीकरण सेवाओं की जानकारी प्राप्त करें। नाम, केस नंबर या संवेदनशील विवरण लिखे बिना पात्रता और जिले-से-जिले के नियम समझें।',
+    infoBannerTitle: '[INFO ONLY] केवल सूचनात्मक मार्गदर्शन — कोई आधिकारिक आदेश या रेफ़रल नहीं',
+    infoBannerBody:
+      'यह उपकरण पात्रता तय नहीं करता, परिवीक्षा आदेश ट्रांसफ़र नहीं करता, किसी सरकारी कार्यालय को आवेदन नहीं भेजता और किसी सर्वर पर डेटा नहीं भेजता। सभी आधिकारिक निर्णय केवल न्यायालय, जिला परिवीक्षा अधिकारी, CWC/DCPU या DLSA द्वारा लिए जाते हैं।',
+    privacyReminder:
+      'गोपनीयता सूचना: यहाँ नाम, फ़ोन नंबर, पता, आधार, FIR/CNR/जेल नंबर, OTP, पासवर्ड या व्यक्तिगत विवरण न लिखें। साझा डिवाइस पर त्वरित साफ़ करें दबाएँ।',
+    quickClear: 'त्वरित साफ़ करें / सुरक्षित निकास',
+    languageLabel: 'भाषा / Language',
+    personaLabel: 'यह गाइड कौन उपयोग कर रहा है?',
+    homeDistrictLabel: 'मूल / आदेश जारी करने वाला जिला',
+    currentDistrictLabel: 'वर्तमान निवास जिला',
+    categoryLabel: 'सहायता का प्रकार',
+    referralModeLabel: 'रेफ़रल माध्यम',
+    urgencyLabel: 'सहायता कितनी जल्दी चाहिए?',
+    nocCheckboxLabel: 'लिखित ट्रांसफ़र आदेश / NOC पहले से उपलब्ध है (या इसकी जाँच कर रहे हैं)',
+    saveConsentLabel: 'केवल गैर-पहचान वाले चयन इस ब्राउज़र में सहेजें (किसी सर्वर पर नहीं भेजा जाएगा)।',
+    saveBtn: 'स्थानीय रूप से सहेजें',
+    purgeBtn: 'सहेजा डेटा हटाएँ',
+    generateBriefBtn: 'संपादित रेफ़रल सारांश बनाएँ',
+    downloadTxtBtn: '.txt सारांश डाउनलोड करें',
+    tabs: [
+      { id: 'guided', label: '1. निर्देशित रेफ़रल' },
+      { id: 'directory', label: '2. सेवा निर्देशिका' },
+      { id: 'jurisdiction', label: '3. अंतर-जिला नियम' },
+      { id: 'coverage', label: '4. जिला कवरेज' },
+      { id: 'sources', label: '5. स्रोत और सत्यापन' },
+      { id: 'glossary', label: '6. सरल शब्दावली' },
+    ],
+  },
+});

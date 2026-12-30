@@ -1,0 +1,7 @@
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ShieldAlert, ArrowLeft, ExternalLink } from 'lucide-react';
+import './EmergencyResponseHub.css';
+const modules = import.meta.glob('./*/FeaturePage.jsx', { eager: true });
+const features = Object.values(modules).map(module => module.feature).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title));
+export default function EmergencyResponseHub(){const {slug}=useParams();const selected=Object.values(modules).find(module=>module.feature?.slug===slug);if(selected){const Page=selected.default;return <><div className="er-hub-back"><Link to="/emergency-response"><ArrowLeft size={16}/> All emergency tools</Link></div><Page/></>;}return <main className="er-hub"><header className="er-hub-hero"><span className="er-kicker"><ShieldAlert size={16}/> CIVIC HELP SETU · NSOC26</span><h1>Emergency response information hub</h1><p>Browse issue-specific public information and referral workspaces. Verify live conditions with the responsible authority.</p></header><section className="er-hub-grid">{features.map(item=><Link className="er-hub-card" key={item.slug} to={'/emergency-response/'+item.slug}><span>{item.category}</span><h2>{item.title}</h2><p>{item.summary}</p><strong>Open workspace <ExternalLink size={14}/></strong></Link>)}</section><p className="er-hub-warning">This directory is informational, is not monitored as an emergency channel, and does not provide live operational status.</p></main>;}

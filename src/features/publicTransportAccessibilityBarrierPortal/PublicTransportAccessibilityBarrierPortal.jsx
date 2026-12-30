@@ -6,9 +6,9 @@ import {
 } from './engine.js';
 import { sanitizeAuditDraftForStorage } from './privacy.js';
 import {
-  ISSUE_NUMBER,
   MAX_LOCAL_DRAFTS,
   REFERENCE_DATE_ISO,
+  RELATED_ISSUES,
   SCOPE_DISCLAIMER,
   createDefaultPortalState,
 } from './schema.js';
@@ -159,6 +159,12 @@ export default function PublicTransportAccessibilityBarrierPortal({
       return null;
     }
 
+    const validation = validateAuditDraft(candidate, currentReferenceDate);
+    if (!validation.isValid) {
+      setErrorMessage('Draft validation failed. Fix highlighted fields before saving.');
+      return null;
+    }
+
     const sanitized = sanitizeAuditDraftForStorage({
       ...candidate,
       id: `ptabp-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -193,9 +199,16 @@ export default function PublicTransportAccessibilityBarrierPortal({
   };
 
   const handleResetSession = () => {
+    if (refreshTimerRef.current) {
+      clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = null;
+    }
     const cleared = clearPortalState();
     const defaults = createDefaultPortalState();
     setPortalState(defaults);
+    setStorageBackend(cleared.backend || 'memory');
+    setIsRefreshingSources(false);
+    setCurrentReferenceDate(referenceDate);
     setErrorMessage(cleared.error || null);
     setStatusMessage('Local portal session reset to safe defaults.');
   };
@@ -218,7 +231,7 @@ export default function PublicTransportAccessibilityBarrierPortal({
           <div className="ptabp-hero__eyebrow">
             <span>Civic Help Setu</span>
             <span aria-hidden="true">·</span>
-            <span>Issue #{ISSUE_NUMBER}</span>
+            <span>Issues {RELATED_ISSUES.map((n) => `#${n}`).join(', ')}</span>
             <span aria-hidden="true">·</span>
             <span>Independent navigation aid</span>
           </div>

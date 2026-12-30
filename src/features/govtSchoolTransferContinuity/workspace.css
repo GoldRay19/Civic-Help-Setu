@@ -209,8 +209,20 @@
   color: #fca5a5;
 }
 
+.gstc-warn-text {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #fcd34d;
+}
+
 [data-theme='light'] .gstc-error-text {
   color: #b91c1c;
+}
+
+[data-theme='light'] .gstc-warn-text {
+  color: #92400e;
 }
 
 .gstc-input,

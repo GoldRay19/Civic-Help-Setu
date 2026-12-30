@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ChildProtectionReferralDirectory from './ChildProtectionReferralDirectory.jsx';
 import { STORAGE_KEY, clearAllLocalDirectoryState } from './storage.js';
 
@@ -198,11 +198,63 @@ describe('ChildProtectionReferralDirectory UI, states & accessibility (#6899)', 
     clickButton(container, '4-Tier Directory');
     expect(container.textContent).not.toContain('UNIQUE-PRIVATE-DRAFT-TOKEN');
 
+    // Area Type filter distinguishes urban vs rural local-body records, and Reset restores full list
+    const stateFilter = container.querySelector('#cprd-filter-state');
+    const tierFilter = container.querySelector('#cprd-filter-tier');
+    const areaFilter = container.querySelector('#cprd-filter-area');
+    setFieldValue(stateFilter, 'KA');
+    setFieldValue(tierFilter, 'local');
+    setFieldValue(areaFilter, 'rural');
+    expect(container.textContent).toContain('Karnataka Gram Panchayat VLCPC');
+    expect(container.textContent).not.toContain('Karnataka Urban Ward Child Protection Committee');
+    clickButton(container, 'Reset filters');
+    expect(container.textContent).toContain('Karnataka Urban Ward Child Protection Committee');
+
+    // Escalation ladder shows point-of-use freshness badges and drafts can be removed
+    clickButton(container, 'Escalation & Sources');
+    expect(
+      container.querySelector('[aria-labelledby="cprd-escalation-heading"] .cprd-badge'),
+    ).not.toBeNull();
+    const removeDraftBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.getAttribute('aria-label')?.startsWith('Remove correction draft for'),
+    );
+    expect(removeDraftBtn).toBeDefined();
+    act(() => {
+      removeDraftBtn.click();
+    });
+    expect(container.textContent).not.toContain('UNIQUE-PRIVATE-DRAFT-TOKEN');
+
     // Clear all local data wipes reminders and opt-in state
     clickButton(container, 'Safe Follow-Up Log');
     clickButton(container, 'Clear all local data');
     expect(container.textContent).toContain('All session reminders, checklists, drafts, and local device data cleared.');
     expect(container.textContent).not.toContain('REF-SAFE-01');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('uses initialReferenceDate in follow-up form, updates note counter, handles empty records, and warns if storage clear fails', () => {
+    const emptyContainer = renderPage({ records: [], initialTab: 'directory' });
+    expect(emptyContainer.textContent).toContain('No matching directory entries');
+    act(() => root.unmount());
+    host.remove();
+
+    const container = renderPage({
+      initialTab: 'followup',
+      initialReferenceDate: '2026-12-28',
+    });
+    expect(container.querySelector('#cprd-fu-date').value).toBe('2026-12-28');
+    const noteInput = container.querySelector('#cprd-fu-note');
+    setFieldValue(noteInput, 'Checked 1098');
+    expect(container.querySelector('#cprd-fu-note-count').textContent).toContain('12 / 300');
+
+    const spy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new Error('Blocked');
+    });
+    try {
+      clickButton(container, 'Clear all local data');
+      expect(container.textContent).toContain('browser storage could not be wiped');
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

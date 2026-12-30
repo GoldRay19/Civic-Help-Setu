@@ -110,6 +110,12 @@ export function redactSensitiveText(text) {
   return output;
 }
 
+function toSafeNonNegativeInt(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
+  return Math.floor(numeric);
+}
+
 export function sanitizePublicSummaryRecord({
   jurisdictionId,
   jurisdictionLabel,
@@ -135,8 +141,8 @@ export function sanitizePublicSummaryRecord({
     categoryId: redactSensitiveText(String(categoryId || 'unspecified')),
     stageId: redactSensitiveText(String(stageId || 'unspecified')),
     routingMatchStatus: ALLOWED_MATCH_STATUSES.has(matchStatus) ? matchStatus : 'unavailable',
-    checklistProgress: `${Math.max(0, Number(checklistCompleted) || 0)}/${Math.max(0, Number(checklistTotal) || 0)}`,
-    labReadingsLogged: Math.max(0, Number(labEntriesCount) || 0),
+    checklistProgress: `${toSafeNonNegativeInt(checklistCompleted)}/${toSafeNonNegativeInt(checklistTotal)}`,
+    labReadingsLogged: toSafeNonNegativeInt(labEntriesCount),
     flaggedReadingsPresent: Boolean(hasExceedance),
     excludedFields: Object.freeze([
       'generalArea',
@@ -182,6 +188,10 @@ export function buildPrivateSessionPacket({
     ...detectSensitiveData(rawRefId),
     ...detectSensitiveData(rawSampleDate),
     ...detectSensitiveData(rawSummary),
+    ...labResults.flatMap((entry) => [
+      ...detectSensitiveData(entry?.rawValue),
+      ...detectSensitiveData(entry?.unit),
+    ]),
   ]);
 
   const safeGeneralArea = rawArea ? redactSensitiveText(rawArea) : 'Not provided';
@@ -222,8 +232,10 @@ export function buildPrivateSessionPacket({
   } else {
     labResults.forEach((entry) => {
       const sampleDatePart = entry.sampleDate ? `; sample date: ${entry.sampleDate}` : '';
+      const safeRawValue = entry.rawValue ? redactSensitiveText(entry.rawValue) : 'missing';
+      const safeUnit = entry.unit ? redactSensitiveText(entry.unit) : '(no unit)';
       lines.push(
-        `- ${entry.parameterLabel}: ${entry.rawValue || 'missing'} ${entry.unit || '(no unit)'} -> ${entry.statusLabel} (${entry.sampleTypeLabel}; ${entry.accreditationLabel}${sampleDatePart})`,
+        `- ${entry.parameterLabel}: ${safeRawValue} ${safeUnit} -> ${entry.statusLabel} (${entry.sampleTypeLabel}; ${entry.accreditationLabel}${sampleDatePart})`,
       );
       if (Array.isArray(entry.caveats) && entry.caveats.length > 0) {
         entry.caveats.forEach((caveat) => {

@@ -1,0 +1,10 @@
+# Public emergency medicine access and government pharmacy referral directory
+
+## Operational catalogue
+This feature includes 100 independently addressable workflow prompts covering ten topic areas and ten operational stages. Each record includes an objective, an authoritative source to consult, a verification question, non-sensitive evidence guidance, privacy control, escalation route and completion check.
+
+## Workflow engine
+The companion engine supports catalogue search, state transitions, priority sorting, ownership, audit entries, overdue checks, grouped progress, pagination, safe CSV export and redaction of sensitive notes.
+
+## Use and limitations
+The catalogue is a structured guide, not a live service directory. It does not verify current opening hours, inventory, eligibility or emergency availability. Confirm details with the named official authority at the point of use. Never change a dose, substitute a medicine or delay urgent treatment based on this directory.

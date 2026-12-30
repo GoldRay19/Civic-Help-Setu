@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ConsumerCommissionEfilingReadiness from './ConsumerCommissionEfilingReadiness.jsx';
 import { clearWorkspaceState } from './storage.js';
 
@@ -42,6 +42,7 @@ afterEach(() => {
   if (container) container.remove();
   root = null;
   container = null;
+  vi.restoreAllMocks();
   clearWorkspaceState();
 });
 
@@ -54,8 +55,12 @@ describe('ConsumerCommissionEfilingReadiness UI & accessibility', () => {
     expect(el.textContent).toContain('State / Union Territory');
     expect(el.textContent).toContain('District');
     expect(el.textContent).toContain('Local Body / Frontline');
+    expect(el.textContent).toContain('Territorial link matched');
+    expect(el.textContent).not.toMatch(/\bmatched\b\s*At least one District/i);
     expect(el.textContent).toContain('https://e-jagriti.gov.in/');
     expect(el.textContent).toContain('Last verified');
+    expect(el.querySelectorAll('.ccer-result-box .ccer-inline-provenance a').length).toBe(4);
+    expect(el.querySelectorAll('.ccer-tier-card .ccer-inline-provenance a').length).toBe(4);
   });
 
   it('supports keyboard tab navigation across ArrowRight, ArrowLeft, Home, and End', async () => {
@@ -114,10 +119,31 @@ describe('ConsumerCommissionEfilingReadiness UI & accessibility', () => {
     expect(offlineEl.querySelector('[role="alert"]').textContent).toContain(
       'non-negative rupee amount'
     );
+    expect(amtInput.getAttribute('aria-describedby')).toBe('ccer-consideration-err');
+    expect(
+      offlineEl.querySelector('.ccer-error-summary-link')?.getAttribute('href')
+    ).toBe('#ccer-consideration');
+
+    const refDateInput = offlineEl.querySelector('#ccer-ref-date');
+    await act(async () => setInputValue(refDateInput, ''));
+    expect(offlineEl.textContent).toContain('Reference date check:');
   });
 
-  it('activates privacy shield notice, tracks empty/saved progress notes, and filters sources', async () => {
+  it('shows session-only notice when browser storage is blocked', async () => {
+    const proto = Object.getPrototypeOf(window.localStorage);
+    vi.spyOn(proto, 'setItem').mockImplementation(() => {
+      throw new Error('SecurityError');
+    });
+    const el = await renderApp();
+    expect(el.textContent).toContain('Session-only storage:');
+  });
+
+  it('activates privacy shield notice, avoids links nested in labels, tracks notes, and flags legacy sources', async () => {
     const el = await renderApp({ initialTab: 'documents' });
+    expect(el.querySelectorAll('.ccer-check-row label a').length).toBe(0);
+    expect(el.querySelectorAll('.ccer-check-row .ccer-inline-provenance a').length).toBeGreaterThan(
+      0
+    );
     const noteBox = el.querySelector('#ccer-private-note');
     await act(async () => {
       setInputValue(noteBox, 'My phone is 9876543210 and case CC/2026/12345');
@@ -149,6 +175,9 @@ describe('ConsumerCommissionEfilingReadiness UI & accessibility', () => {
     expect(el.textContent).toContain('Conflicting');
     expect(el.textContent).toContain('Incomplete');
     expect(el.textContent).toContain('Stale');
+    expect(el.textContent).toContain('Legacy link (superseded — verify e-Jagriti instead)');
+    expect(el.textContent).toContain('Last-known link (reported unavailable)');
+    expect(el.querySelectorAll('.ccer-source-card--edge-case').length).toBeGreaterThan(0);
 
     // Switch to Report Gap tab and generate sanitized Markdown draft
     const reportTab = el.querySelector('#ccer-tab-correction');

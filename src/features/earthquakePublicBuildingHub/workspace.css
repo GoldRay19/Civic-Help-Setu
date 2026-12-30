@@ -1,0 +1,512 @@
+/* Scoped, low-bandwidth, theme-aware styles for Issue #8025:
+ * Earthquake-Safe Public Building Information & Post-Event Reporting Hub.
+ * Uses Civic Help Setu design tokens with safe contrast fallbacks.
+ */
+
+.epbh-page {
+  --epbh-bg: var(--bg-main, #050505);
+  --epbh-surface: var(--bg-card, #121218);
+  --epbh-surface-alt: var(--bg-tag, #1c1c26);
+  --epbh-border: var(--border-main, rgba(255, 255, 255, 0.16));
+  --epbh-border-strong: var(--border-interactive, rgba(255, 255, 255, 0.3));
+  --epbh-text: var(--text-primary, #f8fafc);
+  --epbh-muted: var(--text-secondary, #cbd5e1);
+  --epbh-accent: var(--accent-main, #38bdf8);
+  --epbh-focus: var(--focus-ring, #7dd3fc);
+  --epbh-ok: #10b981;
+  --epbh-ok-bg: rgba(16, 185, 129, 0.14);
+  --epbh-warn: #f59e0b;
+  --epbh-warn-bg: rgba(245, 158, 11, 0.14);
+  --epbh-danger: #f87171;
+  --epbh-danger-bg: rgba(239, 68, 68, 0.14);
+  --epbh-info-bg: rgba(56, 189, 248, 0.12);
+
+  color: var(--epbh-text);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+[data-theme="light"] .epbh-page {
+  --epbh-ok: #047857;
+  --epbh-ok-bg: rgba(4, 120, 87, 0.1);
+  --epbh-warn: #92400e;
+  --epbh-warn-bg: rgba(217, 119, 6, 0.12);
+  --epbh-danger: #991b1b;
+  --epbh-danger-bg: rgba(220, 38, 38, 0.1);
+  --epbh-info-bg: rgba(14, 165, 233, 0.1);
+}
+
+.epbh-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.65rem 1rem;
+  background: var(--epbh-focus);
+  color: #020617;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  z-index: 1000;
+}
+
+.epbh-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.epbh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.epbh-page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--epbh-focus);
+  outline-offset: 2px;
+}
+
+.epbh-banner {
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.05rem;
+  margin: 0 0 1rem;
+  border: 1px solid var(--epbh-border-strong);
+  background: var(--epbh-surface);
+}
+
+.epbh-banner--danger {
+  border: 2px solid var(--epbh-danger);
+  background: var(--epbh-danger-bg);
+}
+
+.epbh-banner--warning {
+  border: 1.5px solid var(--epbh-warn);
+  background: var(--epbh-warn-bg);
+}
+
+.epbh-banner--info {
+  border-color: var(--epbh-accent);
+  background: var(--epbh-info-bg);
+}
+
+.epbh-banner__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.epbh-banner__text {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--epbh-text);
+  max-width: 78ch;
+}
+
+.epbh-quick-dial {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.65rem;
+  margin: 0 0 1.25rem;
+  padding: 0.9rem;
+  border: 2px solid var(--epbh-danger);
+  border-radius: 0.75rem;
+  background: var(--epbh-danger-bg);
+}
+
+.epbh-quick-dial__title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.epbh-quick-dial__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--epbh-surface);
+  border: 1px solid var(--epbh-border);
+  text-decoration: none;
+  color: var(--epbh-text);
+}
+
+.epbh-quick-dial__number {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.epbh-quick-dial__label {
+  font-size: 0.82rem;
+  color: var(--epbh-muted);
+}
+
+.epbh-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 1rem;
+  font-size: 0.86rem;
+  color: var(--epbh-muted);
+}
+
+.epbh-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--epbh-border);
+  padding-bottom: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.epbh-tab {
+  min-height: 2.7rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--epbh-border);
+  background: var(--epbh-surface);
+  color: var(--epbh-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.epbh-tab[aria-selected="true"] {
+  background: var(--epbh-accent);
+  color: #020617;
+  border-color: var(--epbh-accent);
+  font-weight: 800;
+}
+
+.epbh-section-title {
+  margin: 0 0 0.45rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.epbh-section-lead {
+  margin: 0 0 1rem;
+  color: var(--epbh-muted);
+  max-width: 75ch;
+}
+
+.epbh-card {
+  border: 1px solid var(--epbh-border);
+  border-radius: 0.75rem;
+  background: var(--epbh-surface);
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.9rem;
+}
+
+.epbh-card--attention {
+  border-color: var(--epbh-warn);
+}
+
+.epbh-card--unavailable {
+  border-style: dashed;
+  border-color: var(--epbh-danger);
+}
+
+.epbh-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.epbh-card__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.epbh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.epbh-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.epbh-badge--verified {
+  color: var(--epbh-ok);
+  background: var(--epbh-ok-bg);
+}
+
+.epbh-badge--attention {
+  color: var(--epbh-warn);
+  background: var(--epbh-warn-bg);
+}
+
+.epbh-badge--unavailable,
+.epbh-badge--out_of_scope {
+  color: var(--epbh-danger);
+  background: var(--epbh-danger-bg);
+}
+
+.epbh-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.4rem 0.9rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.87rem;
+  color: var(--epbh-muted);
+}
+
+.epbh-meta dt {
+  font-weight: 700;
+  color: var(--epbh-text);
+}
+
+.epbh-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.epbh-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+  padding: 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--epbh-border);
+  background: var(--epbh-surface);
+}
+
+.epbh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.epbh-field label,
+.epbh-legend {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--epbh-text);
+}
+
+.epbh-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 2.55rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--epbh-border-strong);
+  background: var(--epbh-surface-alt);
+  color: var(--epbh-text);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.epbh-field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.epbh-field :is(input, select, textarea)[aria-invalid="true"] {
+  border: 2px solid var(--epbh-danger);
+}
+
+.epbh-field__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--epbh-muted);
+}
+
+.epbh-field__error {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--epbh-danger);
+}
+
+.epbh-fieldset {
+  border: 1px solid var(--epbh-border);
+  border-radius: 0.7rem;
+  padding: 0.85rem 1rem;
+  margin: 0 0 0.9rem;
+  background: var(--epbh-surface-alt);
+}
+
+.epbh-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.45rem 0;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.epbh-check input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.epbh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.85rem;
+}
+
+.epbh-btn {
+  min-height: 2.55rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--epbh-border-strong);
+  background: var(--epbh-surface-alt);
+  color: var(--epbh-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.epbh-btn--primary {
+  background: var(--epbh-accent);
+  color: #020617;
+  border-color: var(--epbh-accent);
+}
+
+.epbh-btn--danger {
+  border-color: var(--epbh-danger);
+  color: var(--epbh-danger);
+  background: var(--epbh-danger-bg);
+}
+
+.epbh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.epbh-link {
+  color: var(--epbh-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.epbh-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.epbh-list li {
+  margin: 0.35rem 0;
+}
+
+.epbh-export-preview {
+  margin-top: 0.8rem;
+  padding: 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--epbh-border);
+  background: var(--epbh-bg);
+  color: var(--epbh-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  max-height: 22rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.epbh-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--epbh-border);
+  border-radius: 0.7rem;
+}
+
+.epbh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.epbh-table th,
+.epbh-table td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--epbh-border);
+  vertical-align: top;
+}
+
+.epbh-table th {
+  background: var(--epbh-surface-alt);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .epbh-tabs,
+  .epbh-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .epbh-tab,
+  .epbh-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .epbh-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .epbh-card,
+  .epbh-banner,
+  .epbh-filters,
+  .epbh-tab,
+  .epbh-btn {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .epbh-tabs,
+  .epbh-filters,
+  .epbh-actions,
+  .epbh-skip-link {
+    display: none !important;
+  }
+  .epbh-page {
+    color: #000;
+    background: #fff;
+    padding: 0;
+  }
+  .epbh-card,
+  .epbh-banner {
+    border: 1px solid #444;
+    background: #fff;
+    break-inside: avoid;
+  }
+}

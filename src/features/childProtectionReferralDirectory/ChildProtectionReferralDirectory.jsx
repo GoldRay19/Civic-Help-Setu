@@ -192,13 +192,17 @@ export default function ChildProtectionReferralDirectory({
   }
 
   function handleClearAll() {
-    clearAllLocalDirectoryState();
+    const cleared = clearAllLocalDirectoryState();
     setOptInPersistence(false);
     setCheckedIds([]);
     setFollowUpEntries([]);
     setCorrectionDrafts([]);
     setAnswers({ situation: 'unsure', role: 'citizen', reportStatus: 'not_yet' });
-    setStorageMessage('All session reminders, checklists, drafts, and local device data cleared.');
+    setStorageMessage(
+      cleared.ok
+        ? 'All session reminders, checklists, drafts, and local device data cleared.'
+        : 'Session reminders, checklists, and drafts cleared, but browser storage could not be wiped (storage may be blocked). Clear site data in your browser settings on shared devices.',
+    );
   }
 
   function handleRetry() {
@@ -215,7 +219,7 @@ export default function ChildProtectionReferralDirectory({
       <div className="cprd-container">
         <StandardPageHeader
           align="left"
-          eyebrow="Rights & Safeguarding Navigation · Issue #6899"
+          eyebrow="Rights & Safeguarding Navigation · Issues #6899 & #6919"
           badgeText={`Catalog v${GUIDE_METADATA.catalogVersion}`}
           badgeType="warning"
           breadcrumbs={[
@@ -436,11 +440,15 @@ export default function ChildProtectionReferralDirectory({
               {activeTab === 'sources' && (
                 <EscalationAndSourcesPanel
                   enrichedRecords={jurisdictionContext.enrichedAll}
+                  referenceDate={referenceDate}
                   selectedRecordId={correctionRecordId}
                   onSelectedRecordIdChange={setCorrectionRecordId}
                   correctionDrafts={correctionDrafts}
                   onAddCorrectionDraft={(draft) =>
                     setCorrectionDrafts((prev) => [draft, ...prev])
+                  }
+                  onRemoveCorrectionDraft={(id) =>
+                    setCorrectionDrafts((prev) => prev.filter((item) => item.id !== id))
                   }
                 />
               )}

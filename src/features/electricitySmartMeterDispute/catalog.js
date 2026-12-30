@@ -1,5 +1,6 @@
 export const ISSUE_ID = 6881;
 export const BASELINE_ISSUE_ID = 6861;
+export const REVIEW_ISSUE_ID = 6921;
 export const ROUTE_PATH = 'electricity-smart-meter-dispute';
 export const FEATURE_TITLE = 'Electricity Smart Meter Dispute and Billing Anomaly Investigation';
 export const STALE_AFTER_DAYS = 180;
@@ -1012,7 +1013,11 @@ export const PUBLIC_VIEW_FORBIDDEN_FIELDS = Object.freeze([
   'referenceId',
   'privateNotes',
   'summaryNotes',
+  'notes',
   'districtOrCircle',
+  'address',
+  'streetAddress',
+  'houseNumber',
   'meterReadings',
   'billAmounts',
   'consumerNumber',
@@ -1020,17 +1025,33 @@ export const PUBLIC_VIEW_FORBIDDEN_FIELDS = Object.freeze([
   'caNumber',
   'kNumber',
   'serviceNumber',
+  'serviceConnectionNumber',
   'accountId',
+  'accountNumber',
   'bankAccount',
+  'bankAccountNumber',
   'cardNumber',
   'meterSerial',
+  'complaintNumber',
+  'docketNumber',
+  'docketId',
+  'ivrs',
+  'usc',
+  'rrNumber',
+  'bpNumber',
   'phone',
+  'phoneNumber',
+  'mobile',
   'email',
+  'emailAddress',
   'upi',
   'ifsc',
   'aadhaar',
+  'aadhaarNumber',
   'pan',
+  'panNumber',
   'passport',
+  'passportNumber',
   'otp',
   'password',
 ]);

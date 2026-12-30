@@ -48,9 +48,9 @@ Each record in `src/features/airPollutionGrievanceRouting/catalog.js` stores:
 Freshness rules (`evaluateSourceFreshness`):
 
 - `active`: Valid metadata, valid official HTTPS URL, verified within the 180-day review cycle (day 180 remains active).
-- `stale`: Older than 180 days (day 181+). Remains visible with a prominent re-verification warning.
+- `stale`: Older than 180 days (day 181+ becomes stale). Remains visible with a prominent re-verification warning.
 - `conflicting`, `expired`, `unverified`, `unavailable`: Clickable action links are withheld and the reason plus national fallback references are shown instead.
-- Fail-closed integrity checks reject whitespace-only required metadata, unrecognized `status` values, non-default HTTPS ports, missing state-board catalog entries, invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, `publishedDate > lastVerifiedDate`, and invalid or out-of-order `expiresOn` dates as `unverified` (or `unavailable` when a state source entry is missing). Negative or non-finite `maxAgeDays` thresholds fall back to the 180-day default.
+- Fail-closed date and catalog integrity checks reject whitespace-only required metadata, unrecognized `status` values, non-default HTTPS ports, missing state-board catalog entries, invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, `publishedDate > lastVerifiedDate`, and invalid or out-of-order `expiresOn` dates as `unverified` (or `unavailable` when a state source entry is missing or marked `unavailable` in custom catalogs). Invalid, negative, or non-finite `maxAgeDays` thresholds fall back safely to the 180-day default. Uncatalogued municipal/local bodies for local-relevant categories automatically surface the district-tier directory lookup (`district-directory-fallback`).
 
 **Maintainer review workflow:**
 
@@ -76,11 +76,3 @@ Run the focused test suite:
 
 ```bash
 npm test -- src/features/airPollutionGrievanceRouting src/data/international-support/issue-6863-air-pollution-grievance-routing.test.jsx
-```
-
-Key checks covered by automated tests:
-
-- Representative jurisdiction variations (Delhi + MCD + CAQM, Maharashtra + Mumbai BMC vs non-Mumbai, Tamil Nadu, Karnataka + BBMP, Uttar Pradesh NCR vs non-NCR, Haryana NCR vs non-NCR, Rajasthan NCR vs non-NCR, West Bengal, Gujarat, district-tier directory lookup, unlisted fallback)
-- Source-freshness edge cases (`active` through day 180, `stale` at day 181+, `conflicting`, `expired`, `unverified`, `unavailable`, unrecognized statuses, whitespace-only metadata, missing state catalog records, invalid URLs/ports, invalid/future dates, invalid/out-of-order `expiresOn`, and invalid `maxAgeDays`)
-- Sensitive-data detection, redaction (including grouped/leading-`0` phone numbers, UPI handles, spaced bank account numbers, and correction notes), shareable URL sanitization on rendered links and packets, live packet synchronization after edits, and public-view isolation (including metadata field redaction)
-- Accessible keyboard tabs, clickable error-summary links, multi-authority tier matrix table, source count and one-click issue pre-selection, loading/empty/error/retry/offline states (including inline offline and stale/conflicting notices), emergency short-circuit on both Routing and Evidence tabs, dark-mode-safe light-card contrast, error boundary fallback, SSR rendering, and Learn route registration uniqueness

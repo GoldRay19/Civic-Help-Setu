@@ -286,12 +286,13 @@ export function evaluateSourceFreshness(
 
 function hydrateSource(source, referenceDate, options) {
   const freshness = evaluateSourceFreshness(source, referenceDate, options);
+  const shareableUrl = freshness.linkAllowed ? safeShareableOfficialUrl(source.url) : null;
   return {
     ...source,
     freshness,
     tierLabel: TIER_LABELS[source.tier] || source.tier,
-    displayUrl: freshness.linkAllowed ? freshness.safeUrl : null,
-    shareableUrl: freshness.linkAllowed ? safeShareableOfficialUrl(source.url) : null,
+    displayUrl: shareableUrl,
+    shareableUrl,
   };
 }
 
@@ -430,6 +431,7 @@ export function resolveRoutingPlan(
   if (
     categoryMeta.primaryTier === 'district' ||
     localBodyMeta.id === 'rural_panchayat' ||
+    (categoryMeta.localRelevant && localBodyMeta.localSourceIds.length === 0) ||
     values.stageId === 'delayed_no_action' ||
     values.stageId === 'appeal_escalation'
   ) {
@@ -493,7 +495,11 @@ export function resolveRoutingPlan(
   const hasConflict = statuses.includes('conflicting');
   const hasExpiredOrUnverified = statuses.includes('expired') || statuses.includes('unverified');
   const hasStale = statuses.includes('stale');
-  const missingStateSource = !stateMeta.spcbSourceId || !byId.has(stateMeta.spcbSourceId);
+  const stateStep = stateMeta.spcbSourceId
+    ? steps.find((s) => s.id === stateMeta.spcbSourceId)
+    : null;
+  const missingStateSource =
+    !stateMeta.spcbSourceId || !stateStep || stateStep.freshness.status === 'unavailable';
   const missingLocalSource =
     categoryMeta.localRelevant && localBodyMeta.localSourceIds.length === 0;
 
@@ -574,7 +580,7 @@ export function buildPreparationPacket(values = {}, checkedItems = {}, plan = nu
 
   const lines = [
     'AIR POLLUTION GRIEVANCE EVIDENCE & MULTI-AUTHORITY ROUTING PACKET',
-    `Issue: #${MODULE_META.issueNumber} (baseline #${MODULE_META.linkedBaselineIssue}) | Reference Date: ${activePlan.referenceDate}`,
+    `Issue: #${MODULE_META.issueNumber} (baseline #${MODULE_META.linkedBaselineIssue}) | Related: #${MODULE_META.relatedIssues.join(', #')} | Reference Date: ${activePlan.referenceDate}`,
     'Personal preparation copy ONLY — NO complaint has been submitted to any authority.',
     '',
     'DISCLAIMER',
@@ -636,6 +642,22 @@ export function buildPreparationPacket(values = {}, checkedItems = {}, plan = nu
   );
 
   return lines.join('\n');
+}
+
+/**
+ * Validates source-correction report inputs so empty reports are blocked
+ * before generating a draft.
+ */
+export function validateCorrectionInputs({ sourceId = '', notes = '' } = {}) {
+  const hasSource = Boolean(String(sourceId || '').trim());
+  const hasNotes = Boolean(String(notes || '').trim());
+  if (!hasSource && !hasNotes) {
+    return {
+      isValid: false,
+      error: 'Select an official source entry or describe the discrepancy before building a draft.',
+    };
+  }
+  return { isValid: true, error: '' };
 }
 
 /**

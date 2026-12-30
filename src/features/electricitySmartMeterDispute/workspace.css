@@ -7,6 +7,7 @@
   --esmd-border: var(--border-main, rgba(255, 255, 255, 0.16));
   --esmd-accent: var(--accent-main, #38bdf8);
   --esmd-accent-text: var(--accent-main, #7dd3fc);
+  --esmd-btn-primary-text: #050505;
   --esmd-focus: var(--focus-ring, #7dd3fc);
   --esmd-ok-bg: rgba(16, 185, 129, 0.14);
   --esmd-ok-text: #6ee7b7;
@@ -27,7 +28,9 @@
 }
 
 [data-theme='light'] .esmd-shell {
+  --esmd-accent: #0369a1;
   --esmd-accent-text: #0369a1;
+  --esmd-btn-primary-text: #ffffff;
   --esmd-ok-bg: #ecfdf5;
   --esmd-ok-text: #065f46;
   --esmd-ok-border: #6ee7b7;
@@ -51,7 +54,7 @@
   top: 0;
   padding: 0.65rem 1rem;
   background: var(--esmd-accent);
-  color: #050505;
+  color: var(--esmd-btn-primary-text);
   font-weight: 700;
   border-radius: 0.5rem;
   z-index: 20;
@@ -327,7 +330,7 @@
 .esmd-btn-primary {
   background: var(--esmd-accent);
   border-color: var(--esmd-accent);
-  color: #050505;
+  color: var(--esmd-btn-primary-text);
 }
 
 .esmd-btn:disabled {
@@ -467,6 +470,30 @@
   text-align: center;
   color: var(--esmd-muted);
   margin-top: 0.85rem;
+}
+
+.esmd-status-line {
+  margin: 0.4rem 0 0.75rem;
+}
+
+.esmd-status-empty {
+  margin: 0;
+  min-height: 0;
+}
+
+.esmd-linked-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--esmd-border);
+  border-radius: 0.65rem;
+  background: var(--esmd-surface-alt);
+  font-size: 0.88rem;
+  color: var(--esmd-muted);
 }
 
 .esmd-card {

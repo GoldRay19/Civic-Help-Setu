@@ -7,7 +7,8 @@
  * correction drafts are ever persisted — and ONLY when the user explicitly opts in.
  */
 
-import { redactSensitiveData } from './privacy.js';
+import { ALLOWED_CORRECTION_ISSUE_TYPES, redactSensitiveData } from './privacy.js';
+import { isSafeOfficialUrl } from './schemas.js';
 
 export const STORAGE_KEY = 'civicbridge_govt_school_transfer_continuity_v1';
 
@@ -48,6 +49,49 @@ function getStorageSafe() {
   }
 }
 
+function sanitizeCorrectionDraft(rawDraft) {
+  if (!rawDraft || typeof rawDraft !== 'object' || rawDraft.visibility !== 'local_draft_only') {
+    return null;
+  }
+  const issueType = ALLOWED_CORRECTION_ISSUE_TYPES.includes(rawDraft.issueType)
+    ? rawDraft.issueType
+    : null;
+  if (!issueType) return null;
+
+  let safeUrl = null;
+  if (typeof rawDraft.suggestedReferenceUrl === 'string' && rawDraft.suggestedReferenceUrl.trim()) {
+    const check = isSafeOfficialUrl(rawDraft.suggestedReferenceUrl);
+    if (check.safe && check.isOfficialGovDomain) {
+      safeUrl = check.normalizedUrl;
+    }
+  }
+
+  return {
+    draftId: typeof rawDraft.draftId === 'string' ? rawDraft.draftId.slice(0, 120) : 'draft-local',
+    visibility: 'local_draft_only',
+    published: false,
+    publicSafe: true,
+    issueType,
+    sourceId: typeof rawDraft.sourceId === 'string' ? rawDraft.sourceId.slice(0, 80) : 'general-workflow',
+    sourceTitle: typeof rawDraft.sourceTitle === 'string' ? redactSensitiveData(rawDraft.sourceTitle).slice(0, 200) : 'General workflow guidance',
+    sourceVersion: typeof rawDraft.sourceVersion === 'string' ? rawDraft.sourceVersion.slice(0, 80) : 'Unversioned',
+    applicableGeography:
+      typeof rawDraft.applicableGeography === 'string'
+        ? redactSensitiveData(rawDraft.applicableGeography).slice(0, 140)
+        : '',
+    summary:
+      typeof rawDraft.summary === 'string'
+        ? redactSensitiveData(rawDraft.summary).slice(0, 500)
+        : '',
+    suggestedReferenceUrl: safeUrl,
+    reportedOn: typeof rawDraft.reportedOn === 'string' ? rawDraft.reportedOn.slice(0, 32) : '',
+    warnings: Array.isArray(rawDraft.warnings)
+      ? rawDraft.warnings.filter((w) => typeof w === 'string').slice(0, 10)
+      : [],
+    notice: typeof rawDraft.notice === 'string' ? rawDraft.notice.slice(0, 400) : '',
+  };
+}
+
 function sanitizeLoadedState(parsed) {
   const base = createEmptyWorkspaceState();
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -85,9 +129,12 @@ function sanitizeLoadedState(parsed) {
         : [],
     },
     checkedDocIds,
-    generalNote: typeof parsed.generalNote === 'string' ? parsed.generalNote.slice(0, 600) : '',
+    generalNote:
+      typeof parsed.generalNote === 'string'
+        ? redactSensitiveData(parsed.generalNote).slice(0, 600)
+        : '',
     correctionDrafts: Array.isArray(parsed.correctionDrafts)
-      ? parsed.correctionDrafts.filter((d) => d && typeof d === 'object' && d.visibility === 'local_draft_only').slice(0, 20)
+      ? parsed.correctionDrafts.map(sanitizeCorrectionDraft).filter(Boolean).slice(0, 20)
       : [],
     updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
   };
@@ -181,6 +228,9 @@ export function saveWorkspaceState(state) {
     const diskSafePayload = {
       ...payload,
       generalNote: redactSensitiveData(String(payload.generalNote || '')),
+      correctionDrafts: Array.isArray(payload.correctionDrafts)
+        ? payload.correctionDrafts.map(sanitizeCorrectionDraft).filter(Boolean).slice(0, 20)
+        : [],
     };
     storage.setItem(STORAGE_KEY, JSON.stringify(diskSafePayload));
     memoryFallback.delete(STORAGE_KEY);

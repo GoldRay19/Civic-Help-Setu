@@ -5,8 +5,19 @@
  * storage is blocked or unavailable (#6900).
  */
 
-import { sanitizeProgressEntryForStorage } from './privacy.js';
-import { MAX_LOCAL_RECORDS, SCHEMA_VERSION } from './schema.js';
+import { redactConsumerNote, sanitizeProgressEntryForStorage } from './privacy.js';
+import {
+  DISPUTE_TYPES,
+  FILING_MODES,
+  MAX_LOCAL_RECORDS,
+  SCHEMA_VERSION,
+} from './schema.js';
+
+const ALLOWED_PLANNED_FORUMS = ['unsure', 'district', 'state', 'national'];
+
+function sanitizeChoice(value, allowlist, fallback) {
+  return typeof value === 'string' && allowlist.includes(value) ? value : fallback;
+}
 
 export const STORAGE_KEY = 'chs_consumer_efiling_readiness_v1';
 
@@ -22,6 +33,10 @@ function getSafeLocalStorage() {
   } catch {
     return null;
   }
+}
+
+export function isPersistentStorageAvailable() {
+  return Boolean(getSafeLocalStorage());
 }
 
 export function getDefaultWorkspaceState() {
@@ -76,16 +91,20 @@ export function loadWorkspaceState() {
 
     return {
       ...defaults,
-      stateId: typeof parsed.stateId === 'string' ? parsed.stateId : defaults.stateId,
-      disputeType: typeof parsed.disputeType === 'string' ? parsed.disputeType : defaults.disputeType,
-      filingMode: typeof parsed.filingMode === 'string' ? parsed.filingMode : defaults.filingMode,
+      stateId: typeof parsed.stateId === 'string' ? parsed.stateId.slice(0, 40) : defaults.stateId,
+      disputeType: sanitizeChoice(parsed.disputeType, DISPUTE_TYPES, defaults.disputeType),
+      filingMode: sanitizeChoice(parsed.filingMode, FILING_MODES, defaults.filingMode),
       considerationRupees:
         typeof parsed.considerationRupees === 'string'
           ? parsed.considerationRupees.slice(0, 20)
           : defaults.considerationRupees,
       amountUnsure: Boolean(parsed.amountUnsure),
       compensationMixedIn: Boolean(parsed.compensationMixedIn),
-      plannedForum: typeof parsed.plannedForum === 'string' ? parsed.plannedForum : defaults.plannedForum,
+      plannedForum: sanitizeChoice(
+        parsed.plannedForum,
+        ALLOWED_PLANNED_FORUMS,
+        defaults.plannedForum
+      ),
       complainantLivesHere:
         typeof parsed.complainantLivesHere === 'boolean'
           ? parsed.complainantLivesHere
@@ -101,7 +120,10 @@ export function loadWorkspaceState() {
         typeof parsed.plannedFilingDate === 'string' ? parsed.plannedFilingDate.slice(0, 10) : '',
       urgentSafetyOrLoss: Boolean(parsed.urgentSafetyOrLoss),
       useCustomRule: Boolean(parsed.useCustomRule),
-      customRuleTitle: typeof parsed.customRuleTitle === 'string' ? parsed.customRuleTitle.slice(0, 120) : '',
+      customRuleTitle:
+        typeof parsed.customRuleTitle === 'string'
+          ? redactConsumerNote(parsed.customRuleTitle, { max: 120, multiline: false })
+          : '',
       customRuleDate: typeof parsed.customRuleDate === 'string' ? parsed.customRuleDate.slice(0, 10) : '',
       customDistrictUpToRupees:
         typeof parsed.customDistrictUpToRupees === 'string'
@@ -127,14 +149,14 @@ export function saveWorkspaceState(state) {
   const defaults = getDefaultWorkspaceState();
   const safePayload = {
     schemaVersion: SCHEMA_VERSION,
-    stateId: typeof state?.stateId === 'string' ? state.stateId : defaults.stateId,
-    disputeType: typeof state?.disputeType === 'string' ? state.disputeType : defaults.disputeType,
-    filingMode: typeof state?.filingMode === 'string' ? state.filingMode : defaults.filingMode,
+    stateId: typeof state?.stateId === 'string' ? state.stateId.slice(0, 40) : defaults.stateId,
+    disputeType: sanitizeChoice(state?.disputeType, DISPUTE_TYPES, defaults.disputeType),
+    filingMode: sanitizeChoice(state?.filingMode, FILING_MODES, defaults.filingMode),
     considerationRupees:
       typeof state?.considerationRupees === 'string' ? state.considerationRupees.slice(0, 20) : '',
     amountUnsure: Boolean(state?.amountUnsure),
     compensationMixedIn: Boolean(state?.compensationMixedIn),
-    plannedForum: typeof state?.plannedForum === 'string' ? state.plannedForum : 'unsure',
+    plannedForum: sanitizeChoice(state?.plannedForum, ALLOWED_PLANNED_FORUMS, 'unsure'),
     complainantLivesHere: Boolean(state?.complainantLivesHere),
     causeAroseHere: Boolean(state?.causeAroseHere),
     opBusinessHere: Boolean(state?.opBusinessHere),
@@ -147,7 +169,10 @@ export function saveWorkspaceState(state) {
       typeof state?.plannedFilingDate === 'string' ? state.plannedFilingDate.slice(0, 10) : '',
     urgentSafetyOrLoss: Boolean(state?.urgentSafetyOrLoss),
     useCustomRule: Boolean(state?.useCustomRule),
-    customRuleTitle: typeof state?.customRuleTitle === 'string' ? state.customRuleTitle.slice(0, 120) : '',
+    customRuleTitle:
+      typeof state?.customRuleTitle === 'string'
+        ? redactConsumerNote(state.customRuleTitle, { max: 120, multiline: false })
+        : '',
     customRuleDate: typeof state?.customRuleDate === 'string' ? state.customRuleDate.slice(0, 10) : '',
     customDistrictUpToRupees:
       typeof state?.customDistrictUpToRupees === 'string'

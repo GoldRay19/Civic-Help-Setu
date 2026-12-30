@@ -70,6 +70,12 @@ const SENSITIVE_PATTERNS = Object.freeze([
     buildRegex: () => /(?<![A-Z0-9])[A-Z]{4}0[A-Z0-9]{6}(?![A-Z0-9])/gi,
   },
   {
+    type: 'BANK_ACCOUNT',
+    label: 'Bank account number',
+    buildRegex: () =>
+      /\b(?:account|a\/c|acct|bank)\s*(?:no\.?|number)?\s*(?:#|:)?\s*\d(?:[\s-]?\d){8,17}\b/gi,
+  },
+  {
     type: 'PASSPORT',
     label: 'Passport-like number',
     buildRegex: () =>

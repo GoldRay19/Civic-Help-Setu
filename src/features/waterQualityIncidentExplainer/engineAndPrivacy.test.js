@@ -359,6 +359,32 @@ describe('laboratory result explainer edge cases', () => {
     );
     expect(ecoliNegQual.status).toBe('insufficient_or_ambiguous');
 
+    const turbNegQual = explainLabParameter(
+      { parameterId: 'turbidity', rawValue: '<0', unit: 'NTU' },
+      { today: TODAY },
+    );
+    expect(turbNegQual.status).toBe('insufficient_or_ambiguous');
+    expect(turbNegQual.summary).toContain('cannot be negative');
+
+    const clNegQual = explainLabParameter(
+      {
+        parameterId: 'free_residual_chlorine',
+        rawValue: '<0',
+        unit: 'mg/L',
+        chlorination: 'chlorinated',
+      },
+      { today: TODAY },
+    );
+    expect(clNegQual.status).toBe('insufficient_or_ambiguous');
+    expect(clNegQual.summary).toContain('cannot be negative');
+
+    const overflowNumeric = explainLabParameter(
+      { parameterId: 'tds', rawValue: '9'.repeat(400), unit: 'mg/L' },
+      { today: TODAY },
+    );
+    expect(overflowNumeric.status).toBe('insufficient_or_ambiguous');
+    expect(overflowNumeric.statusLabel).toContain('cannot parse');
+
     const turbGePerm = explainLabParameter(
       { parameterId: 'turbidity', rawValue: '>=5', unit: 'NTU' },
       { today: TODAY },
@@ -503,6 +529,14 @@ describe('privacy, URL hygiene, and incident form validation', () => {
     expect(serialized).not.toContain('COMP-99999');
     expect(serialized).not.toContain('9876543210');
     expect(serialized).not.toContain('2026-12-20');
+
+    const bounded = sanitizePublicSummaryRecord({
+      checklistCompleted: Number.POSITIVE_INFINITY,
+      checklistTotal: 3.9,
+      labEntriesCount: -4,
+    });
+    expect(bounded.checklistProgress).toBe('0/3');
+    expect(bounded.labReadingsLogged).toBe(0);
   });
 
   it('redacts PII, preserves lab caveats, and withholds non-allowed URLs in private session packets', () => {
@@ -520,6 +554,14 @@ describe('privacy, URL hygiene, and incident form validation', () => {
       },
       { today: TODAY },
     );
+    const leakedLabResult = explainLabParameter(
+      {
+        parameterId: 'ph',
+        rawValue: '9876543210',
+        unit: 'pH units',
+      },
+      { today: TODAY },
+    );
     const packet = buildPrivateSessionPacket({
       routing,
       incidentValues: {
@@ -528,7 +570,7 @@ describe('privacy, URL hygiene, and incident form validation', () => {
         sampleDate: '2026-12-20',
         factualSummary: 'Call 9876543210 or user@example.com',
       },
-      labResults: [labResult],
+      labResults: [labResult, leakedLabResult],
     });
     expect(packet).toContain('PRIVACY REDACTION NOTICE');
     expect(packet).not.toContain('9876543210');
@@ -537,6 +579,15 @@ describe('privacy, URL hygiene, and incident form validation', () => {
     expect(packet).not.toContain('https://delhijalboard.delhi.gov.in/daily-drinking-water-quality');
     expect(packet).toContain('Caveat: Field Test Kit (FTK)');
     expect(packet).toContain('sample date: 2026-01-01');
+
+    const labOnlyLeakPacket = buildPrivateSessionPacket({
+      routing,
+      incidentValues: { generalArea: 'Ward 8' },
+      labResults: [leakedLabResult],
+    });
+    expect(labOnlyLeakPacket).toContain('PRIVACY REDACTION NOTICE');
+    expect(labOnlyLeakPacket).not.toContain('9876543210');
+    expect(labOnlyLeakPacket).toContain('[REDACTED]');
   });
 
   it('redacts and deduplicates sensitive data in source-correction drafts and rejects future sample dates', () => {

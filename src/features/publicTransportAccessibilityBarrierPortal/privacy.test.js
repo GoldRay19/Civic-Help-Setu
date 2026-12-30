@@ -48,11 +48,18 @@ describe('privacy redaction and URL safeguards', () => {
   });
 
   it('detects sensitive data types for live warnings', () => {
-    const found = detectSensitiveData('Mail me at test@example.org, OTP 123456, MH 01 CD 4567');
+    const found = detectSensitiveData(
+      'Mail me at test@example.org, OTP 123456, MH 01 CD 4567, 22 BH 1234 AA, DOB: 12/04/1992',
+    );
     expect(found).toContain('email address');
     expect(found).toContain('OTP or passcode');
     expect(found).toContain('vehicle registration number');
+    expect(found).toContain('date of birth');
     expect(detectSensitiveData('')).toEqual([]);
+
+    const scrubbed = redactBarrierText('Plate 22 BH 1234 AA and DOB: 12/04/1992');
+    expect(scrubbed).not.toContain('22 BH 1234 AA');
+    expect(scrubbed).not.toContain('12/04/1992');
   });
 
   it('allows only HTTPS URLs without credentials and strips query/hash for sharing', () => {
@@ -158,5 +165,27 @@ describe('offline-first storage resilience', () => {
 
     const loaded = loadPortalState();
     expect(loaded.state.answers.stateId).toBe('delhi');
+  });
+
+  it('repairs tampered activeTab, activeStageId, enums, and unknown/duplicate checklist IDs', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        activeTab: 'nonexistent_tab',
+        activeStageId: 'invalid_stage',
+        answers: { stateId: 'tampered_state', transportMode: 'spaceship', areaType: 'metro_city' },
+        checkedDocumentIds: ['doc_general_location', 'doc_general_location', 'ghost_doc'],
+        drafts: [],
+      }),
+    );
+
+    const loaded = loadPortalState();
+    expect(loaded.error).toBeNull();
+    expect(loaded.state.activeTab).toBe('workflow');
+    expect(loaded.state.activeStageId).toBe('stage_observe');
+    expect(loaded.state.answers.stateId).toBe('maharashtra');
+    expect(loaded.state.answers.transportMode).toBe('bus_stop_shelter');
+    expect(loaded.state.answers.areaType).toBe('metro_city');
+    expect(loaded.state.checkedDocumentIds).toEqual(['doc_general_location']);
   });
 });

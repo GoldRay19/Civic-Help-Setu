@@ -1,4 +1,4 @@
-# Public Transport Accessibility Audit and Barrier Resolution Portal (#6897)
+# Public Transport Accessibility Audit and Barrier Resolution Portal (#6897, #6917)
 
 Route: `/learn/public-transport-accessibility-barrier-portal`
 
@@ -19,7 +19,7 @@ For immediate life-safety hazards or injuries at a transit site, residents are i
 | `src/features/publicTransportAccessibilityBarrierPortal/catalog.js` | Verified Central/State/District/Local-Body sources, state profiles (Maharashtra, Karnataka, NCT of Delhi, Tamil Nadu, Kerala, plus an explicit incomplete fallback), process stages, document checklists, and conflict/staleness/incomplete/unavailable scenarios. |
 | `src/features/publicTransportAccessibilityBarrierPortal/privacy.js` | Reuse of `src/utils/dataMinimization.js` and `src/utils/safeContent.js`, transit-specific PII/ID redaction, HTTPS-only URL checks, query/fragment stripping, CSV formula-injection neutralization, and public-safe projection builder. |
 | `src/features/publicTransportAccessibilityBarrierPortal/engine.js` | Pure domain logic for freshness scoring, 4-tier jurisdiction resolution, reliability alerts, tailored checklists, field-level draft validation, private vs redacted public exports, CSV generation, and correction-report formatting. |
-| `src/features/publicTransportAccessibilityBarrierPortal/storage.js` | Offline-first `localStorage` persistence with schema guard, pre-save sanitization, corrupt-JSON recovery, and in-memory fallback when browser storage is blocked or full. |
+| `src/features/publicTransportAccessibilityBarrierPortal/storage.js` | Offline-first `localStorage` persistence with schema guard, enum/tab/stage/checklist validation, pre-save sanitization, corrupt-JSON recovery, and in-memory fallback when browser storage is blocked or full. |
 | `src/features/publicTransportAccessibilityBarrierPortal/PublicTransportAccessibilityBarrierPortal.jsx` | Main accessible workspace shell with roving-tabindex tabs, live-region announcements, offline/online listeners, loading/error/recovery states, and clear-session action. |
 | `src/features/publicTransportAccessibilityBarrierPortal/WorkspacePanels.jsx` | Guided decision wizard, process stage accordion, document checklist, 4-tier authority cards, local draft form & export preview, source registry filter/search, and correction-report builder. |
 | `src/features/publicTransportAccessibilityBarrierPortal/workspace.css` | Scoped responsive styles (`.ptabp-*`) using repo theme variables, dark/light contrast support, focus rings, `prefers-reduced-motion`, and print styles. |
@@ -44,7 +44,8 @@ flowchart LR
 ### Privacy & Public-Exposure Safeguards
 
 - Draft records are stamped `dataKind: 'local_draft_only'` and `publicSubmission: false`.
-- Before saving to `localStorage` or rendering previews, `privacy.js` strips HTML/script tags, control characters, Aadhaar/PAN/voter/passport numbers, phone numbers, emails, OTPs, vehicle plates, IFSC/UPI handles, bank accounts, UDID/disability card IDs, PNR/ticket references, complaint/RTI references, house/flat numbers, and GPS coordinates.
+- Before saving to `localStorage` or rendering previews, `privacy.js` strips HTML/script tags, control characters, Aadhaar/PAN/voter/passport numbers, phone numbers, emails, OTPs, vehicle plates (including BH-series), dates of birth, IFSC/UPI handles, bank accounts, UDID/disability card IDs, PNR/ticket references, complaint/RTI references, house/flat numbers, and GPS coordinates.
+- `buildExportSummary()` sanitizes draft inputs before generating either `public_redacted` or `private_local` packets so malformed dates or personal identifiers cannot leak into exported text.
 - **Public-safe redacted preview** defaults to active and downgrades exact observation dates to `YYYY-MM`, omits private checklists, replaces redacted markers with `[detail removed]`, and explicitly labels output `NOT PUBLISHED AUTOMATICALLY`.
 - Dynamic links pass through `safeHttpsUrl` (HTTPS only, no embedded credentials, no `javascript:`/`data:` schemes). Shareable/exported URLs strip query strings and hash fragments via `stripUrlForSharing`.
 - CSV downloads neutralize OWASP formula-injection prefixes (`=`, `+`, `-`, `@`, tab, CR).
@@ -96,3 +97,12 @@ Residents or contributors who notice an outdated date, broken link, missing dist
 3. Copy the prepared report text and open the repository's GitHub Issue form (`https://github.com/GoldRay19/Civic-Help-Setu/issues/new`).
 
 This workflow never automatically submits issues or contacts government agencies.
+
+## Hardening Notes (#6917)
+
+- Persisted `activeTab`, `activeStageId`, answer enums, and `checkedDocumentIds` are validated and deduplicated on load/save so stale or tampered `localStorage` cannot leave an empty tabpanel or phantom checklist count.
+- `city_bus_fleet` in Kerala routes the frontline operator card to `src_state_kl_rtc` with its transparent `outdated` warning instead of falling back to an unrelated `unavailable` municipal shelter record.
+- Selecting `rural_block` with `metro_rapid_transit` raises an explicit boundary-check alert advising residents to confirm urban metro parcel vs rural feeder ownership.
+- Redaction covers BH-series registration plates (`22 BH 1234 AA`) and date-of-birth patterns (`DOB: DD/MM/YYYY`), and `buildExportSummary()` sanitizes `observedDate` in private packets too.
+- Mandatory privacy confirmation checkboxes expose `aria-describedby` links to their inline error text for assistive technologies, and `handleSaveDraft` re-validates drafts before persistence.
+- `handleResetSession()` cancels any pending source-refresh timer, restores `referenceDate`, and updates `storageBackend` safely via `clearPortalState()`.

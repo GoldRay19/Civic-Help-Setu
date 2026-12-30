@@ -157,6 +157,7 @@ function WaterQualityIncidentExplainerInner({
   const [statusMessage, setStatusMessage] = useState('');
   const refreshTimerRef = useRef(null);
   const tabRefs = useRef({});
+  const labEntrySeqRef = useRef(0);
 
   // Tab 1: Routing & jurisdiction decisions
   const [urgencyId, setUrgencyId] = useState('active_supply_issue');
@@ -269,14 +270,28 @@ function WaterQualityIncidentExplainerInner({
     ? Math.round((completedChecklist / totalChecklist) * 100)
     : 0;
 
+  const labRawValuePiiFindings = useMemo(
+    () => detectSensitiveData(rawValue),
+    [rawValue],
+  );
+
   const incidentPiiFindings = useMemo(() => {
-    const combined = [
+    const seen = new Set();
+    const findings = [];
+    for (const value of [
       incidentValues.generalArea,
       incidentValues.referenceId,
       incidentValues.sampleDate,
       incidentValues.factualSummary,
-    ].join(' ');
-    return detectSensitiveData(combined);
+    ]) {
+      for (const finding of detectSensitiveData(value)) {
+        if (!seen.has(finding.id)) {
+          seen.add(finding.id);
+          findings.push(finding);
+        }
+      }
+    }
+    return findings;
   }, [incidentValues]);
 
   const currentPacketKey = useMemo(
@@ -342,6 +357,7 @@ function WaterQualityIncidentExplainerInner({
       JURISDICTIONS.find((j) => j.id === nextStateId) || JURISDICTIONS[JURISDICTIONS.length - 1];
     setLocalBodyId(nextJurisdiction.localBodies[0]?.id || '');
     setPrivatePacket('');
+    setPacketSnapshotKey('');
     setStatusMessage(`Jurisdiction updated to ${nextJurisdiction.label}.`);
   };
 
@@ -394,9 +410,11 @@ function WaterQualityIncidentExplainerInner({
       { parameterId, rawValue, unit, sampleType, chlorination, sampleDate, accreditation },
       { today: evaluationDate },
     );
+    labEntrySeqRef.current += 1;
+    const entryId = `${result.parameterId}-${labEntrySeqRef.current}`;
     setLabEntries((current) => [
       ...current,
-      { ...result, entryId: `${result.parameterId}-${current.length + 1}` },
+      { ...result, entryId },
     ]);
     setRawValue('');
     setStatusMessage(`Added ${result.parameterLabel} comparison: ${result.statusLabel}.`);
@@ -857,6 +875,11 @@ function WaterQualityIncidentExplainerInner({
                     {labError}
                   </p>
                 ) : null}
+                {labRawValuePiiFindings.length > 0 ? (
+                  <p className="wqie-error" role="alert">
+                    Possible sensitive data detected ({labRawValuePiiFindings.map((f) => f.label).join(', ')}). Enter only the numeric or qualitative reading.
+                  </p>
+                ) : null}
               </div>
 
               <div className="wqie-field">
@@ -1121,9 +1144,12 @@ function WaterQualityIncidentExplainerInner({
                   id={`${baseId}-ref-id`}
                   type="text"
                   value={incidentValues.referenceId}
-                  onChange={(e) =>
-                    setIncidentValues((cur) => ({ ...cur, referenceId: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setIncidentValues((cur) => ({ ...cur, referenceId: e.target.value }));
+                    if (incidentErrors.referenceId) {
+                      setIncidentErrors((cur) => ({ ...cur, referenceId: '' }));
+                    }
+                  }}
                   placeholder="Kept private in memory only"
                   aria-invalid={Boolean(incidentErrors.referenceId)}
                   aria-describedby={incidentErrors.referenceId ? `${baseId}-ref-err` : undefined}
@@ -1166,9 +1192,12 @@ function WaterQualityIncidentExplainerInner({
               <textarea
                 id={`${baseId}-summary`}
                 value={incidentValues.factualSummary}
-                onChange={(e) =>
-                  setIncidentValues((cur) => ({ ...cur, factualSummary: e.target.value }))
-                }
+                onChange={(e) => {
+                  setIncidentValues((cur) => ({ ...cur, factualSummary: e.target.value }));
+                  if (incidentErrors.factualSummary) {
+                    setIncidentErrors((cur) => ({ ...cur, factualSummary: '' }));
+                  }
+                }}
                 placeholder="Objective observations only (e.g., cloudy supply since morning). Do not enter Aadhaar, PAN, phone, email, OTP, bank details, or medical records."
                 aria-invalid={Boolean(incidentErrors.factualSummary)}
                 aria-describedby={incidentErrors.factualSummary ? `${baseId}-summary-err` : undefined}
@@ -1354,6 +1383,8 @@ function WaterQualityIncidentExplainerInner({
                     setCorrectionIssueType(e.target.value);
                     if (correctionError) setCorrectionError('');
                   }}
+                  aria-invalid={Boolean(correctionError && !correctionIssueType)}
+                  aria-describedby={correctionError && !correctionIssueType ? `${baseId}-corr-err` : undefined}
                 >
                   <option value="">Select issue category</option>
                   {CORRECTION_ISSUE_TYPES.map((t) => (
@@ -1384,8 +1415,8 @@ function WaterQualityIncidentExplainerInner({
                   if (correctionError) setCorrectionError('');
                 }}
                 placeholder="Describe the broken link, wrong jurisdiction, outdated notice version, or conflicting official statement."
-                aria-invalid={Boolean(correctionError)}
-                aria-describedby={correctionError ? `${baseId}-corr-err` : undefined}
+                aria-invalid={Boolean(correctionError && correctionIssueType)}
+                aria-describedby={correctionError && correctionIssueType ? `${baseId}-corr-err` : undefined}
               />
               {correctionError ? (
                 <p id={`${baseId}-corr-err`} className="wqie-error" role="alert">

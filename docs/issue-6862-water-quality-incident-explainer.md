@@ -1,6 +1,6 @@
 # Public Water Quality Incident Reporting and Laboratory Result Explainer
 
-Issues: #6862 (baseline module), #6882 (full jurisdiction-aware workflow & lab result explainer), and #6902 (edge-case, routing, privacy, and accessibility hardening review)
+Issues: #6862 (baseline module), #6882 (full jurisdiction-aware workflow & lab result explainer), #6902 (edge-case, routing, privacy, and accessibility hardening review), and #6922 (lab-qualifier safety, packet PII redaction, key uniqueness, and error-ARIA hardening)
 
 ## Purpose and Scope
 
@@ -36,15 +36,15 @@ Implemented in `explainLabParameter()` (`src/features/waterQualityIncidentExplai
 
 - **Never declares water "safe to drink":** A reading within an acceptable limit is always labeled as a single-parameter check only.
 - **No-relaxation rules enforced:** `pH`, `Nitrate`, `Iron`, `E. coli`, and `Total Coliform` never permit relaxation beyond the acceptable limit; `Free Residual Chlorine` (`>= 0.2 mg/L`) applies only when water is chlorinated. Note: BIS IS 10500:2012 has issued amendments (for example affecting parameters such as Iron and Arsenic); maintainers should verify current limits directly on `www.bis.gov.in` before updating `BIS_PARAMETERS`.
-- **Ambiguity & unit safeguards:** Missing readings, unparseable values (including thousands-comma strings with guidance), negative numbers or impossible `<0` microbial qualifiers, missing units, mismatched units (such as `µg/L` vs `mg/L` or `ppm` vs `mg/L` without silent conversion), `BDL` without detection limits, and ambiguous qualifiers (e.g. `< 0.5` when the limit is `0.3 mg/L`, or `>= 5` at a permissible cap of `5 NTU`) return `insufficient_or_ambiguous`.
+- **Ambiguity & unit safeguards:** Missing readings, unparseable values (including thousands-comma strings with guidance and non-finite numeric literals), negative numbers or impossible `<0` microbial, chlorine, and upper-bound parameter qualifiers, missing units, mismatched units (such as `µg/L` vs `mg/L` or `ppm` vs `mg/L` without silent conversion), `BDL` without detection limits, and ambiguous qualifiers (e.g. `< 0.5` when the limit is `0.3 mg/L`, or `>= 5` at a permissible cap of `5 NTU`) return `insufficient_or_ambiguous`.
 - **Context caveats:** Flags unknown/storage-tank sample points, Field Test Kit (FTK) screening results, unverified labs, missing dates, invalid dates, future dates, and samples older than 90 days.
 
 ## Data Flow and Privacy Safeguards
 
 1. **Client-side only:** All routing selections, lab readings, checklist ticks, incident fields, and source-correction drafts remain strictly inside React component memory for the active page view.
 2. **Zero persistence or network upload:** The module writes zero cookies, zero `localStorage` or `sessionStorage` entries, zero analytics events, and makes zero outbound API/form submissions. Reloading or clicking **Reset all** clears all session state (routing selections, lab readings, checklist ticks, incident packet, source filters, and correction drafts).
-3. **Personal-data minimization & detection:** `detectSensitiveData()` checks user input (including `sampleDate` in Tab 3) for possible Aadhaar, PAN, phone numbers (including leading-`0` Indian mobile format), email addresses, bank IFSC codes, OTP/password/PIN/account mentions, passport-shaped strings, and exact house/flat address patterns. Both `buildPrivateSessionPacket()` and `buildCorrectionReportDraft()` redact detected patterns (and emit a redaction notice), and `buildPrivateSessionPacket()` preserves lab caveats and withholds URLs for sources whose `freshness.linkAllowed` is `false`.
-4. **Public-view isolation:** `sanitizePublicSummaryRecord()` explicitly discards free-text notes, `generalArea`, `referenceId`, `sampleDate`, `factualSummary`, raw lab readings, and personal identifiers, applies defense-in-depth redaction on string fields, and normalizes `routingMatchStatus`. The **3. Evidence & Privacy Packet** tab shows the private session packet (with stale-packet warning whenever inputs change after generation) side-by-side with the redacted public-view safeguard preview so sensitive submissions can never appear in public views.
+3. **Personal-data minimization & detection:** `detectSensitiveData()` checks each user input field independently (avoiding cross-field false positives) across Tab 2 `rawValue` and Tab 3 `generalArea`, `referenceId`, `sampleDate`, and `factualSummary` for possible Aadhaar, PAN, phone numbers (including leading-`0` Indian mobile format), email addresses, bank IFSC codes, OTP/password/PIN/account mentions, passport-shaped strings, and exact house/flat address patterns. Both `buildPrivateSessionPacket()` (including accidental sensitive patterns pasted into lab readings or units) and `buildCorrectionReportDraft()` redact detected patterns and emit a redaction notice, and `buildPrivateSessionPacket()` preserves lab caveats and withholds URLs for sources whose `freshness.linkAllowed` is `false`.
+4. **Public-view isolation:** `sanitizePublicSummaryRecord()` explicitly discards free-text notes, `generalArea`, `referenceId`, `sampleDate`, `factualSummary`, raw lab readings, and personal identifiers, applies defense-in-depth redaction on string fields, coerces summary counts to finite non-negative integers, and normalizes `routingMatchStatus`. The **3. Evidence & Privacy Packet** tab shows the private session packet (with stale-packet warning whenever inputs change after generation) side-by-side with the redacted public-view safeguard preview so sensitive submissions can never appear in public views.
 5. **External URL hygiene:** `safeOfficialHttpsUrl()` permits only `https://` URLs with no embedded credentials on `ALLOWED_OFFICIAL_HOSTS`. `safeShareableOfficialUrl()` removes URL fragments and strips non-canonical query parameters (preserving only `PRID`, `lang`, `reg`, and `NavigationTarget`).
 
 ## Source Metadata, Freshness Policy, and Maintenance
@@ -71,7 +71,7 @@ Freshness rules (`evaluateSourceFreshness()`):
 2. Update `lastVerifiedDate` only after verifying the live page; keep `publishedDate` as `null` unless the page displays an unambiguous publication date.
 3. Flag disputed or outdated entries with `status: 'conflicting'` (and `conflictNote`) or `status: 'expired'` (and `expiredNote`) until confirmed.
 4. Keep `ALLOWED_OFFICIAL_HOSTS` minimal and exact; never add wildcard or third-party domains.
-5. Note: Catalog entries currently retain `lastVerifiedDate: '2026-12-28'` aligned with baseline `#6862` (live external government portals were not re-fetched during `#6902` hardening). Maintainers should re-check live government portals and BIS amendments before bumping dates.
+5. Note: Catalog entries currently retain `lastVerifiedDate: '2026-12-28'` aligned with baseline `#6862` (live external government portals were not re-fetched during `#6902` or `#6922` hardening). Maintainers should re-check live government portals and BIS amendments before bumping dates.
 6. Re-run the automated tests and `validateSourceCatalog()` checks after any edit.
 
 ## Reporting Incorrect Information
@@ -86,7 +86,7 @@ Any accidental sensitive patterns pasted into the description or geography field
 
 ## Accessibility and UI States
 
-- **Keyboard & assistive technology:** Semantic landmarks, skip link, WAI-ARIA `tablist` with roving `tabIndex` and `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `<fieldset>`/`<legend>`, `<table caption>` with `scope="col"`, visible `:focus-visible` outlines, WCAG-aligned dark and light theme contrast, `prefers-reduced-motion`, and live announcements (`role="status"` / `role="alert"`).
+- **Keyboard & assistive technology:** Semantic landmarks, skip link, WAI-ARIA `tablist` with roving `tabIndex` and `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `<fieldset>`/`<legend>`, `<table caption>` with `scope="col"`, visible `:focus-visible` outlines, WCAG-aligned dark and light theme contrast, `prefers-reduced-motion`, per-field `aria-invalid`/`aria-describedby` error linkage (cleared on edit) including Tab 4 source-correction category validation, monotonic lab row keys after deletions, and live announcements (`role="status"` / `role="alert"`).
 - **Responsive layout:** Mobile-first grid layout from narrow viewports through desktop, with horizontally scrollable lab comparison table wrapper (`tabIndex={0}`) and print styles.
 - **Required states:** Inline validation, `aria-busy` loading refresh state, empty states (lab table, filtered source registry, ungenerated packet), offline banner driven by `navigator.onLine` + `online`/`offline` events via `useSyncExternalStore`, and error handling (ErrorBoundary, `initialError`/retry banner, clipboard-unavailable manual copy fallback).
 

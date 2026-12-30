@@ -289,7 +289,55 @@ describe('checklists, filtering, validation, and exports', () => {
       'Updated link; contact test@example.org or 9876543210',
     );
     expect(report).toContain('src_state_kl_rtc');
+    expect(report).toContain('#6897, #6917');
     expect(report).not.toContain('test@example.org');
     expect(report).not.toContain('9876543210');
+  });
+
+  it('routes Kerala city buses to outdated KSRTC, flags rural metro mismatch, enforces 180-day boundary, and sanitizes export dates', () => {
+    const klBus = resolveJurisdictionRoute(
+      { stateId: 'kerala', transportMode: 'city_bus_fleet' },
+      REF_DATE,
+    );
+    expect(klBus.authorities[0].source.id).toBe('src_state_kl_rtc');
+    expect(klBus.authorities[0].source.freshness.status).toBe('outdated');
+    expect(klBus.reliabilityAlerts.some((a) => a.severity === 'outdated')).toBe(true);
+
+    const ruralMetro = resolveJurisdictionRoute(
+      { stateId: 'maharashtra', areaType: 'rural_block', transportMode: 'metro_rapid_transit' },
+      REF_DATE,
+    );
+    expect(
+      ruralMetro.reliabilityAlerts.some((a) => /metro corridor vs rural boundary/i.test(a.title)),
+    ).toBe(true);
+
+    const baseSrc = {
+      issuingAuthority: 'Test Authority',
+      applicableGeography: 'All of India',
+      sourceUrl: 'https://depwd.gov.in/',
+      declaredStatus: 'verified',
+    };
+    expect(
+      computeFreshnessState({ ...baseSrc, lastVerifiedDate: '2026-07-03' }, '2026-12-30').status,
+    ).toBe('verified');
+    expect(
+      computeFreshnessState({ ...baseSrc, lastVerifiedDate: '2026-07-02' }, '2026-12-30').status,
+    ).toBe('outdated');
+
+    const privatePacket = buildExportSummary(
+      {
+        id: 'd-unsanitized',
+        shortTitle: 'Platform gap',
+        generalLandmark: 'Station north entry',
+        observedDate: 'bad-date; 9876543210',
+        factualObservation: 'Gap wider than expected at platform edge.',
+      },
+      klBus,
+      [],
+      'private_local',
+    );
+    expect(privatePacket).toContain('#6897, #6917');
+    expect(privatePacket).toContain('Observation Date: Not provided');
+    expect(privatePacket).not.toContain('9876543210');
   });
 });

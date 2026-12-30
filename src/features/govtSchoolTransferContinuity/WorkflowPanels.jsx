@@ -5,7 +5,7 @@
  * source freshness registry, and privacy-safe packet/correction drafts (#6898).
  */
 
-import { Component, useId, useMemo, useState } from 'react';
+import { Component, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AUTHORITY_LEVEL_META,
   AUTHORITY_LEVEL_ORDER,
@@ -150,6 +150,7 @@ export function SourceMetaInline({ source, isOffline = false, onReportSource = n
           <button
             type="button"
             className="gstc-btn"
+            aria-label={`Flag issue with ${source.title}`}
             onClick={() => onReportSource(source)}
           >
             Flag issue
@@ -618,14 +619,20 @@ export function CorrectionAndPacketPanel({
   onSaveCorrectionDraft,
   onRemoveCorrectionDraft,
   referenceDate,
+  focusCorrectionSignal = 0,
+  resetSignal = 0,
 }) {
   const [issueType, setIssueType] = useState('outdated_circular');
   const [applicableGeography, setApplicableGeography] = useState('');
   const [summary, setSummary] = useState('');
   const [suggestedUrl, setSuggestedUrl] = useState('');
   const [draftErrors, setDraftErrors] = useState({});
-  const [statusMessage, setStatusMessage] = useState(null);
+  const [packetStatus, setPacketStatus] = useState(null);
+  const [draftStatus, setDraftStatus] = useState(null);
   const [actionError, setActionError] = useState(null);
+
+  const srcSelectRef = useRef(null);
+  const draftErrorRef = useRef(null);
 
   const noteId = useId();
   const srcSelectId = useId();
@@ -633,6 +640,25 @@ export function CorrectionAndPacketPanel({
   const geoId = useId();
   const sumId = useId();
   const urlId = useId();
+
+  useEffect(() => {
+    if (focusCorrectionSignal > 0) {
+      srcSelectRef.current?.focus();
+    }
+  }, [focusCorrectionSignal]);
+
+  useEffect(() => {
+    if (resetSignal > 0) {
+      setIssueType('outdated_circular');
+      setApplicableGeography('');
+      setSummary('');
+      setSuggestedUrl('');
+      setDraftErrors({});
+      setPacketStatus(null);
+      setDraftStatus(null);
+      setActionError(null);
+    }
+  }, [resetSignal]);
 
   const noteValidation = useMemo(
     () => validateFreeTextField('Personal reminder note', generalNote, { maxLength: 600 }),
@@ -653,13 +679,13 @@ export function CorrectionAndPacketPanel({
 
   const handleCopyPacket = async () => {
     setActionError(null);
-    setStatusMessage(null);
+    setPacketStatus(null);
     try {
       if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
         throw new Error('Clipboard API unavailable');
       }
       await navigator.clipboard.writeText(packetText);
-      setStatusMessage('Redacted preparation summary copied to clipboard.');
+      setPacketStatus('Redacted preparation summary copied to clipboard.');
     } catch {
       setActionError(
         'Automatic clipboard copy is unavailable in this browser. Select and copy the text box below manually.',
@@ -669,7 +695,7 @@ export function CorrectionAndPacketPanel({
 
   const handleDownloadPacket = () => {
     setActionError(null);
-    setStatusMessage(null);
+    setPacketStatus(null);
     try {
       if (typeof URL.createObjectURL !== 'function') {
         throw new Error('Download unavailable');
@@ -683,7 +709,7 @@ export function CorrectionAndPacketPanel({
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(href);
-      setStatusMessage('Downloaded redacted plain-text preparation summary.');
+      setPacketStatus('Downloaded redacted plain-text preparation summary.');
     } catch {
       setActionError(
         'File download failed in this environment. Copy the summary directly from the preview below.',
@@ -693,7 +719,7 @@ export function CorrectionAndPacketPanel({
 
   const handleSubmitCorrection = (event) => {
     event.preventDefault();
-    setStatusMessage(null);
+    setDraftStatus(null);
     const sourceRecord =
       sourceRecords.find((item) => item.id === selectedReportSourceId) || null;
     const outcome = buildPublicSafeCorrectionReport(
@@ -710,6 +736,7 @@ export function CorrectionAndPacketPanel({
 
     if (!outcome.ok) {
       setDraftErrors(outcome.errors);
+      draftErrorRef.current?.focus();
       return;
     }
 
@@ -718,10 +745,12 @@ export function CorrectionAndPacketPanel({
     setApplicableGeography('');
     setSummary('');
     setSuggestedUrl('');
-    setStatusMessage(
+    setDraftStatus(
       'Saved public-safe local correction draft. It is NOT published automatically and stays on this device only.',
     );
   };
+
+  const draftErrorEntries = Object.entries(draftErrors);
 
   return (
     <div style={{ display: 'grid', gap: '1.5rem' }}>
@@ -753,7 +782,7 @@ export function CorrectionAndPacketPanel({
               </span>
             )}
             {noteValidation.warnings.map((w) => (
-              <span key={w} className="gstc-hint" style={{ color: '#fcd34d' }}>
+              <span key={w} className="gstc-warn-text">
                 {w}
               </span>
             ))}
@@ -772,9 +801,9 @@ export function CorrectionAndPacketPanel({
           </button>
         </div>
 
-        {statusMessage && (
+        {packetStatus && (
           <div className="gstc-banner gstc-banner--ok" role="status" aria-live="polite">
-            <p>{statusMessage}</p>
+            <p>{packetStatus}</p>
           </div>
         )}
         {actionError && (
@@ -799,12 +828,38 @@ export function CorrectionAndPacketPanel({
         </div>
 
         <form onSubmit={handleSubmitCorrection} noValidate style={{ marginTop: '1rem' }}>
+          {draftErrorEntries.length > 0 && (
+            <div
+              ref={draftErrorRef}
+              tabIndex={-1}
+              className="gstc-banner gstc-banner--danger"
+              role="alert"
+            >
+              <p className="gstc-banner-title">
+                Please fix {draftErrorEntries.length} issue
+                {draftErrorEntries.length === 1 ? '' : 's'} before saving this local draft
+              </p>
+              <ul>
+                {draftErrorEntries.map(([field, message]) => (
+                  <li key={field}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {draftStatus && (
+            <div className="gstc-banner gstc-banner--ok" role="status" aria-live="polite">
+              <p>{draftStatus}</p>
+            </div>
+          )}
+
           <div className="gstc-grid">
             <div className="gstc-field">
               <label htmlFor={srcSelectId} className="gstc-label">
                 Source record to flag
               </label>
               <select
+                ref={srcSelectRef}
                 id={srcSelectId}
                 className="gstc-select"
                 value={selectedReportSourceId}
@@ -829,6 +884,7 @@ export function CorrectionAndPacketPanel({
                 value={issueType}
                 onChange={(e) => setIssueType(e.target.value)}
                 aria-invalid={Boolean(draftErrors.issueType)}
+                aria-describedby={draftErrors.issueType ? `${typeId}-err` : undefined}
               >
                 {ALLOWED_CORRECTION_ISSUE_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -837,7 +893,7 @@ export function CorrectionAndPacketPanel({
                 ))}
               </select>
               {draftErrors.issueType && (
-                <span className="gstc-error-text" role="alert">
+                <span id={`${typeId}-err`} className="gstc-error-text" role="alert">
                   {draftErrors.issueType}
                 </span>
               )}
@@ -934,6 +990,13 @@ export function CorrectionAndPacketPanel({
                     <p style={{ margin: '0 0 0.35rem' }}>
                       <strong>Suggested official URL:</strong> {draft.suggestedReferenceUrl}
                     </p>
+                  )}
+                  {Array.isArray(draft.warnings) && draft.warnings.length > 0 && (
+                    <ul className="gstc-warn-text" style={{ margin: '0 0 0.45rem', paddingLeft: '1.1rem' }}>
+                      {draft.warnings.map((warning) => (
+                        <li key={warning}>{warning}</li>
+                      ))}
+                    </ul>
                   )}
                   <button
                     type="button"

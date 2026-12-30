@@ -58,6 +58,23 @@ describe('privacy safeguards & Section 74 minor-identity guard (#6899)', () => {
     expect(redacted).not.toContain('test@example.org');
   });
 
+  it('detects spaced/hyphenated Indian mobile numbers and extended Section 74 cues without echoing values', () => {
+    const raw =
+      "Contact +91 98765-43210 or 98765 43210 regarding boy's name, name of the child, and child age 11.";
+    const scan = detectSensitiveData(raw);
+    expect(scan.hasSensitiveData).toBe(true);
+    const phoneFinding = scan.findings.find((f) => f.type === 'phone_indian_mobile');
+    const minorFinding = scan.findings.find((f) => f.type === 'minor_identity');
+    expect(phoneFinding?.count).toBe(2);
+    expect(minorFinding?.count).toBe(3);
+    expect(JSON.stringify(scan)).not.toContain('98765');
+
+    const redacted = redactSensitiveData(raw);
+    expect(redacted).not.toContain('98765');
+    expect(redacted).toContain('[REDACTED_PHONE]');
+    expect(redacted).toContain('[REDACTED_MINOR_INFO]');
+  });
+
   it('validates follow-up entries strictly and marks them private non-public', () => {
     const blocked = validateFollowUpEntry({
       stageId: 'stage-intake',
@@ -146,7 +163,7 @@ describe('privacy safeguards & Section 74 minor-identity guard (#6899)', () => {
           actionDate: '2026-12-30',
           stageId: 'stage-intake',
           authorityTier: 'district',
-          statusLabel: 'Pending',
+          statusLabel: 'Pending test@example.org',
           publicRefTag: 'REF-1',
           note: 'Leaked 9876543210 test@example.org',
         },
@@ -157,6 +174,7 @@ describe('privacy safeguards & Section 74 minor-identity guard (#6899)', () => {
     expect(out.text).not.toContain('9876543210');
     expect(out.text).not.toContain('test@example.org');
     expect(out.text).toContain('[REDACTED_PHONE]');
+    expect(out.text).toContain('[REDACTED_EMAIL]');
   });
 });
 
@@ -192,6 +210,15 @@ describe('opt-in local storage safeguards (#6899)', () => {
             statusLabel: 'Pending',
             publicRefTag: 'TAG-2',
             note: 'Phone 9876543210 leaked',
+          },
+          {
+            id: 'bad-status',
+            stageId: 'stage-intake',
+            authorityTier: 'district',
+            actionDate: '2026-12-30',
+            statusLabel: 'Call 98765 43210',
+            publicRefTag: 'TAG-3',
+            note: 'Clean note',
           },
         ],
       },
