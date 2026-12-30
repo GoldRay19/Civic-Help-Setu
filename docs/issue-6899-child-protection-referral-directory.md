@@ -1,7 +1,9 @@
-# Child Protection Service Referral and Case-Safe Follow-Up Directory (#6899)
+# Child Protection Service Referral and Case-Safe Follow-Up Directory (#6899 / #6919)
 
 Route: `/learn/child-protection-referral-directory`  
 Route registry file: `src/learn/routes/child-protection-referral-directory.js` (auto-discovered by `src/learn/LearnRoutes.jsx`)
+
+Issues: #6899 (4-tier directory and Section 74 workflow) and #6919 (hardened area-type filtering, spaced-phone and minor-identity redaction, escalation point-of-use freshness badges, blocked-storage feedback, and mobile responsiveness).
 
 ## Scope and Non-Goals
 
@@ -48,8 +50,10 @@ Key privacy guarantees:
 
 - **Zero automatic storage writes**: `localStorage` is untouched until the user explicitly opts in, and disabling or clicking **Clear all local data** deletes all saved entries immediately.
 - **Public-display gate**: `filterPubliclySafeRecords()` ensures records marked `publicDisplayAllowed: false` or `visibility: 'private_review_only'` never appear in the directory explorer or SSR output.
-- **Defense-in-depth redaction**: Both `sanitizeStoredState()` and `buildSafeFollowUpSummary()` scan and drop/redact sensitive data patterns.
+- **Defense-in-depth redaction**: Both `sanitizeStoredState()` and `buildSafeFollowUpSummary()` scan and drop/redact sensitive data patterns (including spaced/hyphenated Indian mobile numbers and minor-identity cues) across entry metadata and note fields.
 - **Public helpline allowlist**: Official helplines (`112`, `1098`, `15100`, `181`, `1930`, `100`) are allowlisted so standard safety references are not falsely flagged as personal phone numbers.
+- **Honest local wipe feedback**: `handleClearAll()` checks `clearAllLocalDirectoryState().ok` and warns users on shared devices if browser storage refuses removal.
+- **Safe official links everywhere**: `sanitizeOfficialUrl()` guards emergency channels, State/UT portal links, directory entries, fallback links, and stage/escalation references so empty or non-HTTPS URLs never render as anchors.
 
 ## Source Provenance & Freshness Maintenance
 
@@ -96,8 +100,10 @@ Residents and maintainers can flag outdated links, conflicting notices, wrong ju
 
 - Single `<h1>`, semantic landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), skip link, `<fieldset>`/`<legend>`, and accessible table `<caption>` + `<th scope="col">`.
 - WAI-ARIA `tablist` with roving keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`).
-- Status badges combine text, Unicode symbol, and color (never color alone).
-- Full mobile stacking at narrow widths with horizontally scrollable tables, visible `:focus-visible` outlines, `@media (prefers-reduced-motion: reduce)`, and print rules hiding interactive controls.
+- Status badges combine text, Unicode symbol, and color (never color alone), including at point of use in the Escalation Ladder.
+- Interactive Area Type filter (`Urban` / `Rural`) in the 4-tier directory explorer with quick reset when filters are active, plus empty-state fallback for empty checklists.
+- Live character counters and `aria-describedby` error wiring across Follow-Up Log and Correction Draft forms.
+- Full mobile stacking at narrow widths (safe down to 320px using `min(..., 100%)` CSS grids), 44px mobile touch targets, horizontally scrollable tables, visible `:focus-visible` outlines, `@media (prefers-reduced-motion: reduce)`, and print rules hiding interactive controls.
 - Responds to browser `online` / `offline` events: bundled guidance, checklists, and session reminders remain available offline while clearly warning that external links cannot be re-verified.
 
 ## Verification Commands

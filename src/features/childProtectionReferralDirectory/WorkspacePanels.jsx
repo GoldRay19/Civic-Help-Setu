@@ -29,6 +29,7 @@ import {
   FRESHNESS_STATUS,
   GEOGRAPHY_TIER_META,
   GEOGRAPHY_TIERS,
+  sanitizeOfficialUrl,
 } from './schema.js';
 
 export function FreshnessBadge({ freshness }) {
@@ -60,31 +61,38 @@ export function EmergencySafetyBanner() {
       </div>
 
       <div className="cprd-emergency-grid">
-        {EMERGENCY_CHANNELS.map((channel) => (
-          <div key={channel.id} className="cprd-emergency-card">
-            <div className="cprd-emergency-num-row">
-              <span className="cprd-emergency-number">{channel.number}</span>
-              <span className="cprd-emergency-name">{channel.name}</span>
+        {EMERGENCY_CHANNELS.map((channel) => {
+          const urlCheck = sanitizeOfficialUrl(channel.sourceUrl);
+          return (
+            <div key={channel.id} className="cprd-emergency-card">
+              <div className="cprd-emergency-num-row">
+                <span className="cprd-emergency-number">{channel.number}</span>
+                <span className="cprd-emergency-name">{channel.name}</span>
+              </div>
+              <p className="cprd-small-text">{channel.whenToUse}</p>
+              <p className="cprd-meta-line">
+                <span>Authority: {channel.issuingAuthority}</span>
+                {' · '}
+                <span>Version: {channel.ruleVersion}</span>
+                {' · '}
+                <span>Verified: {channel.lastVerifiedDate}</span>
+                {' · '}
+                {urlCheck.ok ? (
+                  <a
+                    href={urlCheck.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cprd-link"
+                  >
+                    Official source
+                  </a>
+                ) : (
+                  <span>Official link unavailable</span>
+                )}
+              </p>
             </div>
-            <p className="cprd-small-text">{channel.whenToUse}</p>
-            <p className="cprd-meta-line">
-              <span>Authority: {channel.issuingAuthority}</span>
-              {' · '}
-              <span>Version: {channel.ruleVersion}</span>
-              {' · '}
-              <span>Verified: {channel.lastVerifiedDate}</span>
-              {' · '}
-              <a
-                href={channel.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cprd-link"
-              >
-                Official source
-              </a>
-            </p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <p className="cprd-safeguard-strip">
@@ -191,16 +199,23 @@ export function DataQualityAlertBanner({ summary, fallbackAuthority }) {
       </ul>
       {fallbackAuthority && (
         <p className="cprd-small-text">
-          <strong>Verified fallback authority:</strong> {fallbackAuthority.name} (
-          <a
-            href={fallbackAuthority.freshness.safeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="cprd-link"
-          >
-            {fallbackAuthority.freshness.safeUrl}
-          </a>
-          ) — also dial 1098 / 112 for urgent matters.
+          <strong>Verified fallback authority:</strong> {fallbackAuthority.name}
+          {fallbackAuthority.freshness?.safeUrl ? (
+            <>
+              {' '}
+              (
+              <a
+                href={fallbackAuthority.freshness.safeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cprd-link"
+              >
+                {fallbackAuthority.freshness.safeUrl}
+              </a>
+              )
+            </>
+          ) : null}{' '}
+          — also dial 1098 / 112 for urgent matters.
         </p>
       )}
     </section>
@@ -291,14 +306,21 @@ export function GuidedWorkflowPanel({
               <dt>Helpline &amp; portal note</dt>
               <dd>
                 {stateProfile.helplineIntegrationNote}{' '}
-                <a
-                  href={stateProfile.officialPortalUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cprd-link"
-                >
-                  Official State portal
-                </a>
+                {(() => {
+                  const statePortal = sanitizeOfficialUrl(stateProfile.officialPortalUrl);
+                  return statePortal.ok ? (
+                    <a
+                      href={statePortal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cprd-link"
+                    >
+                      Official State portal
+                    </a>
+                  ) : (
+                    <span>Official State portal link unavailable</span>
+                  );
+                })()}
               </dd>
             </div>
           </dl>
@@ -525,6 +547,25 @@ export function DirectoryExplorerPanel({
           </div>
 
           <div className="cprd-field">
+            <label htmlFor="cprd-filter-area" className="cprd-label">
+              Area Type
+            </label>
+            <select
+              id="cprd-filter-area"
+              className="cprd-select"
+              value={filters.areaType}
+              onChange={(e) => onFilterChange('areaType', e.target.value)}
+            >
+              <option value="ALL_AREAS">Urban &amp; Rural</option>
+              {Object.values(AREA_TYPES).map((area) => (
+                <option key={area} value={area}>
+                  {AREA_TYPE_META[area].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="cprd-field">
             <label htmlFor="cprd-filter-freshness" className="cprd-label">
               Freshness Status
             </label>
@@ -544,10 +585,26 @@ export function DirectoryExplorerPanel({
           </div>
         </div>
 
-        <p className="cprd-hint-text" aria-live="polite">
-          Showing {filteredRecords.length} directory record{filteredRecords.length === 1 ? '' : 's'}.
-          Only verified public metadata is displayed — no personal submissions ever appear here.
-        </p>
+        <div className="cprd-split-header">
+          <p className="cprd-hint-text" aria-live="polite">
+            Showing {filteredRecords.length} directory record{filteredRecords.length === 1 ? '' : 's'}.
+            Only verified public metadata is displayed — no personal submissions ever appear here.
+          </p>
+          {(filters.query ||
+            filters.stateCode !== 'ALL_STATES' ||
+            filters.tier !== 'ALL_TIERS' ||
+            filters.areaType !== 'ALL_AREAS' ||
+            filters.freshnessStatus !== 'ALL_STATUSES') &&
+            filteredRecords.length > 0 && (
+              <button
+                type="button"
+                className="cprd-btn cprd-btn--small"
+                onClick={onResetFilters}
+              >
+                Reset filters
+              </button>
+            )}
+        </div>
 
         {filteredRecords.length === 0 ? (
           <EmptyState
@@ -680,46 +737,54 @@ export function ChecklistAndStagesPanel({
           </span>
         </div>
 
-        <ul className="cprd-checklist">
-          {checklistItems.map((item) => {
-            const isChecked = checkedIds.includes(item.id);
-            const reqMeta = item.requirementMeta;
-            const src = item.sourceRecord;
-            return (
-              <li key={item.id} className="cprd-checklist__item">
-                <label className="cprd-checklist__label">
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => onToggleChecked(item.id)}
-                  />
-                  <span>
-                    <span className={`cprd-req-pill cprd-req-pill--${reqMeta.id}`}>
-                      <span aria-hidden="true">{reqMeta.symbol}</span> {reqMeta.shortLabel}
-                    </span>{' '}
-                    <strong>{item.label}</strong>
-                  </span>
-                </label>
-                <p className="cprd-checklist__meta">
-                  {item.note} <em>({reqMeta.doesNotMean})</em>
-                  {src && src.freshness?.safeUrl && (
-                    <>
-                      {' · '}
-                      <a
-                        href={src.freshness.safeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="cprd-link"
-                      >
-                        Source ({src.ruleVersion}, verified {src.lastVerifiedDate})
-                      </a>
-                    </>
-                  )}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+        {checklistItems.length === 0 ? (
+          <EmptyState
+            title="No checklist items for this selection"
+            message="Dial 112 for immediate danger or 1098 for child care and protection guidance while verifying local requirements with your district DCPU or CWC."
+            provenanceNote="National fallback: https://missionvatsalya.wcd.gov.in/"
+          />
+        ) : (
+          <ul className="cprd-checklist">
+            {checklistItems.map((item) => {
+              const isChecked = checkedIds.includes(item.id);
+              const reqMeta = item.requirementMeta;
+              const src = item.sourceRecord;
+              return (
+                <li key={item.id} className="cprd-checklist__item">
+                  <label className="cprd-checklist__label">
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => onToggleChecked(item.id)}
+                    />
+                    <span>
+                      <span className={`cprd-req-pill cprd-req-pill--${reqMeta.id}`}>
+                        <span aria-hidden="true">{reqMeta.symbol}</span> {reqMeta.shortLabel}
+                      </span>{' '}
+                      <strong>{item.label}</strong>
+                    </span>
+                  </label>
+                  <p className="cprd-checklist__meta">
+                    {item.note} <em>({reqMeta.doesNotMean})</em>
+                    {src && src.freshness?.safeUrl && (
+                      <>
+                        {' · '}
+                        <a
+                          href={src.freshness.safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="cprd-link"
+                        >
+                          Source ({src.ruleVersion}, verified {src.lastVerifiedDate})
+                        </a>
+                      </>
+                    )}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       <section className="cprd-card" aria-labelledby="cprd-stages-heading">
@@ -748,7 +813,7 @@ export function ChecklistAndStagesPanel({
               <div className="cprd-stage-sources">
                 {stage.sourceIds
                   .map((id) => byId.get(id))
-                  .filter(Boolean)
+                  .filter((src) => Boolean(src?.freshness?.safeUrl))
                   .map((src) => (
                     <a
                       key={src.id}
@@ -799,7 +864,9 @@ export function FollowUpTrackerPanel({
 }) {
   const [stageId, setStageId] = useState(PROCESS_STAGES[1].id);
   const [authorityTier, setAuthorityTier] = useState(GEOGRAPHY_TIERS.DISTRICT);
-  const [actionDate, setActionDate] = useState(DEFAULT_REFERENCE_DATE);
+  const [actionDate, setActionDate] = useState(
+    jurisdictionContext.referenceDate || DEFAULT_REFERENCE_DATE,
+  );
   const [statusLabel, setStatusLabel] = useState('Awaiting official acknowledgement');
   const [publicRefTag, setPublicRefTag] = useState('');
   const [note, setNote] = useState('');
@@ -895,6 +962,7 @@ export function FollowUpTrackerPanel({
                 value={stageId}
                 onChange={(e) => setStageId(e.target.value)}
                 aria-invalid={Boolean(errors.stageId)}
+                aria-describedby={errors.stageId ? 'cprd-fu-stage-err' : undefined}
               >
                 {PROCESS_STAGES.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -903,7 +971,7 @@ export function FollowUpTrackerPanel({
                 ))}
               </select>
               {errors.stageId && (
-                <p className="cprd-error-text" role="alert">
+                <p id="cprd-fu-stage-err" className="cprd-error-text" role="alert">
                   {errors.stageId}
                 </p>
               )}
@@ -919,6 +987,7 @@ export function FollowUpTrackerPanel({
                 value={authorityTier}
                 onChange={(e) => setAuthorityTier(e.target.value)}
                 aria-invalid={Boolean(errors.authorityTier)}
+                aria-describedby={errors.authorityTier ? 'cprd-fu-tier-err' : undefined}
               >
                 {Object.values(GEOGRAPHY_TIERS).map((tier) => (
                   <option key={tier} value={tier}>
@@ -926,6 +995,11 @@ export function FollowUpTrackerPanel({
                   </option>
                 ))}
               </select>
+              {errors.authorityTier && (
+                <p id="cprd-fu-tier-err" className="cprd-error-text" role="alert">
+                  {errors.authorityTier}
+                </p>
+              )}
             </div>
 
             <div className="cprd-field">
@@ -1009,8 +1083,11 @@ export function FollowUpTrackerPanel({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               aria-invalid={Boolean(errors.note)}
-              aria-describedby={errors.note ? 'cprd-fu-note-err' : undefined}
+              aria-describedby={errors.note ? 'cprd-fu-note-err cprd-fu-note-count' : 'cprd-fu-note-count'}
             />
+            <p id="cprd-fu-note-count" className="cprd-hint-text">
+              {note.length} / 300 characters (non-identifying process notes only)
+            </p>
             {errors.note && (
               <p id="cprd-fu-note-err" className="cprd-error-text" role="alert">
                 {errors.note}
@@ -1087,10 +1164,12 @@ export function FollowUpTrackerPanel({
 
 export function EscalationAndSourcesPanel({
   enrichedRecords,
+  referenceDate = DEFAULT_REFERENCE_DATE,
   selectedRecordId,
   onSelectedRecordIdChange,
   correctionDrafts,
   onAddCorrectionDraft,
+  onRemoveCorrectionDraft,
 }) {
   const byId = useMemo(() => new Map(enrichedRecords.map((r) => [r.id, r])), [enrichedRecords]);
   const [issueType, setIssueType] = useState(CORRECTION_ISSUE_TYPES[0].id);
@@ -1110,7 +1189,7 @@ export function EscalationAndSourcesPanel({
       summary,
       officialEvidenceUrl,
       suggestedVersion,
-      createdOn: DEFAULT_REFERENCE_DATE,
+      createdOn: referenceDate,
     });
     if (!result.ok) {
       setErrors(result.errors);
@@ -1148,21 +1227,28 @@ export function EscalationAndSourcesPanel({
                 <p className="cprd-small-text">
                   <strong>When to escalate:</strong> {tier.whenToEscalate}
                 </p>
-                {src && src.freshness?.safeUrl && (
-                  <p className="cprd-meta-line">
-                    <a
-                      href={src.freshness.safeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cprd-link"
-                    >
-                      {src.issuingAuthority}
-                    </a>
-                    {' · '}
-                    <span>{src.ruleVersion}</span>
-                    {' · '}
-                    <span>Verified {src.lastVerifiedDate}</span>
-                  </p>
+                {src && (
+                  <div className="cprd-stage-sources">
+                    <FreshnessBadge freshness={src.freshness} />
+                    <span className="cprd-meta-line">
+                      {src.freshness?.safeUrl ? (
+                        <a
+                          href={src.freshness.safeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="cprd-link"
+                        >
+                          {src.issuingAuthority}
+                        </a>
+                      ) : (
+                        <span>{src.issuingAuthority || 'Source link unavailable'}</span>
+                      )}
+                      {' · '}
+                      <span>{src.ruleVersion || 'Missing version'}</span>
+                      {' · '}
+                      <span>Verified {src.lastVerifiedDate || 'Unverified'}</span>
+                    </span>
+                  </div>
                 )}
               </li>
             );
@@ -1192,6 +1278,7 @@ export function EscalationAndSourcesPanel({
                 value={effectiveRecordId}
                 onChange={(e) => onSelectedRecordIdChange(e.target.value)}
                 aria-invalid={Boolean(errors.recordId)}
+                aria-describedby={errors.recordId ? 'cprd-corr-record-err' : undefined}
               >
                 {enrichedRecords.map((rec) => (
                   <option key={rec.id} value={rec.id}>
@@ -1199,6 +1286,11 @@ export function EscalationAndSourcesPanel({
                   </option>
                 ))}
               </select>
+              {errors.recordId && (
+                <p id="cprd-corr-record-err" className="cprd-error-text" role="alert">
+                  {errors.recordId}
+                </p>
+              )}
             </div>
 
             <div className="cprd-field">
@@ -1254,9 +1346,10 @@ export function EscalationAndSourcesPanel({
                 value={suggestedVersion}
                 onChange={(e) => setSuggestedVersion(e.target.value)}
                 aria-invalid={Boolean(errors.suggestedVersion)}
+                aria-describedby={errors.suggestedVersion ? 'cprd-corr-ver-err' : undefined}
               />
               {errors.suggestedVersion && (
-                <p className="cprd-error-text" role="alert">
+                <p id="cprd-corr-ver-err" className="cprd-error-text" role="alert">
                   {errors.suggestedVersion}
                 </p>
               )}
@@ -1275,8 +1368,13 @@ export function EscalationAndSourcesPanel({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               aria-invalid={Boolean(errors.summary)}
-              aria-describedby={errors.summary ? 'cprd-corr-summary-err' : undefined}
+              aria-describedby={
+                errors.summary ? 'cprd-corr-summary-err cprd-corr-summary-count' : 'cprd-corr-summary-count'
+              }
             />
+            <p id="cprd-corr-summary-count" className="cprd-hint-text">
+              {summary.length} / 500 characters (minimum 15 characters; metadata only)
+            </p>
             {errors.summary && (
               <p id="cprd-corr-summary-err" className="cprd-error-text" role="alert">
                 {errors.summary}
@@ -1318,6 +1416,16 @@ export function EscalationAndSourcesPanel({
                       </a>
                     )}
                   </div>
+                  {onRemoveCorrectionDraft && (
+                    <button
+                      type="button"
+                      className="cprd-btn cprd-btn--small"
+                      onClick={() => onRemoveCorrectionDraft(draft.id)}
+                      aria-label={`Remove correction draft for ${draft.recordId}`}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
