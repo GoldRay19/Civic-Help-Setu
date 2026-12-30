@@ -1,0 +1,574 @@
+.park-guide {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(14px, 3vw, 32px);
+  color: var(--text-primary, #172033);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+.park-guide * {
+  box-sizing: border-box;
+}
+
+.park-guide-hero,
+.park-guide-panel,
+.park-guide-emergency {
+  border: 1px solid var(--border-main, #d8e2ec);
+  border-radius: 16px;
+  background: var(--surface-primary, #fff);
+  padding: clamp(16px, 2.5vw, 24px);
+  box-shadow: 0 4px 16px rgba(24, 51, 77, 0.05);
+}
+
+.park-guide-hero {
+  background: linear-gradient(135deg, #edf6f3, #f4f8fc 65%, #fff);
+  padding: clamp(20px, 4vw, 34px);
+}
+
+.park-guide-eyebrow {
+  margin: 0 0 0.35rem;
+  color: #1d645c;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.park-guide-hero h1 {
+  margin: 0.25rem 0 0.65rem;
+  font-size: clamp(1.45rem, 3.8vw, 2.25rem);
+  line-height: 1.18;
+}
+
+.park-guide-lead {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--text-secondary, #475569);
+  font-size: 1rem;
+}
+
+.park-guide-disclaimer {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid #2b6cb0;
+  border-radius: 8px;
+  background: #f0f6fc;
+  font-size: 0.92rem;
+}
+
+.park-guide-emergency {
+  margin-top: 1rem;
+  border-color: #e6b4b4;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #450a0a;
+}
+
+.park-guide-emergency h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+  color: #991b1b;
+}
+
+.park-guide-emergency p {
+  margin: 0.35rem 0;
+}
+
+.park-guide-emergency-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  align-items: center;
+}
+
+.park-guide-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.park-guide-call-btn:hover {
+  background: #991b1b;
+}
+
+.park-guide-emergency-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  color: #7f1d1d;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.park-guide-stack {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.park-guide-panel h2 {
+  margin: 0.15rem 0 0.55rem;
+  font-size: 1.2rem;
+  line-height: 1.28;
+}
+
+.park-guide-muted {
+  color: var(--text-secondary, #526173);
+  font-size: 0.92rem;
+}
+
+.park-guide-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.park-guide-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0;
+}
+
+.park-guide-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: var(--surface-primary, #fff);
+  color: #1e293b;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.park-guide-tab.is-active {
+  border-color: #1d645c;
+  background: #1d645c;
+  color: #fff;
+}
+
+.park-guide-tab[data-category='accessibility'].is-active {
+  border-color: #1e5f8a;
+  background: #1e5f8a;
+}
+
+.park-guide-tab[data-category='maintenance'].is-active {
+  border-color: #925611;
+  background: #925611;
+}
+
+.park-guide-tab[data-category='immediate-hazards'].is-active {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.park-guide-cat-note {
+  margin: 0.65rem 0 0.9rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.92rem;
+}
+
+.park-guide-cat-note[data-category='accessibility'] {
+  background: #f0f7fc;
+  border-color: #bfd9ea;
+}
+
+.park-guide-cat-note[data-category='maintenance'] {
+  background: #fff8ee;
+  border-color: #ebd0a3;
+}
+
+.park-guide-cat-note[data-category='immediate-hazards'] {
+  background: #fef2f2;
+  border-color: #f0bebe;
+}
+
+.park-guide-field {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.65rem 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.park-guide-field input,
+.park-guide-field select,
+.park-guide-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #b8c6d4;
+  border-radius: 9px;
+  background: var(--surface-primary, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.park-guide-field textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+.park-guide-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.park-guide-issue-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.park-guide-card {
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--surface-primary, #fff);
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.park-guide-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.park-guide-card p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.park-guide-badge {
+  justify-self: start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.park-guide-badge[data-category='accessibility'] {
+  background: #e1eff8;
+  color: #154c70;
+}
+
+.park-guide-badge[data-category='maintenance'] {
+  background: #fdf0d8;
+  color: #7c470b;
+}
+
+.park-guide-badge[data-category='immediate-hazards'] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.park-guide-authority-result {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #c6dcd7;
+  background: #f2f9f7;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.park-guide-authority-result h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #134e4a;
+}
+
+.park-guide-authority-result p {
+  margin: 0;
+  font-size: 0.93rem;
+}
+
+.park-guide-progress-bar {
+  height: 10px;
+  margin: 0.5rem 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.park-guide-progress-bar span {
+  display: block;
+  height: 100%;
+  background: #1d645c;
+  transition: width 0.2s ease;
+}
+
+.park-guide-checklist {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.park-guide-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #d8e2ec;
+  border-radius: 10px;
+  background: var(--surface-primary, #fff);
+  cursor: pointer;
+}
+
+.park-guide-check.is-done {
+  border-color: #b7d7cc;
+  background: #f2f9f6;
+}
+
+.park-guide-check.is-done strong {
+  text-decoration: line-through;
+}
+
+.park-guide-check input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: #1d645c;
+}
+
+.park-guide-check-body {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.park-guide-check-body small {
+  color: var(--text-secondary, #526173);
+  font-size: 0.86rem;
+}
+
+.park-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0.75rem 0;
+  list-style: none;
+}
+
+.park-guide-step {
+  padding: 0.9rem;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.park-guide-step strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.park-guide-retain-box {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+}
+
+.park-guide-retain-box h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.park-guide-retain-box ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.park-guide-followup-form {
+  margin-top: 0.9rem;
+  padding: 1rem;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.park-guide-errors {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.park-guide-record-list {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.park-guide-record {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid #d8e2ec;
+  border-radius: 10px;
+}
+
+.park-guide-record-meta {
+  display: grid;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.park-guide-record-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.park-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.park-guide-btn {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #1d645c;
+  border-radius: 9px;
+  background: #1d645c;
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.park-guide-btn.is-secondary {
+  background: transparent;
+  color: #1d645c;
+}
+
+.park-guide-btn.is-danger {
+  border-color: #991b1b;
+  background: #fff;
+  color: #991b1b;
+}
+
+.park-guide-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.park-guide-ref-card {
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+
+.park-guide-ref-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.park-guide-ref-card p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.park-guide-ref-card a {
+  overflow-wrap: anywhere;
+  color: #1e5f8a;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.park-guide-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: #1d645c;
+  font-weight: 600;
+}
+
+.park-guide :focus-visible {
+  outline: 3px solid #2b8a82;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .park-guide-issue-grid,
+  .park-guide-grid-2,
+  .park-guide-steps,
+  .park-guide-ref-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .park-guide-actions .park-guide-btn,
+  .park-guide-tab,
+  .park-guide-call-btn {
+    width: 100%;
+  }
+
+  .park-guide-tabs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .park-guide-record {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .park-guide-progress-bar span {
+    transition: none;
+  }
+}
+
+@media print {
+  .park-guide-actions,
+  .park-guide-tabs,
+  .park-guide-followup-form {
+    display: none !important;
+  }
+
+  .park-guide-hero,
+  .park-guide-panel,
+  .park-guide-emergency {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
