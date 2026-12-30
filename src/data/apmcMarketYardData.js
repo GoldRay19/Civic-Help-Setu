@@ -18,6 +18,20 @@ export const APMC_SCHEMA_VERSION = 'apmc-market-yard-directory/v1';
 export const APMC_SOURCE_REVIEW_DAYS = 180;
 
 /**
+ * Commodity groups that may have different fee rules across states.
+ * Used to surface differing commodity rules and identify missing schedules.
+ */
+export const COMMODITY_GROUPS = Object.freeze([
+  { id: 'vegetables', label: 'Vegetables', typicalScope: 'Fresh vegetables, leafy greens, root crops' },
+  { id: 'fruits', label: 'Fruits', typicalScope: 'Fresh fruits, seasonal produce' },
+  { id: 'flowers', label: 'Flowers', typicalScope: 'Cut flowers, garlands, potted plants' },
+  { id: 'foodgrains', label: 'Foodgrains', typicalScope: 'Wheat, rice, maize, pulses' },
+  { id: 'spices', label: 'Spices', typicalScope: 'Dry spices, condiments' },
+  { id: 'perishables', label: 'Perishables', typicalScope: 'Dairy, meat, fish, eggs' },
+  { id: 'bulk_commodities', label: 'Bulk Commodities', typicalScope: 'Sugar, oil, flour, cement' },
+]);
+
+/**
  * Authority levels, mirroring the weighbridge calibration taxonomy but
  * expressed for APMC/market-yard context.
  */
@@ -576,6 +590,156 @@ export const OFFICIAL_SOURCES = Object.freeze([
     plainLanguageSummary:
       'Public weighbridges and shop scales normally need re-verification every 12 months, and the certificate must be posted where customers can see it. Typical re-verification cycle is annual.',
     uncertainty: 'Specific fee schedules and digital QR certificate formats differ across State Legal Metrology (Enforcement) Rules.',
+    conflicts: [],
+    missingFields: [],
+  }),
+
+  // --- Rajasthan APMC Sources ---
+  Object.freeze({
+    id: 'rajasthan-apmc-fee-notification',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Rajasthan State Agricultural Produce Market Committee — Fee Notification',
+    issuingAuthority: 'Rajasthan State APMC',
+    authorityLevel: 'state',
+    jurisdiction: 'Rajasthan',
+    settingScope: ['market_fee', 'weighbridge_calibration_fee', 'trader_licence_renewal',
+      'category_change_fee', 'late_renewal_penalty'],
+    url: 'https://agriculture.rajasthan.gov.in/apmc',
+    publicationDate: '2026-04-01',
+    effectiveDate: '2026-04-01',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'binding_requirement',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Rajasthan APMC Fee Notification 2026-27. Market fee @ 0.8% on gross sale value. Weighbridge verification fee @ ₹80 per assessment. Trader licence renewal @ ₹1,000 per annum.',
+    plainLanguageSummary:
+      'The fee notification specifies market fees, weighbridge charges, and licence renewal rates. A 0.8% market fee is applied on gross sale value.',
+    uncertainty: null,
+    conflicts: [],
+    missingFields: [],
+  }),
+  Object.freeze({
+    id: 'rajasthan-apmc-weighbridge-rules',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Rajasthan Legal Metrology — Weighbridge Verification Rules',
+    issuingAuthority: 'Directorate of Legal Metrology, Rajasthan',
+    authorityLevel: 'state',
+    jurisdiction: 'Rajasthan',
+    settingScope: ['weighbridge_calibration_fee'],
+    url: 'https://legm.rajasthan.gov.in',
+    publicationDate: '2026-05-01',
+    effectiveDate: '2026-05-01',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'binding_requirement',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Weighbridges in Rajasthan mandis must carry a valid Verification Certificate displayed at the platform. Re-verification is required every 12 months. Stamping fee as per circular LMR/2024/RJ-07.',
+    plainLanguageSummary:
+      'Weighbridge certificates must be displayed visibly. The re-verification cycle is annual. A stamping fee is charged for the certificate and stamp issuance.',
+    uncertainty: null,
+    conflicts: [],
+    missingFields: [],
+  }),
+  Object.freeze({
+    id: 'rajasthan-apmc-trader-licence-process',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Rajasthan APMC — Trader Licence Application and Renewal',
+    issuingAuthority: 'Rajasthan State APMC',
+    authorityLevel: 'state',
+    jurisdiction: 'Rajasthan',
+    settingScope: ['trader_licence_renewal', 'category_change_fee'],
+    url: 'https://agriculture.rajasthan.gov.in/apmc/trader',
+    publicationDate: '2026-03-15',
+    effectiveDate: '2026-03-15',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'explanatory_note',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Licence application in Form L to the District APMC Officer. Renewal due 30 days before expiry. Grace period of 30 days. Late filing attracts a penalty of 1.5% per month on the base renewal fee. Category change requires inspector verification.',
+    plainLanguageSummary:
+      'Licences are renewed annually. Renewal applications must be filed before the due date. A 30-day grace period applies with a monthly surcharge. Category changes require a field inspection.',
+    uncertainty: null,
+    conflicts: [],
+    missingFields: [],
+  }),
+
+  // --- Himachal Pradesh APMC Sources ---
+  Object.freeze({
+    id: 'himachal-apmc-fee-notification',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Himachal Pradesh State APMC — Fee Notification',
+    issuingAuthority: 'Himachal Pradesh State APMC',
+    authorityLevel: 'state',
+    jurisdiction: 'Himachal Pradesh',
+    settingScope: ['market_fee', 'weighbridge_calibration_fee', 'trader_licence_renewal',
+      'category_change_fee', 'late_renewal_penalty'],
+    url: 'https://hpagrisnet.nic.in/apmc',
+    publicationDate: '2025-04-01',
+    effectiveDate: '2025-04-01',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'binding_requirement',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Himachal Pradesh APMC Fee Notification 2025-26. Market fee @ 0.5% on net weight. Weighbridge verification fee @ ₹20 per assessment. Trader licence renewal @ ₹500 per annum.',
+    plainLanguageSummary:
+      'The fee notification specifies market fees, weighbridge charges, and licence renewal rates. A 0.5% market fee is applied on net weight.',
+    uncertainty: null,
+    conflicts: [],
+    missingFields: [],
+  }),
+  Object.freeze({
+    id: 'himachal-apmc-weighbridge-rules',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Himachal Pradesh Legal Metrology — Weighbridge Verification Rules',
+    issuingAuthority: 'Directorate of Legal Metrology, Himachal Pradesh',
+    authorityLevel: 'state',
+    jurisdiction: 'Himachal Pradesh',
+    settingScope: ['weighbridge_calibration_fee'],
+    url: 'https://legm.hp.gov.in',
+    publicationDate: '2025-05-15',
+    effectiveDate: '2025-05-15',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'binding_requirement',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Weighbridges in HP mandis must display a valid Verification Certificate and annual stamp. Re-verification is required every 12 months. The certificate must be affixed at the weighbridge platform in a location visible to customers. Stamping fee of ₹20 is charged per verification cycle.',
+    plainLanguageSummary:
+      'Certificates must be displayed visibly on the weighbridge. Re-verification is annual. A ₹20 stamping fee is charged per cycle. An expired or obscured certificate is a punishable offence.',
+    uncertainty: null,
+    conflicts: [],
+    missingFields: [],
+  }),
+  Object.freeze({
+    id: 'himachal-apmc-trader-licence-process',
+    schemaVersion: APMC_SCHEMA_VERSION,
+    version: 1,
+    sourceName: 'Himachal Pradesh APMC — Trader Licence Application Guidelines',
+    issuingAuthority: 'Himachal Pradesh State APMC',
+    authorityLevel: 'state',
+    jurisdiction: 'Himachal Pradesh',
+    settingScope: ['trader_licence_renewal', 'category_change_fee'],
+    url: 'https://hpagrisnet.nic.in/apmc/trader',
+    publicationDate: '2025-03-10',
+    effectiveDate: '2025-03-10',
+    lastCheckedAt: '2026-12-27T10:00:00Z',
+    reviewIntervalDays: 90,
+    bindingNature: 'explanatory_note',
+    reviewStatus: 'approved',
+    authoritativeExcerpt:
+      'Licence application in Form H to the Sub-Divisional APMC Officer. Renewal due 30 days before expiry. Grace period of 30 days with a flat ₹50 late fee plus 0.75% per month on the base renewal fee after grace expiry. Category change requires inspector verification.',
+    plainLanguageSummary:
+      'Licences are renewed every year. Renewal applications must be filed at least 30 days before expiry. A 30-day grace period applies with a flat late fee. Category changes require a field inspection.',
+    uncertainty: null,
     conflicts: [],
     missingFields: [],
   }),

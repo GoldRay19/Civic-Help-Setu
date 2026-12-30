@@ -451,6 +451,104 @@ export const SAMPLE_SCENARIOS = Object.freeze([
 ]);
 
 /**
+ * Known missing schedule gaps — published fee schedules that are known to be
+ * incomplete, or where the directory has not been able to verify certain pages.
+ * These are surfaced explicitly so users understand what is not covered.
+ */
+export const MISSING_SCHEDULE_GAPS = Object.freeze([
+  // Maharashtra 2025-26: Pages 3 and 6 reportedly missing from some district extracts
+  {
+    id: 'gap-mah-2025-pages-3-6',
+    authorityId: 'maharashtra-apmc',
+    scheduleId: 'maharashtra-2025-fy',
+    missingPages: [3, 6],
+    description:
+      'Pages 3 and 6 of the Maharashtra APMC 2025–26 fee schedule were reported as unavailable in several district-level gazette extracts.',
+    impact: 'Affected commodity categories: perishable_produce_stall and weekly_haat_seasonal_permit. Users should request full extracts from the Deputy Commissioner (Licensing).',
+  },
+  // Karnataka 2025-26: Category change fee not specified for refrigerated stalls
+  {
+    id: 'gap-karn-2025-cat-change-refrig',
+    authorityId: 'karnataka-apmc',
+    scheduleId: 'karnataka-2025-fy',
+    missingPages: [],
+    description:
+      'The Karnataka APMC 2025–26 fee notification does not specify a category-change fee for refrigerated_food_meat_stall. The change fee listed (INR 800) applies to other categories.',
+    impact: 'Users reclassifying to a cold-chain stall may be charged unexpectedly. Request clarification from the Assistant Commissioner (Markets).',
+  },
+  // Uttar Pradesh 2026-27: Weekly haat permit fee missing
+  {
+    id: 'gap-up-2026-weekly-haat',
+    authorityId: 'uttar-pradesh-apmc',
+    scheduleId: 'up-2026-fy',
+    missingPages: [],
+    description:
+      'The Uttar Pradesh Mandi Parishad 2026–27 fee schedule does not list a rate for weekly_haat_seasonal_permit. Traders operating weekly huts should verify the rate directly with the local APMC office.',
+    impact: 'Weekly market traders may face unadvertised charges. Confirm the fee before committing to a weekly spot.',
+  },
+  // Madhya Pradesh: Late renewal penalty model conflict noted
+  {
+    id: 'gap-mp-late-renewal-conflict',
+    authorityId: 'madhya-pradesh-apmc',
+    scheduleId: 'mp-2025-fy',
+    missingPages: [],
+    description:
+      'Madhya Pradesh has two conflicting late-renewal penalty descriptions in force: the main notification states 1.25%/month after 30-day grace, while a supplementary circular adds a ₹500 flat surcharge. The directory flags both without taking a position.',
+    impact: 'Traders renewing after the grace period may see a higher-than-expected demand. Reference both the main notification and the supplementary circular in any objection.',
+  },
+  // Gujarat: Sample refund deposit not specified for weekly haat
+  {
+    id: 'gap-gujarat-2026-sample-refund',
+    authorityId: 'gujarat-apmc',
+    scheduleId: 'gujarat-2026-fy',
+    missingPages: [],
+    description:
+      'The Gujarat APMC 2026–27 fee notification does not specify a sample refund deposit for weekly_haat_seasonal_permit. The deposit (typically ₹200–₹500) applies to permanent stall categories.',
+    impact: 'Weekly haat permit holders may be charged a deposit not clearly disclosed. Request the schedule excerpt from the District APMC Secretary.',
+  },
+]);
+
+/**
+ * Differing commodity rules across states — where the same commodity group
+ * attracts different fee rates or treatment depending on the state APMC.
+ * Used to surface commodity rule differences and help users compare.
+ */
+export const COMMODITY_RULE_DIFFERENCES = Object.freeze([
+  // Market fee percentage by state for vegetables/fruits
+  {
+    id: 'commodity-veg-market-fee-comparison',
+    description:
+      'Market fee rates for vegetables vary significantly across states, ranging from 0.5% (UP, HP) to 1.0% (Gujarat, Maharashtra).',
+    commodityGroup: 'vegetables',
+    ratesByState: {
+      'Uttar Pradesh': '0.5% on net weight',
+      'Himachal Pradesh': '0.5% on net weight',
+      'Maharashtra': '1.0% per commodity slab',
+      'Karnataka': '1.0% on gross sale value',
+      'Madhya Pradesh': '0.75% on gross sale value',
+      'Gujarat': '1.0% on net weight',
+    },
+    referenceNote: 'Rates are those published in the respective 2025–26 or 2026–27 fee notifications.',
+  },
+  // Weighbridge calibration fee by state
+  {
+    id: 'commodity-weighbridge-fee-comparison',
+    description:
+      'Weighbridge verification/stamping fees differ across states, from ₹20 (Himachal Pradesh) to ₹80 (Rajasthan).',
+    commodityGroup: 'general',
+    feeByState: {
+      'Himachal Pradesh': '₹20 per assessment',
+      'Uttar Pradesh': '₹30 per transaction',
+      'Madhya Pradesh': '₹75 per assessment',
+      'Gujarat': '₹60 per transaction',
+      'Maharashtra': 'As per Legal Metrology circular (varies by yard)',
+      'Rajasthan': '₹80 per assessment',
+    },
+    referenceNote: 'Fees are those published in the respective state Legal Metrology notifications.',
+  },
+]);
+
+/**
  * Empty state market records store — populated when official dated records have been reviewed and approved.
  * These are the "official tariff data" entries that the directory surfaces.
  * User-reported charges are stored in a separate, clearly-marked store.

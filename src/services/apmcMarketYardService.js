@@ -7,7 +7,9 @@ import {
   VERIFICATION_MARK_STATUSES,
   SOURCE_REVIEW_STATES,
   OFFICIAL_SOURCES,
-} from '../data/apmcMarketYardData.js';
+  MISSING_SCHEDULE_GAPS,
+  COMMODITY_RULE_DIFFERENCES,
+} from '../features/apmcMarketYardDirectory/catalog.js';
 import { safeHttpUrl } from '../utils/safeContent.js';
 import { roleOf, checkPermission } from '../services/accessControl.js';
 
@@ -327,6 +329,98 @@ export function exportTransactionChecklist({
   ];
 
   return lines.join('\n');
+}
+
+/**
+ * Returns the known missing schedule gaps for APMC market-yard fee schedules.
+ * Used to surface incomplete published extracts explicitly.
+ */
+export function getMissingScheduleGaps() {
+  return [...MISSING_SCHEDULE_GAPS];
+}
+
+/**
+ * Returns the known differing commodity rules across states APMCs.
+ * Used to surface where the same commodity group attracts different fees.
+ */
+export function getCommodityRuleDifferences() {
+  return [...COMMODITY_RULE_DIFFERENCES];
+}
+
+/**
+ * Validates an APMC observation draft, extended to also check commodity rule
+ * references and fee-source versioning notes.
+ * Mirrors validateApmcObservation with additional commodity-awareness.
+ */
+export function validateApmcObservationWithCommodity(draft = {}) {
+  const baseValidation = validateApmcObservation(draft);
+  if (!baseValidation.valid) return { valid: false, errors: baseValidation.errors, sensitiveContentDetected: baseValidation.sensitiveContentDetected };
+
+  const commodityTopicMappings = {
+    'commodity-rules': ['vegetables', 'fruits', 'flowers', 'foodgrains', 'spices', 'perishables', 'bulk_commodities'],
+    'grievance-channels': ['weighment', 'quality', 'deduction', 'payment', 'records'],
+    'fee-versioning': ['market_fee', 'weighbridge_calibration_fee', 'trader_licence_renewal', 'category_change_fee', 'late_renewal_penalty', 'prior_period_arrears', 'sample_refund_deposit', 'inspection_fee'],
+  };
+
+  const topic = draft.topic;
+  if (topic && commodityTopicMappings[topic]) {
+    const mentionedCommodities = (draft.notes || '').match(/[a-zA-Z]+/g) || [];
+    const hasCommodityRef = commodityTopicMappings[topic].some(cg => mentionedCommodities.some(m => m.toLowerCase().includes(cg)));
+    if (!hasCommodityRef && topic === 'commodity-rules') {
+      baseValidation.errors.push('Consider mentioning a specific commodity group (e.g., vegetables, fruits, perishables) when discussing commodity-specific rules.');
+    }
+    if (!hasCommodityRef && topic === 'grievance-channels') {
+      baseValidation.errors.push('Consider mentioning the type of grievance (e.g., weighment, quality, deduction, payment, records) when discussing grievance channels.');
+    }
+    if (!hasCommodityRef && topic === 'fee-versioning') {
+      baseValidation.errors.push('Consider mentioning a specific fee head when discussing fee source versioning.');
+    }
+  }
+
+  return baseValidation;
+}
+
+/**
+ * Gets fee source versioning information for a given jurisdiction,
+ * including the current active schedule version and any known mid-year revisions.
+ */
+export function getFeeSourceVersioning(jurisdiction) {
+  const jurisdictionMap = {
+    'Maharashtra': 'maharashtra-2025-fy',
+    'Karnataka': 'karnataka-2025-fy',
+    'Uttar Pradesh': 'up-2026-fy',
+    'Madhya Pradesh': 'mp-2025-fy',
+    'Gujarat': 'gujarat-2026-fy',
+    'Rajasthan': 'rajasthan-apmc-fee-notification',
+    'Himachal Pradesh': 'himachal-apmc-fee-notification',
+  };
+
+  const scheduleId = jurisdictionMap[jurisdiction];
+  if (!scheduleId) return { state: 'unsupported', jurisdiction, versionInfo: null };
+
+  const schedule = FEE_SCHEDULES.find((s) => s.id === scheduleId);
+  if (!schedule) return { state: 'not_found', jurisdiction, versionInfo: null };
+
+  // Check if this schedule is superseded by a newer one
+  const supersededBy = schedule.supersedesById ? FEE_SCHEDULES.find((s) => s.id === schedule.supersedesById) : null;
+
+  return {
+    state: 'available',
+    jurisdiction,
+    versionInfo: {
+      currentScheduleId: schedule.id,
+      currentScheduleVersion: schedule.scheduleVersion,
+      effectiveFrom: schedule.effectiveFrom,
+      effectiveTo: schedule.effectiveTo,
+      isMidYearRevision: schedule.isMidYearRevision,
+      supersedesScheduleId: schedule.supersedesScheduleId,
+      supersededBy: supersededBy ? { id: supersededBy.id, effectiveFrom: supersededBy.effectiveFrom } : null,
+      totalDeclaredPages: schedule.totalDeclaredPages,
+      availablePages: schedule.availablePages,
+      missingPages: schedule.missingPages,
+      scheduleCompleteness: schedule.scheduleCompleteness,
+    },
+  };
 }
 
 // Directory-facing aliases retained for the APMC workspace.

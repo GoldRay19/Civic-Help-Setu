@@ -31,6 +31,9 @@ const CHECKLIST_ITEMS = Object.freeze([
   { id: 'fee-arrears', label: 'Prior-Period Arrears' },
   { id: 'fee-sample-refund', label: 'Sample Refund Deposit' },
   { id: 'fee-inspection', label: 'Inspection Fee' },
+  { id: 'commodity-rules', label: 'Commodity-Specific Rules' },
+  { id: 'grievance-channels', label: 'Grievance Channels' },
+  { id: 'fee-versioning', label: 'Fee Source Versioning' },
 ]);
 
 const TOPIC_LABELS = Object.freeze({
@@ -41,6 +44,9 @@ const TOPIC_LABELS = Object.freeze({
   'category-change': 'Category Change',
   'arrears': 'Prior-Period Arrears',
   'user-reported-charge': 'User-Reported Charge',
+  'commodity-rules': 'Commodity-Specific Rules',
+  'grievance-channels': 'Grievance Channels',
+  'fee-versioning': 'Fee Source Versioning',
 });
 
 const INITIAL_DRAFT = Object.freeze({
@@ -77,7 +83,7 @@ export default function APMCMarketYardDirectoryPage() {
   );
 
   // Validate the observation draft when notes change
-  const validation = useMemo(() => validateApmcObservation(draft), [draft]);
+  const validation = useMemo(() => validateApmcObservationWithCommodity(draft), [draft]);
   const sensitiveContentDetected = validation.sensitiveContentDetected || containsSensitivePII(summaryText);
 
   const updateDraft = (field, value) => {
