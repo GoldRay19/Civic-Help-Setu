@@ -10,6 +10,7 @@ import {
 } from './engine.js';
 import {
   buildCorrectionReportDraft,
+  buildPrivateSessionPacket,
   detectSensitiveData,
   redactSensitiveText,
   safeOfficialHttpsUrl,
@@ -24,12 +25,13 @@ describe('catalog integrity', () => {
     expect(validateSourceCatalog(SOURCE_CATALOG)).toEqual([]);
   });
 
-  it('flags duplicate IDs, bad URLs, and inverted dates', () => {
+  it('flags duplicate IDs, bad URLs, inverted dates, missing tier, and invalid status', () => {
     const broken = [
       {
         id: 'dup',
         title: 'One',
         authority: 'Auth',
+        tier: 'Central',
         geography: 'India',
         ruleVersion: 'v1',
         url: 'http://cpcb.nic.in/',
@@ -41,6 +43,7 @@ describe('catalog integrity', () => {
         id: 'dup',
         title: 'Two',
         authority: 'Auth',
+        tier: 'Central',
         geography: 'India',
         ruleVersion: 'v1',
         url: 'https://cpcb.nic.in/',
@@ -48,9 +51,22 @@ describe('catalog integrity', () => {
         lastVerifiedDate: '2026-02-30',
         status: 'active',
       },
+      {
+        id: 'bad-meta',
+        title: 'Three',
+        authority: 'Auth',
+        geography: 'India',
+        ruleVersion: 'v1',
+        url: 'https://cpcb.nic.in/',
+        publishedDate: null,
+        lastVerifiedDate: '2026-12-28',
+        status: 'draft',
+      },
     ];
     const issues = validateSourceCatalog(broken);
-    expect(issues.length).toBeGreaterThanOrEqual(3);
+    expect(issues.length).toBeGreaterThanOrEqual(5);
+    expect(issues.some((i) => i.reason.includes('tier'))).toBe(true);
+    expect(issues.some((i) => i.reason.includes('Invalid source status'))).toBe(true);
   });
 });
 
@@ -134,6 +150,68 @@ describe('jurisdiction routing variations', () => {
       expect(result.sources.every((s) => s.freshness.linkAllowed === false)).toBe(true);
     }
   });
+
+  it('degrades routing status from real catalog flags, guards mismatched localBodyId, and warns on rural+urban utility pairing', () => {
+    const conflictedCatalog = SOURCE_CATALOG.map((src) =>
+      src.id === 'djb-water-quality'
+        ? { ...src, status: 'conflicting', conflictNote: 'Conflicting advisory under review.' }
+        : src,
+    );
+    const conflictRoute = resolveJurisdictionRouting(
+      { stateId: 'delhi', localBodyId: 'djb_served' },
+      { catalog: conflictedCatalog, today: TODAY },
+    );
+    expect(conflictRoute.routingStatus).toBe('conflicting');
+    expect(conflictRoute.sources.find((s) => s.id === 'djb-water-quality')?.freshness.linkAllowed).toBe(false);
+
+    const expiredCatalog = SOURCE_CATALOG.map((src) =>
+      src.id === 'bwssb-charter' ? { ...src, status: 'expired' } : src,
+    );
+    const expiredRoute = resolveJurisdictionRouting(
+      { stateId: 'karnataka', localBodyId: 'bwssb_bengaluru' },
+      { catalog: expiredCatalog, today: TODAY },
+    );
+    expect(expiredRoute.routingStatus).toBe('expired');
+
+    const staleCatalog = SOURCE_CATALOG.map((src) =>
+      src.id === 'djb-water-quality' ? { ...src, status: 'stale' } : src,
+    );
+    const staleRoute = resolveJurisdictionRouting(
+      { stateId: 'delhi', localBodyId: 'djb_served' },
+      { catalog: staleCatalog, today: TODAY },
+    );
+    expect(staleRoute.routingStatus).toBe('matched');
+    expect(staleRoute.advisories.some((a) => /stale/i.test(a))).toBe(true);
+
+    const unavailCatalog = SOURCE_CATALOG.map((src) =>
+      src.id.startsWith('cmwssb-') ? { ...src, status: 'unavailable' } : src,
+    );
+    const unavailRoute = resolveJurisdictionRouting(
+      { stateId: 'tamil-nadu', localBodyId: 'cmwssb_chennai' },
+      { catalog: unavailCatalog, today: TODAY },
+    );
+    expect(unavailRoute.routingStatus).toBe('unavailable');
+
+    const crossState = resolveJurisdictionRouting(
+      { stateId: 'maharashtra', localBodyId: 'djb_served' },
+      { today: TODAY },
+    );
+    expect(crossState.routingStatus).toBe('unavailable');
+    expect(crossState.sources.some((s) => s.id.startsWith('bmc-'))).toBe(false);
+    expect(crossState.advisories.some((a) => /does not match/i.test(a))).toBe(true);
+
+    const ruralUrbanMismatch = resolveJurisdictionRouting(
+      {
+        stateId: 'maharashtra',
+        localBodyId: 'bmc_mumbai',
+        areaType: 'rural',
+        urgencyId: 'acute_health_or_contamination',
+      },
+      { today: TODAY },
+    );
+    expect(ruralUrbanMismatch.advisories.some((a) => /Rural area type is paired with an urban municipal/i.test(a))).toBe(true);
+    expect(ruralUrbanMismatch.escalationPlan[0].when).toContain('112');
+  });
 });
 
 describe('freshness evaluation edge cases', () => {
@@ -171,6 +249,20 @@ describe('freshness evaluation edge cases', () => {
     );
     expect(badHost.status).toBe('unverified');
     expect(badHost.linkAllowed).toBe(false);
+
+    const manualStale = evaluateSourceFreshness(
+      { ...sample, status: 'stale' },
+      { today: TODAY },
+    );
+    expect(manualStale.status).toBe('stale');
+    expect(manualStale.linkAllowed).toBe(true);
+
+    const unknownStatus = evaluateSourceFreshness(
+      { ...sample, status: 'draft' },
+      { today: TODAY },
+    );
+    expect(unknownStatus.status).toBe('unverified');
+    expect(unknownStatus.linkAllowed).toBe(false);
   });
 });
 
@@ -253,6 +345,37 @@ describe('laboratory result explainer edge cases', () => {
       { today: TODAY },
     );
     expect(negative.status).toBe('insufficient_or_ambiguous');
+
+    const commaTds = explainLabParameter(
+      { parameterId: 'tds', rawValue: '1,200', unit: 'mg/L' },
+      { today: TODAY },
+    );
+    expect(commaTds.status).toBe('insufficient_or_ambiguous');
+    expect(commaTds.summary).toContain('thousands commas');
+
+    const ecoliNegQual = explainLabParameter(
+      { parameterId: 'e_coli', rawValue: '<0', unit: 'CFU/100mL' },
+      { today: TODAY },
+    );
+    expect(ecoliNegQual.status).toBe('insufficient_or_ambiguous');
+
+    const turbGePerm = explainLabParameter(
+      { parameterId: 'turbidity', rawValue: '>=5', unit: 'NTU' },
+      { today: TODAY },
+    );
+    expect(turbGePerm.status).toBe('insufficient_or_ambiguous');
+    expect(turbGePerm.statusLabel).toContain('permissible limit');
+
+    const clHighQual = explainLabParameter(
+      {
+        parameterId: 'free_residual_chlorine',
+        rawValue: '>1.0',
+        unit: 'mg/L',
+        chlorination: 'chlorinated',
+      },
+      { today: TODAY },
+    );
+    expect(clHighQual.caveats.some((c) => c.includes('1.0 mg/L'))).toBe(true);
   });
 
   it('handles microbiology, chlorine applicability, and sample caveats', () => {
@@ -339,9 +462,9 @@ describe('privacy, URL hygiene, and incident form validation', () => {
     ).toBe('https://www.pib.gov.in/PressReleasePage.aspx');
   });
 
-  it('detects and redacts sensitive identifiers', () => {
+  it('detects and redacts sensitive identifiers including leading-zero mobile numbers', () => {
     const sample =
-      'Aadhaar 1234 5678 9012, PAN ABCDE1234F, email user@example.com, phone 9876543210, IFSC SBIN0001234, OTP 445566, House No 42B';
+      'Aadhaar 1234 5678 9012, PAN ABCDE1234F, email user@example.com, phone 9876543210, alt 09876543210, IFSC SBIN0001234, OTP 445566, House No 42B';
     const foundIds = detectSensitiveData(sample).map((f) => f.id);
     expect(foundIds).toEqual(
       expect.arrayContaining(['aadhaar', 'pan', 'email', 'phone', 'ifsc', 'credential', 'street_address']),
@@ -352,17 +475,18 @@ describe('privacy, URL hygiene, and incident form validation', () => {
     expect(redacted).not.toContain('ABCDE1234F');
     expect(redacted).not.toContain('user@example.com');
     expect(redacted).not.toContain('9876543210');
+    expect(redacted).not.toContain('09876543210');
   });
 
-  it('excludes all sensitive free-text fields from public-view safeguard previews', () => {
+  it('excludes all sensitive free-text fields and redacts untrusted labels from public-view previews', () => {
     const preview = sanitizePublicSummaryRecord({
       jurisdictionId: 'delhi',
-      jurisdictionLabel: 'NCT of Delhi',
+      jurisdictionLabel: 'NCT of Delhi 9876543210',
       areaType: 'urban',
       urgencyId: 'active_supply_issue',
       categoryId: 'sewage_drain_ingress',
       stageId: 'complaint_filed',
-      matchStatus: 'matched',
+      matchStatus: 'unexpected-status',
       checklistCompleted: 4,
       checklistTotal: 9,
       labEntriesCount: 2,
@@ -374,27 +498,67 @@ describe('privacy, URL hygiene, and incident form validation', () => {
     });
     const serialized = JSON.stringify(preview);
     expect(preview.published).toBe(false);
+    expect(preview.routingMatchStatus).toBe('unavailable');
     expect(serialized).not.toContain('Secret Lane');
     expect(serialized).not.toContain('COMP-99999');
     expect(serialized).not.toContain('9876543210');
     expect(serialized).not.toContain('2026-12-20');
   });
 
-  it('redacts sensitive data inside source-correction drafts and validates incident forms', () => {
+  it('redacts PII, preserves lab caveats, and withholds non-allowed URLs in private session packets', () => {
+    const routing = resolveJurisdictionRouting(
+      { stateId: 'delhi', localBodyId: 'djb_served' },
+      { today: TODAY, simulateStatus: 'conflicting' },
+    );
+    const labResult = explainLabParameter(
+      {
+        parameterId: 'fluoride',
+        rawValue: '1.8',
+        unit: 'mg/L',
+        accreditation: 'field_test_kit_ftk',
+        sampleDate: '2026-01-01',
+      },
+      { today: TODAY },
+    );
+    const packet = buildPrivateSessionPacket({
+      routing,
+      incidentValues: {
+        generalArea: 'Ward 8',
+        referenceId: 'REF-1',
+        sampleDate: '2026-12-20',
+        factualSummary: 'Call 9876543210 or user@example.com',
+      },
+      labResults: [labResult],
+    });
+    expect(packet).toContain('PRIVACY REDACTION NOTICE');
+    expect(packet).not.toContain('9876543210');
+    expect(packet).not.toContain('user@example.com');
+    expect(packet).toContain('URL withheld (conflicting)');
+    expect(packet).not.toContain('https://delhijalboard.delhi.gov.in/daily-drinking-water-quality');
+    expect(packet).toContain('Caveat: Field Test Kit (FTK)');
+    expect(packet).toContain('sample date: 2026-01-01');
+  });
+
+  it('redacts and deduplicates sensitive data in source-correction drafts and rejects future sample dates', () => {
     const draft = buildCorrectionReportDraft({
       source: SOURCE_CATALOG[0],
       issueType: 'Broken link',
       description: 'Broken link; call 9876543210 or user@example.com',
-      geography: 'Flat No 12 Pune',
+      geography: 'Flat No 12 Pune call 9876543210',
     });
-    expect(draft.piiFindings.length).toBeGreaterThanOrEqual(2);
+    const phoneFindings = draft.piiFindings.filter((f) => f.id === 'phone');
+    expect(phoneFindings).toHaveLength(1);
     expect(draft.text).not.toContain('9876543210');
     expect(draft.text).not.toContain('user@example.com');
     expect(draft.text).not.toContain('Flat No 12');
+    expect(draft.text).toContain('Last verified date: 2026-12-28');
+    expect(draft.text).toContain('Current source status: active');
 
-    const errs = validateIncidentForm({ generalArea: '', sampleDate: '2026-02-30' });
+    const errs = validateIncidentForm({ generalArea: '', sampleDate: '2026-02-30' }, { today: TODAY });
     expect(errs.generalArea).toBeTruthy();
     expect(errs.sampleDate).toBeTruthy();
-    expect(validateIncidentForm({ generalArea: 'Ward 14', sampleDate: '2026-12-20' })).toEqual({});
+    const futureErrs = validateIncidentForm({ generalArea: 'Ward 14', sampleDate: '2027-01-05' }, { today: TODAY });
+    expect(futureErrs.sampleDate).toContain('future');
+    expect(validateIncidentForm({ generalArea: 'Ward 14', sampleDate: '2026-12-20' }, { today: TODAY })).toEqual({});
   });
 });

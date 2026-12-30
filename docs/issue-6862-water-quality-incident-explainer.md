@@ -1,6 +1,6 @@
 # Public Water Quality Incident Reporting and Laboratory Result Explainer
 
-Issues: #6862 (baseline module) and #6882 (full jurisdiction-aware workflow & lab result explainer)
+Issues: #6862 (baseline module), #6882 (full jurisdiction-aware workflow & lab result explainer), and #6902 (edge-case, routing, privacy, and accessibility hardening review)
 
 ## Purpose and Scope
 
@@ -35,16 +35,16 @@ Rules, helplines, and portals vary by geography and urban/rural governance. `res
 Implemented in `explainLabParameter()` (`src/features/waterQualityIncidentExplainer/engine.js`) using **BIS IS 10500:2012** parameters in `catalog.js` (`pH`, `Turbidity`, `TDS`, `Total Hardness`, `Nitrate`, `Fluoride`, `Iron`, `Arsenic`, `Free Residual Chlorine`, `E. coli`, `Total Coliform`):
 
 - **Never declares water "safe to drink":** A reading within an acceptable limit is always labeled as a single-parameter check only.
-- **No-relaxation rules enforced:** `pH`, `Nitrate`, `Iron`, `E. coli`, and `Total Coliform` never permit relaxation beyond the acceptable limit; `Free Residual Chlorine` (`>= 0.2 mg/L`) applies only when water is chlorinated.
-- **Ambiguity & unit safeguards:** Missing readings, unparseable values, negative numbers, missing units, mismatched units (such as `µg/L` vs `mg/L` or `ppm` vs `mg/L` without silent conversion), `BDL` without detection limits, and ambiguous qualifiers (e.g. `< 0.5` when the limit is `0.3 mg/L`) return `insufficient_or_ambiguous`.
+- **No-relaxation rules enforced:** `pH`, `Nitrate`, `Iron`, `E. coli`, and `Total Coliform` never permit relaxation beyond the acceptable limit; `Free Residual Chlorine` (`>= 0.2 mg/L`) applies only when water is chlorinated. Note: BIS IS 10500:2012 has issued amendments (for example affecting parameters such as Iron and Arsenic); maintainers should verify current limits directly on `www.bis.gov.in` before updating `BIS_PARAMETERS`.
+- **Ambiguity & unit safeguards:** Missing readings, unparseable values (including thousands-comma strings with guidance), negative numbers or impossible `<0` microbial qualifiers, missing units, mismatched units (such as `µg/L` vs `mg/L` or `ppm` vs `mg/L` without silent conversion), `BDL` without detection limits, and ambiguous qualifiers (e.g. `< 0.5` when the limit is `0.3 mg/L`, or `>= 5` at a permissible cap of `5 NTU`) return `insufficient_or_ambiguous`.
 - **Context caveats:** Flags unknown/storage-tank sample points, Field Test Kit (FTK) screening results, unverified labs, missing dates, invalid dates, future dates, and samples older than 90 days.
 
 ## Data Flow and Privacy Safeguards
 
 1. **Client-side only:** All routing selections, lab readings, checklist ticks, incident fields, and source-correction drafts remain strictly inside React component memory for the active page view.
-2. **Zero persistence or network upload:** The module writes zero cookies, zero `localStorage` or `sessionStorage` entries, zero analytics events, and makes zero outbound API/form submissions. Reloading or clicking **Reset all** clears everything.
-3. **Personal-data minimization & detection:** `detectSensitiveData()` checks user input for possible Aadhaar, PAN, phone numbers, email addresses, bank IFSC codes, OTP/password/PIN/account mentions, passport-shaped strings, and exact house/flat address patterns.
-4. **Public-view isolation:** `sanitizePublicSummaryRecord()` explicitly discards free-text notes, `generalArea`, `referenceId`, `sampleDate`, `factualSummary`, raw lab readings, and personal identifiers. The **3. Evidence & Privacy Packet** tab shows the private session packet side-by-side with the redacted public-view safeguard preview so sensitive submissions can never appear in public views.
+2. **Zero persistence or network upload:** The module writes zero cookies, zero `localStorage` or `sessionStorage` entries, zero analytics events, and makes zero outbound API/form submissions. Reloading or clicking **Reset all** clears all session state (routing selections, lab readings, checklist ticks, incident packet, source filters, and correction drafts).
+3. **Personal-data minimization & detection:** `detectSensitiveData()` checks user input (including `sampleDate` in Tab 3) for possible Aadhaar, PAN, phone numbers (including leading-`0` Indian mobile format), email addresses, bank IFSC codes, OTP/password/PIN/account mentions, passport-shaped strings, and exact house/flat address patterns. Both `buildPrivateSessionPacket()` and `buildCorrectionReportDraft()` redact detected patterns (and emit a redaction notice), and `buildPrivateSessionPacket()` preserves lab caveats and withholds URLs for sources whose `freshness.linkAllowed` is `false`.
+4. **Public-view isolation:** `sanitizePublicSummaryRecord()` explicitly discards free-text notes, `generalArea`, `referenceId`, `sampleDate`, `factualSummary`, raw lab readings, and personal identifiers, applies defense-in-depth redaction on string fields, and normalizes `routingMatchStatus`. The **3. Evidence & Privacy Packet** tab shows the private session packet (with stale-packet warning whenever inputs change after generation) side-by-side with the redacted public-view safeguard preview so sensitive submissions can never appear in public views.
 5. **External URL hygiene:** `safeOfficialHttpsUrl()` permits only `https://` URLs with no embedded credentials on `ALLOWED_OFFICIAL_HOSTS`. `safeShareableOfficialUrl()` removes URL fragments and strips non-canonical query parameters (preserving only `PRID`, `lang`, `reg`, and `NavigationTarget`).
 
 ## Source Metadata, Freshness Policy, and Maintenance
@@ -62,8 +62,8 @@ Freshness rules (`evaluateSourceFreshness()`):
 
 - **`active`**: Valid HTTPS allowlisted URL, valid calendar dates, `publishedDate <= lastVerifiedDate`, checked within 180 days.
 - **`stale`**: Checked more than 180 days ago. Link remains visible with a prominent re-verification warning.
-- **`conflicting`, `expired`, `unverified`, `unavailable`**: Clickable action links are withheld and the reason plus official national fallback links are shown instead.
-- Date integrity checks mark invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate`, or `publishedDate > lastVerifiedDate` as `unverified`.
+- **`conflicting`, `expired`, `unverified`, `unavailable`**: Clickable action links are withheld and the reason plus official national fallback links are shown instead. When a real catalog record for a matched local authority carries `conflicting`, `expired`, or all-`unavailable`/`unverified` status, `resolveJurisdictionRouting()` automatically degrades `routingStatus` (not only during demo simulation), flags mismatched cross-state `localBodyId` values, warns when rural area type is paired with a strictly urban municipal utility, and flags stale local authority sources.
+- Date and schema integrity checks mark invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate`, `publishedDate > lastVerifiedDate`, or unrecognized `status` values as `unverified`. `validateSourceCatalog()` also enforces required `tier` and valid `status` membership.
 
 **Maintainer update workflow:**
 
@@ -71,7 +71,7 @@ Freshness rules (`evaluateSourceFreshness()`):
 2. Update `lastVerifiedDate` only after verifying the live page; keep `publishedDate` as `null` unless the page displays an unambiguous publication date.
 3. Flag disputed or outdated entries with `status: 'conflicting'` (and `conflictNote`) or `status: 'expired'` (and `expiredNote`) until confirmed.
 4. Keep `ALLOWED_OFFICIAL_HOSTS` minimal and exact; never add wildcard or third-party domains.
-5. Note: Catalog entries currently retain `lastVerifiedDate: '2026-12-28'` aligned with baseline `#6862`. Maintainers should re-check live government portals when updating records.
+5. Note: Catalog entries currently retain `lastVerifiedDate: '2026-12-28'` aligned with baseline `#6862` (live external government portals were not re-fetched during `#6902` hardening). Maintainers should re-check live government portals and BIS amendments before bumping dates.
 6. Re-run the automated tests and `validateSourceCatalog()` checks after any edit.
 
 ## Reporting Incorrect Information

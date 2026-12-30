@@ -1,4 +1,11 @@
-import { ALLOWED_OFFICIAL_HOSTS, BASELINE_ISSUE_NUMBER, ISSUE_NUMBER } from './catalog.js';
+import {
+  ALLOWED_OFFICIAL_HOSTS,
+  BASELINE_ISSUE_NUMBER,
+  FRESHNESS_STATUSES,
+  ISSUE_NUMBER,
+} from './catalog.js';
+
+const ALLOWED_MATCH_STATUSES = new Set(['matched', ...FRESHNESS_STATUSES]);
 
 const SENSITIVE_PATTERNS = Object.freeze([
   Object.freeze({
@@ -19,7 +26,7 @@ const SENSITIVE_PATTERNS = Object.freeze([
   Object.freeze({
     id: 'phone',
     label: 'Phone / mobile number',
-    regex: /(?:\+?91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/,
+    regex: /(?:\+?91[\s-]?|\b0)[6-9]\d{4}[\s-]?\d{5}\b|\b[6-9]\d{4}[\s-]?\d{5}\b/,
   }),
   Object.freeze({
     id: 'ifsc',
@@ -121,13 +128,13 @@ export function sanitizePublicSummaryRecord({
   return Object.freeze({
     scope: 'public-safeguard-preview-only',
     published: false,
-    jurisdictionId: String(jurisdictionId || 'unspecified'),
-    jurisdictionLabel: String(jurisdictionLabel || 'Unspecified jurisdiction'),
+    jurisdictionId: redactSensitiveText(String(jurisdictionId || 'unspecified')),
+    jurisdictionLabel: redactSensitiveText(String(jurisdictionLabel || 'Unspecified jurisdiction')),
     areaType: areaType === 'rural' ? 'rural' : areaType === 'urban' ? 'urban' : 'unspecified',
-    urgencyId: String(urgencyId || 'unspecified'),
-    categoryId: String(categoryId || 'unspecified'),
-    stageId: String(stageId || 'unspecified'),
-    routingMatchStatus: String(matchStatus || 'unavailable'),
+    urgencyId: redactSensitiveText(String(urgencyId || 'unspecified')),
+    categoryId: redactSensitiveText(String(categoryId || 'unspecified')),
+    stageId: redactSensitiveText(String(stageId || 'unspecified')),
+    routingMatchStatus: ALLOWED_MATCH_STATUSES.has(matchStatus) ? matchStatus : 'unavailable',
     checklistProgress: `${Math.max(0, Number(checklistCompleted) || 0)}/${Math.max(0, Number(checklistTotal) || 0)}`,
     labReadingsLogged: Math.max(0, Number(labEntriesCount) || 0),
     flaggedReadingsPresent: Boolean(hasExceedance),
@@ -144,6 +151,18 @@ export function sanitizePublicSummaryRecord({
   });
 }
 
+function deduplicateFindings(findings) {
+  const seen = new Set();
+  const unique = [];
+  for (const item of findings) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      unique.push(item);
+    }
+  }
+  return unique;
+}
+
 export function buildPrivateSessionPacket({
   routing,
   incidentValues = {},
@@ -153,10 +172,22 @@ export function buildPrivateSessionPacket({
   checkedItems = {},
   labResults = [],
 } = {}) {
-  const safeGeneralArea = String(incidentValues.generalArea || '').trim() || 'Not provided';
-  const safeRefId = String(incidentValues.referenceId || '').trim() || 'Not provided';
-  const safeSampleDate = String(incidentValues.sampleDate || '').trim() || 'Not provided';
-  const safeSummary = String(incidentValues.factualSummary || '').trim() || 'Not provided';
+  const rawArea = String(incidentValues.generalArea || '').trim();
+  const rawRefId = String(incidentValues.referenceId || '').trim();
+  const rawSampleDate = String(incidentValues.sampleDate || '').trim();
+  const rawSummary = String(incidentValues.factualSummary || '').trim();
+
+  const piiFindings = deduplicateFindings([
+    ...detectSensitiveData(rawArea),
+    ...detectSensitiveData(rawRefId),
+    ...detectSensitiveData(rawSampleDate),
+    ...detectSensitiveData(rawSummary),
+  ]);
+
+  const safeGeneralArea = rawArea ? redactSensitiveText(rawArea) : 'Not provided';
+  const safeRefId = rawRefId ? redactSensitiveText(rawRefId) : 'Not provided';
+  const safeSampleDate = rawSampleDate ? redactSensitiveText(rawSampleDate) : 'Not provided';
+  const safeSummary = rawSummary ? redactSensitiveText(rawSummary) : 'Not provided';
 
   const lines = [
     'PUBLIC WATER QUALITY INCIDENT REPORTING & LAB RESULT EXPLAINER',
@@ -173,6 +204,11 @@ export function buildPrivateSessionPacket({
     `- State agency: ${routing?.jurisdiction?.stateAgency || 'Confirm state PHED / Water Board'}`,
     '',
     'INCIDENT DETAILS (PRIVATE SESSION ONLY)',
+    ...(piiFindings.length
+      ? [
+          `- PRIVACY REDACTION NOTICE: Masked sensitive pattern(s): ${piiFindings.map((f) => f.label).join(', ')}.`,
+        ]
+      : []),
     `- General area / ward: ${safeGeneralArea}`,
     `- Reference / acknowledgement ID: ${safeRefId}`,
     `- Observation / sample date: ${safeSampleDate}`,
@@ -185,9 +221,15 @@ export function buildPrivateSessionPacket({
     lines.push('- No laboratory readings added in this session.');
   } else {
     labResults.forEach((entry) => {
+      const sampleDatePart = entry.sampleDate ? `; sample date: ${entry.sampleDate}` : '';
       lines.push(
-        `- ${entry.parameterLabel}: ${entry.rawValue || 'missing'} ${entry.unit || '(no unit)'} -> ${entry.statusLabel} (${entry.sampleTypeLabel}; ${entry.accreditationLabel})`,
+        `- ${entry.parameterLabel}: ${entry.rawValue || 'missing'} ${entry.unit || '(no unit)'} -> ${entry.statusLabel} (${entry.sampleTypeLabel}; ${entry.accreditationLabel}${sampleDatePart})`,
       );
+      if (Array.isArray(entry.caveats) && entry.caveats.length > 0) {
+        entry.caveats.forEach((caveat) => {
+          lines.push(`  * Caveat: ${caveat}`);
+        });
+      }
     });
   }
 
@@ -202,9 +244,13 @@ export function buildPrivateSessionPacket({
 
   lines.push('', 'OFFICIAL SOURCES & FRESHNESS');
   (routing?.sources || []).forEach((src) => {
-    const shareUrl = safeShareableOfficialUrl(src.url) || 'URL withheld / unverified';
+    const status = src.freshness?.status || 'unverified';
+    const shareUrl = src.freshness?.linkAllowed
+      ? safeShareableOfficialUrl(src.url) || 'URL withheld (unverified)'
+      : `URL withheld (${status})`;
+    const published = src.publishedDate || 'Not published';
     lines.push(
-      `- [${src.freshness.status}] ${src.title} (${src.authority}) | Geo: ${src.geography} | Version: ${src.ruleVersion} | Verified: ${src.lastVerifiedDate} | ${shareUrl}`,
+      `- [${status}] ${src.title} (${src.authority}) | Geo: ${src.geography} | Version: ${src.ruleVersion} | Published: ${published} | Verified: ${src.lastVerifiedDate} | ${shareUrl}`,
     );
   });
 
@@ -226,10 +272,12 @@ export function buildCorrectionReportDraft({
   geography = '',
 } = {}) {
   const safeUrl = source?.url ? safeShareableOfficialUrl(source.url) || 'Invalid or non-allowlisted URL' : 'Not selected';
-  const findings = [
+  const findings = deduplicateFindings([
+    ...detectSensitiveData(issueType),
     ...detectSensitiveData(description),
     ...detectSensitiveData(geography),
-  ];
+  ]);
+  const cleanIssueType = redactSensitiveText(String(issueType || '').trim());
   const cleanDescription = redactSensitiveText(String(description || '').trim());
   const cleanGeography = redactSensitiveText(String(geography || source?.geography || '').trim());
 
@@ -241,7 +289,9 @@ export function buildCorrectionReportDraft({
     `Official URL: ${safeUrl}`,
     `Applicable geography: ${cleanGeography || 'Not specified'}`,
     `Rule / notice version: ${source?.ruleVersion || 'Not specified'}`,
-    `Issue category: ${issueType || 'Not specified'}`,
+    `Last verified date: ${source?.lastVerifiedDate || 'Not specified'}`,
+    `Current source status: ${source?.freshness?.status || source?.status || 'Not specified'}`,
+    `Issue category: ${cleanIssueType || 'Not specified'}`,
     `Description (auto-redacted if sensitive patterns detected): ${cleanDescription || 'Not provided'}`,
     '',
     'PRIVACY REMINDER',

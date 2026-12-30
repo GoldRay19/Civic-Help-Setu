@@ -1,5 +1,6 @@
 import {
   BIS_PARAMETERS,
+  FRESHNESS_STATUSES,
   FRESHNESS_WINDOW_DAYS,
   INCIDENT_CATEGORIES,
   JURISDICTIONS,
@@ -13,6 +14,12 @@ import {
 import { safeOfficialHttpsUrl } from './privacy.js';
 
 const MS_PER_DAY = 86400000;
+const STRICT_URBAN_LOCAL_BODY_IDS = new Set([
+  'djb_served',
+  'bmc_mumbai',
+  'bwssb_bengaluru',
+  'cmwssb_chennai',
+]);
 
 export function getTodayIso() {
   return new Date().toISOString().slice(0, 10);
@@ -97,6 +104,16 @@ export function evaluateSourceFreshness(source, options = {}) {
     };
   }
 
+  if (source.status && !FRESHNESS_STATUSES.includes(source.status)) {
+    return {
+      status: 'unverified',
+      linkAllowed: false,
+      label: 'Unverified status',
+      reason: 'Source carries an unrecognized freshness status and is withheld pending review.',
+      ageDays: null,
+    };
+  }
+
   const safeUrl = safeOfficialHttpsUrl(source.url);
   if (!safeUrl) {
     return {
@@ -140,6 +157,18 @@ export function evaluateSourceFreshness(source, options = {}) {
       label: 'Unverified date',
       reason: 'Last-verified date is in the future relative to the evaluation date.',
       ageDays: null,
+    };
+  }
+
+  if (source.status === 'stale') {
+    return {
+      status: 'stale',
+      linkAllowed: true,
+      label: 'Stale (flagged for review)',
+      reason:
+        source.staleNote ||
+        'Marked stale for re-verification. Confirm live rules, notices, and helpline details before acting.',
+      ageDays,
     };
   }
 
@@ -198,9 +227,17 @@ export function resolveJurisdictionRouting(input = {}, options = {}) {
     JURISDICTIONS.find((j) => j.id === stateId) ||
     JURISDICTIONS.find((j) => j.id === 'other');
 
+  const hasLocalBodyId = Boolean(String(localBodyId || '').trim());
+  const matchedLocalBody = hasLocalBodyId
+    ? jurisdiction.localBodies.find((lb) => lb.id === localBodyId)
+    : null;
+  const localBodyUnrecognized = hasLocalBodyId && !matchedLocalBody;
   const localBody =
-    jurisdiction.localBodies.find((lb) => lb.id === localBodyId) ||
-    jurisdiction.localBodies[0];
+    matchedLocalBody ||
+    (localBodyUnrecognized
+      ? jurisdiction.localBodies.find((lb) => lb.matchStatus !== 'matched') ||
+        jurisdiction.localBodies[0]
+      : jurisdiction.localBodies[0]);
 
   const urgency =
     URGENCY_OPTIONS.find((u) => u.id === urgencyId) || URGENCY_OPTIONS[1];
@@ -240,8 +277,19 @@ export function resolveJurisdictionRouting(input = {}, options = {}) {
     .filter(Boolean)
     .map((src) => enrichSource(src, { ...evalOptions, simulateStatus: 'none' }));
 
+  const localSources = (localBody.sourceIds || [])
+    .map((id) => getSourceById(id, catalog))
+    .filter(Boolean)
+    .map((src) => enrichSource(src, evalOptions));
+
   let routingStatus = localBody.matchStatus === 'matched' ? 'matched' : 'unavailable';
   const advisories = [];
+
+  if (localBodyUnrecognized) {
+    advisories.push(
+      'The provided local-body identifier does not match the selected State/UT. Showing the safe fallback boundary instead of assuming a municipal water board.',
+    );
+  }
 
   if (simulateStatus === 'conflicting') {
     routingStatus = 'conflicting';
@@ -258,11 +306,47 @@ export function resolveJurisdictionRouting(input = {}, options = {}) {
     advisories.push(
       'Simulated unavailable-data state active: Official local portal metadata is marked unavailable. Use fallback directory references below.',
     );
+  } else if (localBody.matchStatus === 'matched') {
+    if ((localBody.sourceIds || []).length > 0 && localSources.length === 0) {
+      routingStatus = 'unavailable';
+      advisories.push(
+        'Local authority source records are missing from the active catalog. Use the national fallback directories below.',
+      );
+    } else if (localSources.some((src) => src.freshness.status === 'conflicting')) {
+      routingStatus = 'conflicting';
+      advisories.push(
+        'One or more local authority sources are marked conflicting in the catalog. Actionable conflicting links are withheld; verify directly with the utility and district office.',
+      );
+    } else if (localSources.some((src) => src.freshness.status === 'expired')) {
+      routingStatus = 'expired';
+      advisories.push(
+        'One or more local authority sources are marked expired or superseded. Verify current notices directly via the national fallback directories or authority portal.',
+      );
+    } else if (
+      localSources.length > 0 &&
+      localSources.every(
+        (src) => src.freshness.status === 'unavailable' || src.freshness.status === 'unverified',
+      )
+    ) {
+      routingStatus = 'unavailable';
+      advisories.push(
+        'All local authority source records for this selection are currently unverified or unavailable. Use the national fallback directories below.',
+      );
+    } else if (localSources.some((src) => src.freshness.status === 'stale')) {
+      advisories.push(
+        'One or more local authority sources are stale or exceed the review window. Re-verify live rules, notices, and helpline details before acting.',
+      );
+    }
   }
 
   if (localBody.matchStatus !== 'matched') {
     advisories.push(
       'No exact municipal utility profile applies to this selection. Civic Help Setu will NOT apply another city’s or state’s water-board rules.',
+    );
+  }
+  if (areaType === 'rural' && STRICT_URBAN_LOCAL_BODY_IDS.has(localBody.id)) {
+    advisories.push(
+      'Rural area type is paired with an urban municipal utility boundary. Confirm whether your habitation is served by this urban board or by a Gram Panchayat / VWSC / state PHED scheme.',
     );
   }
   if (areaType === 'rural') {
@@ -295,6 +379,7 @@ export function resolveJurisdictionRouting(input = {}, options = {}) {
     jurisdiction,
     localBody,
     areaType,
+    urgency,
     category,
     stage,
   });
@@ -374,14 +459,19 @@ export function buildProcessStages({
   return stages;
 }
 
-export function buildSafeEscalationPlan({ jurisdiction, localBody, areaType, category }) {
+export function buildSafeEscalationPlan({ jurisdiction, localBody, areaType, urgency, category }) {
+  const isEmergencyContext =
+    urgency?.id === 'acute_health_or_contamination' ||
+    category?.id === 'microbial_or_illness_cluster';
   const tiers = [
     {
       tier: '1 · Local / Field',
       authority: areaType === 'rural'
         ? 'Gram Panchayat / VWSC / Block PHED office'
         : localBody.localAuthority,
-      when: 'First point of contact for tap discolouration, tanker quality, standpost/handpump checks, and local inspection.',
+      when: isEmergencyContext
+        ? 'For acute illness or hazardous odour/sewage backflow, stop ingesting the water and call 112 / local health services immediately alongside notifying your local supplier.'
+        : 'First point of contact for tap discolouration, tanker quality, standpost/handpump checks, and local inspection.',
       timelineNote: localBody.slaNote,
     },
     {
@@ -511,6 +601,11 @@ export function explainLabParameter(input = {}, options = {}) {
   }
 
   const cleanUnit = String(unit || '').trim();
+  const normalizedSampleDate = sampleDate
+    ? isValidCalendarDate(sampleDate)
+      ? sampleDate
+      : 'invalid-date'
+    : '';
   const baseResult = {
     parameterId: parameter.id,
     parameterLabel: parameter.label,
@@ -519,6 +614,7 @@ export function explainLabParameter(input = {}, options = {}) {
     canonicalUnit: parameter.canonicalUnit,
     sampleType,
     sampleTypeLabel,
+    sampleDate: normalizedSampleDate,
     accreditation,
     accreditationLabel,
     standardClause: parameter.standardClause,
@@ -540,11 +636,14 @@ export function explainLabParameter(input = {}, options = {}) {
   }
 
   if (parsed.kind === 'unparseable') {
+    const commaHint = /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(parsed.raw)
+      ? ' Remove thousands commas (for example, write 1200 instead of 1,200) and verify the decimal separator on the original report.'
+      : '';
     return {
       ...baseResult,
       status: 'insufficient_or_ambiguous',
       statusLabel: 'Ambiguous reading — cannot parse',
-      summary: `Could not compare "${parsed.raw}" directly against BIS IS 10500:2012. Check for typos, ranges, or footnotes on the lab report.`,
+      summary: `Could not compare "${parsed.raw}" directly against BIS IS 10500:2012. Check for typos, ranges, or footnotes on the lab report.${commaHint}`,
       caveats,
     };
   }
@@ -609,7 +708,16 @@ export function explainLabParameter(input = {}, options = {}) {
       };
     }
     if (parsed.kind === 'qualified') {
-      if ((parsed.qualifier === '<' || parsed.qualifier === '<=') && parsed.numeric <= 0) {
+      if ((parsed.qualifier === '<' || parsed.qualifier === '<=') && parsed.numeric === 0) {
+        if (parsed.qualifier === '<') {
+          return {
+            ...baseResult,
+            status: 'insufficient_or_ambiguous',
+            statusLabel: 'Ambiguous qualifier',
+            summary: `Qualifier "${parsed.raw}" is invalid for bacterial counts (counts cannot be negative). Confirm the exact wording on the lab report.`,
+            caveats,
+          };
+        }
         return {
           ...baseResult,
           status: 'within_acceptable',
@@ -697,6 +805,11 @@ export function explainLabParameter(input = {}, options = {}) {
         };
       }
       if ((parsed.qualifier === '>' || parsed.qualifier === '>=') && parsed.numeric >= parameter.acceptableMin) {
+        if (parsed.numeric > 1.0 || (parsed.qualifier === '>' && parsed.numeric >= 1.0)) {
+          caveats.push(
+            'Reading exceeds 1.0 mg/L (the higher threshold referenced during viral-infection warnings); ask the utility about dosing levels.',
+          );
+        }
         return {
           ...baseResult,
           status: 'within_acceptable',
@@ -797,6 +910,15 @@ export function explainLabParameter(input = {}, options = {}) {
         };
       }
       if (parsed.numeric > parameter.acceptableMax) {
+        if (parameter.permissibleMax !== null && parsed.numeric === topLimit) {
+          return {
+            ...baseResult,
+            status: 'insufficient_or_ambiguous',
+            statusLabel: 'Ambiguous qualifier (at/above permissible limit)',
+            summary: `${parameter.label} (${parsed.raw} ${cleanUnit}) exceeds the acceptable limit (${parameter.acceptableMax} ${parameter.canonicalUnit}) and may exceed the permissible limit (${topLimit} ${parameter.canonicalUnit}). Confirm the exact measured value.`,
+            caveats,
+          };
+        }
         return {
           ...baseResult,
           status: 'between_acceptable_and_permissible',
@@ -852,7 +974,8 @@ export function explainLabParameter(input = {}, options = {}) {
   };
 }
 
-export function validateIncidentForm(values = {}) {
+export function validateIncidentForm(values = {}, options = {}) {
+  const today = options.today || getTodayIso();
   const errors = {};
   const generalArea = String(values.generalArea || '').trim();
   const sampleDate = String(values.sampleDate || '').trim();
@@ -869,6 +992,8 @@ export function validateIncidentForm(values = {}) {
   }
   if (sampleDate && !isValidCalendarDate(sampleDate)) {
     errors.sampleDate = 'Enter a valid calendar date in YYYY-MM-DD format.';
+  } else if (sampleDate && isValidCalendarDate(today) && sampleDate > today) {
+    errors.sampleDate = 'Observation or sample date cannot be in the future.';
   }
   if (summary.length > 600) {
     errors.factualSummary = 'Keep factual summary under 600 characters.';
@@ -885,8 +1010,11 @@ export function validateSourceCatalog(catalog = SOURCE_CATALOG) {
       continue;
     }
     seen.add(entry.id);
-    if (!entry.title || !entry.authority || !entry.geography || !entry.ruleVersion) {
-      issues.push({ id: entry.id, reason: 'Missing required authority, geography, or ruleVersion metadata' });
+    if (!entry.title || !entry.authority || !entry.tier || !entry.geography || !entry.ruleVersion) {
+      issues.push({ id: entry.id, reason: 'Missing required authority, tier, geography, or ruleVersion metadata' });
+    }
+    if (!FRESHNESS_STATUSES.includes(entry.status)) {
+      issues.push({ id: entry.id, reason: `Invalid source status: ${String(entry.status)}` });
     }
     if (!safeOfficialHttpsUrl(entry.url)) {
       issues.push({ id: entry.id, reason: 'Non-HTTPS or non-allowlisted official URL' });
@@ -894,7 +1022,11 @@ export function validateSourceCatalog(catalog = SOURCE_CATALOG) {
     if (!isValidCalendarDate(entry.lastVerifiedDate)) {
       issues.push({ id: entry.id, reason: 'Invalid lastVerifiedDate' });
     }
-    if (entry.publishedDate !== null && (!isValidCalendarDate(entry.publishedDate) || entry.publishedDate > entry.lastVerifiedDate)) {
+    if (
+      entry.publishedDate !== null &&
+      entry.publishedDate !== undefined &&
+      (!isValidCalendarDate(entry.publishedDate) || entry.publishedDate > entry.lastVerifiedDate)
+    ) {
       issues.push({ id: entry.id, reason: 'Invalid publishedDate relative to lastVerifiedDate' });
     }
   }

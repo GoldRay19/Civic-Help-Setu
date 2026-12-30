@@ -124,7 +124,8 @@ function SourceCard({ source }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open official source: {source.url}
+          Open official source: {href}
+          <span className="wqie-sr-only"> (opens in a new tab)</span>
         </a>
       ) : (
         <p className="wqie-error">
@@ -187,6 +188,7 @@ function WaterQualityIncidentExplainerInner({
   });
   const [incidentErrors, setIncidentErrors] = useState({});
   const [privatePacket, setPrivatePacket] = useState('');
+  const [packetSnapshotKey, setPacketSnapshotKey] = useState('');
 
   // Tab 4: Sources filter & correction draft state
   const [sourceQuery, setSourceQuery] = useState('');
@@ -271,10 +273,44 @@ function WaterQualityIncidentExplainerInner({
     const combined = [
       incidentValues.generalArea,
       incidentValues.referenceId,
+      incidentValues.sampleDate,
       incidentValues.factualSummary,
     ].join(' ');
     return detectSensitiveData(combined);
   }, [incidentValues]);
+
+  const currentPacketKey = useMemo(
+    () =>
+      JSON.stringify({
+        evaluationDate,
+        stateId,
+        localBodyId,
+        areaType,
+        urgencyId,
+        categoryId,
+        stageId,
+        simulateStatus,
+        routingStatus: routing.routingStatus,
+        checkedItems,
+        incidentValues,
+        labEntryIds: labEntries.map((entry) => entry.entryId),
+      }),
+    [
+      evaluationDate,
+      stateId,
+      localBodyId,
+      areaType,
+      urgencyId,
+      categoryId,
+      stageId,
+      simulateStatus,
+      routing.routingStatus,
+      checkedItems,
+      incidentValues,
+      labEntries,
+    ],
+  );
+  const isPacketStale = Boolean(privatePacket) && packetSnapshotKey !== currentPacketKey;
 
   const publicSafeguardPreview = useMemo(() => {
     const hasExceedance = labEntries.some(
@@ -377,10 +413,11 @@ function WaterQualityIncidentExplainerInner({
 
   const handleGeneratePacket = (event) => {
     event.preventDefault();
-    const errors = validateIncidentForm(incidentValues);
+    const errors = validateIncidentForm(incidentValues, { today: evaluationDate });
     setIncidentErrors(errors);
     if (Object.keys(errors).length > 0) {
       setPrivatePacket('');
+      setPacketSnapshotKey('');
       setStatusMessage('Please fix the highlighted fields before generating your session packet.');
       return;
     }
@@ -394,17 +431,45 @@ function WaterQualityIncidentExplainerInner({
       labResults: labEntries,
     });
     setPrivatePacket(packetText);
+    setPacketSnapshotKey(currentPacketKey);
     setStatusMessage(
       `Session-only private packet generated (${completedChecklist}/${totalChecklist} checklist items complete).`,
     );
   };
 
   const handleResetPacket = () => {
+    setUrgencyId('active_supply_issue');
+    setAreaType('urban');
+    setStateId('delhi');
+    setLocalBodyId('djb_served');
+    setCategoryId('discolouration_odour_taste');
+    setStageId('initial_check');
+    setSimulateStatus('none');
+    setParameterId('turbidity');
+    setRawValue('');
+    setUnit('NTU');
+    setSampleType('consumer_tap');
+    setChlorination('unknown');
+    setSampleDate('');
+    setAccreditation('unknown');
+    setLabError('');
+    setLabEntries([]);
     setIncidentValues({ generalArea: '', referenceId: '', sampleDate: '', factualSummary: '' });
     setIncidentErrors({});
     setCheckedItems({});
     setPrivatePacket('');
-    setStatusMessage('Cleared session packet, incident fields, and checklist selections.');
+    setPacketSnapshotKey('');
+    setSourceQuery('');
+    setSourceTierFilter('All');
+    setSourceStatusFilter('All');
+    setCorrectionSourceId(catalog[0]?.id || '');
+    setCorrectionIssueType('');
+    setCorrectionDescription('');
+    setCorrectionGeography('');
+    setCorrectionError('');
+    setCorrectionDraft('');
+    setCorrectionPii([]);
+    setStatusMessage('Cleared all session data, lab readings, checklist selections, packet, and drafts.');
   };
 
   const handleCopyText = async (text, label) => {
@@ -527,7 +592,7 @@ function WaterQualityIncidentExplainerInner({
         </div>
       ) : null}
 
-      <div id={mainId}>
+      <div id={mainId} aria-busy={isLoading}>
         <div
           className="wqie-tablist"
           role="tablist"
@@ -1061,9 +1126,10 @@ function WaterQualityIncidentExplainerInner({
                   }
                   placeholder="Kept private in memory only"
                   aria-invalid={Boolean(incidentErrors.referenceId)}
+                  aria-describedby={incidentErrors.referenceId ? `${baseId}-ref-err` : undefined}
                 />
                 {incidentErrors.referenceId ? (
-                  <p className="wqie-error" role="alert">{incidentErrors.referenceId}</p>
+                  <p id={`${baseId}-ref-err`} className="wqie-error" role="alert">{incidentErrors.referenceId}</p>
                 ) : null}
               </div>
 
@@ -1105,9 +1171,10 @@ function WaterQualityIncidentExplainerInner({
                 }
                 placeholder="Objective observations only (e.g., cloudy supply since morning). Do not enter Aadhaar, PAN, phone, email, OTP, bank details, or medical records."
                 aria-invalid={Boolean(incidentErrors.factualSummary)}
+                aria-describedby={incidentErrors.factualSummary ? `${baseId}-summary-err` : undefined}
               />
               {incidentErrors.factualSummary ? (
-                <p className="wqie-error" role="alert">{incidentErrors.factualSummary}</p>
+                <p id={`${baseId}-summary-err`} className="wqie-error" role="alert">{incidentErrors.factualSummary}</p>
               ) : null}
             </div>
 
@@ -1154,6 +1221,11 @@ function WaterQualityIncidentExplainerInner({
           <div className="wqie-section wqie-grid">
             <article className="wqie-tier-card" aria-label="Private session packet preview">
               <h4>Private Session Packet (never published)</h4>
+              {isPacketStale ? (
+                <p className="wqie-error" role="status">
+                  Inputs changed since this packet was generated. Click &ldquo;Generate session packet&rdquo; to refresh before copying or printing.
+                </p>
+              ) : null}
               {privatePacket ? (
                 <pre className="wqie-pre">{privatePacket}</pre>
               ) : (
@@ -1227,6 +1299,9 @@ function WaterQualityIncidentExplainerInner({
           </div>
 
           <div className="wqie-section">
+            <p className="wqie-hint" role="status" aria-live="polite" style={{ marginBottom: '0.6rem' }}>
+              Showing {filteredSources.length} of {allEnrichedSources.length} official sources.
+            </p>
             {filteredSources.length === 0 ? (
               <div className="wqie-empty">
                 <p><strong>No sources match your current filters.</strong></p>
