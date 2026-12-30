@@ -79,6 +79,9 @@ describe('source freshness evaluation and edge cases', () => {
     expect(evaluateSourceFreshness({ ...base, lastVerifiedDate: '2027-02-01' }, '2026-12-28').status).toBe('unverified');
     expect(evaluateSourceFreshness({ ...base, publishedDate: '2026-12-30' }, '2026-12-28').status).toBe('unverified');
     expect(evaluateSourceFreshness({ ...base, lastVerifiedDate: '2026-02-30' }, '2026-12-28').status).toBe('unverified');
+    expect(evaluateSourceFreshness({ ...base, expiresOn: '2026-02-30' }, '2026-12-28').status).toBe('unverified');
+    expect(evaluateSourceFreshness({ ...base, expiresOn: '2026-02-30' }, '2026-12-28').linkAllowed).toBe(false);
+    expect(evaluateSourceFreshness({ ...base, expiresOn: '2025-12-31' }, '2026-12-28').status).toBe('unverified');
   });
 });
 
@@ -183,8 +186,60 @@ describe('multi-authority jurisdiction routing', () => {
       { referenceDate: '2026-12-28' }
     );
     expect(hrNcr.steps.map((s) => s.id)).toContain('hspcb-main');
+    expect(hrNcr.steps.map((s) => s.id)).toContain('district-directory-fallback');
     expect(hrNcr.steps.map((s) => s.id)).toContain('caqm-ncr');
     expect(hrNcr.steps.map((s) => s.id)).toContain('air-act-1981');
+
+    const rjNonNcr = resolveRoutingPlan(
+      {
+        urgency: 'no_immediate_danger',
+        stateId: 'rajasthan',
+        ncrZone: false,
+        categoryId: 'industrial_emission',
+        stageId: 'preparing',
+      },
+      { referenceDate: '2026-12-29' }
+    );
+    expect(rjNonNcr.routeState).toBe('active');
+    expect(rjNonNcr.ncrApplied).toBe(false);
+    expect(rjNonNcr.steps.map((s) => s.id)).toContain('rspcb-main');
+    expect(rjNonNcr.steps.map((s) => s.id)).not.toContain('caqm-ncr');
+
+    const rjNcr = resolveRoutingPlan(
+      {
+        urgency: 'no_immediate_danger',
+        stateId: 'rajasthan',
+        ncrZone: true,
+        categoryId: 'vehicular_smoke',
+        stageId: 'preparing',
+      },
+      { referenceDate: '2026-12-29' }
+    );
+    expect(rjNcr.ncrApplied).toBe(true);
+    expect(rjNcr.steps.map((s) => s.id)).toContain('rspcb-main');
+    expect(rjNcr.steps.map((s) => s.id)).toContain('district-directory-fallback');
+    expect(rjNcr.steps.map((s) => s.id)).toContain('caqm-ncr');
+  });
+
+  it('includes district-tier authority guidance in routing and source catalog filters', () => {
+    const districtSources = filterSourcesCatalog(OFFICIAL_SOURCES, {
+      tier: 'district',
+      referenceDate: '2026-12-29',
+    });
+    expect(districtSources.length).toBeGreaterThanOrEqual(1);
+    expect(districtSources[0].id).toBe('district-directory-fallback');
+
+    const ruralPlan = resolveRoutingPlan(
+      {
+        urgency: 'no_immediate_danger',
+        stateId: 'gujarat',
+        localBodyId: 'rural_panchayat',
+        categoryId: 'construction_dust',
+        stageId: 'preparing',
+      },
+      { referenceDate: '2026-12-29' }
+    );
+    expect(ruralPlan.steps.map((s) => s.id)).toContain('district-directory-fallback');
   });
 
   it('supports Tamil Nadu, Karnataka + BBMP, West Bengal, Gujarat, and unlisted state fallback', () => {
@@ -253,6 +308,11 @@ describe('privacy detection, redaction, and public-view isolation', () => {
     expect(redacted).not.toContain('A1234567');
     expect(redacted).not.toContain('445566');
     expect(redacted).not.toContain('secret.token.123');
+
+    const groupedPhone = redactSensitiveText('Call +91 987 654 3210 or 987-654-3210');
+    expect(groupedPhone).not.toContain('987 654 3210');
+    expect(groupedPhone).not.toContain('987-654-3210');
+    expect(groupedPhone).toContain('[REDACTED_PHONE]');
   });
 
   it('keeps packets redacted and strips all PII/free-text/reference IDs from public previews', () => {

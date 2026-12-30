@@ -15,9 +15,10 @@
 export const MODULE_META = Object.freeze({
   issueNumber: 6883,
   linkedBaselineIssue: 6863,
+  relatedIssues: Object.freeze([6903]),
   routeSlug: 'air-pollution-grievance-routing',
-  ruleVersion: '2026.12.28-r1',
-  defaultReferenceDate: '2026-12-28',
+  ruleVersion: '2026.12.29-r1',
+  defaultReferenceDate: '2026-12-29',
   maxFreshnessAgeDays: 180,
   storagePolicy:
     'In-memory browser session state only. No cookies, no localStorage, no sessionStorage, no analytics, and no server upload.',
@@ -164,6 +165,15 @@ export const STATE_OPTIONS = Object.freeze([
     ncrDefault: false,
     spcbSourceId: 'gpcb-main',
     note: 'GPCB regulates industrial air pollution statewide; municipal dust and burning complaints depend on the concerned local body.',
+  },
+  {
+    id: 'rajasthan',
+    label: 'Rajasthan',
+    regionType: 'state',
+    ncrEligible: true,
+    ncrDefault: false,
+    spcbSourceId: 'rspcb-main',
+    note: 'RSPCB applies statewide, while notified NCR districts in Rajasthan (e.g., Alwar/Bharatpur areas) also fall under CAQM regional air-quality directions.',
   },
   {
     id: 'other_unknown',
@@ -477,6 +487,19 @@ export const OFFICIAL_SOURCES = Object.freeze([
     notes: 'Fallback directory to locate state departments, district collectorates, and local urban/rural bodies not individually listed here.',
   },
   {
+    id: 'district-directory-fallback',
+    title: 'District Collector / SDM / Transport & Block Office (Directory Lookup)',
+    authority: 'Concerned District Administration (varies by district)',
+    tier: 'district',
+    geography: 'District-level jurisdictions across India (verify exact office)',
+    url: 'https://www.india.gov.in/directory',
+    publishedDate: null,
+    lastVerifiedDate: '2026-12-28',
+    ruleVersion: 'Directory guidance (no single district portal fabricated)',
+    status: 'active',
+    notes: 'District complaint desks, SDM offices, District Transport Offices, and Block Offices vary by district. Use the National Government Directory to confirm your exact district authority rather than assuming another district’s portal applies.',
+  },
+  {
     id: 'caqm-ncr',
     title: 'Commission for Air Quality Management (CAQM) — NCR & Adjoining Areas',
     authority: 'CAQM (Statutory body under CAQM Act, 2021)',
@@ -657,6 +680,19 @@ export const OFFICIAL_SOURCES = Object.freeze([
     ruleVersion: 'State pollution board portal',
     status: 'active',
     notes: 'State pollution compliance portal for Gujarat.',
+  },
+  {
+    id: 'rspcb-main',
+    title: 'Rajasthan State Pollution Control Board (RSPCB)',
+    authority: 'Rajasthan State Pollution Control Board',
+    tier: 'state',
+    geography: 'Rajasthan',
+    url: 'https://rpcb.rajasthan.gov.in/',
+    publishedDate: null,
+    lastVerifiedDate: '2026-12-29',
+    ruleVersion: 'State pollution board portal',
+    status: 'active',
+    notes: 'State pollution compliance portal for Rajasthan; notified NCR districts (e.g., Alwar/Bharatpur areas) are additionally subject to CAQM directions.',
   },
 ]);
 
