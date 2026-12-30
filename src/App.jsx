@@ -853,8 +853,8 @@ function AppRoot() {
                                     <ComplaintDraftsPage />
                                 </ProtectedRoute>
                             } />
-                            <Route path="/wallet" element={
                             <Route path="/banking-access-disruption" element={<BankingAccessDisruption />} />
+                            <Route path="/wallet" element={
                                 <ProtectedRoute>
                                     <CitizenDataWallet />
                                 </ProtectedRoute>
