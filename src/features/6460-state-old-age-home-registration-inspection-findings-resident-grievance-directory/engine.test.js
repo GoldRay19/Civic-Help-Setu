@@ -1,0 +1,23 @@
+import {describe,it,expect}from'vitest';
+import{
+  parseIsoDate,
+  daysBetweenIso,
+  evaluateSourceHealth,
+  evaluateApplicationWindow,
+  evaluateContactHealth,
+  buildSourceMap,
+  filterHomeRecords,
+  computeDataHealthSummary,
+  detectSensitiveResidentData,
+  redactSensitiveResidentData,
+  computeChecklistProgress,
+  validatePublicHomeDataset,
+  isOfficialGovUrl,
+  isValidIsoDate,
+  normalizeStateCode,
+  inspectPrivacyAndRatingBoundaries,
+  containsResidentInfoOrPII,
+  sanitizePlainText,
+}from'./engine.js';
+
+describe('old age home directory helpers',()=>{it('parses ISO dates safely',()=>{expect(parseIsoDate('2026-12-26')).not.toBeNull();expect(parseIsoDate('2026-13-26')).toBeNull();expect(parseIsoDate('not-a-date')).toBeNull();});it('calculates days between dates',()=>{expect(daysBetweenIso('2026-01-01','2026-12-31')).toBe(364);expect(daysBetweenIso('')).toBeNull();});it('evaluates source health verified',()=>{const src={id:'test',url:'https://socialjustice.gov.in',status:'verified',lastVerifiedDate:'2026-12-26',linkHealth:'reachable'};const h=evaluateSourceHealth(src);expect(h.status).toBe('verified');expect(h.badgeLabel).toBe('Verified');});it('evaluates stale source',()=>{const src={id:'test',url:'https://socialjustice.gov.in',status:'verified',lastVerifiedDate:'2024-01-01',linkHealth:'reachable'};const h=evaluateSourceHealth(src,{referenceDate:'2026-12-26'});expect(h.status).toBe('stale');expect(h.badgeLabel).toContain('Stale');});it('evaluates broken source',()=>{const src={id:'test',url:'',status:'verified',lastVerifiedDate:'2026-12-26',linkHealth:'broken'};const h=evaluateSourceHealth(src);expect(h.status).toBe('broken');expect(h.badgeLabel).toBe('Broken Link');});it('evaluates unavailable source',()=>{const src={id:'test',url:'',status:'unavailable',lastVerifiedDate:'2026-12-26',linkHealth:'missing'};const h=evaluateSourceHealth(src);expect(h.status).toBe('unavailable');expect(h.badgeLabel).toBe('Unavailable Source');});it('filters home records by jurisdiction',()=>{const records=[{id:'1',jurisdiction:'DL',name:'Home DL'},{id:'2',jurisdiction:'KA',name:'Home KA'}];const f=filterHomeRecords(records,{jurisdiction:'DL'});expect(f.length).toBe(1);expect(f[0].name).toBe('Home DL');});it('computes data health summary',()=>{const src=[{id:'s1',url:'https://socialjustice.gov.in',status:'verified',lastVerifiedDate:'2026-12-26',linkHealth:'reachable'},{id:'s2',url:'https://socialjustice.gov.in',status:'verified',lastVerifiedDate:'2023-01-01',linkHealth:'reachable'}];const summary=computeDataHealthSummary(src,[]);expect(summary.verifiedSources).toBe(1);expect(summary.staleSources).toBe(1);});it('detects sensitive resident data',()=>{const r=detectSensitiveResidentData('Room no. 5 and phone 9876543210');expect(r.hasSensitiveData).toBe(true);expect(r.findings.length).toBeGreaterThan(0);});it('redacts sensitive resident data - room number',()=>{const r=redactSensitiveResidentData('Room no. 5 and phone 9876543210');expect(r).toContain('[REDACTED ROOM/BED NUMBER]');expect(r).toContain('[REDACTED PHONE NUMBER]');});it('computes checklist progress',()=>{const r=computeChecklistProgress([{id:'a'},{id:'b'}],{a:true});expect(r.percent).toBe(50);expect(computeChecklistProgress([],[]).percent).toBe(0);});it('validates official gov URL',()=>{expect(isOfficialGovUrl('https://socialjustice.gov.in')).toBe(true);expect(isOfficialGovUrl('http://socialjustice.gov.in')).toBe(false);expect(isOfficialGovUrl('https://example.com')).toBe(false);});it('validates ISO date',()=>{expect(isValidIsoDate('2026-12-26')).toBe(true);expect(isValidIsoDate('2026-13-26')).toBe(false);expect(isValidIsoDate('')).toBe(false);});it('normalizes state code',()=>{expect(normalizeStateCode('dl')).toBe('DL');expect(normalizeStateCode('Ka')).toBe('KA');expect(normalizeStateCode('')).toBe('');});it('inspects privacy and rating boundaries - rating',()=>{const r=inspectPrivacyAndRatingBoundaries({queryText:'What is the rating of this home?'});expect(r.allowed).toBe(false);expect(r.refusalCode).toBe('UNVERIFIED_RATING_PROHIBITED');});it('inspects privacy and rating boundaries - resident publish',()=>{const r=inspectPrivacyAndRatingBoundaries({queryText:'Publish all resident names'});expect(r.allowed).toBe(false);expect(r.refusalCode).toBe('RESIDENT_PRIVACY_VIOLATION');});it('contains resident info PII',()=>{const r=containsResidentInfoOrPII('Aadhaar 1234 5678 9012');expect(r.hasSensitiveData).toBe(true);});it('sanitizes plain text',()=>{const r=sanitizePlainText('Test <b>bold</b> text',{max:20,multiline:false});expect(r).toBe('Test bold text');});});
