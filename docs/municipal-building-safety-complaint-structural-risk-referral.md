@@ -1,4 +1,4 @@
-# Municipal Building Safety Complaint and Structural Risk Referral (#6927)
+# Municipal Building Safety Complaint and Structural Risk Referral (#6907 / #6927)
 
 ## Overview & Non-Impersonation Scope
 Route: `/learn/municipal-building-safety-complaint-structural-risk-referral`
@@ -23,16 +23,17 @@ No shared application files (`src/App.jsx`, `package.json`, etc.) are modified. 
 ### Runtime Data Flow
 1. Resident selects observed risk scenario, state/UT, local-body/planning area (including Cantonment Board, Development Authority overlap, and Gram Panchayat), building type, approximate building age, role/privacy sensitivity, and current notice/report status.
 2. `buildJurisdictionPlan()` deterministically produces:
-   - contextual safety/privacy/jurisdiction alerts (immediate `112` precaution, retaliation-risk confidentiality reminder, MH >30-year s. 353B structural audit notice, conflicting structural reports / TAC note, special jurisdiction overlaps),
+   - contextual safety/privacy/jurisdiction alerts (immediate `112` precaution, retaliation-risk confidentiality reminder, building-type overlap notes for commercial/public-assembly, old/tenanted/heritage, and under-construction sites, MH >30-year s. 353B structural audit notice and non-MH age-threshold reminder, conflicting structural reports / TAC note, and special jurisdiction overlaps),
    - the 4-tier authority map (Central standards/NDMA/ERSS, State municipal statute & dept., District Collector/DDMA/Fire/DLSA, Local Body engineering desk),
-   - tailored document checklist, 6-stage lifecycle, status glossary, safe escalation ladder, and point-of-use official sources with freshness badges.
+   - tailored document checklist (including alteration/excavation permit checks for under-construction buildings), 6-stage lifecycle, status glossary, safe escalation ladder, and point-of-use official sources with freshness badges, caveats, and offline fallbacks.
 3. Optional checklist ticks and masked tracker entries stay strictly in browser `localStorage` (or in-memory session fallback). Zero network calls or backend submissions occur.
 4. Exports (`Text` / `JSON`) and correction report drafts always set `transmitted: false` and `officiallyConfirmed: false`.
 
 ## Privacy & Sensitive Submission Protection
 - Collects **no** names, flat/door numbers, GPS coordinates, Aadhaar, PAN, passport, EPIC, phone numbers, emails, ownership deeds, or photo uploads.
-- `redactSensitiveText()` strips control characters and redacts emails, Aadhaar, PAN, EPIC, passport, mobile numbers, GPS coordinates, PIN codes, flat/door/unit numbers, named person labels (`owner:`, `tenant:`, `complainant:`, etc.), and URL credentials.
+- `redactSensitiveText()` strips control characters and redacts emails, Aadhaar, PAN, EPIC, passport, mobile numbers (contiguous, spaced, or hyphenated), GPS coordinates, PIN codes, flat/door/unit numbers, named person labels (`owner:`, `tenant:`, `complainant:`, etc.), and URL credentials.
 - `maskReferenceId()` retains only the last 4 characters of optional municipal grievance/diary codes.
+- `buildJsonExportPayload()` strips forbidden keys at top level and re-sanitizes every nested tracker entry before export.
 - `safeHttpsUrl()` enforces credential-free `https:` links strictly matching `ALLOWED_OFFICIAL_HOSTS` (or exact subdomains).
 - Retaliation-risk / confidentiality-sensitive role selection surfaces guidance recommending anonymous/official desks and NALSA/DLSA (`15100`) awareness.
 - One-click **Clear Local Data** removes both `localStorage` and in-memory state immediately.

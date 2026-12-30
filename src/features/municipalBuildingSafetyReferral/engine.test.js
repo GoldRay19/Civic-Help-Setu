@@ -140,6 +140,30 @@ describe('buildJurisdictionPlan', () => {
     expect(plan.stateProfile.primaryAct).toContain('411');
     expect(plan.stateProfile.conflictingReportMechanism).toContain('Tribunal');
   });
+
+  it('differentiates buildingType and non-MH >30-year guidance', () => {
+    const underConstruction = buildJurisdictionPlan({
+      stateCode: 'DL',
+      buildingType: 'under_construction',
+      riskScenario: 'severe_distress',
+    });
+    expect(underConstruction.alerts.some((a) => a.id === 'alert_under_construction')).toBe(true);
+    expect(underConstruction.documents.some((d) => d.id === 'doc_alteration_permit')).toBe(true);
+
+    const commercial = buildJurisdictionPlan({
+      stateCode: 'KA',
+      buildingType: 'commercial_public',
+      buildingAge: 'over_30',
+    });
+    expect(commercial.alerts.some((a) => a.id === 'alert_public_assembly')).toBe(true);
+    expect(commercial.alerts.some((a) => a.id === 'alert_age_audit_general')).toBe(true);
+
+    const oldTenanted = buildJurisdictionPlan({
+      stateCode: 'WB',
+      buildingType: 'old_tenanted',
+    });
+    expect(oldTenanted.alerts.some((a) => a.id === 'alert_old_tenanted')).toBe(true);
+  });
 });
 
 describe('filtering, exports, and correction draft builder', () => {
@@ -163,8 +187,15 @@ describe('filtering, exports, and correction draft builder', () => {
     expect(text).toContain('[x] Dated Non-Intrusive Visual Observation Log');
 
     const json = buildJsonExportPayload(plan, {
-      checkedDocs: ['doc_observation_log'],
-      trackerEntries: [],
+      checkedDocs: ['doc_observation_log', { bad: true }],
+      trackerEntries: [
+        {
+          label: 'East wall phone 98765 43210',
+          maskedRef: 'GRV-2026-4321',
+          aadhaar: '1111 2222 3333',
+          phone: '9876543210',
+        },
+      ],
       aadhaar: '1234 5678 9012',
       phone: '9876543210',
     });
@@ -172,6 +203,12 @@ describe('filtering, exports, and correction draft builder', () => {
     expect(json.officiallyConfirmed).toBe(false);
     expect(json.aadhaar).toBeUndefined();
     expect(json.phone).toBeUndefined();
+    expect(json.checkedDocs).toEqual(['doc_observation_log']);
+    expect(json.trackerEntries).toHaveLength(1);
+    expect(json.trackerEntries[0].aadhaar).toBeUndefined();
+    expect(json.trackerEntries[0].phone).toBeUndefined();
+    expect(json.trackerEntries[0].label).toContain('[REDACTED-PHONE]');
+    expect(json.trackerEntries[0].maskedRef).toBe('********4321');
   });
 
   it('rejects non-official URLs and marks valid correction drafts local-only', () => {

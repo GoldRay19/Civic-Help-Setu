@@ -293,6 +293,16 @@
   margin-top: 0.35rem;
 }
 
+.mbsr-point-warning {
+  flex-basis: 100%;
+  background: var(--mbsr-warn-bg);
+  border-left: 3px solid var(--mbsr-warn-border);
+  color: var(--mbsr-warn-text);
+  padding: 0.4rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.83rem;
+}
+
 .mbsr-muted {
   color: var(--mbsr-muted);
   font-size: 0.92rem;

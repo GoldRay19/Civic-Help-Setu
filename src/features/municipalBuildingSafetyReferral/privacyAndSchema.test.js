@@ -49,6 +49,16 @@ describe('redactSensitiveText', () => {
     expect(result.text).toContain('[REDACTED-CREDENTIALS]');
     expect(result.text).not.toContain('\u0007');
   });
+
+  it('redacts spaced and hyphenated Indian mobile numbers without corrupting dates or Aadhaar', () => {
+    const spaced = redactSensitiveText('Call +91 98765 43210 or 98765-43210 after 2026-12-30');
+    expect(spaced.text).toBe('Call [REDACTED-PHONE] or [REDACTED-PHONE] after 2026-12-30');
+    expect(spaced.redactedKinds).toContain('phone');
+
+    const withAadhaar = redactSensitiveText('Aadhaar 6543 2109 8765 and mobile 98765 43210');
+    expect(withAadhaar.text).toContain('[REDACTED-AADHAAR]');
+    expect(withAadhaar.text).toContain('[REDACTED-PHONE]');
+  });
 });
 
 describe('maskReferenceId and sanitizers', () => {

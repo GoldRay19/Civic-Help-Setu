@@ -25,6 +25,16 @@ import './workspace.css';
 
 const TAB_ORDER = ['planner', 'documents', 'stages', 'sources', 'tracker'];
 
+const FIELD_LABELS = Object.freeze({
+  riskScenario: 'Observed Risk / Issue Type',
+  stateCode: 'State / UT',
+  localBodyType: 'Local Body / Planning Area',
+  buildingType: 'Building / Occupancy Type',
+  buildingAge: 'Approximate Building Age',
+  complainantRole: 'Role / Privacy Sensitivity',
+  noticeStatus: 'Notice / Structural Report Status',
+});
+
 export default function MunicipalBuildingSafetyReferralWorkflow({
   initialLanguage = 'en',
   initialTab = 'planner',
@@ -92,7 +102,8 @@ export default function MunicipalBuildingSafetyReferralWorkflow({
 
   function handleAnswerChange(field, value) {
     setAnswers((prev) => ({ ...prev, [field]: value }));
-    setAnnouncement(`Updated ${field}. Jurisdiction guidance refreshed.`);
+    const fieldLabel = FIELD_LABELS[field] || field;
+    setAnnouncement(`Updated ${fieldLabel}. Jurisdiction guidance refreshed.`);
   }
 
   function handleToggleDoc(docId) {

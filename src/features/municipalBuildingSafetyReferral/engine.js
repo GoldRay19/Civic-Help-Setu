@@ -14,7 +14,12 @@ import {
   STATE_PROFILES,
   STATUS_GLOSSARY,
 } from './catalog.js';
-import { safeHttpsUrl, sanitizeCorrectionDraft, stripForbiddenKeys } from './privacy.js';
+import {
+  safeHttpsUrl,
+  sanitizeCorrectionDraft,
+  sanitizeTrackerEntry,
+  stripForbiddenKeys,
+} from './privacy.js';
 import {
   AGING_AFTER_DAYS,
   BUILDING_AGE_BRACKETS,
@@ -220,6 +225,39 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
       message:
         'In Mumbai and several Maharashtra ULBs, buildings over 30 years old carry mandatory structural audit duties. Confirm the latest ward circular because audit cycle guidance can vary across society FAQs.',
     });
+  } else if (isOver30) {
+    alerts.push({
+      id: 'alert_age_audit_general',
+      level: 'info',
+      title: 'Older Building — Check Local Structural Audit Thresholds',
+      message:
+        'Mandatory structural audit age thresholds vary across states and municipal bye-laws. Check with your local engineering department whether periodic stability certification applies to buildings over 30 years old.',
+    });
+  }
+  if (safeAnswers.buildingType === 'commercial_public') {
+    alerts.push({
+      id: 'alert_public_assembly',
+      level: 'info',
+      title: 'Commercial / School / Public-Assembly Safety Overlap',
+      message:
+        'Public-assembly premises often require Fire NOC / life-safety compliance (NBC Part 4) alongside municipal structural checks. Cross-check State Fire & Rescue or licensing authority records where relevant.',
+    });
+  } else if (safeAnswers.buildingType === 'old_tenanted') {
+    alerts.push({
+      id: 'alert_old_tenanted',
+      level: 'info',
+      title: 'Old / Tenanted / Heritage Building Safeguards',
+      message:
+        'Verify whether rent-control, repair-board, or heritage conservation rules apply before demolition or major alteration, and confirm written notice copies and alternative-shelter procedures.',
+    });
+  } else if (safeAnswers.buildingType === 'under_construction') {
+    alerts.push({
+      id: 'alert_under_construction',
+      level: 'info',
+      title: 'Under-Construction / Adjacent Excavation Check',
+      message:
+        'Check whether a valid municipal commencement certificate, sanctioned plan board, or excavation permit is displayed, and confirm whether planning/development authority enforcement overlaps with the ward office.',
+    });
   }
   if (safeAnswers.localBodyType === 'cantonment_board' || safeAnswers.localBodyType === 'development_authority' || safeAnswers.localBodyType === 'gram_panchayat') {
     alerts.push({
@@ -302,6 +340,9 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
     if (doc.appliesTo.includes(safeAnswers.riskScenario)) return true;
     if (isDisputedNotice && doc.appliesTo.includes('disputed_notice')) return true;
     if (isOver30 && doc.id === 'doc_audit_oc_ref') return true;
+    if (safeAnswers.buildingType === 'under_construction' && doc.id === 'doc_alteration_permit') {
+      return true;
+    }
     return false;
   });
 
@@ -415,6 +456,16 @@ export function buildPlainTextSummary(plan, checkedDocIds = []) {
  */
 export function buildJsonExportPayload(plan, workspaceState = {}) {
   const safeState = stripForbiddenKeys(workspaceState);
+  const safeCheckedDocs = Array.isArray(safeState.checkedDocs)
+    ? safeState.checkedDocs.filter((id) => typeof id === 'string')
+    : [];
+  const safeTrackerEntries = Array.isArray(safeState.trackerEntries)
+    ? safeState.trackerEntries
+        .slice(0, 30)
+        .map((entry) => sanitizeTrackerEntry(stripForbiddenKeys(entry)).entry)
+        .filter(Boolean)
+    : [];
+
   return {
     schema: 'chs.municipal-building-safety-referral.export.v1',
     ruleVersion: plan.ruleVersion,
@@ -436,8 +487,8 @@ export function buildJsonExportPayload(plan, workspaceState = {}) {
       title: t.title,
       body: t.body,
     })),
-    checkedDocs: Array.isArray(safeState.checkedDocs) ? safeState.checkedDocs : [],
-    trackerEntries: Array.isArray(safeState.trackerEntries) ? safeState.trackerEntries : [],
+    checkedDocs: safeCheckedDocs,
+    trackerEntries: safeTrackerEntries,
     sources: plan.pointOfUseSources.map((s) => ({
       id: s.id,
       title: s.title,

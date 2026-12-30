@@ -51,6 +51,21 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
       target: { value: 'cantonment_board' },
     });
     expect(screen.getByText(/Special Jurisdiction Note: Cantonment Board/i)).toBeTruthy();
+    expect(
+      screen.getByText(/Updated Local Body \/ Planning Area\. Jurisdiction guidance refreshed\./i),
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Building \/ Occupancy Type/i), {
+      target: { value: 'under_construction' },
+    });
+    expect(screen.getByText(/Under-Construction \/ Adjacent Excavation Check/i)).toBeTruthy();
+  });
+
+  it('surfaces point-of-use caveats and offline fallbacks for flagged sources', () => {
+    renderWorkflow({ initialStateCode: 'MH' });
+    expect(screen.getAllByText(/Source note:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Offline fallback:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/BMC helpline 1916/i).length).toBeGreaterThan(0);
   });
 
   it('supports keyboard tablist navigation (ArrowRight, ArrowLeft, End, Home)', () => {
@@ -128,10 +143,16 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
     fireEvent.change(screen.getByLabelText(/Suggested official HTTPS URL/i), {
       target: { value: 'https://portal.mcgm.gov.in/' },
     });
+    fireEvent.change(screen.getByLabelText(/Describe discrepancy/i), {
+      target: { value: 'Updated circular; contact 98765 43210 removed from draft.' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Generate Local Correction Draft/i }));
+    expect(screen.getByText(/Auto-redacted sensitive fields in local draft: phone/i)).toBeTruthy();
     expect(screen.getByTestId('correction-draft-output').textContent).toContain(
       '"officiallyConfirmed": false',
     );
+    expect(screen.getByTestId('correction-draft-output').textContent).toContain('[REDACTED-PHONE]');
+    expect(screen.queryByText(/`transmitted: false`/)).toBeNull();
   });
 
   it('supports Hindi toggle, loading, offline, and error/retry states', () => {

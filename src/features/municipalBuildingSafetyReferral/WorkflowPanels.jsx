@@ -32,7 +32,7 @@ function FreshnessBadge({ source }) {
   return <span className={cls}>{source.statusLabel}</span>;
 }
 
-function PointOfUseSourceBox({ source }) {
+function PointOfUseSourceBox({ source, showAttentionNote = true }) {
   if (!source) return null;
   return (
     <div className="mbsr-meta" data-testid={`source-meta-${source.id}`}>
@@ -55,6 +55,19 @@ function PointOfUseSourceBox({ source }) {
         </a>
       ) : (
         <span className="mbsr-badge mbsr-badge-incomplete">URL unverified / blocked</span>
+      )}
+      {showAttentionNote && source.needsAttention && (
+        <div className="mbsr-point-warning" role="note">
+          <span>
+            <strong>Source note:</strong> {source.caveat || source.reason}
+          </span>
+          {source.fallbackChannel && (
+            <span>
+              {' '}
+              <strong>Offline fallback:</strong> {source.fallbackChannel}
+            </span>
+          )}
+        </div>
       )}
     </div>
   );
@@ -506,7 +519,7 @@ export function OfficialSourcesPanel({ plan }) {
                   <strong>{src.title}</strong>
                   <FreshnessBadge source={src} />
                 </div>
-                <PointOfUseSourceBox source={src} />
+                <PointOfUseSourceBox source={src} showAttentionNote={false} />
                 <p style={{ margin: '0.35rem 0 0.2rem' }}>{src.reason}</p>
                 <p className="mbsr-muted" style={{ margin: '0.15rem 0' }}>
                   <strong>Caveat:</strong> {src.caveat}
@@ -546,6 +559,7 @@ export function TrackerAndFeedbackPanel({
   const [corrSuggestedUrl, setCorrSuggestedUrl] = useState('');
   const [corrSummary, setCorrSummary] = useState('');
   const [corrErrors, setCorrErrors] = useState([]);
+  const [corrNotice, setCorrNotice] = useState('');
   const [corrDraft, setCorrDraft] = useState(null);
 
   const exportOutput = useMemo(() => {
@@ -599,10 +613,16 @@ export function TrackerAndFeedbackPanel({
     );
     if (res.errors && res.errors.length > 0) {
       setCorrErrors(res.errors);
+      setCorrNotice('');
       setCorrDraft(null);
       return;
     }
     setCorrErrors([]);
+    setCorrNotice(
+      res.redactedKinds && res.redactedKinds.length > 0
+        ? `Auto-redacted sensitive fields in local draft: ${res.redactedKinds.join(', ')}. Nothing was transmitted.`
+        : 'Sanitized local correction draft ready. Nothing was transmitted.',
+    );
     setCorrDraft(res.draft);
   }
 
@@ -768,8 +788,9 @@ export function TrackerAndFeedbackPanel({
         <h2 id="mbsr-corr-heading">Draft a Source Correction Report (Local Only)</h2>
         <p className="mbsr-muted">
           Spot a broken official link, outdated section number, or conflicting circular? Generate a
-          sanitized local draft (`transmitted: false`, `officiallyConfirmed: false`) to share with
-          repository maintainers via GitHub issues.
+          sanitized local draft (<code>transmitted: false</code>,{' '}
+          <code>officiallyConfirmed: false</code>) to share with repository maintainers via GitHub
+          issues.
         </p>
 
         <form onSubmit={handleBuildCorrectionDraft} noValidate>
@@ -839,6 +860,12 @@ export function TrackerAndFeedbackPanel({
             </button>
           </div>
         </form>
+
+        {corrNotice && (
+          <p className="mbsr-banner" role="status" style={{ marginTop: '0.75rem' }}>
+            {corrNotice}
+          </p>
+        )}
 
         {corrDraft && (
           <pre
