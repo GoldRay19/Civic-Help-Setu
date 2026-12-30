@@ -44,7 +44,7 @@ const SENSITIVE_RULES = [
   {
     type: 'phone_indian_mobile',
     label: 'Personal phone number',
-    pattern: /(?:\+91[\s-]?)?\b[6-9]\d{9}\b/g,
+    pattern: /(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/g,
     allowWhitelistedHelpline: true,
   },
   {
@@ -61,7 +61,7 @@ const SENSITIVE_RULES = [
     type: 'minor_identity',
     label: 'Possible child-identifying detail (Section 74 JJ Act safeguard)',
     pattern:
-      /\b(?:child(?:'s)?\s+name|minor(?:'s)?\s+name|victim(?:'s)?\s+name|son\s+of|daughter\s+of|s\/o|d\/o|c\/o|studies\s+in\s+class|school\s*name|school\s*:|date\s+of\s+birth|dob\s*[:=-]|photo(?:graph)?\s+of\s+(?:the\s+)?child|birth\s*mark)\b/gi,
+      /\b(?:child(?:'s)?\s+name|minor(?:'s)?\s+name|victim(?:'s)?\s+name|boy(?:'s)?\s+name|girl(?:'s)?\s+name|name\s+of\s+(?:the\s+)?(?:child|minor|victim)|(?:child|minor)(?:'s)?\s+age|son\s+of|daughter\s+of|s\/o|d\/o|c\/o|studies\s+in\s+class|school\s*name|school\s*:|date\s+of\s+birth|dob\s*[:=-]|photo(?:graph)?\s+of\s+(?:the\s+)?child|birth\s*mark)\b/gi,
   },
   {
     type: 'passport',
@@ -349,9 +349,9 @@ export function buildSafeFollowUpSummary({
 
   const safeEntries = followUpEntries.map((entry) => ({
     actionDate: entry.actionDate,
-    stageId: entry.stageId,
-    authorityTier: entry.authorityTier,
-    statusLabel: entry.statusLabel,
+    stageId: redactSensitiveData(entry.stageId),
+    authorityTier: redactSensitiveData(entry.authorityTier),
+    statusLabel: redactSensitiveData(entry.statusLabel),
     publicRefTag: redactSensitiveData(entry.publicRefTag),
     note: redactSensitiveData(entry.note),
   }));
@@ -447,7 +447,15 @@ export function sanitizeStoredState(raw) {
           if (typeof entry.stageId !== 'string' || typeof entry.actionDate !== 'string') {
             return false;
           }
-          const combined = `${entry.publicRefTag || ''} ${entry.note || ''}`;
+          const combined = [
+            entry.stageId,
+            entry.authorityTier,
+            entry.statusLabel,
+            entry.publicRefTag,
+            entry.note,
+          ]
+            .filter((part) => typeof part === 'string')
+            .join(' ');
           return !detectSensitiveData(combined).hasSensitiveData;
         })
         .slice(0, 50)
