@@ -1,0 +1,347 @@
+/* Mobile-first, low-bandwidth workspace CSS for Flooded Road & Underpass Closure Tool (#8056) */
+
+.frc-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2.5rem;
+  box-sizing: border-box;
+  color: var(--text-primary, #0f172a);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.frc-page :focus-visible {
+  outline: 3px solid var(--accent-main, #0369a1);
+  outline-offset: 2px;
+}
+
+.frc-header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  line-height: 1.2;
+}
+
+.frc-subtitle {
+  margin: 0 0 0.75rem;
+  color: var(--text-secondary, #334155);
+}
+
+.frc-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.frc-warning-banner {
+  border: 1px solid #dc2626;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.frc-warning-banner h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.frc-warning-banner ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.frc-state-banner {
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-left: 5px solid #0369a1;
+  background: var(--surface-card, #f8fafc);
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.frc-state-banner--error {
+  border-color: #b91c1c;
+  border-left-color: #991b1b;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.frc-state-banner--warn {
+  border-color: #d97706;
+  border-left-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.frc-state-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border-light, #cbd5e1);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.frc-state-controls select {
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-light, #94a3b8);
+  background: var(--bg-primary, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.frc-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-light, #cbd5e1);
+}
+
+.frc-tab {
+  appearance: none;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-secondary, #334155);
+  border: 1px solid var(--border-light, #94a3b8);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.frc-tab[aria-selected='true'] {
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  border-color: var(--accent-main, #0369a1);
+}
+
+.frc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.frc-card {
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--border-light, #cbd5e1);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  box-sizing: border-box;
+}
+
+.frc-card--danger {
+  border-left: 4px solid #b91c1c;
+}
+
+.frc-card--warn {
+  border-left: 4px solid #d97706;
+}
+
+.frc-card--muted {
+  border-left: 4px solid #64748b;
+  opacity: 0.92;
+}
+
+.frc-card h2,
+.frc-card h3 {
+  margin: 0 0 0.35rem;
+}
+
+.frc-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.frc-chip,
+.frc-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.frc-chip {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.frc-badge {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.frc-badge--unverified,
+.frc-badge--stale,
+.frc-badge--conflicting,
+.frc-badge--warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.frc-badge--closed,
+.frc-badge--unavailable,
+.frc-badge--danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.frc-badge--verified,
+.frc-badge--cleared {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.frc-badge--superseded {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.frc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.frc-stack {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.frc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.frc-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.frc-field input,
+.frc-field select,
+.frc-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border-light, #94a3b8);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.92rem;
+  background: var(--bg-primary, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.frc-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.frc-checkbox input {
+  width: auto;
+}
+
+.frc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.frc-btn {
+  appearance: none;
+  border: 1px solid var(--accent-main, #0369a1);
+  background: var(--accent-main, #0369a1);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.frc-btn--secondary {
+  background: transparent;
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-light, #64748b);
+}
+
+.frc-note {
+  margin: 0.3rem 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #475569);
+}
+
+.frc-route-block {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font-size: 0.88rem;
+}
+
+.frc-alert-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.frc-details {
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--border-light, #e2e8f0);
+  padding-top: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.frc-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.frc-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.frc-empty {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--border-light, #94a3b8);
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .frc-page {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .frc-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media print {
+  .frc-state-controls,
+  .frc-tablist,
+  .frc-btn {
+    display: none;
+  }
+}
