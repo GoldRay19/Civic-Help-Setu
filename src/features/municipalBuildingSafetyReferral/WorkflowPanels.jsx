@@ -52,6 +52,7 @@ function PointOfUseSourceBox({ source, showAttentionNote = true }) {
       {source.safeUrl ? (
         <a href={source.safeUrl} target="_blank" rel="noopener noreferrer">
           Official link ({source.safeUrl})
+          <span className="mbsr-sr-only"> (opens in new tab)</span>
         </a>
       ) : (
         <span className="mbsr-badge mbsr-badge-incomplete">URL unverified / blocked</span>
@@ -326,7 +327,20 @@ export function DocumentsChecklistPanel({
 
         {filteredDocs.length === 0 ? (
           <div className="mbsr-empty" role="status">
-            No checklist items match your current filter. Clear the search or choose “All categories”.
+            <p style={{ margin: '0 0 0.6rem' }}>
+              No checklist items match your current filter. Clear the search or choose “All
+              categories”.
+            </p>
+            <button
+              type="button"
+              className="mbsr-btn"
+              onClick={() => {
+                setCategory('all');
+                setQuery('');
+              }}
+            >
+              Clear filters
+            </button>
           </div>
         ) : (
           <ul className="mbsr-doc-list">
@@ -509,7 +523,20 @@ export function OfficialSourcesPanel({ plan }) {
 
         {filteredSources.length === 0 ? (
           <div className="mbsr-empty" role="status">
-            No official sources match your filters. Reset tier, status, or search text.
+            <p style={{ margin: '0 0 0.6rem' }}>
+              No official sources match your filters. Reset tier, status, or search text.
+            </p>
+            <button
+              type="button"
+              className="mbsr-btn"
+              onClick={() => {
+                setTier('all');
+                setStatus('all');
+                setQuery('');
+              }}
+            >
+              Clear filters
+            </button>
           </div>
         ) : (
           <ul className="mbsr-source-list">
@@ -562,6 +589,11 @@ export function TrackerAndFeedbackPanel({
   const [corrNotice, setCorrNotice] = useState('');
   const [corrDraft, setCorrDraft] = useState(null);
 
+  function clearStaleCorrectionDraft() {
+    if (corrDraft) setCorrDraft(null);
+    if (corrNotice) setCorrNotice('');
+  }
+
   const exportOutput = useMemo(() => {
     if (exportFormat === 'text') {
       return buildPlainTextSummary(plan, workspaceState.checkedDocs);
@@ -593,7 +625,12 @@ export function TrackerAndFeedbackPanel({
       res.redactedKinds && res.redactedKinds.length > 0
         ? ` Auto-redacted sensitive fields: ${res.redactedKinds.join(', ')}.`
         : '';
-    setTrackerNotice(`Saved locally in browser (${storageMode}). Never uploaded.${redactionNote}`);
+    const activeMode = res.storageMode || storageMode;
+    const storageDescription =
+      activeMode === 'memory'
+        ? 'Saved for this session only (memory fallback — storage unavailable).'
+        : `Saved locally in browser (${activeMode}).`;
+    setTrackerNotice(`${storageDescription} Never uploaded.${redactionNote}`);
     setLabel('');
     setRawRef('');
     setMilestoneDate('');
@@ -636,7 +673,8 @@ export function TrackerAndFeedbackPanel({
           </button>
         </div>
         <p className="mbsr-muted">
-          Track dates and masked diary reference tails (last 4 characters only). Names, emails,
+          Track dates and masked diary reference tails (last 4 characters only). Browser-only
+          storage (max 30 notes; never uploaded or shown in any public view). Names, emails,
           Aadhaar, PAN, phone numbers, GPS coordinates, and flat numbers are auto-redacted.
         </p>
 
@@ -650,6 +688,8 @@ export function TrackerAndFeedbackPanel({
                 placeholder="e.g. East wing beam crack — Ward 9"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
+                aria-invalid={trackerErrors.some((err) => /label/i.test(err)) || undefined}
+                aria-describedby={trackerErrors.length > 0 ? 'mbsr-tracker-errors' : undefined}
               />
             </div>
             <div className="mbsr-field">
@@ -684,6 +724,8 @@ export function TrackerAndFeedbackPanel({
                 placeholder="2026-12-30"
                 value={milestoneDate}
                 onChange={(e) => setMilestoneDate(e.target.value)}
+                aria-invalid={trackerErrors.some((err) => /date/i.test(err)) || undefined}
+                aria-describedby={trackerErrors.length > 0 ? 'mbsr-tracker-errors' : undefined}
               />
             </div>
           </div>
@@ -700,7 +742,7 @@ export function TrackerAndFeedbackPanel({
           </div>
 
           {trackerErrors.length > 0 && (
-            <ul className="mbsr-errors" role="alert">
+            <ul id="mbsr-tracker-errors" className="mbsr-errors" role="alert">
               {trackerErrors.map((err) => (
                 <li key={err}>{err}</li>
               ))}
@@ -778,7 +820,16 @@ export function TrackerAndFeedbackPanel({
           </button>
         </div>
         {exportFormat !== 'none' && (
-          <pre className="mbsr-export-box" style={{ marginTop: '0.75rem' }}>
+          <pre
+            className="mbsr-export-box"
+            style={{ marginTop: '0.75rem' }}
+            tabIndex={0}
+            aria-label={
+              exportFormat === 'json'
+                ? 'Local JSON export preview'
+                : 'Local plain-text summary preview'
+            }
+          >
             {exportOutput}
           </pre>
         )}
@@ -800,7 +851,10 @@ export function TrackerAndFeedbackPanel({
               <select
                 id="mbsr-corr-source"
                 value={corrSourceId}
-                onChange={(e) => setCorrSourceId(e.target.value)}
+                onChange={(e) => {
+                  setCorrSourceId(e.target.value);
+                  clearStaleCorrectionDraft();
+                }}
               >
                 {plan.allSources.map((src) => (
                   <option key={src.id} value={src.id}>
@@ -814,7 +868,10 @@ export function TrackerAndFeedbackPanel({
               <select
                 id="mbsr-corr-type"
                 value={corrIssueType}
-                onChange={(e) => setCorrIssueType(e.target.value)}
+                onChange={(e) => {
+                  setCorrIssueType(e.target.value);
+                  clearStaleCorrectionDraft();
+                }}
               >
                 {CORRECTION_ISSUE_TYPES.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -830,7 +887,12 @@ export function TrackerAndFeedbackPanel({
                 type="url"
                 placeholder="https://portal.mcgm.gov.in/"
                 value={corrSuggestedUrl}
-                onChange={(e) => setCorrSuggestedUrl(e.target.value)}
+                onChange={(e) => {
+                  setCorrSuggestedUrl(e.target.value);
+                  clearStaleCorrectionDraft();
+                }}
+                aria-invalid={corrErrors.some((err) => /url/i.test(err)) || undefined}
+                aria-describedby={corrErrors.length > 0 ? 'mbsr-corr-errors' : undefined}
               />
             </div>
           </div>
@@ -842,12 +904,17 @@ export function TrackerAndFeedbackPanel({
               rows={2}
               placeholder="e.g. Ward structural audit FAQ circular updated with revised deadline."
               value={corrSummary}
-              onChange={(e) => setCorrSummary(e.target.value)}
+              onChange={(e) => {
+                setCorrSummary(e.target.value);
+                clearStaleCorrectionDraft();
+              }}
+              aria-invalid={corrErrors.some((err) => /discrepancy/i.test(err)) || undefined}
+              aria-describedby={corrErrors.length > 0 ? 'mbsr-corr-errors' : undefined}
             />
           </div>
 
           {corrErrors.length > 0 && (
-            <ul className="mbsr-errors" role="alert">
+            <ul id="mbsr-corr-errors" className="mbsr-errors" role="alert">
               {corrErrors.map((err) => (
                 <li key={err}>{err}</li>
               ))}
@@ -872,6 +939,8 @@ export function TrackerAndFeedbackPanel({
             className="mbsr-export-box"
             style={{ marginTop: '0.75rem' }}
             data-testid="correction-draft-output"
+            tabIndex={0}
+            aria-label="Sanitized local correction report draft JSON"
           >
             {JSON.stringify(corrDraft, null, 2)}
           </pre>

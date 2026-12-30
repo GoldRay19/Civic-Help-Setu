@@ -50,6 +50,15 @@ describe('evaluateSourceFreshness', () => {
       refDate,
     );
     expect(future.status).toBe('incomplete');
+
+    const blockedUrl = evaluateSourceFreshness(
+      { id: 'b1', sourceUrl: 'http://untrusted.example.com/', lastVerifiedDate: '2026-12-20', reportedStatus: 'verified' },
+      refDate,
+    );
+    expect(blockedUrl.safeUrl).toBeNull();
+    expect(blockedUrl.status).toBe('incomplete');
+    expect(blockedUrl.needsAttention).toBe(true);
+    expect(blockedUrl.reason).toContain('allowlist');
   });
 
   it('classifies stale (>180d), aging (>90d), and verified snapshots accurately', () => {
@@ -141,14 +150,17 @@ describe('buildJurisdictionPlan', () => {
     expect(plan.stateProfile.conflictingReportMechanism).toContain('Tribunal');
   });
 
-  it('differentiates buildingType and non-MH >30-year guidance', () => {
+  it('adds building-type, non-MH over-30 age, repair-notice, and unsure local-body guidance', () => {
     const underConstruction = buildJurisdictionPlan({
       stateCode: 'DL',
       buildingType: 'under_construction',
-      riskScenario: 'severe_distress',
+      noticeStatus: 'repair_or_audit_notice',
+      localBodyType: 'unsure_local_body',
     });
     expect(underConstruction.alerts.some((a) => a.id === 'alert_under_construction')).toBe(true);
+    expect(underConstruction.alerts.some((a) => a.id === 'alert_jurisdiction_overlap')).toBe(true);
     expect(underConstruction.documents.some((d) => d.id === 'doc_alteration_permit')).toBe(true);
+    expect(underConstruction.documents.some((d) => d.id === 'doc_notice_copy')).toBe(true);
 
     const commercial = buildJurisdictionPlan({
       stateCode: 'KA',
@@ -180,20 +192,26 @@ describe('filtering, exports, and correction draft builder', () => {
   });
 
   it('builds safe local exports with transmitted: false and forbidden keys stripped', () => {
-    const plan = buildJurisdictionPlan({ stateCode: 'TN' });
+    const plan = buildJurisdictionPlan({
+      stateCode: 'MH',
+      riskScenario: 'imminent_hazard',
+    });
     const text = buildPlainTextSummary(plan, ['doc_observation_log']);
     expect(text).toContain('Transmitted: false');
     expect(text).toContain('Officially Confirmed: false');
     expect(text).toContain('[x] Dated Non-Intrusive Visual Observation Log');
+    expect(text).toContain('ACTIVE CONTEXTUAL ALERTS:');
+    expect(text).toContain('Fallback: Call BMC helpline 1916');
 
     const json = buildJsonExportPayload(plan, {
-      checkedDocs: ['doc_observation_log', { bad: true }],
+      checkedDocs: ['doc_observation_log', { bad: true }, 'doc_observation_log'],
       trackerEntries: [
         {
           label: 'East wall phone 98765 43210',
           maskedRef: 'GRV-2026-4321',
           aadhaar: '1111 2222 3333',
           phone: '9876543210',
+          note: 'Line1\nOwner: Alice Rao',
         },
       ],
       aadhaar: '1234 5678 9012',
@@ -208,6 +226,7 @@ describe('filtering, exports, and correction draft builder', () => {
     expect(json.trackerEntries[0].aadhaar).toBeUndefined();
     expect(json.trackerEntries[0].phone).toBeUndefined();
     expect(json.trackerEntries[0].label).toContain('[REDACTED-PHONE]');
+    expect(json.trackerEntries[0].note).toContain('Owner: [REDACTED-NAME]');
     expect(json.trackerEntries[0].maskedRef).toBe('********4321');
   });
 

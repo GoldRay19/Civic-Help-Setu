@@ -39,7 +39,7 @@ export function makeLocalIncidentReference(issueId, now = Date.now()) {
   return 'LOCAL-' + String(issueId) + '-' + Number(now).toString(36).toUpperCase();
 }
 export function incidentDuplicateKey(values) {
-  return [values.category, values.area, values.observedDate, values.description]
+  return [values.category || values.hazardType || values.incidentType || values.serviceNeed || values.concernType, values.area || values.locality, values.observedDate || values.scheduleDate, values.description]
     .map(normalizeIncidentText).join('|');
 }
 export function findPossibleIncidentDuplicate(candidate, previous) {
@@ -77,7 +77,7 @@ export function buildLocalIncidentPacket(config, values, checklist, reference, d
   return lines.join('\n');
 }
 export function getWorkspaceAvailability(config) {
-  if (config.liveFeedConnected !== true) return { state: 'unavailable', label: 'No live authority feed is connected. Do not infer current service status.' };
+  if (config.feedError) return { state: 'error', label: 'The authority source could not be reached. Re-check the official source directly.' };\n  if (config.liveFeedConnected !== true) return { state: 'unavailable', label: 'No live authority feed is connected. Do not infer current service status.' };
   if (!Array.isArray(config.notices) || config.notices.length === 0) return { state: 'empty', label: 'The connected source returned no notices.' };
   return { state: 'available', label: 'Source records are available; check each source date and status.' };
 }

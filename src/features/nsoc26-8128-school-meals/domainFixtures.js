@@ -1,0 +1,6 @@
+export const schoolMealFixtures = [
+ {id:'sample-meal-01',district:'Example district',schoolCluster:'Example public school cluster',mealProgram:'Public school meal service',serviceDate:'2026-12-29',continuityStatus:'Authority notice published',authority:'Example district education office (synthetic)',sourceUrl:'https://example.gov.in/education/meals/notice-01',verifiedAt:'2026-12-29',status:'authority-review',summary:'Synthetic public service notice; no child-level information.'},
+ {id:'sample-meal-02',district:'Example district / Block B',schoolCluster:'Example rural school cluster',mealProgram:'School meal continuity information',serviceDate:'2026-12-28',continuityStatus:'Service interruption reported',authority:'Not confirmed',sourceUrl:'',verifiedAt:'',status:'unverified',summary:'Synthetic community report requiring authority confirmation.'},
+ {id:'sample-meal-03',district:'Example district',schoolCluster:'Example public school cluster',mealProgram:'Public school meal service',serviceDate:'2026-11-01',continuityStatus:'Withdrawn notice',authority:'Example district office (synthetic)',sourceUrl:'https://example.gov.in/education/meals/notice-03',verifiedAt:'2026-11-01',status:'withdrawn',summary:'Synthetic withdrawn notice; not a current service guarantee.'},
+];
+export default schoolMealFixtures;

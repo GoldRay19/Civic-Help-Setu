@@ -32,6 +32,11 @@ import {
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+const NON_DETERMINATION_NOTICE =
+  NON_DETERMINATION_NOTICE_WAITING ||
+  NON_DETERMINATION_NOTICE_DRAW ||
+  'Civic process transparency aid only. Confirm active rules, fees, deadlines, eligibility, and contacts directly on official portals.';
+
 /**
  * Parses a YYYY-MM-DD date string strictly in UTC.
  * @param {string} value
@@ -505,7 +510,7 @@ export function buildEnquiryDraft(input = {}) {
     '2. Please confirm which document verification steps (if any) remain pending according to the published scheme brochure.',
     '3. Please share the official written response channel and reference number for follow-up.',
     '',
-    'Reliability note: This draft is prepared for resident recordkeeping only. It does not state statutory deadlines, fee amounts, eligibility decisions, or outcomes. Do not attach passwords, OTPs, or unnecessary full identity numbers.',
+    `Reliability note: ${nonDeterminationNotice} Do not attach passwords, OTPs, or unnecessary full identity numbers.`,
   ];
 
   return {

@@ -591,6 +591,7 @@ const EXPLORE_LINKS = [
   { to: '/learn/public-bus-stop-accessibility-audit', label: 'Public Bus Stop Accessibility Audit', icon: Accessibility },
   { to: '/learn/public-drinking-water-point-directory', label: 'Public Drinking-Water Point Directory', icon: Droplets },
   { to: '/learn/building-collapse-public-assistance-directory', label: 'Building Collapse Assistance Directory', icon: ShieldAlert },
+  { to: '/learn/landslide-advisory-road-closure-tracker', label: 'Landslide Advisory & Road Closures', icon: ShieldAlert },
   { to: '/learn/emergency-alert-authenticity-verification', label: 'Emergency Alert Verification Centre', icon: ShieldAlert },
   { to: '/crematorium-directory', label: 'Crematorium Directory', icon: Users },
   { to: '/public-cemetery-burial-record-maintenance-guide', label: 'Public Cemetery Burial Records & Maintenance', icon: FileText },

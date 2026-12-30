@@ -59,6 +59,13 @@ describe('redactSensitiveText', () => {
     expect(withAadhaar.text).toContain('[REDACTED-AADHAAR]');
     expect(withAadhaar.text).toContain('[REDACTED-PHONE]');
   });
+it('preserves word boundaries across newlines and tabs when redacting multiline notes', () => {
+  const multiline = redactSensitiveText('East wall crack\nOwner: Ramesh Kumar\tCall\r\n9876543210');
+  expect(multiline.text).toContain('Owner: [REDACTED-NAME]');
+  expect(multiline.text).toContain('[REDACTED-PHONE]');
+  expect(multiline.text).not.toContain('Ramesh Kumar');
+  expect(multiline.text).not.toContain('9876543210');
+  expect(multiline.text).not.toMatch(/[\r\n\t]/);
 });
 
 describe('maskReferenceId and sanitizers', () => {

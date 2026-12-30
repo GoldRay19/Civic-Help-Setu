@@ -79,6 +79,7 @@ export function redactSensitiveText(input, maxLength = 400) {
   }
 
   let output = Array.from(input)
+    .map((ch) => (ch === '\r' || ch === '\n' || ch === '\t' ? ' ' : ch))
     .filter((ch) => {
       const code = ch.charCodeAt(0);
       return code >= 32 && code !== 127;

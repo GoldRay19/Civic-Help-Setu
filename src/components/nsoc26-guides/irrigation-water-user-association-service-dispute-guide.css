@@ -1,0 +1,411 @@
+.irrigation-wua-workspace {
+  display: grid;
+  gap: 1rem;
+  color: var(--text-primary, #172033);
+}
+
+.wua-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 1.2rem;
+  padding: 1.4rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--surface-card, var(--bg-card, #ffffff)), var(--surface-elevated, var(--bg-subtle, #eef6fa)));
+}
+
+.wua-eyebrow,
+.wua-kicker {
+  display: inline-block;
+  color: var(--accent, #17658c);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wua-hero h2 {
+  margin: 0.4rem 0;
+  font-size: clamp(1.3rem, 3vw, 1.85rem);
+  line-height: 1.2;
+}
+
+.wua-hero p,
+.wua-panel p {
+  margin: 0.45rem 0;
+  color: var(--text-secondary, #52606d);
+  line-height: 1.55;
+}
+
+.wua-meter {
+  display: grid;
+  align-content: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.85rem;
+  background: var(--surface-card, var(--bg-card, #ffffff));
+}
+
+.wua-meter strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.wua-meter span,
+.wua-meter small {
+  color: var(--text-secondary, #52606d);
+  font-size: 0.8rem;
+}
+
+.wua-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-muted, #e6ebef);
+  overflow: hidden;
+}
+
+.wua-progress-track > i {
+  display: block;
+  height: 100%;
+  background: var(--accent, #17658c);
+  transition: width 0.25s ease;
+}
+
+.wua-notice {
+  padding: 0.95rem 1.05rem;
+  border: 1px solid #b7791f;
+  border-left: 4px solid #b7791f;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, #b7791f 9%, var(--surface-card, #ffffff));
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.wua-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border-main, #d6e2ea);
+  padding-bottom: 0.55rem;
+}
+
+.wua-tabs button {
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--text-secondary, #52606d);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wua-tabs button.active {
+  background: var(--accent, #17658c);
+  color: #ffffff;
+}
+
+.wua-panel {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.9rem;
+  background: var(--surface-card, var(--bg-card, #ffffff));
+}
+
+.wua-panel h3 {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.wua-panel h4 {
+  margin: 0.2rem 0;
+  font-size: 1rem;
+}
+
+.wua-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+
+.wua-btn {
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--accent, #17658c);
+  border-radius: 0.55rem;
+  background: var(--accent, #17658c);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wua-btn-outline {
+  background: transparent;
+  color: var(--text-primary, #172033);
+  border-color: var(--border-main, #b9c7d3);
+}
+
+.wua-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0.85rem;
+}
+
+.wua-grid label,
+.wua-field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.wua-grid input,
+.wua-grid select,
+.wua-grid textarea,
+.wua-field input,
+.wua-field select,
+.wua-field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main, #aebbc8);
+  border-radius: 0.5rem;
+  background: var(--surface-card, var(--bg-card, #ffffff));
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.wua-grid textarea,
+.wua-field textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.wua-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 0.8rem;
+}
+
+.wua-card {
+  padding: 0.9rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.75rem;
+  background: var(--surface-elevated, var(--bg-subtle, #f7fafc));
+}
+
+.wua-card strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.wua-card a {
+  color: var(--link, #17658c);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wua-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.wua-badge.high {
+  color: #9b1c1c;
+  background: color-mix(in srgb, #dc2626 10%, transparent);
+}
+
+.wua-badge.medium {
+  color: #92400e;
+  background: color-mix(in srgb, #d97706 10%, transparent);
+}
+
+.wua-badge.ok {
+  color: #166534;
+  background: color-mix(in srgb, #16a34a 10%, transparent);
+}
+
+.wua-status-banner {
+  padding: 0.85rem 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  background: var(--surface-muted, #f1f5f9);
+}
+
+.wua-status-banner.high {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 8%, var(--surface-card, #ffffff));
+}
+
+.wua-status-banner.medium {
+  border-color: #d97706;
+  background: color-mix(in srgb, #d97706 8%, var(--surface-card, #ffffff));
+}
+
+.wua-status-banner.ok {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 8%, var(--surface-card, #ffffff));
+}
+
+.wua-chain {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.wua-chain li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.65rem;
+}
+
+.wua-step-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent, #17658c);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.wua-table-wrap {
+  overflow-x: auto;
+}
+
+.wua-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.wua-table th,
+.wua-table td {
+  text-align: left;
+  padding: 0.65rem;
+  border-bottom: 1px solid var(--border-main, #d6e2ea);
+  vertical-align: top;
+}
+
+.wua-table th {
+  font-weight: 750;
+  background: var(--surface-elevated, #f3f7fa);
+}
+
+.wua-checks {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.wua-check {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.6rem;
+}
+
+.wua-check input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  flex: none;
+}
+
+.wua-check span {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.wua-check small {
+  color: var(--text-secondary, #52606d);
+}
+
+.wua-notice-editor {
+  padding: 0.95rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.75rem;
+  background: var(--surface-elevated, #f7fafc);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.wua-notice-editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.wua-pre {
+  margin: 0;
+  padding: 0.95rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.65rem;
+  background: var(--surface-muted, #f4f7f9);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.wua-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.wua-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-main, #d6e2ea);
+  border-radius: 0.75rem;
+  background: var(--surface-card, var(--bg-card, #ffffff));
+}
+
+.wua-footer p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #52606d);
+}
+
+.irrigation-wua-workspace :focus-visible {
+  outline: 3px solid #d89a27;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .wua-hero {
+    grid-template-columns: 1fr;
+  }
+}

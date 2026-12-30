@@ -768,7 +768,9 @@ export default function Workspace({
                                 setExpandedRecordId(isExpanded ? '' : rec.id)
                               }
                             >
-                              {isExpanded ? 'Hide record details' : 'Inspect notices, dependencies & history'}
+                              {isExpanded
+                                ? 'Hide record details'
+                                : 'Inspect notices, dependencies & history'}
                             </button>
                             {rec.source?.id && (
                               <button
@@ -897,7 +899,7 @@ export default function Workspace({
                                 <ol className="sph-sublist">
                                   {(rec.statusHistory || []).map((entry, idx) => (
                                     <li key={`${rec.id}-hist-${idx}`}>
-                                      <strong>{entry.date}</strong> · {rec.currentStatus} (
+                                      <strong>{entry.date}</strong> · {entry.status} (
                                       {entry.sourceLabel}): {entry.note}
                                     </li>
                                   ))}
@@ -963,7 +965,7 @@ export default function Workspace({
                   <div className="sph-callout sph-callout--info" role="note">
                     <strong>Category legend:</strong>
                     <ul className="sph-sublist">
-                      { RECORD_CATEGORIES.map((c) => (
+                      {RECORD_CATEGORIES.map((c) => (
                         <li key={c.id}>
                           {c.label}: {c.id}
                         </li>
@@ -1210,6 +1212,19 @@ export default function Workspace({
                   passwords, OTPs, and full ID numbers are detected and automatically redacted.
                 </p>
 
+                {entryFeedback && (
+                  <div className="sph-callout sph-callout--info" role="status">
+                    {entryFeedback}
+                  </div>
+                )}
+
+                {entrySensitiveScan.hasMatches && (
+                  <div className="sph-callout sph-callout--warn" role="note">
+                    <strong>Sensitive input detected:</strong>{' '}
+                    {entrySensitiveScan.categories.join(', ')} will be redacted on save.
+                  </div>
+                )}
+
                 <div className="sph-two-col">
                   <form className="sph-card" onSubmit={handleCreateEntry}>
                     <h3>Add Private Note or Community Observation</h3>
@@ -1280,7 +1295,6 @@ export default function Workspace({
                       <label htmlFor={`${uid}-entry-summary`}>Summary</label>
                       <textarea
                         id={`${uid}-entry-summary`}
-                        type="text"
                         value={entryForm.summary}
                         onChange={(e) =>
                           setEntryForm((prev) => ({ ...prev, summary: e.target.value }))
@@ -1335,7 +1349,7 @@ export default function Workspace({
                       Save record locally
                     </button>
                     <p className="sph-hint">
-                      Record will be stored in your browser local only. Sensitive data is
+                      Record will be stored in your browser locally only. Sensitive data is
                       automatically detected and redacted.
                     </p>
                   </form>
@@ -1343,10 +1357,10 @@ export default function Workspace({
                   <form className="sph-card" onSubmit={(e) => e.preventDefault()}>
                     <h3>Prepare Factual Enquiry Draft</h3>
                     <p>
-      Sensitive personal identifiers, passwords, OTPs, and full ID numbers are
-      detected and automatically redacted. This draft is for resident recordkeeping
-      only and does not state statutory deadlines, fee amounts, eligibility decisions,
-      or outcomes.
+                      Sensitive personal identifiers, passwords, OTPs, and full ID numbers are
+                      detected and automatically redacted. This draft is for resident recordkeeping
+                      only and does not state statutory deadlines, fee amounts, eligibility decisions,
+                      or outcomes.
                     </p>
                     <div className="sph-field">
                       <label htmlFor={`${uid}-enq-jurisdiction`}>Jurisdiction</label>
@@ -1354,9 +1368,9 @@ export default function Workspace({
                         id={`${uid}-enq-jurisdiction`}
                         type="text"
                         value={enquiryForm.jurisdiction}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, jurisdiction: e.target.value }))
-                        )}
+                        }
                       />
                     </div>
                     <div className="sph-field">
@@ -1365,9 +1379,9 @@ export default function Workspace({
                         id={`${uid}-enq-authority`}
                         type="text"
                         value={enquiryForm.authority}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, authority: e.target.value }))
-                        )}
+                        }
                       />
                     </div>
                     <div className="sph-field">
@@ -1376,9 +1390,9 @@ export default function Workspace({
                         id={`${uid}-enq-notice-ref`}
                         type="text"
                         value={enquiryForm.noticeRef}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, noticeRef: e.target.value }))
-                        )}
+                        }
                       />
                     </div>
                     <div className="sph-field">
@@ -1387,9 +1401,9 @@ export default function Workspace({
                         id={`${uid}-enq-ack-ref`}
                         type="text"
                         value={enquiryForm.acknowledgementRef}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, acknowledgementRef: e.target.value }))
-                        )}
+                        }
                       />
                       <small>Masked format (last 2–3 chars visible).</small>
                     </div>
@@ -1397,11 +1411,10 @@ export default function Workspace({
                       <label htmlFor={`${uid}-enq-summary`}>Summary of enquiry</label>
                       <textarea
                         id={`${uid}-enq-summary`}
-                        type="text"
                         value={enquiryForm.summary}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, summary: e.target.value }))
-                        )}
+                        }
                         rows={3}
                       />
                     </div>
@@ -1411,9 +1424,9 @@ export default function Workspace({
                         id={`${uid}-enq-portal-url`}
                         type="url"
                         value={enquiryForm.officialUrl}
-                        onChange={(e =>
+                        onChange={(e) =>
                           setEnquiryForm((prev) => ({ ...prev, officialUrl: e.target.value }))
-                        )}
+                        }
                       />
                     </div>
                     <button type="submit" className="sph-btn sph-btn--primary">
@@ -1426,30 +1439,29 @@ export default function Workspace({
                 </div>
 
                 <div className="sph-card sph-enquiry-result">
-      <h3>Enquiry Draft Preview</h3>
-      <p>{enquiryPreview.text}</p>
-      {enquiryPreview.wasRedacted && (
-        <p className="sph-redacted-notice">
-          <strong>Sensitive data was automatically redacted:</strong> {enquiryPreview.detectedCategories.join(
-            ', ',
-          )}
-        </p>
-      )}
-      <button
-        type="button"
-        className="sph-btn sph-btn--secondary"
-        onCopy={() => navigator.clipboard.writeText(enquiryPreview.text)}
-      >
-        Copy to clipboard
-      </button>
-      <button
-        type="button"
-        className="sph-btn sph-btn--secondary"
-        onClick={() => window.open('https://pgportal.gov.in/', '_blank')}
-      >
-        Check CPGRAMS portal
-      </button>
-    </div>
+                  <h3>Enquiry Draft Preview</h3>
+                  <p>{enquiryPreview.text}</p>
+                  {enquiryPreview.wasRedacted && (
+                    <p className="sph-redacted-notice">
+                      <strong>Sensitive data was automatically redacted:</strong>{' '}
+                      {enquiryPreview.detectedCategories.join(', ')}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className="sph-btn sph-btn--secondary"
+                    onClick={() => navigator.clipboard?.writeText(enquiryPreview.text)}
+                  >
+                    Copy to clipboard
+                  </button>
+                  <button
+                    type="button"
+                    className="sph-btn sph-btn--secondary"
+                    onClick={() => window.open('https://pgportal.gov.in/', '_blank', 'noopener,noreferrer')}
+                  >
+                    Check CPGRAMS portal
+                  </button>
+                </div>
               </section>
             )}
 
@@ -1466,87 +1478,96 @@ export default function Workspace({
                   automatically redacted before local storage.
                 </p>
 
-                <div className="sph-card">
-      <h3>Report Source Issue</h3>
-      <form onSubmit={handleSubmitCorrection}>
-        <div className="sph-field">
-          <label htmlFor={`${uid}-corr-source`}>Source</label>
-          <select
-            id={`${uid}-corr-source`}
-            value={correctionForm.sourceId}
-            onChange={(e =>
-              setCorrectionForm((prev) => ({ ...prev, sourceId: e.target.value }))
-            )}
-          >
-            <option value="all">All sources</option>
-            {initialSources.map((src) => (
-              <option key={src.id} value={src.id}>
-                {src.title}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sph-field">
-          <label htmlFor={`${uid}-corr-issue`}>Issue Type</label>
-          <select
-            id={`${uid}-corr-issue`}
-            value={correctionForm.issueType}
-            onChange={(e =>
-              setCorrectionForm((prev) => ({ ...prev, issueType: e.target.value }))
-            )}
-          >
-            {CORRECTION_ISSUE_TYPES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sph-field">
-          <label htmlFor={`${uid}-corr-suggested-url`}>Suggested official URL (optional)</label>
-          <input
-            id={`${uid}-corr-suggested-url`}
-            type="url"
-            value={correctionForm.suggestedUrl}
-            onChange={(e =>
-              setCorrectionForm((prev) => ({ ...prev, suggestedUrl: e.target.value }))
-            )}
-          />
-          <small>Must use HTTPS and official .gov.in / .nic.in / .org.in domain.</small>
-        </div>
-        <div className="sph-field">
-          <label htmlFor={`${uid}-corr-details`}>Details of the issue</label>
-          <textarea
-            id={`${uid}-corr-details`}
-            rows={3}
-            value={correctionForm.details}
-            onChange={(e =>
-              setCorrectionForm((prev) => ({ ...prev, details: e.target.value }))
-            )}
-          />
-        </div>
-        <button type="submit" className="sph-btn sph-btn--primary">
-          Save correction report locally
-        </button>
-      </form>
-    </div>
+                {correctionFeedback && (
+                  <div className="sph-callout sph-callout--info" role="status">
+                    {correctionFeedback}
+                  </div>
+                )}
 
-    <div className="sph-card">
-      <h3>Recent Correction Reports</h3>
-      {trackerState.correctionReports?.length > 0 ? (
-        <ul className="sph-sublist">
-          {trackerState.correctionReports.map((report) => (
-            <li key={report.reportId}>
-              <strong>{report.issueLabel}</strong> — {report.sourceTitle}
-              {report.reportId}: {report.details.substring(0, 80)}${report.details.length > 80 ? '...' : ''}
-              {report.redactedSensitiveData ? ' (sensitive data redacted)' : ''}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No correction reports yet. Use the form above to submit one.</p>
-      )}
-    </div>
+                <div className="sph-card">
+                  <h3>Report Source Issue</h3>
+                  <form onSubmit={handleSubmitCorrection}>
+                    <div className="sph-field">
+                      <label htmlFor={`${uid}-corr-source`}>Source</label>
+                      <select
+                        id={`${uid}-corr-source`}
+                        value={correctionForm.sourceId}
+                        onChange={(e) =>
+                          setCorrectionForm((prev) => ({ ...prev, sourceId: e.target.value }))
+                        }
+                      >
+                        <option value="all">All sources</option>
+                        {initialSources.map((src) => (
+                          <option key={src.id} value={src.id}>
+                            {src.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sph-field">
+                      <label htmlFor={`${uid}-corr-issue`}>Issue Type</label>
+                      <select
+                        id={`${uid}-corr-issue`}
+                        value={correctionForm.issueType}
+                        onChange={(e) =>
+                          setCorrectionForm((prev) => ({ ...prev, issueType: e.target.value }))
+                        }
+                      >
+                        {CORRECTION_ISSUE_TYPES.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="sph-field">
+                      <label htmlFor={`${uid}-corr-suggested-url`}>
+                        Suggested official URL (optional)
+                      </label>
+                      <input
+                        id={`${uid}-corr-suggested-url`}
+                        type="url"
+                        value={correctionForm.suggestedUrl}
+                        onChange={(e) =>
+                          setCorrectionForm((prev) => ({ ...prev, suggestedUrl: e.target.value }))
+                        }
+                      />
+                      <small>Must use HTTPS and official .gov.in / .nic.in / .org.in domain.</small>
+                    </div>
+                    <div className="sph-field">
+                      <label htmlFor={`${uid}-corr-details`}>Details of the issue</label>
+                      <textarea
+                        id={`${uid}-corr-details`}
+                        rows={3}
+                        value={correctionForm.details}
+                        onChange={(e) =>
+                          setCorrectionForm((prev) => ({ ...prev, details: e.target.value }))
+                        }
+                      />
+                    </div>
+                    <button type="submit" className="sph-btn sph-btn--primary">
+                      Save correction report locally
+                    </button>
+                  </form>
+                </div>
+
+                <div className="sph-card">
+                  <h3>Recent Correction Reports</h3>
+                  {trackerState.correctionReports?.length > 0 ? (
+                    <ul className="sph-sublist">
+                      {trackerState.correctionReports.map((report) => (
+                        <li key={report.reportId}>
+                          <strong>{report.issueLabel}</strong> — {report.sourceTitle} ({report.reportId}
+                          ): {report.details.slice(0, 80)}
+                          {report.details.length > 80 ? '…' : ''}
+                          {report.redactedSensitiveData ? ' (sensitive data redacted)' : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>No correction reports yet. Use the form above to submit one.</p>
+                  )}
+                </div>
               </section>
             )}
           </>

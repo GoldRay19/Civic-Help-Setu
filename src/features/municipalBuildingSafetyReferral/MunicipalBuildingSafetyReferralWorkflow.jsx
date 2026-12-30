@@ -126,9 +126,13 @@ export default function MunicipalBuildingSafetyReferralWorkflow({
       return result;
     }
     const nextEntries = [result.entry, ...workspaceState.trackerEntries].slice(0, 30);
-    persistNextState({ ...workspaceState, trackerEntries: nextEntries });
-    setAnnouncement('Local tracker note saved. Nothing was uploaded.');
-    return result;
+    const saved = persistNextState({ ...workspaceState, trackerEntries: nextEntries });
+    setAnnouncement(
+      saved.mode === 'memory'
+        ? 'Tracker note saved for this session only (memory fallback). Nothing was uploaded.'
+        : 'Local tracker note saved. Nothing was uploaded.',
+    );
+    return { ...result, storageMode: saved.mode };
   }
 
   function handleRemoveTrackerEntry(id) {
@@ -227,7 +231,7 @@ export default function MunicipalBuildingSafetyReferralWorkflow({
         {announcement}
       </div>
 
-      <main id="mbsr-main-content">
+      <main id="mbsr-main-content" tabIndex={-1}>
         {isLoading ? (
           <section className="mbsr-card" aria-busy="true" role="status">
             <h2>{copy.loadingTitle}</h2>
