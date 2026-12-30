@@ -238,7 +238,7 @@ export const ROUTES = {
   Karnataka: { district: 'kspcb' },
   'Central/India': { pollution: 'cpcb' },
 
-};>>
+};
 
 export const GOVERNANCE_TIERS = [
   {
