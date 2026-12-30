@@ -1,0 +1,29 @@
+.district-heat {
+  --accent-main: var(--focus-ring);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.district-heat :is(h1,h2,h3,p,form,section) { margin-block: .75rem; }
+.district-heat .heat-record-card { min-width: 0; margin-block: .5rem; }
+.district-heat :is(a,summary) { color: var(--focus-ring); text-decoration: underline; cursor: pointer; }
+.district-heat :is(button,select,input:not([type=checkbox])) {
+  max-width: 100%;
+  padding: .55rem;
+  min-height: 44px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-interactive);
+  border-radius: .5rem;
+  font: inherit;
+}
+.district-heat form label { display: grid; margin-block: .5rem; }
+.district-heat button { margin: .25rem; cursor: pointer; }
+.district-heat button:disabled { opacity: .65; cursor: default; }
+.district-heat.compact .heat-cards-grid { display: block; }
+.district-heat.compact .heat-record-card { background: none; padding: .5rem; }
+@media print {
+  body:has(.heat-print) :not(:has(.heat-print), .heat-print, .heat-print *) { display: none !important; }
+  .district-heat .heat-print button, .district-heat [download] { display: none !important; }
+  .district-heat .heat-print, .district-heat .heat-print a { color: black; background: white; }
+  .district-heat .heat-print a[href^='https']::after { content: ' (' attr(href) ')'; }
+}
