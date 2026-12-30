@@ -1,0 +1,571 @@
+.ewoh-root {
+  --ewoh-bg: var(--bg-primary, #f8fafc);
+  --ewoh-surface: var(--bg-secondary, #ffffff);
+  --ewoh-surface-alt: var(--glass-bg, #f1f5f9);
+  --ewoh-text: var(--text-primary, #0f172a);
+  --ewoh-muted: var(--text-secondary, #475569);
+  --ewoh-border: var(--border-main, #cbd5e1);
+  --ewoh-accent: var(--accent-main, #0369a1);
+  --ewoh-success: #047857;
+  --ewoh-success-bg: rgba(16, 185, 129, 0.14);
+  --ewoh-warning: #92400e;
+  --ewoh-warning-bg: rgba(245, 158, 11, 0.16);
+  --ewoh-danger: #991b1b;
+  --ewoh-danger-bg: rgba(239, 68, 68, 0.14);
+  --ewoh-elec: #1d4ed8;
+  --ewoh-elec-bg: rgba(59, 130, 246, 0.14);
+  --ewoh-water: #0e7490;
+  --ewoh-water-bg: rgba(6, 182, 212, 0.14);
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--ewoh-bg);
+  color: var(--ewoh-text);
+  box-sizing: border-box;
+}
+
+.ewoh-root--compact .ewoh-card,
+.ewoh-root--compact .ewoh-panel {
+  padding: 0.75rem;
+}
+
+.ewoh-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.5rem 0.9rem;
+  background: var(--ewoh-accent);
+  color: #ffffff;
+  font-weight: 700;
+  z-index: 50;
+}
+
+.ewoh-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.ewoh-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ewoh-callout {
+  border: 1px solid var(--ewoh-border);
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  background: var(--ewoh-surface);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.ewoh-callout--warning {
+  border-left-color: #d97706;
+  background: var(--ewoh-warning-bg);
+}
+
+.ewoh-callout--danger {
+  border-left-color: #dc2626;
+  background: var(--ewoh-danger-bg);
+}
+
+.ewoh-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 0.95rem;
+  margin: 0.75rem 0;
+  background: var(--ewoh-surface);
+  border: 1px solid var(--ewoh-border);
+  border-radius: 10px;
+}
+
+.ewoh-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.ewoh-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.ewoh-stat-card {
+  background: var(--ewoh-surface);
+  border: 1px solid var(--ewoh-border);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.ewoh-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.ewoh-stat-label {
+  font-size: 0.85rem;
+  color: var(--ewoh-muted);
+}
+
+.ewoh-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ewoh-border);
+}
+
+.ewoh-tab {
+  appearance: none;
+  border: 1px solid var(--ewoh-border);
+  background: var(--ewoh-surface);
+  color: var(--ewoh-text);
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.ewoh-tab.is-active {
+  background: var(--ewoh-accent);
+  border-color: var(--ewoh-accent);
+  color: #ffffff;
+}
+
+.ewoh-tab:focus-visible,
+.ewoh-btn:focus-visible,
+.ewoh-link:focus-visible,
+.ewoh-root input:focus-visible,
+.ewoh-root select:focus-visible,
+.ewoh-root textarea:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ewoh-panel {
+  background: var(--ewoh-surface);
+  border: 1px solid var(--ewoh-border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  box-sizing: border-box;
+}
+
+.ewoh-section-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.ewoh-subsection {
+  margin-top: 1.2rem;
+}
+
+.ewoh-subsection-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.12rem;
+}
+
+.ewoh-lead {
+  margin: 0 0 1rem;
+  color: var(--ewoh-muted);
+  line-height: 1.5;
+}
+
+.ewoh-filters {
+  background: var(--ewoh-surface-alt);
+  border: 1px solid var(--ewoh-border);
+  border-radius: 10px;
+  padding: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.ewoh-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.8rem;
+}
+
+.ewoh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.ewoh-field--wide {
+  grid-column: 1 / -1;
+}
+
+.ewoh-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.ewoh-field input,
+.ewoh-field select,
+.ewoh-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ewoh-border);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.94rem;
+  color: var(--ewoh-text);
+  background: var(--ewoh-surface);
+  font-family: inherit;
+}
+
+.ewoh-field input[aria-invalid='true'],
+.ewoh-field textarea[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.ewoh-field-error {
+  margin: 0;
+  color: var(--ewoh-danger);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.ewoh-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+}
+
+.ewoh-split-sections {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ewoh-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ewoh-card {
+  border: 1px solid var(--ewoh-border);
+  border-left: 5px solid var(--ewoh-accent);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--ewoh-surface);
+  overflow-wrap: anywhere;
+}
+
+.ewoh-card--confirmed {
+  border-left-color: #059669;
+}
+
+.ewoh-card--unverified {
+  border-left-color: #d97706;
+  background: var(--ewoh-surface-alt);
+}
+
+.ewoh-card--duplicate {
+  opacity: 0.88;
+  border-style: dashed;
+}
+
+.ewoh-card-title {
+  margin: 0.25rem 0;
+  font-size: 1.06rem;
+}
+
+.ewoh-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.ewoh-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.ewoh-badge--elec {
+  background: var(--ewoh-elec-bg);
+  color: var(--ewoh-elec);
+}
+
+.ewoh-badge--water {
+  background: var(--ewoh-water-bg);
+  color: var(--ewoh-water);
+}
+
+.ewoh-badge--confirmed {
+  background: var(--ewoh-success-bg);
+  color: var(--ewoh-success);
+}
+
+.ewoh-badge--warning {
+  background: var(--ewoh-warning-bg);
+  color: var(--ewoh-warning);
+}
+
+.ewoh-badge--danger {
+  background: var(--ewoh-danger-bg);
+  color: var(--ewoh-danger);
+}
+
+.ewoh-badge--neutral,
+.ewoh-badge--muted {
+  background: var(--ewoh-surface-alt);
+  color: var(--ewoh-muted);
+  border-color: var(--ewoh-border);
+}
+
+.ewoh-meta {
+  font-size: 0.85rem;
+  color: var(--ewoh-muted);
+  margin: 0.2rem 0;
+}
+
+.ewoh-body {
+  margin: 0.4rem 0;
+  line-height: 1.5;
+}
+
+.ewoh-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.6rem;
+  margin: 0.65rem 0 0;
+  font-size: 0.86rem;
+}
+
+.ewoh-fact-grid dt {
+  font-weight: 700;
+  color: var(--ewoh-muted);
+}
+
+.ewoh-fact-grid dd {
+  margin: 0.1rem 0 0;
+}
+
+.ewoh-inline-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.84rem;
+  color: var(--ewoh-muted);
+}
+
+.ewoh-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.ewoh-info-box {
+  background: var(--ewoh-surface-alt);
+  border: 1px solid var(--ewoh-border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.ewoh-info-box h3,
+.ewoh-info-box h4 {
+  margin: 0 0 0.35rem;
+}
+
+.ewoh-compact-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+
+.ewoh-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.1rem;
+}
+
+.ewoh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.ewoh-table th,
+.ewoh-table td {
+  border: 1px solid var(--ewoh-border);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ewoh-table th {
+  background: var(--ewoh-surface-alt);
+}
+
+.ewoh-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ewoh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ewoh-btn {
+  appearance: none;
+  border-radius: 8px;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: 1px solid var(--ewoh-border);
+}
+
+.ewoh-btn--primary {
+  background: var(--ewoh-accent);
+  border-color: var(--ewoh-accent);
+  color: #ffffff;
+}
+
+.ewoh-btn--secondary {
+  background: var(--ewoh-surface);
+  color: var(--ewoh-text);
+}
+
+.ewoh-btn--ghost {
+  background: transparent;
+  color: var(--ewoh-text);
+}
+
+.ewoh-link {
+  color: var(--ewoh-accent);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.ewoh-hint {
+  margin: 0 0 0.6rem;
+  font-size: 0.87rem;
+  color: var(--ewoh-muted);
+}
+
+.ewoh-empty-inline {
+  margin: 0.4rem 0;
+  color: var(--ewoh-muted);
+  font-style: italic;
+}
+
+.ewoh-feedback {
+  margin: 0.35rem 0 0;
+  font-weight: 600;
+  color: var(--ewoh-accent);
+}
+
+.ewoh-draft-list,
+.ewoh-source-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.ewoh-draft-item {
+  border: 1px solid var(--ewoh-border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: var(--ewoh-surface-alt);
+}
+
+.ewoh-code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 0.9rem;
+  margin-top: 0.85rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.ewoh-glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin: 0.65rem 0 0;
+}
+
+.ewoh-glossary-grid dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .ewoh-root {
+    padding: 0.9rem 0.65rem 2rem;
+  }
+
+  .ewoh-panel,
+  .ewoh-card {
+    padding: 0.85rem;
+  }
+
+  .ewoh-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ewoh-root * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .ewoh-tablist,
+  .ewoh-filters,
+  .ewoh-controls-bar,
+  .ewoh-actions,
+  .ewoh-form,
+  .ewoh-skip-link {
+    display: none !important;
+  }
+
+  .ewoh-root {
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+  }
+
+  .ewoh-card,
+  .ewoh-panel {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}
