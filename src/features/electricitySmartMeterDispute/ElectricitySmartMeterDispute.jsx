@@ -16,6 +16,7 @@ import {
   FEATURE_TITLE,
   ISSUE_ID,
   JURISDICTION_PROFILES,
+  REVIEW_ISSUE_ID,
   SOURCE_CATALOG,
 } from './catalog.js';
 import {
@@ -27,7 +28,7 @@ import {
   resolveJurisdictionRouting,
   validateDisputeInputs,
 } from './engine.js';
-import { detectSensitiveData } from './privacy.js';
+import { detectSensitiveData, hasEmbeddedUrlCredentials } from './privacy.js';
 import './workspace.css';
 
 const TABS = [
@@ -135,6 +136,8 @@ function SourceCard({ source, onReportSource }) {
             : 'Withheld pending verification'}
         </span>
         <span>Published: {source.publishedDate || 'Not published'}</span>
+        {source.effectiveDate && <span>Effective: {source.effectiveDate}</span>}
+        {source.expiresOn && <span>Expires: {source.expiresOn}</span>}
         <span>Last verified: {source.lastVerifiedDate}</span>
       </div>
       <p className="esmd-muted">{evaluation.reason}</p>
@@ -195,8 +198,9 @@ function ElectricitySmartMeterDisputeInner({
   );
   const tabRefs = useRef([]);
   const reportTitleRef = useRef(null);
-  const focusReportFormRef = useRef(false);
+  const stageSelectRef = useRef(null);
   const refreshTimerRef = useRef(null);
+  const [focusReportRequestId, setFocusReportRequestId] = useState(0);
 
   useEffect(() => () => {
     if (refreshTimerRef.current !== null) {
@@ -252,11 +256,10 @@ function ElectricitySmartMeterDisputeInner({
   const [reportResult, setReportResult] = useState(null);
 
   useEffect(() => {
-    if (activeTab === 'sources' && focusReportFormRef.current) {
-      focusReportFormRef.current = false;
+    if (activeTab === 'sources' && focusReportRequestId > 0) {
       reportTitleRef.current?.focus();
     }
-  }, [activeTab]);
+  }, [activeTab, focusReportRequestId]);
 
   const routing = useMemo(
     () =>
@@ -326,21 +329,32 @@ function ElectricitySmartMeterDisputeInner({
     [districtOrCircle, stage, referenceId, summaryNotes],
   );
 
-  const liveReportSensitivity = useMemo(
-    () =>
-      detectSensitiveData(
-        [
-          reportDraftInput.sourceTitle,
-          reportDraftInput.sourceVersion,
-          reportDraftInput.geography,
-          reportDraftInput.issueType,
-          reportDraftInput.description,
-        ]
-          .filter(Boolean)
-          .join('\n'),
-      ),
-    [reportDraftInput],
-  );
+  const liveReportSensitivity = useMemo(() => {
+    const check = detectSensitiveData(
+      [
+        reportDraftInput.sourceTitle,
+        reportDraftInput.sourceUrl,
+        reportDraftInput.sourceVersion,
+        reportDraftInput.geography,
+        reportDraftInput.issueType,
+        reportDraftInput.description,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    );
+    if (hasEmbeddedUrlCredentials(reportDraftInput.sourceUrl)) {
+      return {
+        hasSensitiveData: true,
+        categories: check.categories.includes('credential-or-otp')
+          ? check.categories
+          : [...check.categories, 'credential-or-otp'],
+        labels: check.labels.includes('Embedded URL credentials')
+          ? check.labels
+          : [...check.labels, 'Embedded URL credentials'],
+      };
+    }
+    return check;
+  }, [reportDraftInput]);
 
   const isInvalidMeterField = (key) => {
     const raw = String(meterInputs[key] ?? '').trim();
@@ -383,7 +397,6 @@ function ElectricitySmartMeterDisputeInner({
   };
 
   const handleReportSource = (source) => {
-    focusReportFormRef.current = true;
     setReportDraftInput({
       sourceId: source.id,
       sourceTitle: source.title,
@@ -400,7 +413,34 @@ function ElectricitySmartMeterDisputeInner({
     });
     setReportResult(null);
     setActiveTab('sources');
+    setFocusReportRequestId((count) => count + 1);
     setStatusMessage(`Loaded "${source.title}" into the source-correction draft form.`);
+  };
+
+  const updateReportDraftField = (key, value) => {
+    setReportDraftInput((current) => {
+      const next = { ...current, [key]: value };
+      if (key === 'sourceTitle' && !String(value || '').trim()) {
+        next.sourceId = '';
+        next.sourceVersion = '';
+        next.lastVerifiedDate = '';
+        next.sourceStatus = '';
+      }
+      return next;
+    });
+    setReportResult(null);
+  };
+
+  const handleClearLinkedSource = () => {
+    setReportDraftInput((current) => ({
+      ...current,
+      sourceId: '',
+      sourceVersion: '',
+      lastVerifiedDate: '',
+      sourceStatus: '',
+    }));
+    setReportResult(null);
+    setStatusMessage('Cleared linked source metadata from correction draft.');
   };
 
   const updateMeterField = (key, value) => {
@@ -444,6 +484,9 @@ function ElectricitySmartMeterDisputeInner({
       setPacketErrors(validation.missing);
       setPacketOutput(null);
       setStatusMessage(`Missing required fields: ${validation.missing.join(', ')}`);
+      if (validation.missing.includes('Current process stage')) {
+        stageSelectRef.current?.focus();
+      }
       return;
     }
     setPacketErrors([]);
@@ -539,7 +582,7 @@ function ElectricitySmartMeterDisputeInner({
 
       <header className="esmd-hero">
         <p className="esmd-eyebrow">
-          CIVIC HELP SETU · ISSUE #{ISSUE_ID} (BASELINE #{BASELINE_ISSUE_ID})
+          CIVIC HELP SETU · ISSUE #{ISSUE_ID} (BASELINE #{BASELINE_ISSUE_ID} · REVIEW #{REVIEW_ISSUE_ID})
         </p>
         <HeadingTag>{FEATURE_TITLE}</HeadingTag>
         <p>
@@ -614,7 +657,11 @@ function ElectricitySmartMeterDisputeInner({
         })}
       </div>
 
-      <p role="status" aria-live="polite" className="esmd-muted">
+      <p
+        role="status"
+        aria-live="polite"
+        className={statusMessage ? 'esmd-muted esmd-status-line' : 'esmd-status-line esmd-status-empty'}
+      >
         {statusMessage}
       </p>
 
@@ -625,6 +672,11 @@ function ElectricitySmartMeterDisputeInner({
         aria-labelledby={`${uid}-tab-${activeTab}`}
         aria-busy={isRefreshing}
       >
+        {isRefreshing && activeTab !== 'sources' && (
+          <div className="esmd-banner" role="status">
+            Checking official source metadata and freshness windows...
+          </div>
+        )}
         {activeTab === 'jurisdiction' && (
           <div>
             <h2>Step 1: Confirm jurisdiction, local body &amp; dispute scenario</h2>
@@ -664,13 +716,20 @@ function ElectricitySmartMeterDisputeInner({
                   id={`${uid}-district`}
                   type="text"
                   value={districtOrCircle}
+                  aria-describedby={
+                    districtSensitivity.hasSensitiveData
+                      ? `${uid}-district-hint ${uid}-district-warn`
+                      : `${uid}-district-hint`
+                  }
                   onChange={(event) => {
                     setDistrictOrCircle(event.target.value);
                     setPacketOutput(null);
                   }}
                   placeholder="e.g., Nagpur, Ward A, Rohini"
                 />
-                <span className="esmd-hint">{routing.profile.districtHint}</span>
+                <span id={`${uid}-district-hint`} className="esmd-hint">
+                  {routing.profile.districtHint}
+                </span>
               </div>
 
               <div className="esmd-field">
@@ -694,7 +753,7 @@ function ElectricitySmartMeterDisputeInner({
             </div>
 
             {districtSensitivity.hasSensitiveData && (
-              <div className="esmd-banner esmd-banner-danger" role="alert">
+              <div id={`${uid}-district-warn`} className="esmd-banner esmd-banner-danger" role="alert">
                 <strong>Sensitive pattern detected:</strong>{' '}
                 {districtSensitivity.labels.join(', ')}. Enter only a general district, circle, or
                 ward name; detected patterns are masked in generated packets and previews.
@@ -834,6 +893,9 @@ function ElectricitySmartMeterDisputeInner({
                   min="0"
                   step="any"
                   aria-invalid={isInvalidMeterField('currentUnits')}
+                  aria-describedby={
+                    isInvalidMeterField('currentUnits') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.currentUnits}
                   onChange={(e) => updateMeterField('currentUnits', e.target.value)}
                   placeholder="e.g., 640"
@@ -847,6 +909,9 @@ function ElectricitySmartMeterDisputeInner({
                   min="0"
                   step="any"
                   aria-invalid={isInvalidMeterField('baselineAvgUnits')}
+                  aria-describedby={
+                    isInvalidMeterField('baselineAvgUnits') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.baselineAvgUnits}
                   onChange={(e) => updateMeterField('baselineAvgUnits', e.target.value)}
                   placeholder="e.g., 120"
@@ -861,6 +926,9 @@ function ElectricitySmartMeterDisputeInner({
                   max="366"
                   step="1"
                   aria-invalid={isInvalidMeterField('billingDays')}
+                  aria-describedby={
+                    isInvalidMeterField('billingDays') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.billingDays}
                   onChange={(e) => updateMeterField('billingDays', e.target.value)}
                   placeholder="30"
@@ -874,6 +942,9 @@ function ElectricitySmartMeterDisputeInner({
                   min="0"
                   step="any"
                   aria-invalid={isInvalidMeterField('priorReading')}
+                  aria-describedby={
+                    isInvalidMeterField('priorReading') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.priorReading}
                   onChange={(e) => updateMeterField('priorReading', e.target.value)}
                   placeholder="e.g., 14200"
@@ -887,6 +958,9 @@ function ElectricitySmartMeterDisputeInner({
                   min="0"
                   step="any"
                   aria-invalid={isInvalidMeterField('currentReading')}
+                  aria-describedby={
+                    isInvalidMeterField('currentReading') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.currentReading}
                   onChange={(e) => updateMeterField('currentReading', e.target.value)}
                   placeholder="e.g., 14840"
@@ -901,6 +975,9 @@ function ElectricitySmartMeterDisputeInner({
                   max="10000"
                   step="any"
                   aria-invalid={isInvalidMeterField('multiplier')}
+                  aria-describedby={
+                    isInvalidMeterField('multiplier') ? `${uid}-anomaly-errors` : undefined
+                  }
                   value={meterInputs.multiplier}
                   onChange={(e) => updateMeterField('multiplier', e.target.value)}
                   placeholder="1"
@@ -945,7 +1022,7 @@ function ElectricitySmartMeterDisputeInner({
             </fieldset>
 
             {anomalyResult.status === 'invalid' ? (
-              <div className="esmd-banner esmd-banner-danger" role="alert">
+              <div id={`${uid}-anomaly-errors`} className="esmd-banner esmd-banner-danger" role="alert">
                 <strong>{anomalyResult.headline}</strong>
                 <ul>
                   {anomalyResult.errors.map((err) => (
@@ -1049,7 +1126,7 @@ function ElectricitySmartMeterDisputeInner({
             </div>
 
             {liveSensitivity.hasSensitiveData && (
-              <div className="esmd-banner esmd-banner-danger" role="alert">
+              <div id={`${uid}-packet-warn`} className="esmd-banner esmd-banner-danger" role="alert">
                 <strong>Sensitive pattern detected:</strong> {liveSensitivity.labels.join(', ')}.
                 Please remove personal identifiers before printing or sharing. Generated previews
                 automatically mask detected patterns.
@@ -1061,6 +1138,7 @@ function ElectricitySmartMeterDisputeInner({
                 <div className="esmd-field">
                   <label htmlFor={`${uid}-stage`}>Current process stage *</label>
                   <select
+                    ref={stageSelectRef}
                     id={`${uid}-stage`}
                     value={stage}
                     aria-invalid={packetErrors.includes('Current process stage')}
@@ -1088,13 +1166,18 @@ function ElectricitySmartMeterDisputeInner({
                     id={`${uid}-ref`}
                     type="text"
                     value={referenceId}
+                    aria-describedby={
+                      liveSensitivity.hasSensitiveData
+                        ? `${uid}-ref-hint ${uid}-packet-warn`
+                        : `${uid}-ref-hint`
+                    }
                     onChange={(event) => {
                       setReferenceId(event.target.value);
                       setPacketOutput(null);
                     }}
                     placeholder="Never shown in public preview"
                   />
-                  <span className="esmd-hint">
+                  <span id={`${uid}-ref-hint`} className="esmd-hint">
                     Do not enter your consumer number, CA number, or meter serial.
                   </span>
                 </div>
@@ -1107,6 +1190,9 @@ function ElectricitySmartMeterDisputeInner({
                 <textarea
                   id={`${uid}-notes`}
                   value={summaryNotes}
+                  aria-describedby={
+                    liveSensitivity.hasSensitiveData ? `${uid}-packet-warn` : undefined
+                  }
                   onChange={(event) => {
                     setSummaryNotes(event.target.value);
                     setPacketOutput(null);
@@ -1304,10 +1390,28 @@ function ElectricitySmartMeterDisputeInner({
               identity documents.
             </p>
             {liveReportSensitivity.hasSensitiveData && (
-              <div className="esmd-banner esmd-banner-danger" role="alert">
+              <div id={`${uid}-report-warn`} className="esmd-banner esmd-banner-danger" role="alert">
                 <strong>Sensitive pattern detected:</strong>{' '}
                 {liveReportSensitivity.labels.join(', ')}. Remove personal identifiers before
                 submitting anywhere; generated drafts automatically mask detected patterns.
+              </div>
+            )}
+
+            {reportDraftInput.sourceId && (
+              <div className="esmd-linked-meta" role="note">
+                <span>
+                  Linked source: <strong>{reportDraftInput.sourceId}</strong>
+                  {reportDraftInput.sourceVersion ? ` · Version: ${reportDraftInput.sourceVersion}` : ''}
+                  {reportDraftInput.lastVerifiedDate ? ` · Verified: ${reportDraftInput.lastVerifiedDate}` : ''}
+                  {reportDraftInput.sourceStatus ? ` · Status: ${reportDraftInput.sourceStatus}` : ''}
+                </span>
+                <button
+                  type="button"
+                  className="esmd-btn"
+                  onClick={handleClearLinkedSource}
+                >
+                  Clear linked source
+                </button>
               </div>
             )}
 
@@ -1320,9 +1424,7 @@ function ElectricitySmartMeterDisputeInner({
                     id={`${uid}-rep-title`}
                     type="text"
                     value={reportDraftInput.sourceTitle}
-                    onChange={(e) =>
-                      setReportDraftInput((cur) => ({ ...cur, sourceTitle: e.target.value }))
-                    }
+                    onChange={(e) => updateReportDraftField('sourceTitle', e.target.value)}
                     placeholder="e.g., Legacy TANGEDCO CCMS Portal"
                   />
                 </div>
@@ -1331,9 +1433,7 @@ function ElectricitySmartMeterDisputeInner({
                   <select
                     id={`${uid}-rep-type`}
                     value={reportDraftInput.issueType}
-                    onChange={(e) =>
-                      setReportDraftInput((cur) => ({ ...cur, issueType: e.target.value }))
-                    }
+                    onChange={(e) => updateReportDraftField('issueType', e.target.value)}
                   >
                     <option value="Outdated or broken official link">
                       Outdated or broken official link
@@ -1358,9 +1458,10 @@ function ElectricitySmartMeterDisputeInner({
                     id={`${uid}-rep-url`}
                     type="url"
                     value={reportDraftInput.sourceUrl}
-                    onChange={(e) =>
-                      setReportDraftInput((cur) => ({ ...cur, sourceUrl: e.target.value }))
+                    aria-describedby={
+                      liveReportSensitivity.hasSensitiveData ? `${uid}-report-warn` : undefined
                     }
+                    onChange={(e) => updateReportDraftField('sourceUrl', e.target.value)}
                     placeholder="https://..."
                   />
                 </div>
@@ -1370,9 +1471,7 @@ function ElectricitySmartMeterDisputeInner({
                     id={`${uid}-rep-geo`}
                     type="text"
                     value={reportDraftInput.geography}
-                    onChange={(e) =>
-                      setReportDraftInput((cur) => ({ ...cur, geography: e.target.value }))
-                    }
+                    onChange={(e) => updateReportDraftField('geography', e.target.value)}
                     placeholder="e.g., Maharashtra · Nagpur district"
                   />
                 </div>
@@ -1382,9 +1481,10 @@ function ElectricitySmartMeterDisputeInner({
                 <textarea
                   id={`${uid}-rep-desc`}
                   value={reportDraftInput.description}
-                  onChange={(e) =>
-                    setReportDraftInput((cur) => ({ ...cur, description: e.target.value }))
+                  aria-describedby={
+                    liveReportSensitivity.hasSensitiveData ? `${uid}-report-warn` : undefined
                   }
+                  onChange={(e) => updateReportDraftField('description', e.target.value)}
                   placeholder="Describe what changed (non-sensitive details only)."
                 />
               </div>
