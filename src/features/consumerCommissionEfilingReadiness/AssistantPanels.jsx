@@ -65,12 +65,49 @@ export function FreshnessBadge({ freshness }) {
   );
 }
 
+function getSourceLinkLabel(status) {
+  if (status === 'superseded') return 'Legacy link (superseded — verify e-Jagriti instead)';
+  if (status === 'unavailable') return 'Last-known link (reported unavailable)';
+  if (status === 'conflicting') return 'Reference repository (conflicting example flagged above)';
+  return 'Open official source';
+}
+
+export function CompactSourceLine({ source, referenceDate, showGeography = false }) {
+  if (!source) return null;
+  const freshness = source.freshness || evaluateSourceFreshness(source, referenceDate);
+  const linkLabel = getSourceLinkLabel(freshness.status);
+
+  return (
+    <div className="ccer-inline-provenance">
+      <FreshnessBadge freshness={freshness} />
+      <span>
+        {source.issuingAuthority || 'Authority not specified'} · {source.ruleVersion || 'Missing version'}
+        {showGeography && source.applicableGeography ? ` · ${source.applicableGeography}` : ''} ·
+        Verified: {source.lastVerifiedDate || 'missing'}
+      </span>
+      {freshness.shareUrl ? (
+        <a href={freshness.shareUrl} target="_blank" rel="noopener noreferrer">
+          {linkLabel} ↗
+        </a>
+      ) : (
+        <span className="ccer-muted">No verified HTTPS URL</span>
+      )}
+    </div>
+  );
+}
+
 export function SourceLinkCard({ source, referenceDate, compact = false }) {
   if (!source) return null;
   const freshness = source.freshness || evaluateSourceFreshness(source, referenceDate);
+  const isEdgeCase = source.dataKind === 'illustrative_edge_case';
+  const linkLabel = getSourceLinkLabel(freshness.status);
 
   return (
-    <article className={`ccer-source-card${compact ? ' ccer-source-card--compact' : ''}`}>
+    <article
+      className={`ccer-source-card${compact ? ' ccer-source-card--compact' : ''}${
+        isEdgeCase ? ' ccer-source-card--edge-case' : ''
+      }`}
+    >
       <div className="ccer-source-card__top">
         <div>
           <h4 className="ccer-source-card__title">{source.title}</h4>
@@ -97,9 +134,7 @@ export function SourceLinkCard({ source, referenceDate, compact = false }) {
         <div>
           <dt>Record kind</dt>
           <dd>
-            {source.dataKind === 'illustrative_edge_case'
-              ? 'Illustrative edge case'
-              : 'Official reference'}
+            {isEdgeCase ? 'Illustrative edge case' : 'Official reference'}
           </dd>
         </div>
       </dl>
@@ -116,7 +151,7 @@ export function SourceLinkCard({ source, referenceDate, compact = false }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open official source ({freshness.shareUrl}) ↗
+          {linkLabel} ({freshness.shareUrl}) ↗
         </a>
       ) : (
         <p className="ccer-muted">
@@ -259,30 +294,36 @@ export function DocumentsAndDraftPanel({
               <legend>{group}</legend>
               {items.map((item) => {
                 const src = getSourceById(item.sourceId);
-                const freshness = src ? evaluateSourceFreshness(src, referenceDate) : null;
+                const inputId = `ccer-check-${item.id}`;
+                const detailId = `ccer-check-detail-${item.id}`;
                 return (
-                  <label
+                  <div
                     key={item.id}
                     className={`ccer-check-row${checkedSet.has(item.id) ? ' is-done' : ''}`}
                   >
                     <input
+                      id={inputId}
                       type="checkbox"
                       checked={checkedSet.has(item.id)}
+                      aria-describedby={detailId}
                       onChange={() => onToggleCheck(item.id)}
                     />
-                    <span className="ccer-check-row__body">
-                      <span className="ccer-check-row__label">{item.label}</span>
-                      <small className="ccer-check-row__detail">{item.detail}</small>
-                      {src && freshness && (
-                        <span className="ccer-check-row__source">
-                          <FreshnessBadge freshness={freshness} />{' '}
-                          <span>
-                            {src.issuingAuthority} · Verified: {src.lastVerifiedDate || 'missing'}
-                          </span>
-                        </span>
+                    <div className="ccer-check-row__body">
+                      <label htmlFor={inputId} className="ccer-check-row__label">
+                        {item.label}
+                      </label>
+                      <small id={detailId} className="ccer-check-row__detail">
+                        {item.detail}
+                      </small>
+                      {src && (
+                        <CompactSourceLine
+                          source={src}
+                          referenceDate={referenceDate}
+                          showGeography
+                        />
                       )}
-                    </span>
-                  </label>
+                    </div>
+                  </div>
                 );
               })}
             </fieldset>
@@ -558,7 +599,13 @@ export function ProcessAndStatusPanel({
 
           <div className="ccer-field">
             <label htmlFor="ccer-note-stage">Current stage</label>
-            <select id="ccer-note-stage" value={stage} onChange={(e) => setStage(e.target.value)}>
+            <select
+              id="ccer-note-stage"
+              value={stage}
+              onChange={(e) => setStage(e.target.value)}
+              aria-invalid={Boolean(formErrors.stage)}
+              aria-describedby={formErrors.stage ? 'ccer-note-stage-err' : undefined}
+            >
               {CASE_STAGES.map((stageId) => {
                 const meta = PROCESS_STAGES.find((s) => s.id === stageId);
                 return (
@@ -568,6 +615,11 @@ export function ProcessAndStatusPanel({
                 );
               })}
             </select>
+            {formErrors.stage && (
+              <span id="ccer-note-stage-err" className="ccer-error" role="alert">
+                {formErrors.stage}
+              </span>
+            )}
           </div>
 
           <div className="ccer-field">
@@ -578,9 +630,10 @@ export function ProcessAndStatusPanel({
               value={checkedDate}
               onChange={(e) => setCheckedDate(e.target.value)}
               aria-invalid={Boolean(formErrors.checkedDate)}
+              aria-describedby={formErrors.checkedDate ? 'ccer-checked-date-err' : undefined}
             />
             {formErrors.checkedDate && (
-              <span className="ccer-error" role="alert">
+              <span id="ccer-checked-date-err" className="ccer-error" role="alert">
                 {formErrors.checkedDate}
               </span>
             )}
@@ -594,9 +647,10 @@ export function ProcessAndStatusPanel({
               value={nextActionDate}
               onChange={(e) => setNextActionDate(e.target.value)}
               aria-invalid={Boolean(formErrors.nextActionDate)}
+              aria-describedby={formErrors.nextActionDate ? 'ccer-next-date-err' : undefined}
             />
             {formErrors.nextActionDate && (
-              <span className="ccer-error" role="alert">
+              <span id="ccer-next-date-err" className="ccer-error" role="alert">
                 {formErrors.nextActionDate}
               </span>
             )}
@@ -610,8 +664,15 @@ export function ProcessAndStatusPanel({
               maxLength={MAX_TEXT_LENGTH}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              aria-invalid={Boolean(formErrors.notes)}
+              aria-describedby={formErrors.notes ? 'ccer-entry-notes-err' : undefined}
               placeholder="Record general status only (e.g., 'Registry requested clearer invoice scan')."
             />
+            {formErrors.notes && (
+              <span id="ccer-entry-notes-err" className="ccer-error" role="alert">
+                {formErrors.notes}
+              </span>
+            )}
           </div>
 
           <label className="ccer-checkbox-inline ccer-field--wide">
@@ -929,9 +990,10 @@ export function CorrectionReportPanel({ referenceDate }) {
             onChange={(e) => setOfficialUrl(e.target.value)}
             placeholder="https://consumeraffairs.gov.in/..."
             aria-invalid={Boolean(errors.officialUrl)}
+            aria-describedby={errors.officialUrl ? 'ccer-corr-url-err' : undefined}
           />
           {errors.officialUrl && (
-            <span className="ccer-error" role="alert">
+            <span id="ccer-corr-url-err" className="ccer-error" role="alert">
               {errors.officialUrl}
             </span>
           )}
@@ -947,9 +1009,10 @@ export function CorrectionReportPanel({ referenceDate }) {
             onChange={(e) => setSummary(e.target.value)}
             placeholder="Explain what notice changed or which commission detail is missing..."
             aria-invalid={Boolean(errors.summary)}
+            aria-describedby={errors.summary ? 'ccer-corr-summary-err' : undefined}
           />
           {errors.summary && (
-            <span className="ccer-error" role="alert">
+            <span id="ccer-corr-summary-err" className="ccer-error" role="alert">
               {errors.summary}
             </span>
           )}

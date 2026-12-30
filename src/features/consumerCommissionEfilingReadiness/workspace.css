@@ -342,6 +342,17 @@
   padding: 0.8rem;
 }
 
+.ccer-source-card--edge-case {
+  border-style: dashed;
+  border-color: #64748b;
+}
+
+.ccer-error-summary-link {
+  color: #7f1d1d;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 .ccer-result-primary {
   font-size: 1.05rem;
   font-weight: 700;
@@ -412,8 +423,8 @@
   margin-top: 0.35rem;
   font-size: 0.86rem;
   font-weight: 600;
-  word-break: break-all;
-  color: #1d4ed8;
+  overflow-wrap: anywhere;
+  color: var(--link-color, #1d4ed8);
 }
 
 .ccer-badge {
@@ -491,7 +502,6 @@
   gap: 0.65rem;
   padding: 0.6rem 0.5rem;
   border-bottom: 1px solid #e2e8f0;
-  cursor: pointer;
 }
 
 .ccer-check-row:last-child {
@@ -514,11 +524,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-}
-
-.ccer-check-row__label {
-  font-weight: 600;
-  font-size: 0.94rem;
 }
 
 .ccer-check-row__detail,
@@ -577,9 +582,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   color: var(--text-secondary, #475569);
-  margin-top: 0.5rem;
+  margin-top: 0.55rem;
+  overflow-wrap: anywhere;
+}
+
+.ccer-inline-provenance a {
+  color: var(--link-color, #1d4ed8);
+  font-weight: 600;
+}
+
+.ccer-check-row__label {
+  font-weight: 600;
+  font-size: 0.94rem;
+  cursor: pointer;
 }
 
 .ccer-entry-list,
