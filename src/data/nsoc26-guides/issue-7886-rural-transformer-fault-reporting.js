@@ -17,7 +17,7 @@ export default {
     { id: 'utility', label: 'Responsible DISCOM and subdivision confirmed', detail: 'Use a recent bill or official service-area directory.' },
     { id: 'location', label: 'Village, block and public landmark recorded', detail: 'Avoid publishing private household details or exact personal coordinates.' },
     { id: 'fault', label: 'Visible fault type and observation date recorded', detail: 'Describe only what is safely visible; do not diagnose the electrical cause.' },
-    { id: 'channel', label: 'Official complaint channel checked', detail: 'Use the utility's published phone/app/portal/office.' },
+    { id: 'channel', label: 'Official complaint channel checked', detail: "Use the utility's published phone/app/portal/office." },
     { id: 'ack', label: 'Complaint acknowledgement retained privately', detail: 'Do not post full customer IDs or personal details publicly.' },
     { id: 'escalation', label: 'Current grievance escalation route verified', detail: 'Confirm DISCOM CGRF and State Electricity Ombudsman/SERC rules.' }
   ],
