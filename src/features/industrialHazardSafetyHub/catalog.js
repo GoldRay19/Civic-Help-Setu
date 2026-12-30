@@ -10,17 +10,24 @@ export const SOURCES = {
   upDistrict: { title: 'About district disaster management authorities', authority: 'Uttar Pradesh State Disaster Management Authority', geography: 'Uttar Pradesh', url: 'https://www.sdma.up.gov.in/public/about-ddma', published: null, verified: checked, version: 'Web page' },
   maDish: { title: 'Directorate of Industrial Safety and Health', authority: 'Maharashtra Labour Department', geography: 'Maharashtra', url: 'https://labour.maharashtra.gov.in/en/allied-offices/directorate-of-industrial-safety-and-health', published: null, verified: checked, version: 'Web page' },
   mumbai: { title: 'Disaster Management Department', authority: 'Brihanmumbai Municipal Corporation', geography: 'Mumbai municipal area, Maharashtra', url: 'https://dm.mcgm.gov.in/home', published: null, verified: checked, version: 'Web page' },
+  cpcb: { title: 'Central Pollution Control Board consent directions', authority: 'Central Pollution Control Board', geography: 'Central/India', url: 'https://cpcb.gov.in/', published: null, verified: checked, version: 'Web page' },
+  mpcz: { title: 'Madhya Pradesh Pollution Control Board', authority: 'Madhya Pradesh Pollution Control Board', geography: 'Madhya Pradesh', url: 'https://mpcz.gov.in/', published: null, verified: checked, version: 'Web page' },
+  kspcb: { title: 'Karnataka State Pollution Control Board', authority: 'Karnataka State Pollution Control Board', geography: 'Karnataka', url: 'https://kspcb.karnataka.gov.in/', published: null, verified: checked, version: 'Web page' },
+  tnpcb_help: { title: 'Tamil Nadu Industrial Safety Help Desk', authority: 'Tamil Nadu Labour Department', geography: 'Tamil Nadu', url: 'https://labour.tn.gov.in/industrial-safety', published: null, verified: checked, version: 'Web page' },
 };
 
-export const REGIONS = ['Maharashtra', 'Tamil Nadu', 'Delhi', 'Uttar Pradesh', 'Other or unknown'];
+export const REGIONS = ['Maharashtra', 'Tamil Nadu', 'Delhi', 'Uttar Pradesh', 'Madhya Pradesh', 'Karnataka', 'Central/India', 'Other or unknown'];
 export const CONCERNS = ['Air, water or odour concern', 'Workplace safety concern', 'Public area concern', 'Unclear concern'];
 export const STAGES = ['Preparing a report', 'Reported, awaiting response', 'Following up'];
 export const LOCAL_AREAS = ['Mumbai municipal area', 'Other or unknown'];
 export const ROUTES = {
   Maharashtra: { pollution: 'mpcb', workplace: 'maDish', district: 'maDistrict' },
-  'Tamil Nadu': { pollution: 'tnpcb' },
+  'Tamil Nadu': { pollution: 'tnpcb', workplace: 'tnpcb_help' },
   Delhi: { workplace: 'delhi' },
   'Uttar Pradesh': { district: 'upDistrict' },
+  'Madhya Pradesh': { district: 'mpcz' },
+  Karnataka: { district: 'kspcb' },
+  'Central/India': { pollution: 'cpcb' },
 };
 
 export const CHECKLIST = [

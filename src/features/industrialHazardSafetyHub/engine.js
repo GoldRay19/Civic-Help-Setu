@@ -1,7 +1,7 @@
 import { CHECKLIST, CONCERNS, LOCAL_AREAS, REGIONS, ROUTES, SOURCES, STAGES } from './catalog.js';
 
 export const REFRESH_DAYS = 180;
-const HOSTS = new Set(['www.mha.gov.in', 'www.india.gov.in', 'mpcb.gov.in', 'www.tnpcb.gov.in', 'labour.delhi.gov.in', 'sdma.maharashtra.gov.in', 'www.sdma.up.gov.in', 'labour.maharashtra.gov.in', 'dm.mcgm.gov.in']);
+const HOSTS = new Set(['www.mha.gov.in', 'www.india.gov.in', 'mpcb.gov.in', 'www.tnpcb.gov.in', 'labour.delhi.gov.in', 'sdma.maharashtra.gov.in', 'www.sdma.up.gov.in', 'labour.maharashtra.gov.in', 'dm.mcgm.gov.in', 'cpcb.gov.in', 'mpcz.gov.in', 'kspcb.karnataka.gov.in']);
 
 function dayNumber(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;

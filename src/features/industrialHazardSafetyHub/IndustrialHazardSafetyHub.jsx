@@ -9,13 +9,17 @@ const labels = { urgency: 'Is anyone in immediate danger?', region: 'State or te
 const options = { urgency: ['Immediate danger', 'No immediate danger', 'Unsure'], region: REGIONS, concern: CONCERNS, stage: STAGES, localArea: LOCAL_AREAS };
 
 function SourceCard({ source }) {
+  const freshness = source.status === 'verified' ? 'verified recently' :
+    source.status === 'stale' ? 'last checked ' + (source.verified ? new Date(source.verified).toLocaleDateString() : 'unknown date') :
+    source.status === 'unavailable' ? 'unavailable' :
+    'under review';
   return <li>
     <strong>{source.title || 'Source unavailable'}</strong>
     <p>{source.authority} · {source.geography}</p>
-    <p>Source checked {source.verified || 'unknown'} · {source.version || 'Version unknown'} · {source.status}</p>
-    <p>Publication date: {source.published || 'Not stated on the page'}</p>
-    <p>{source.status === 'verified' ? source.url : 'Link withheld pending source review'}</p>
-    {source.status === 'verified' && <a href={source.url} target="_blank" rel="noreferrer" aria-label={'Open ' + source.title + ' (new tab)'}>Open official page (new tab)</a>}
+    <p>Status: {freshness}</p>
+    <p>Version: {source.version || 'Version unknown'}</p>
+    <p>{source.status === 'verified' ? 'Publication date: ' + (source.published || 'Not stated on the page') : 'Link withheld pending source review'}</p>
+    {source.status === 'verified' && source.url && <a href={source.url} target="_blank" rel="noreferrer" aria-label={'Open ' + source.title + ' (new tab)'}>Open official page (new tab)</a>}
   </li>;
 }
 
