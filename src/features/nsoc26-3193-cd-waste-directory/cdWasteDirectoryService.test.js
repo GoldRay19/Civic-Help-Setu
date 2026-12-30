@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CD_MATERIALS,
+  CD_ROLE_GUIDANCE,
   createBookingChecklist,
   createDumpingReport,
   createFacilityLead,
@@ -9,6 +10,9 @@ import {
   evaluateFee,
   filterFacilities,
   findFacilityDuplicates,
+  getCdwAreaSources,
+  getCdwGuideArea,
+  resolveCdwServiceArea,
   validateFeeRecord,
   validateOfficialSource,
 } from './cdWasteDirectoryService';
@@ -33,6 +37,21 @@ const facilityInput = {
 };
 
 describe('C&D waste facility directory', () => {
+  it('keeps service-area boundaries explicit and does not map unknown localities', () => {
+    expect(resolveCdwServiceArea('mumbai-mcgm', 'Mumbai').status).toBe('within_selected_area');
+    expect(resolveCdwServiceArea('mumbai-mcgm', 'Delhi').status).toBe('outside_selected_area');
+    expect(resolveCdwServiceArea('delhi-mcd', 'Unlisted Ward 99').status).toBe('unverified');
+    expect(getCdwGuideArea('unknown-area').id).toBe('other');
+  });
+
+  it('marks collection providers unavailable and carries dated official sources and role duties', () => {
+    expect(getCdwGuideArea('delhi-mcd').providerStatus).toBe('unavailable');
+    expect(getCdwAreaSources('delhi-mcd').map((item) => item.url)).toContain('https://mcdonline.nic.in/portal/feedback');
+    expect(getCdwAreaSources('national').some((item) => item.effectiveFrom === '2026-04-01')).toBe(true);
+    expect(CD_ROLE_GUIDANCE.map((item) => item.rule)).toContain('Rule 10');
+    expect(CD_ROLE_GUIDANCE.find((item) => item.role.startsWith('Bulk waste')).summary).toContain('20,000 m²');
+  });
+
   it('requires provenance for official facility and fee records', () => {
     expect(validateOfficialSource(source)).toEqual([]);
     expect(validateOfficialSource({ ...source, url: 'http://example.gov.in' })).toContain('Official source URL must use HTTPS.');

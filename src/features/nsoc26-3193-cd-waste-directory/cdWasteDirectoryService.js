@@ -15,6 +15,93 @@ export const CD_MATERIALS = Object.freeze([
 export const FACILITY_STATES = Object.freeze(['open', 'temporarily-closed', 'closed', 'unknown']);
 export const LEAD_STATES = Object.freeze(['community-lead', 'pending-review', 'rejected', 'verified-by-authority']);
 
+export const CD_PERMISSION_SOURCES = Object.freeze({
+  rules2025: Object.freeze({
+    title: 'Environment (Construction and Demolition) Waste Management Rules, 2025 · G.S.R. 219(E)',
+    url: 'https://cpcb.nic.in/uploads/hwmd/C%26D_rules_2025.pdf',
+    publishedAt: '2025-04-02',
+    effectiveFrom: '2026-04-01',
+    lastVerifiedAt: '2026-12-30',
+    jurisdiction: 'India',
+  }),
+  delhiMcd: Object.freeze({
+    title: 'MCD feedback and complaint channels',
+    url: 'https://mcdonline.nic.in/portal/feedback',
+    lastVerifiedAt: '2026-07-29',
+    jurisdiction: 'MCD service area, Delhi',
+  }),
+  delhiCircular: Object.freeze({
+    title: 'MCD circular on malba complaints (historical)',
+    url: 'https://mcdonline.nic.in/portal/downloadFile/circular_reg._complaints_lodged_on_mcd_311_app_230824113534834.pdf',
+    lastVerifiedAt: '2026-07-29',
+    jurisdiction: 'MCD service area, Delhi',
+  }),
+  mumbai: Object.freeze({
+    title: 'MCGM debris work-permission circular (2018, historical)',
+    url: 'https://portal.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/EODB%20Circulars%20%26%20Notifications/6.%20SWM%20Department/C_D_3957.pdf',
+    lastVerifiedAt: '2026-07-29',
+    jurisdiction: 'MCGM service area, Mumbai',
+  }),
+  haryana: Object.freeze({
+    title: 'HSPCB district-wise C&D information',
+    url: 'https://hspcb.gov.in/uploads/pages/cd21_66b5bccc7c320.pdf',
+    lastVerifiedAt: '2026-07-29',
+    jurisdiction: 'Rohtak and Sonipat district records',
+  }),
+});
+
+export const CD_GUIDE_AREAS = Object.freeze([
+  Object.freeze({ id: 'national', label: 'National rules baseline', aliases: ['india', 'national'], sourceKeys: ['rules2025'], providerStatus: 'unavailable' }),
+  Object.freeze({ id: 'delhi-mcd', label: 'Delhi · Municipal Corporation of Delhi (MCD)', aliases: ['delhi', 'delhi nct', 'mcd', 'mcd area'], sourceKeys: ['delhiMcd', 'delhiCircular'], providerStatus: 'unavailable' }),
+  Object.freeze({ id: 'mumbai-mcgm', label: 'Mumbai · Municipal Corporation of Greater Mumbai (MCGM)', aliases: ['mumbai', 'greater mumbai', 'mcgm', 'brihanmumbai'], sourceKeys: ['mumbai'], providerStatus: 'unavailable' }),
+  Object.freeze({ id: 'rohtak', label: 'Haryana · Rohtak district records', aliases: ['rohtak', 'rohtak district'], sourceKeys: ['haryana'], providerStatus: 'unavailable' }),
+  Object.freeze({ id: 'sonipat', label: 'Haryana · Sonipat district records', aliases: ['sonipat', 'sonepat', 'sonipat district'], sourceKeys: ['haryana'], providerStatus: 'unavailable' }),
+  Object.freeze({ id: 'other', label: 'Other municipality or district', aliases: [], sourceKeys: ['rules2025'], providerStatus: 'unavailable' }),
+]);
+
+export const CD_ROLE_GUIDANCE = Object.freeze([
+  Object.freeze({
+    role: 'Residents and other waste generators',
+    rule: 'Rule 9',
+    summary: 'Separate C&D material streams, store waste safely, and take it to a collection point, intermediate storage facility, or hand it to an authorised agency or recycler as appropriate. Prevent litter and public nuisance, and follow local authority directions.',
+  }),
+  Object.freeze({
+    role: 'Contractors and collection service providers',
+    rule: 'Rule 10',
+    summary: 'Assist the waste generator with collection, transport, storage, and dispatch to the appropriate destination. Coordinate with the authority and recycler and follow applicable CPCB, State Board, and local procedures.',
+  }),
+  Object.freeze({
+    role: 'Bulk waste generators and project producers',
+    rule: 'Rules 3 to 5 and 9',
+    summary: 'The 2025 Rules define a producer as the occupier or person in charge of a project with built-up area of 20,000 m² or more. Producers have registration, waste-management-plan, and EPR duties. Confirm project applicability and current portal instructions with the local or development authority.',
+  }),
+  Object.freeze({
+    role: 'Local and development authorities',
+    rule: 'Rules 16 and 17',
+    summary: 'Authorities establish collection points and processing or intermediate storage arrangements in their jurisdiction. Local charges and pickup procedures must come from the current local notice.',
+  }),
+]);
+
+const normaliseServiceArea = (value) => String(value || '').normalize('NFKC').trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ');
+
+export function getCdwGuideArea(areaId) {
+  return CD_GUIDE_AREAS.find((area) => area.id === areaId) || CD_GUIDE_AREAS.find((area) => area.id === 'other');
+}
+
+export function resolveCdwServiceArea(areaId, locality) {
+  const selected = getCdwGuideArea(areaId);
+  const query = normaliseServiceArea(locality);
+  if (!query) return { status: 'not_checked', selectedAreaId: selected.id };
+  const owner = CD_GUIDE_AREAS.find((area) => area.aliases.some((alias) => normaliseServiceArea(alias) === query));
+  if (!owner) return { status: 'unverified', selectedAreaId: selected.id };
+  return { status: owner.id === selected.id ? 'within_selected_area' : 'outside_selected_area', selectedAreaId: selected.id, matchedAreaId: owner.id };
+}
+
+export function getCdwAreaSources(areaId) {
+  const area = getCdwGuideArea(areaId);
+  return area.sourceKeys.map((key) => CD_PERMISSION_SOURCES[key]).filter(Boolean);
+}
+
 export function normalizePlace(value) {
   return String(value || '').normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 }
