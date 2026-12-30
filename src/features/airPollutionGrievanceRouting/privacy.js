@@ -2,7 +2,7 @@
  * @file privacy.js
  * @description Strict official-URL validation, sensitive personal-data detection
  * and redaction, and public-view sanitization for the Air Pollution Grievance
- * Evidence and Multi-Authority Routing System (#6883 / #6863).
+ * Evidence and Multi-Authority Routing System (#6883 / #6863 / #6923).
  */
 
 export const ALLOWED_OFFICIAL_HOSTS = Object.freeze(
@@ -32,6 +32,12 @@ export const ALLOWED_OFFICIAL_HOSTS = Object.freeze(
 
 const SENSITIVE_PATTERNS = Object.freeze([
   {
+    type: 'BANK_ACCOUNT',
+    label: 'Bank account number',
+    buildRegex: () =>
+      /\b(?:account|a\/c|acct|bank)\s*(?:no\.?|number)?\s*(?:#|:)?\s*\d(?:[\s-]?\d){8,17}(?!\d)/gi,
+  },
+  {
     type: 'AADHAAR',
     label: 'Aadhaar-like 12-digit number',
     buildRegex: () => /(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g,
@@ -56,7 +62,7 @@ const SENSITIVE_PATTERNS = Object.freeze([
     type: 'PHONE',
     label: 'Phone number',
     buildRegex: () =>
-      /(?<!\d)(?:(?:\+91[\s-]?)?[6-9]\d{2}(?:\d{2}[\s-]?\d{5}|[\s-]\d{3}[\s-]\d{4})|0[6-9]\d{2}(?:\d{2}[\s-]?\d{5}|[\s-]\d{3}[\s-]\d{4}))(?!\d)/g,
+      /(?<!\d)(?:(?:\+91[\s-]?)?[6-9]\d{2}(?:\d{2}[\s-]?\d{5}|[\s-]\d{3}[\s-]\d{4})|0[\s-]?[6-9]\d{2}(?:\d{2}[\s-]?\d{5}|[\s-]\d{3}[\s-]\d{4}))(?!\d)/g,
   },
   {
     type: 'IFSC',
@@ -106,6 +112,7 @@ export function safeOfficialHttpsUrl(rawUrl) {
 
   if (parsed.protocol !== 'https:') return null;
   if (parsed.username || parsed.password) return null;
+  if (parsed.port && parsed.port !== '443') return null;
 
   const host = parsed.hostname.toLowerCase();
   if (!ALLOWED_OFFICIAL_HOSTS.has(host)) return null;
@@ -181,15 +188,17 @@ export function sanitizePublicSummaryRecord({
   sourceCount = 0,
   referenceDate = '',
 } = {}) {
+  const safeLabel = (val, fallback) => redactSensitiveText(String(val || fallback));
+
   return Object.freeze({
     visibility: 'public-safe-aggregate-preview',
-    stateId: String(stateId || 'other_unknown'),
-    jurisdiction: String(stateLabel || 'Unspecified'),
-    localBodyCategory: String(localBodyId || 'unknown_local'),
+    stateId: safeLabel(stateId, 'other_unknown'),
+    jurisdiction: safeLabel(stateLabel, 'Unspecified'),
+    localBodyCategory: safeLabel(localBodyId, 'unknown_local'),
     ncrOverlayApplied: Boolean(ncrApplied),
-    grievanceCategory: String(categoryLabel || categoryId || 'Unspecified'),
-    processStage: String(stageId || 'preparing'),
-    sourceFreshnessState: String(routeState || 'incomplete'),
+    grievanceCategory: safeLabel(categoryLabel || categoryId, 'Unspecified'),
+    processStage: safeLabel(stageId, 'preparing'),
+    sourceFreshnessState: safeLabel(routeState, 'incomplete'),
     officialSourcesLinked: Number.isFinite(sourceCount) ? Math.max(0, Math.floor(sourceCount)) : 0,
     referenceDate: /^\d{4}-\d{2}-\d{2}$/.test(String(referenceDate || ''))
       ? String(referenceDate)

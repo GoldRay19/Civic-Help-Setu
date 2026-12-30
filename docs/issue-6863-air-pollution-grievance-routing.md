@@ -30,9 +30,9 @@ Rules and complaint portals vary across central, regional, state, district, and 
 1. **Client-side inputs:** Guided choices (`urgency`, `stateId`, optional `localBodyId` and `ncrZone`, `categoryId`, `stageId`) and optional non-sensitive notes (`generalArea`, `referenceId`, `factualSummary`).
 2. **In-memory session only:** All form values, checklist progress, and drafts live strictly in React component memory. The module writes zero cookies, zero `localStorage`/`sessionStorage` entries, zero analytics events, and sends zero network requests.
 3. **Emergency short-circuit:** Selecting immediate danger or unsure immediately displays India Dial 112 guidance without asking the resident to fill out grievance details.
-4. **Sensitive-data protection:** `privacy.js` scans text inputs (including the Source Correction form notes) for Aadhaar-like numbers, PAN, email addresses, Indian phone numbers (including grouped and leading-`0` formats), UPI payment handles, IFSC codes, bank account numbers (including spaced/hyphenated formats), passport-like IDs, bearer tokens, and OTP/password/secret values. Detected values trigger an inline warning, offer one-click redaction, and are automatically redacted in generated packets and source-correction drafts. Packet previews clear on field edits so stale drafts are never shown after changing jurisdiction, urgency, or redaction.
-5. **Public-view isolation:** `sanitizePublicSummaryRecord()` strips free-text notes, street landmarks, raw reference IDs, and personal identifiers so sensitive submissions cannot appear in any public view. The Evidence & Packet tab displays a side-by-side Private Session Packet vs Public-View Safeguard Preview, and repeats the Dial 112 emergency warning whenever immediate danger or unsure urgency is active.
-6. **External link validation:** `safeOfficialHttpsUrl()` allows only `https://` URLs with no embedded credentials on an explicit official host allowlist (`ALLOWED_OFFICIAL_HOSTS`). `safeShareableOfficialUrl()` strips query strings and URL fragments from both rendered links/citations and copied/exported packets.
+4. **Sensitive-data protection:** `privacy.js` scans text inputs (including the Source Correction form notes) for Aadhaar-like numbers, PAN, email addresses, UPI payment handles, Indian phone numbers (including grouped and leading-`0` formats), IFSC codes, bank account numbers (including spaced/hyphenated formats), passport-like IDs, bearer tokens, and OTP/password/secret values. Detected values trigger an inline warning, offer one-click redaction, and are automatically redacted in generated packets and source-correction drafts. Packet previews clear on field edits so stale drafts are never shown after changing jurisdiction, urgency, or redaction.
+5. **Public-view isolation:** `sanitizePublicSummaryRecord()` strips free-text notes, street landmarks, raw reference IDs, and personal identifiers, and redacts any unexpected sensitive strings in metadata fields so sensitive submissions cannot appear in any public view. The Evidence & Packet tab displays a side-by-side Private Session Packet vs Public-View Safeguard Preview (including NCR overlay status and linked source count) and repeats the Dial 112 emergency warning whenever immediate danger or unsure urgency is active.
+6. **External link validation:** `safeOfficialHttpsUrl()` allows only `https://` URLs with no embedded credentials, no non-default ports (only empty or `443`), and an explicit official host allowlist (`ALLOWED_OFFICIAL_HOSTS`). `safeShareableOfficialUrl()` strips query strings and URL fragments from both rendered links/citations and copied/exported packets.
 
 ## Source Metadata and Freshness Maintenance
 
@@ -47,10 +47,10 @@ Each record in `src/features/airPollutionGrievanceRouting/catalog.js` stores:
 
 Freshness rules (`evaluateSourceFreshness`):
 
-- `active`: Valid metadata, valid official HTTPS URL, verified within the 180-day review cycle.
-- `stale`: Older than 180 days (day 180 remains active; day 181+ becomes stale). Remains visible with a prominent re-verification warning.
+- `active`: Valid metadata, valid official HTTPS URL, verified within the 180-day review cycle (day 180 remains active).
+- `stale`: Older than 180 days (day 181+ becomes stale). Remains visible with a prominent re-verification warning.
 - `conflicting`, `expired`, `unverified`, `unavailable`: Clickable action links are withheld and the reason plus national fallback references are shown instead.
-- Date and catalog integrity checks reject invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, `publishedDate > lastVerifiedDate`, and invalid or out-of-order `expiresOn` dates as `unverified`. Invalid or negative `maxAgeDays` overrides fall back safely to the 180-day default. Missing or `unavailable` state SPCB entries in custom catalogs downgrade the route honestly to `unavailable`. Uncatalogued municipal/local bodies for local-relevant categories automatically surface the district-tier directory lookup (`district-directory-fallback`).
+- Fail-closed date and catalog integrity checks reject whitespace-only required metadata, unrecognized `status` values, non-default HTTPS ports, missing state-board catalog entries, invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, `publishedDate > lastVerifiedDate`, and invalid or out-of-order `expiresOn` dates as `unverified` (or `unavailable` when a state source entry is missing or marked `unavailable` in custom catalogs). Invalid, negative, or non-finite `maxAgeDays` thresholds fall back safely to the 180-day default. Uncatalogued municipal/local bodies for local-relevant categories automatically surface the district-tier directory lookup (`district-directory-fallback`).
 
 **Maintainer review workflow:**
 
@@ -62,7 +62,7 @@ Freshness rules (`evaluateSourceFreshness`):
 
 ## Reporting Incorrect Information
 
-Use the **3. Sources & Report Issue** tab to build a privacy-safe source-correction draft (`buildCorrectionReportDraft`), then submit it through the repository issue tracker. Include only:
+Use the **3. Sources & Report Issue** tab (or click **Report issue** on any source card to pre-select that entry) to build a privacy-safe source-correction draft (`buildCorrectionReportDraft`), then submit it through the repository issue tracker. The tab also shows a live result count and the accessible multi-authority tier comparison matrix. Include only:
 
 - The public official URL and source entry name
 - Applicable geography and rule/notice version
@@ -76,11 +76,3 @@ Run the focused test suite:
 
 ```bash
 npm test -- src/features/airPollutionGrievanceRouting src/data/international-support/issue-6863-air-pollution-grievance-routing.test.jsx
-```
-
-Key checks covered by automated tests:
-
-- Representative jurisdiction variations (Delhi + MCD + CAQM, Maharashtra + Mumbai BMC vs non-Mumbai, Tamil Nadu, Karnataka + BBMP, Uttar Pradesh NCR vs non-NCR, Haryana NCR vs non-NCR, Rajasthan NCR vs non-NCR, West Bengal, Gujarat, district-tier directory lookup, unlisted fallback)
-- Source-freshness edge cases (`active` through day 180, `stale` at day 181+, invalid `maxAgeDays` fallback, `conflicting`, `expired`, `unverified`, `unavailable`, missing state source in custom catalog, invalid URLs, query/hash stripping on rendered URLs, invalid/future dates, invalid/out-of-order `expiresOn`)
-- Sensitive-data detection, redaction (including grouped and leading-`0` phone numbers, UPI handles, spaced bank account numbers, and correction notes), shareable URL sanitization, live packet synchronization after edits, and public-view isolation
-- Accessible keyboard tabs, clickable validation error-summary jump links, correction-form empty-submission validation, multi-authority comparison table, live filtered source counts, official citation copy, loading/empty/error/retry/offline states (including inline offline and stale/conflicting notices), emergency short-circuit across tabs, error boundary fallback, SSR rendering, and Learn route registration uniqueness

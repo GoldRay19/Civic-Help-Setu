@@ -36,6 +36,7 @@ describe('catalog integrity and official URL validation', () => {
     expect(safeOfficialHttpsUrl('javascript:alert(1)')).toBeNull();
     expect(safeOfficialHttpsUrl('https://cpcb.gov.in.evil.example/')).toBeNull();
     expect(safeOfficialHttpsUrl('https://user:pass@cpcb.gov.in/')).toBeNull();
+    expect(safeOfficialHttpsUrl('https://cpcb.gov.in:8443/')).toBeNull();
     expect(safeOfficialHttpsUrl('not-a-url')).toBeNull();
     expect(safeShareableOfficialUrl('https://cpcb.gov.in/air-quality-standard/?token=secret#frag')).toBe(
       'https://cpcb.gov.in/air-quality-standard/'
@@ -107,6 +108,9 @@ describe('source freshness evaluation and edge cases', () => {
     expect(evaluateSourceFreshness({ ...base, expiresOn: '2026-02-30' }, '2026-12-28').status).toBe('unverified');
     expect(evaluateSourceFreshness({ ...base, expiresOn: '2026-02-30' }, '2026-12-28').linkAllowed).toBe(false);
     expect(evaluateSourceFreshness({ ...base, expiresOn: '2025-12-31' }, '2026-12-28').status).toBe('unverified');
+    expect(evaluateSourceFreshness({ ...base, title: '   ' }, '2026-12-28').status).toBe('unverified');
+    expect(evaluateSourceFreshness({ ...base, status: 'draft' }, '2026-12-28').status).toBe('unverified');
+    expect(evaluateSourceFreshness({ ...base, status: 'draft' }, '2026-12-28').linkAllowed).toBe(false);
   });
 });
 
@@ -305,6 +309,15 @@ describe('multi-authority jurisdiction routing', () => {
     expect(fallback.routeState).toBe('unavailable');
     expect(fallback.steps.map((s) => s.id)).toContain('india-gov-directory');
     expect(fallback.steps.map((s) => s.id)).toContain('cpcb-main');
+
+    const missingStateEntry = resolveRoutingPlan(
+      { urgency: 'no_immediate_danger', stateId: 'gujarat', categoryId: 'industrial_emission', stageId: 'preparing' },
+      {
+        referenceDate: '2026-12-28',
+        sources: OFFICIAL_SOURCES.filter((src) => src.id !== 'gpcb-main'),
+      }
+    );
+    expect(missingStateEntry.routeState).toBe('unavailable');
   });
 
   it('flags conflicting route state and withholds the conflicting link', () => {
@@ -359,13 +372,24 @@ describe('privacy detection, redaction, and public-view isolation', () => {
     expect(groupedPhone).toContain('[REDACTED_PHONE]');
 
     const upiAndBank = redactSensitiveText(
-      'Pay via 9876543210@ybl or rahul.sharma@okaxis, account no: 9988 7766 55'
+      'Pay citizen@okaxis or user@upi, bank account no: 1234 5678 9012 34, email user@sbi.co.in'
     );
-    expect(upiAndBank).not.toContain('9876543210@ybl');
-    expect(upiAndBank).not.toContain('rahul.sharma@okaxis');
-    expect(upiAndBank).not.toContain('9988 7766 55');
     expect(upiAndBank).toContain('[REDACTED_UPI_ID]');
     expect(upiAndBank).toContain('[REDACTED_BANK_ACCOUNT]');
+    expect(upiAndBank).toContain('[REDACTED_EMAIL]');
+    expect(upiAndBank).not.toContain('citizen@okaxis');
+    expect(upiAndBank).not.toContain('user@upi');
+    expect(upiAndBank).not.toContain('1234 5678 9012 34');
+    expect(upiAndBank).not.toContain('user@sbi.co.in');
+
+    const upiPhoneAndBank = redactSensitiveText(
+      'Pay via 9876543210@ybl or rahul.sharma@okaxis, account no: 9988 7766 55'
+    );
+    expect(upiPhoneAndBank).not.toContain('9876543210@ybl');
+    expect(upiPhoneAndBank).not.toContain('rahul.sharma@okaxis');
+    expect(upiPhoneAndBank).not.toContain('9988 7766 55');
+    expect(upiPhoneAndBank).toContain('[REDACTED_UPI_ID]');
+    expect(upiPhoneAndBank).toContain('[REDACTED_BANK_ACCOUNT]');
   });
 
   it('keeps packets redacted and strips all PII/free-text/reference IDs from public previews', () => {
@@ -417,5 +441,8 @@ describe('privacy detection, redaction, and public-view isolation', () => {
     expect(
       sanitizePublicSummaryRecord({ stateLabel: 'Gujarat', referenceDate: 'bad-date' }).referenceDate
     ).toBe('unspecified');
+    expect(
+      sanitizePublicSummaryRecord({ stateLabel: 'Gujarat user@example.com' }).jurisdiction
+    ).not.toContain('user@example.com');
   });
 });

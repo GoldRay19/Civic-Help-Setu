@@ -3,7 +3,7 @@
  * @description Pure deterministic routing, source-freshness validation, input
  * validation, preparation packet generation, and privacy-safe correction draft
  * builders for the Air Pollution Grievance Evidence and Multi-Authority Routing
- * System (#6883 / #6863).
+ * System (#6883 / #6863 / #6923).
  */
 
 import {
@@ -29,6 +29,24 @@ import {
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const KNOWN_SOURCE_STATUSES = new Set([
+  'active',
+  'stale',
+  'conflicting',
+  'expired',
+  'unverified',
+  'unavailable',
+]);
+
+function hasNonEmptyText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function normalizeMaxAgeDays(value) {
+  return Number.isFinite(value) && value >= 0
+    ? value
+    : MODULE_META.maxFreshnessAgeDays;
+}
 
 /**
  * Parses a strict YYYY-MM-DD calendar date to UTC day index.
@@ -128,13 +146,17 @@ export function evaluateSourceFreshness(
     };
   }
 
+  const effectiveMaxAgeDays = normalizeMaxAgeDays(maxAgeDays);
   const verifiedDay = parseIsoDay(source.lastVerifiedDate);
+  const hasKnownStatus =
+    source.status == null || KNOWN_SOURCE_STATUSES.has(source.status);
   const hasRequiredMeta = Boolean(
-    source.title &&
-      source.authority &&
-      source.geography &&
-      source.ruleVersion &&
+    hasNonEmptyText(source.title) &&
+      hasNonEmptyText(source.authority) &&
+      hasNonEmptyText(source.geography) &&
+      hasNonEmptyText(source.ruleVersion) &&
       safeUrl &&
+      hasKnownStatus &&
       Number.isFinite(verifiedDay) &&
       Number.isFinite(refDay)
   );
@@ -146,7 +168,9 @@ export function evaluateSourceFreshness(
       shortLabel: FRESHNESS_META.unverified.shortLabel,
       reason: !safeUrl
         ? 'Source URL failed official HTTPS domain validation; link withheld.'
-        : 'Source is missing required metadata (authority, geography, version, or valid verification date).',
+        : !hasKnownStatus
+          ? 'Source status value is unrecognized; link withheld pending maintainer review.'
+          : 'Source is missing required metadata (authority, geography, version, or valid verification date).',
       linkAllowed: false,
       requiresReverification: true,
       ageDays: null,
@@ -234,10 +258,6 @@ export function evaluateSourceFreshness(
     };
   }
 
-  const effectiveMaxAgeDays =
-    Number.isFinite(maxAgeDays) && maxAgeDays >= 0
-      ? maxAgeDays
-      : MODULE_META.maxFreshnessAgeDays;
   const ageDays = refDay - verifiedDay;
   if (source.status === 'stale' || ageDays > effectiveMaxAgeDays) {
     return {

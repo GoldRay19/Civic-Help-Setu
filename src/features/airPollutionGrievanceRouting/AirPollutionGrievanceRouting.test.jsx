@@ -17,10 +17,11 @@ describe('AirPollutionGrievanceRouting UI', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Find official authorities' }));
     const summary = screen.getByRole('alert');
     expect(within(summary).getByRole('heading', { name: 'Please complete required selections' })).toBeTruthy();
-    const jumpLink = within(summary).getByRole('link', {
+    const errorLink = within(summary).getByRole('link', {
       name: 'Select whether anyone is in immediate danger.',
     });
-    expect(jumpLink.getAttribute('href')).toBe('#apgr-field-urgency');
+    expect(errorLink.getAttribute('href')).toBe('#apgr-field-urgency');
+    expect(document.getElementById('apgr-field-urgency')).toBeTruthy();
   });
 
   it('switches immediately to emergency 112 guidance across tabs without asking for incident text', () => {
@@ -36,6 +37,8 @@ describe('AirPollutionGrievanceRouting UI', () => {
     expect(within(evidencePanel).getByRole('alert').textContent).toContain(
       'Emergency safety check active'
     );
+    expect(within(evidencePanel).getByText(/Emergency safety check active:/i)).toBeTruthy();
+    expect(within(evidencePanel).getByRole('link', { name: '112' }).getAttribute('href')).toBe('tel:112');
   });
 
   it('renders multi-authority comparison table and jurisdiction-specific authority cards with metadata', () => {
@@ -108,6 +111,8 @@ describe('AirPollutionGrievanceRouting UI', () => {
     expect(publicPreviewDl.textContent).not.toContain('9876543210');
     expect(publicPreviewDl.textContent).not.toContain('PRIV-REF-777');
     expect(publicPreviewDl.textContent).toContain('public-safe-aggregate-preview');
+    expect(publicPreviewDl.textContent).toContain('NCR overlay applied');
+    expect(publicPreviewDl.textContent).toContain('Official sources linked');
 
     fireEvent.click(screen.getByRole('tab', { name: '1. Guided Routing' }));
     fireEvent.click(screen.getByRole('button', { name: 'Redact sensitive text now' }));
@@ -138,6 +143,13 @@ describe('AirPollutionGrievanceRouting UI', () => {
     expect(screen.getByRole('heading', { name: 'No matching official sources' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Clear source filters' }));
     expect(screen.queryByRole('heading', { name: 'No matching official sources' })).toBeNull();
+
+    const matrixSection = screen.getByRole('region', { name: 'Multi-authority tier matrix' });
+    expect(within(matrixSection).getByRole('table')).toBeTruthy();
+    expect(within(matrixSection).getByText(/Regional \(if applicable\)/i)).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Report issue' })[0]);
+    expect(screen.getByLabelText('Source entry').value).toBeTruthy();
 
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
@@ -211,6 +223,33 @@ describe('AirPollutionGrievanceRouting UI', () => {
       screen.getByRole('heading', { name: /State-Specific Portal Unavailable/i })
     ).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Maharashtra Pollution Control Board/i })).toBeNull();
+  });
+
+  it('strips query parameters and fragments from rendered official portal links', () => {
+    render(
+      <AirPollutionGrievanceRouting
+        initialTab="sources"
+        referenceDate="2026-12-29"
+        sources={[
+          {
+            id: 'cpcb-query-test',
+            title: 'CPCB Query Strip Test',
+            authority: 'Central Pollution Control Board',
+            tier: 'central',
+            geography: 'All India',
+            url: 'https://cpcb.gov.in/air-quality-standard/?token=secret#frag',
+            publishedDate: null,
+            lastVerifiedDate: '2026-12-28',
+            ruleVersion: 'v1',
+            status: 'active',
+            notes: 'Query/hash should be stripped from rendered links.',
+          },
+        ]}
+      />
+    );
+    const link = screen.getByRole('link', { name: /Open CPCB Query Strip Test/i });
+    expect(link.getAttribute('href')).toBe('https://cpcb.gov.in/air-quality-standard/');
+    expect(screen.queryByText(/token=secret/)).toBeNull();
   });
 
   it('keeps the Evidence & Packet preview synchronized after editing state or urgency', () => {

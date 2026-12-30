@@ -2,7 +2,7 @@
  * @file catalog.js
  * @description Jurisdiction-aware official reference catalog, decision options,
  * process stages, evidence checklists, and freshness definitions for the
- * Air Pollution Grievance Evidence and Multi-Authority Routing System (#6883 / #6863).
+ * Air Pollution Grievance Evidence and Multi-Authority Routing System (#6883 / #6863 / #6923).
  *
  * IMPORTANT:
  * - Information and navigation aid only — never submits complaints, replaces
