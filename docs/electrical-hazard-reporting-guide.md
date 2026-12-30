@@ -1,150 +1,130 @@
 # Public electrical hazard reporting guide
 
-Issue: #3135
+Issues: #3135, #8035  
+Route: `/electrical-hazard-guide`  
+Navigation entry: `Electrical Hazard Reporting Guide` in [`src/components/Navbar.jsx`](../src/components/Navbar.jsx)
 
 ## Safety purpose
 
-This guide prepares a privacy-minimized report description from a safe
-distance. It does not dispatch responders and must not imply that Civic Help
-Setu has inspected or verified an asset.
+This workflow prepares a privacy-minimized report description from a safe
+distance and routes citizens to official emergency/utility sources for fallen
+wires, exposed equipment, damaged/leaking/burning transformers, leaning poles,
+and waterlogged electrical installations.
 
-## Citizen flow
+It **does not** dispatch responders, transmit reports to any utility, or imply
+that Civic Help Setu has inspected or verified an asset.
 
-1. The urgent safety warning appears before report fields.
-2. The citizen selects a hazard category.
-3. Keep-away and do-not-touch instructions are attached to every category.
-4. The citizen enters an approximate location and optional safe-distance
-   description. No photograph is required.
-5. The app produces a summary and directs the citizen to verified
-   emergency/utility channels.
+The app must **never** ask users to approach, touch, inspect, climb, stabilize,
+measure, photograph closely, or repair electrical equipment.
 
-The app must never ask users to approach, touch or inspect the asset for a
-better report. It must not request dangerous close-up evidence.
+## Citizen workflow
 
-## Jurisdiction metadata
+1. The urgent keep-away warning (`role="alert"`) appears before all tabs and
+   form fields, with a validated `112` call/copy control and failure fallback.
+2. Citizens can switch to **plain-language mode** at any time.
+3. Citizens select a hazard category (`fallen-wire`, `damaged-transformer`,
+   `exposed-wire`, `sparking`, `leaning-pole`, `waterlogged-equipment`, or
+   `unsafe-installation`). Category-specific keep-away guidance renders inline.
+4. Citizens pick a jurisdiction (or `Other State / UT / Rural area` fallback)
+   and suspected asset ownership (defaulting to **unclear ownership**, which
+   never guesses a single operator and instructs users not to approach equipment
+   to read labels).
+5. Citizens choose an approximate-location precision control (`broad_area`,
+   `landmark`, or `masked_grid`) and enter only minimal area/landmark details.
+   No photograph upload or close-up evidence prompt exists.
+6. The app warns about and redacts detected sensitive details (phone numbers,
+   emails, Aadhaar/PAN-like IDs, door/flat numbers, and exact decimal GPS
+   coordinates rounded to ~1.1 km).
+7. Potential duplicate hazards in the same jurisdiction and broad area are
+   flagged against local follow-up notes so citizens can link to an existing
+   note or explicitly confirm a separate hazard.
+8. Prepared summaries can be copied (with manual-copy fallback), downloaded as
+   `electrical-hazard-local-note.txt`, or tracked locally under **Follow-up
+   notes** using a clearly labeled `LOCAL-EH-*` ID (**not** an official utility
+   docket number).
 
-Every published regional route requires issuing authority, jurisdiction,
-official utility/local-authority source URL, source publication date,
-verification date, effective and expiry/review dates, and an emergency
-guidance review date. Also publish freshness/status (missing, stale,
-conflicting, expired or unverified).
+## Authoritative sources, ownership, and dates
 
-Utility ownership and emergency channels vary. If authority ownership or
-contacts cannot be verified, show a jurisdiction fallback and emergency
-services instead of guessing.
+| Source ID | Issuing authority | Jurisdiction | Official URL | Publication date | Last verified | Cadence | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `src-erss-112` | Ministry of Home Affairs, Government of India | All India (State PSAPs) | `https://112.gov.in/` | Not recorded | 2026-12-30 | 90 days | Verified |
+| `src-powermin-rules` | Ministry of Power, Government of India | All India | `https://powermin.gov.in/en/content/rules-framed-under-electricity-act-2003` | Not recorded | 2026-12-30 | 90 days | Verified |
+| `src-cea-safety-2023` | Central Electricity Authority (CEA) | All India | `https://cea.nic.in/wp-content/uploads/regulations_cpt/2023/06/pdf_100_183_English-1.pdf` | 2023-06 | 2026-12-30 | 180 days | Verified |
+| `src-ndma-safety` | National Disaster Management Authority (NDMA) | All India | `https://ndma.gov.in/` | Not recorded | 2026-12-30 | 90 days | Verified |
+| `src-indiacode` | Legislative Department, Ministry of Law & Justice | All India | `https://www.indiacode.nic.in/` | 2003 | 2026-12-25 | 180 days | Verified |
+| `src-india-gov-states` | National Informatics Centre (NIC) | All India (States & UTs) | `https://www.india.gov.in/official-website-states-and-union-territories` | Not recorded | 2026-12-25 | 180 days | Verified |
+| `src-pgportal` | DARPG | All India (non-emergency only) | `https://pgportal.gov.in/` | Not recorded | 2026-12-25 | 180 days | Verified |
+| `src-dl-mcd` | Municipal Corporation of Delhi | Delhi (split ownership) | `https://mcdonline.nic.in/` | Not recorded | 2026-12-25 | 180 days | Verified |
+| `src-ka-bbmp` | Bruhat Bengaluru Mahanagara Palike | Bengaluru, Karnataka | `https://bbmp.gov.in/` | Not recorded | 2026-12-25 | 180 days | Verified |
+| `src-wb-kmc` | Kolkata Municipal Corporation | Kolkata, West Bengal | `https://www.kmcgov.in/` | Not recorded | 2026-12-25 | 180 days | Verified |
+| `src-tn-gcc` | Greater Chennai Corporation | Chennai, Tamil Nadu | `https://www.chennaicorporation.gov.in/gcc/complaints/` | Not recorded | 2026-12-25 | 180 days | Unverified (fault split) |
+| `src-up-jansunwai` | Government of Uttar Pradesh | Uttar Pradesh | `https://jansunwai.up.nic.in/` | Not recorded | 2026-12-25 | 180 days | Conflicting |
 
-## Accessibility and testing
+### Source ownership and update process
 
-Test urgent-state prominence, radio keyboard operation, focus order,
-screen-reader announcements, 200%/400% zoom, mobile layout, offline or
-partial source availability, unknown jurisdiction and interrupted journeys.
+1. **Ownership:** Issuing agencies own their portals, statutes, and emergency
+   channels. Civic Help Setu maintainers record links and verification dates in
+   `src/services/electricalHazardGuideService.js`.
+2. **Update workflow:** Before changing a source or enabling a regional contact,
+   verify the live official HTTPS page directly, confirm issuing authority,
+   jurisdiction, page/publication date (or leave `null` when absent),
+   `lastVerifiedAt`, `nextReviewDue`, and ownership boundaries. Submit updates
+   through a reviewed pull request.
+3. **Review cadence:** Emergency guidance sources use a **90-day** review
+   threshold; standard reference portals use a **180-day** threshold. Records
+   past threshold automatically surface as **Stale — re-verify**.
+4. **Never invent data:** Do not publish unverified phone numbers, availability
+   claims, restoration SLAs, or dispatch promises. Note `1912` only with an
+   explicit instruction to verify locally.
 
-## Privacy
+## UI states and failure handling
 
-Do not collect photos or precise tracking values as a requirement. Avoid full
-addresses, resident names, phone numbers and other identifying details. Do not
-place incident text or precise locations in URLs, logs or analytics.
+- **Loading:** Shows `LoadingState` from `AsyncStatePanel` while keeping the
+  urgent safety alert visible.
+- **Empty:** Shows `EmptyState` when no draft or saved follow-up notes exist.
+- **Stale-data:** Automatically displays a non-blocking warning banner when any
+  source exceeds its 90-day or 180-day verification policy.
+- **Error:** Shows `ErrorState` with a retry control that preserves entered
+  location and description text in memory.
+- **Unavailable-source / offline:** Triggered when regional records are absent,
+  marked `unavailable`, offline, or when a contact URL fails validation
+  (non-HTTPS, malformed, missing, or user-flagged via **"Link didn't open?"**).
+  Broken links are replaced with safe copyable text, retry controls, and the
+  `india.gov.in` directory fallback.
 
-## Test fixtures
+## Privacy and limitations
 
-The hazard categories are interaction fixtures, not claims about a particular
-operator or region. No public utility contact is published unless officially
-verified and dated.
+- Memory-only by default; saving sanitised follow-up notes in `localStorage`
+  requires explicit user opt-in and can be cleared with one click.
+- No incident location, description, or identifier is placed in URLs, logs, or
+  analytics. `createSafeAuditNote` records only action/source/status/date.
+- No live outage feed, automated dispatch, or real-time helpline availability
+  check is performed.
+- Local catalog coverage is intentionally limited; unlisted states/UTs fall
+  back to `112` and `india.gov.in` rather than substituting another city's data.
 
-## Manual QA
+## Automated verification commands
 
-1. Open `/electrical-hazard-guide`.
-2. Verify that the urgent do-not-approach warning is prominent.
-3. Select each hazard and verify category-specific keep-away instructions.
-4. Submit without a location and verify a useful error.
-5. Prepare a summary and confirm it says responders are not dispatched.
-6. Verify no photograph or close-evidence prompt exists.
-7. Test keyboard and screen-reader operation.
-8. Test narrow viewport, 200% zoom and offline/reduced-source fallback.
+```bash
+npx vitest run src/services/electricalHazardGuideService.test.js src/pages/ElectricalHazardReportingGuide.test.jsx src/components/Navbar.test.jsx
+npx eslint src/services/electricalHazardGuideService.js src/services/electricalHazardGuideService.test.js src/pages/ElectricalHazardReportingGuide.jsx src/pages/ElectricalHazardReportingGuide.test.jsx
+npx eslint -c eslint.security.config.js --max-warnings 0 src/services/electricalHazardGuideService.js src/pages/ElectricalHazardReportingGuide.jsx
+npm run build
+```
 
-## Source review procedure
+## Manual QA matrix
 
-Maintainers should record which official source was used, who issued it,
-the jurisdiction and region it covers, and how recently it was checked.
-Emergency guidance should be reviewed on a shorter cadence and treated as
-expired or stale when review dates are not available.
-
-When utility ownership is uncertain, publish no definitive responsible
-authority. Show the jurisdiction fallback and require a manual check. Search
-and directory features should mark missing, stale, conflicting, expired and
-unverified records separately.
-
-## Integration expectations
-
-The reporting preparation flow is separate from dispatch and case management.
-A future API integration should use server-side validation and sanitization,
-role-scoped moderation, duplicate-safe writes and retry-safe operations.
-The privacy-safe audit trail should record status/source changes without
-incident location text or citizen identifiers.
-
-## Offline and recoverable error states
-
-Show a clear offline state when official contact verification cannot run.
-Keep safety instructions and emergency guidance available locally. Retry
-official source or jurisdiction lookup without discarding entered text.
-Partial jurisdiction matches should prompt for a region/authority check rather
-than selecting a fallback automatically.
-
-## Official contact verification record
-
-Before enabling a regional contact, maintainers should retain the official
-page title, issuing organization, canonical URL, page/publication date,
-verification date, next-review date and a record of how ownership was checked.
-Do not publish scraped phone numbers or emergency numbers unless the official
-source explicitly and recently verifies them.
-
-## Boundary and fallback states
-
-- **Missing:** no verified regional record is available.
-- **Stale:** verification or review date exceeds the maintainer policy.
-- **Conflicting:** official sources disagree on authority or routing.
-- **Expired:** process guidance or contact record has passed its effective period.
-- **Unverified:** source exists but ownership/accuracy has not been checked.
-
-Fallback copy should remain actionable: keep away, contact emergency services
-for immediate danger, and use official utility/local authority directories
-without claiming that the result is current.
-
-## Interrupted journey
-
-Preserve entered approximate location and description in memory for retry
-within the current visit. If offline or source lookup fails, do not silently
-submit as current or route to an unverified authority. Offer retry and manual
-regional verification. For urgent danger, safety instructions remain visible.
-
-## Moderation and audit
-
-Publishing or changing a regional authority record should require the
-appropriate reviewer role. Corrections should retain who proposed the change,
-when it was proposed, source evidence, review rationale and publication
-status. Avoid storing precise incident locations or personal identifiers in
-the audit record.
-
-Retry-safe writes need an idempotency key, and repeated submissions should
-not create duplicate authority records. Duplicate and conflicting records
-should enter a review queue rather than overwrite source history.
-
-## Source-change tests
-
-Test changed official pages, unavailable dependencies and malformed regional
-records. A source page change should not silently alter published guidance.
-Fixture contacts must be visibly labelled and cannot be mistaken for an
-operator's live support route. Search results should support filtering by
-region and jurisdiction and sorting by verification/review date.
-
-## Release evidence
-
-The pull request should list targeted test commands and their results.
-Maintainers should include build output, lint output and the manual QA
-matrix. Screenshots should exclude precise incident locations and resident
-identifiers. Any future live-status claim requires a verified feed and an
-explicit freshness timestamp.
-
-Documentation-only maintenance records need no build when there is no code
-change. Content changes require the same source-freshness and privacy review.
-Source changes should be reviewed as civic data updates.
+1. Open `/electrical-hazard-guide` via the navigation drawer and direct URL.
+2. Confirm the urgent keep-away warning renders above all tabs and form fields.
+3. Verify keyboard radio operation, tab navigation (`ArrowLeft`/`ArrowRight`/
+   `Home`/`End`), focus rings, and plain-language toggle.
+4. Submit empty form and confirm validation alert and focus movement.
+5. Enter a door number, phone number, email, or GPS coordinates and verify
+   inline PII warnings and redacted/coarsened summary output.
+6. Select "Not sure who owns this asset" and confirm dual/fallback guidance.
+7. Save a note, enter a matching hazard in the same broad area, and verify
+   duplicate detection plus separate-hazard confirmation.
+8. Click "Link didn't open?" and verify copyable text fallback and draft
+   preservation.
+9. Check narrow mobile viewport (`320px`), `200%/400%` zoom, light/dark themes,
+   print preview, and offline mode.

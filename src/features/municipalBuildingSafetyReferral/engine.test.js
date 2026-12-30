@@ -50,6 +50,15 @@ describe('evaluateSourceFreshness', () => {
       refDate,
     );
     expect(future.status).toBe('incomplete');
+
+    const blockedUrl = evaluateSourceFreshness(
+      { id: 'b1', sourceUrl: 'http://untrusted.example.com/', lastVerifiedDate: '2026-12-20', reportedStatus: 'verified' },
+      refDate,
+    );
+    expect(blockedUrl.safeUrl).toBeNull();
+    expect(blockedUrl.status).toBe('incomplete');
+    expect(blockedUrl.needsAttention).toBe(true);
+    expect(blockedUrl.reason).toContain('allowlist');
   });
 
   it('classifies stale (>180d), aging (>90d), and verified snapshots accurately', () => {
@@ -140,6 +149,33 @@ describe('buildJurisdictionPlan', () => {
     expect(plan.stateProfile.primaryAct).toContain('411');
     expect(plan.stateProfile.conflictingReportMechanism).toContain('Tribunal');
   });
+
+  it('adds building-type, non-MH over-30 age, repair-notice, and unsure local-body guidance', () => {
+    const underConstruction = buildJurisdictionPlan({
+      stateCode: 'DL',
+      buildingType: 'under_construction',
+      noticeStatus: 'repair_or_audit_notice',
+      localBodyType: 'unsure_local_body',
+    });
+    expect(underConstruction.alerts.some((a) => a.id === 'alert_under_construction')).toBe(true);
+    expect(underConstruction.alerts.some((a) => a.id === 'alert_jurisdiction_overlap')).toBe(true);
+    expect(underConstruction.documents.some((d) => d.id === 'doc_alteration_permit')).toBe(true);
+    expect(underConstruction.documents.some((d) => d.id === 'doc_notice_copy')).toBe(true);
+
+    const commercial = buildJurisdictionPlan({
+      stateCode: 'KA',
+      buildingType: 'commercial_public',
+      buildingAge: 'over_30',
+    });
+    expect(commercial.alerts.some((a) => a.id === 'alert_public_assembly')).toBe(true);
+    expect(commercial.alerts.some((a) => a.id === 'alert_age_audit_general')).toBe(true);
+
+    const oldTenanted = buildJurisdictionPlan({
+      stateCode: 'WB',
+      buildingType: 'old_tenanted',
+    });
+    expect(oldTenanted.alerts.some((a) => a.id === 'alert_old_tenanted')).toBe(true);
+  });
 });
 
 describe('filtering, exports, and correction draft builder', () => {
@@ -156,15 +192,28 @@ describe('filtering, exports, and correction draft builder', () => {
   });
 
   it('builds safe local exports with transmitted: false and forbidden keys stripped', () => {
-    const plan = buildJurisdictionPlan({ stateCode: 'TN' });
+    const plan = buildJurisdictionPlan({
+      stateCode: 'MH',
+      riskScenario: 'imminent_hazard',
+    });
     const text = buildPlainTextSummary(plan, ['doc_observation_log']);
     expect(text).toContain('Transmitted: false');
     expect(text).toContain('Officially Confirmed: false');
     expect(text).toContain('[x] Dated Non-Intrusive Visual Observation Log');
+    expect(text).toContain('ACTIVE CONTEXTUAL ALERTS:');
+    expect(text).toContain('Fallback: Call BMC helpline 1916');
 
     const json = buildJsonExportPayload(plan, {
-      checkedDocs: ['doc_observation_log'],
-      trackerEntries: [],
+      checkedDocs: ['doc_observation_log', { bad: true }, 'doc_observation_log'],
+      trackerEntries: [
+        {
+          label: 'East wall phone 98765 43210',
+          maskedRef: 'GRV-2026-4321',
+          aadhaar: '1111 2222 3333',
+          phone: '9876543210',
+          note: 'Line1\nOwner: Alice Rao',
+        },
+      ],
       aadhaar: '1234 5678 9012',
       phone: '9876543210',
     });
@@ -172,6 +221,13 @@ describe('filtering, exports, and correction draft builder', () => {
     expect(json.officiallyConfirmed).toBe(false);
     expect(json.aadhaar).toBeUndefined();
     expect(json.phone).toBeUndefined();
+    expect(json.checkedDocs).toEqual(['doc_observation_log']);
+    expect(json.trackerEntries).toHaveLength(1);
+    expect(json.trackerEntries[0].aadhaar).toBeUndefined();
+    expect(json.trackerEntries[0].phone).toBeUndefined();
+    expect(json.trackerEntries[0].label).toContain('[REDACTED-PHONE]');
+    expect(json.trackerEntries[0].note).toContain('Owner: [REDACTED-NAME]');
+    expect(json.trackerEntries[0].maskedRef).toBe('********4321');
   });
 
   it('rejects non-official URLs and marks valid correction drafts local-only', () => {

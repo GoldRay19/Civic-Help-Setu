@@ -12,6 +12,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // Keep CSS processing from failing on legacy/injected styles during production builds.
+    // JavaScript remains minified; CSS is emitted without the Lightning CSS minifier.
+    build: {
+      cssMinify: false,
+    },
     test: {
       // The Firebase rules tests need the emulators and Java: they run with `npm run rules:test`.
       exclude: [...configDefaults.exclude, 'firebase/emulator/**', 'Civic-Help-Setu/**'],

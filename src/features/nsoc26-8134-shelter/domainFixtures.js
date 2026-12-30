@@ -1,0 +1,6 @@
+export const shelterGapFixtures = [
+ {id:'sample-shelter-01',district:'Example district',facilityType:'Public emergency shelter',gapCategory:'Accessible sanitation unavailable',accessImpact:'Accessible facility information not published',observationDate:'2026-12-28',sourceUrl:'https://example.gov.in/relief/shelter-notice-01',verifiedAt:'2026-12-29',status:'community-reported',summary:'Synthetic community observation. No occupancy estimate or shelter security detail is included.'},
+ {id:'sample-shelter-02',district:'Example district / Ward B',facilityType:'Temporary relief centre',gapCategory:'Registration instructions unclear',accessImpact:'Public instructions need authority clarification',observationDate:'2026-12-27',sourceUrl:'',verifiedAt:'',status:'unverified',summary:'Synthetic example with no source confirmation.'},
+ {id:'sample-shelter-03',district:'Example district',facilityType:'Public emergency shelter',gapCategory:'Published closure notice needs review',accessImpact:'Service status requires authority confirmation',observationDate:'2026-11-01',sourceUrl:'https://example.gov.in/relief/shelter-notice-03',verifiedAt:'2026-11-01',status:'authority-review',summary:'Synthetic record with a stale source date.'},
+];
+export default shelterGapFixtures;

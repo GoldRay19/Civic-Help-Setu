@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup, within } from '@testing-library/rea
 import { MemoryRouter } from 'react-router-dom';
 import DistrictEmergencyShelterDirectory from './DistrictEmergencyShelterDirectory.jsx';
 import { clearCorrectionDrafts } from './storage.js';
+import { clearAuthorityStatusStateForTests } from './authorityStatusStorage.js';
 
 function renderWorkspace(props = {}) {
   return render(
@@ -16,11 +17,13 @@ function renderWorkspace(props = {}) {
 describe('DistrictEmergencyShelterDirectory', () => {
   beforeEach(() => {
     clearCorrectionDrafts();
+    clearAuthorityStatusStateForTests();
     window.HTMLElement.prototype.scrollIntoView = () => {};
   });
 
   afterEach(() => {
     cleanup();
+    clearAuthorityStatusStateForTests();
   });
 
   it('renders heading, provenance disclaimer, freshness summary, and shelter cards', () => {
@@ -68,6 +71,9 @@ describe('DistrictEmergencyShelterDirectory', () => {
     dirTab.focus();
     fireEvent.keyDown(dirTab, { key: 'ArrowRight' });
 
+    const statusTab = screen.getByRole('tab', { name: /Status & Confirmation/i });
+    fireEvent.keyDown(statusTab, { key: 'ArrowRight' });
+
     const authTab = screen.getByRole('tab', { name: /Authority & Steps/i });
     expect(authTab.getAttribute('aria-selected')).toBe('true');
 
@@ -78,6 +84,71 @@ describe('DistrictEmergencyShelterDirectory', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Official Sources/i }));
     expect(screen.getByText(/Archived Relief Camp Checklist Reference/i)).toBeTruthy();
     expect(screen.getByText(/Stale \(/i)).toBeTruthy();
+  });
+
+  it('keeps community shelter reports unverified and shows the local-only fallback', () => {
+    renderWorkspace();
+    fireEvent.click(screen.getByRole('tab', { name: /Status & Confirmation/i }));
+    expect(screen.getByRole('heading', { name: /Shelter Status & Authority Confirmation/i })).toBeTruthy();
+    expect(screen.getByText(/Local preview only/i)).toBeTruthy();
+    expect(screen.getByText(/No authority-confirmed status saved in this browser/i)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Public shelter name/i), {
+      target: { value: 'Coastal Relief Hall' },
+    });
+    fireEvent.change(screen.getByLabelText(/Observed opening status/i), {
+      target: { value: 'closed' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save unverified local report/i }));
+    expect(screen.getByText(/Saved as an unverified local report/i)).toBeTruthy();
+    expect(screen.getByText(/Unverified reports saved in this browser/i)).toBeTruthy();
+    expect(screen.getByText(/No authority-confirmed status saved in this browser/i)).toBeTruthy();
+  });
+
+  it('shows authority publishing controls only for an assigned source owner and records a confirmation', () => {
+    const shelter = {
+      id: 'od-bls-official-1',
+      name: 'Coastal Relief Hall',
+      stateId: 'odisha',
+      districtId: 'balasore',
+      dataKind: 'official_reference',
+    };
+    renderWorkspace({
+      initialShelters: [shelter],
+      actorOverride: {
+        id: 'clerk-authority-owner-1',
+        role: 'admin',
+        shelterAuthorityIds: ['sdma-ddma'],
+        shelterJurisdictions: ['odisha:balasore'],
+      },
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Status & Confirmation/i }));
+    expect(screen.getByRole('heading', { name: /Authority owner confirmation/i })).toBeTruthy();
+    expect(screen.getByLabelText(/Assigned source owner/i)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Public facility name/i), {
+      target: { value: 'Coastal Relief Hall' },
+    });
+    fireEvent.change(screen.getByLabelText(/Assigned source owner/i), {
+      target: { value: 'sdma-ddma' },
+    });
+    fireEvent.change(screen.getByLabelText(/Official source title/i), {
+      target: { value: 'OSDMA shelter activation bulletin' },
+    });
+    fireEvent.change(screen.getByLabelText(/Official source URL/i), {
+      target: { value: 'https://www.osdma.org/shelter-locations/' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save authority confirmation/i }));
+
+    expect(screen.getByText(/Authority confirmation saved to this browser preview/i)).toBeTruthy();
+    expect(document.body.textContent).toContain('Authority confirmed');
+    expect(screen.getByText(/Publisher audit log \(1\)/i)).toBeTruthy();
+
+    cleanup();
+    renderWorkspace({ actorOverride: { id: 'citizen-1', role: 'citizen' } });
+    fireEvent.click(screen.getByRole('tab', { name: /Status & Confirmation/i }));
+    expect(screen.queryByRole('button', { name: /Save authority confirmation/i })).toBeNull();
+    expect(screen.getByText(/No role can be self-assigned in this page/i)).toBeTruthy();
   });
 
   it('validates correction draft, redacts PII live, saves locally, and allows deletion', () => {

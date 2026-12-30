@@ -1,0 +1,30 @@
+const PRIVATE_PATTERNS=[/\b\d{12}\b/,/\b(?:otp|password|passcode|pin)\b/i,/\b(?:phone|mobile)\s*(?:number|no\.?)/i,/\b(?:home address|vehicle registration|number plate)\b/i];
+const UNSAFE_ACTIONS=/\b(?:approach the excavation|enter the trench|move the barricade|touch the equipment|inspect inside the worksite|stand in traffic)\b/i;
+const clean=(value)=>String(value??'').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+const norm=(value)=>clean(value).toLocaleLowerCase();
+export function containsPrivateRoadworkData(value){return PRIVATE_PATTERNS.some((p)=>p.test(String(value||'')));}
+export function containsUnsafeInstruction(value){return UNSAFE_ACTIONS.test(String(value||''));}
+export function validDate(value,asOf=new Date().toISOString().slice(0,10)){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return false;const d=new Date(value+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value&&value<=asOf;}
+export function secureSource(value){try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}}
+export function validateEntry(values,workflow,asOf=new Date().toISOString().slice(0,10)){
+ const errors={};
+ for(const field of workflow.fields){const value=clean(values[field.name]);if(field.required&&!value)errors[field.name]='This field is required.';if(field.maxLength&&value.length>field.maxLength)errors[field.name]='Keep this entry within '+field.maxLength+' characters.';if(containsPrivateRoadworkData(value))errors[field.name]='Remove private identity, contact and vehicle details.';if(field.type==='date'&&value&&!validDate(value,asOf))errors[field.name]='Enter a valid date that is not in the future.';if(field.type==='url'&&value&&!secureSource(value))errors[field.name]='Use an HTTPS source without embedded credentials.';if(field.type==='select'&&value&&!field.options.includes(value))errors[field.name]='Choose a listed option.';}
+ if(values.safeObservation&&containsUnsafeInstruction(values.safeObservation))errors.safeObservation='Do not approach, enter, touch or inspect a worksite. Describe only what is visible from a safe place.';
+ if(values.status==='published'&&(!secureSource(values.sourceUrl)||!values.roadOwner||values.roadOwner==='Not confirmed'))errors.status='A public notice requires an official source and confirmed road/utility ownership.';
+ return errors;
+}
+export function findDuplicate(values,records,workflow){const keys=workflow.duplicateKeys||[];const key=keys.map((field)=>norm(values[field])).join('|');return key.replace(/\|/g,'')?records.find((r)=>keys.map((field)=>norm(r[field])).join('|')===key)||null:null;}
+export function classifyRecord(record,workflow,asOf=new Date().toISOString().slice(0,10)){
+ if(record.status==='withdrawn'||record.noticeStatus==='withdrawn')return{state:'withdrawn',label:'Withdrawn notice — do not treat as current'};
+ if(!secureSource(record.sourceUrl)||!validDate(record.verifiedAt,asOf))return{state:'unverified',label:'Source or last-checked date is unverified'};
+ const age=(Date.parse(asOf+'T00:00:00Z')-Date.parse(record.verifiedAt+'T00:00:00Z'))/86400000;
+ if(age>(workflow.maxAgeDays||14))return{state:'stale',label:'Worksite notice is stale; re-check with the road/utility authority'};
+ if(record.noticeStatus==='reopened')return{state:'reopened',label:'Authority notice says reopened; verify exact segment and current instructions'};
+ if(record.noticeStatus==='suspended')return{state:'suspended',label:'Work is reported suspended; do not infer that the hazard is removed'};
+ return{state:'date-recorded',label:'Last-checked date recorded; this is not a site-safety assessment'};
+}
+export function canTransition(record,next,workflow){const current=record.status||'draft';if(!(workflow.transitions[current]||[]).includes(next))return{allowed:false,reason:'This local notice transition is not permitted.'};if(next==='published'&&(!secureSource(record.sourceUrl)||!record.roadOwner||record.roadOwner==='Not confirmed'))return{allowed:false,reason:'Confirm the road/utility owner and official source before publishing a notice record.'};return{allowed:true,reason:'Local status only; no worksite has been inspected or marked safe.'};}
+export function createEntry(values,sequence,workflow){return{...Object.fromEntries(Object.entries(values).map(([k,v])=>[k,clean(v)])),localReference:'LOCAL-ROAD-'+String(sequence).padStart(4,'0'),createdAt:new Date().toISOString(),status:values.status||workflow.initialStatus||'draft',localOnly:true};}
+export function summarize(records,workflow,asOf=new Date().toISOString().slice(0,10)){const states=records.map((r)=>classifyRecord(r,workflow,asOf).state);return{total:records.length,stale:states.filter((s)=>s==='stale').length,unverified:states.filter((s)=>s==='unverified').length,withdrawn:states.filter((s)=>s==='withdrawn').length,reopened:states.filter((s)=>s==='reopened').length};}
+export function buildDraft(record,workflow){return[workflow.draftTitle,'Local reference: '+record.localReference+' (not an official complaint number)','Road segment / broad area: '+clean(record.roadSegment),'Work type: '+clean(record.workType),'Road owner: '+clean(record.roadOwner),'Notice: '+clean(record.noticeTitle),'Work-order reference: '+clean(record.workOrderReference),'Observed date: '+clean(record.observedDate),'Source: '+clean(record.sourceUrl),'Last checked: '+clean(record.verifiedAt),'','Do not approach, enter, touch or inspect the excavation. Use only observations made from a safe public place.','A reopening notice does not establish that the site is safe. Confirm the exact segment with the authority.','This note is local only and has not been submitted.'].join('\n');}
+export function buildExport(records,workflow){const keys=workflow.exportFields||Object.keys(records[0]||{});const cell=(v)=>{const s=String(v??'').replace(/[\r\n]+/g,' ').replace(/"/g,'""');return'"'+(/^[=+@\-]/.test(s)?"'"+s:s)+'"';};return[keys.join(','),...records.map((r)=>keys.map((k)=>cell(r[k])).join(','))].join('\n');}

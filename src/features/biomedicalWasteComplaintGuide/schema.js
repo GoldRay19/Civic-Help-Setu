@@ -1,7 +1,7 @@
 /**
  * @file schema.js
  * @description Schema constants and strict validators for the Biomedical Waste
- * Facility Complaint and Compliance Information Guide (#7315).
+ * Facility Complaint and Compliance Information Guide (#7822).
  */
 
 import {

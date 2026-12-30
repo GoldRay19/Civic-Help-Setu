@@ -590,6 +590,8 @@ const EXPLORE_LINKS = [
   { to: '/learn/public-ev-charging-directory', label: 'Public EV Charging Reliability Directory', icon: Zap },
   { to: '/learn/public-bus-stop-accessibility-audit', label: 'Public Bus Stop Accessibility Audit', icon: Accessibility },
   { to: '/learn/public-drinking-water-point-directory', label: 'Public Drinking-Water Point Directory', icon: Droplets },
+  { to: '/learn/building-collapse-public-assistance-directory', label: 'Building Collapse Assistance Directory', icon: ShieldAlert },
+  { to: '/learn/landslide-advisory-road-closure-tracker', label: 'Landslide Advisory & Road Closures', icon: ShieldAlert },
   { to: '/crematorium-directory', label: 'Crematorium Directory', icon: Users },
   { to: '/public-cemetery-burial-record-maintenance-guide', label: 'Public Cemetery Burial Records & Maintenance', icon: FileText },
   { to: '/cemetery-navigator', labelKey: 'nav.cemeteryNavigator', fallback: 'Cemetery Land Record & Grievance', icon: Landmark },
@@ -722,6 +724,7 @@ const EXPLORE_LINKS = [
   { to: '/learn/discharge-continuity-simulator', labelKey: 'nav.dischargeContinuitySimulator', fallback: 'Discharge Continuity Simulator', icon: HeartPulse },
   { to: '/outbreak-info-simulator', labelKey: 'nav.outbreakSimulator', fallback: 'Outbreak Info Simulator', icon: Radio },
   { to: '/electricity-consumer-workspace', label: 'Electricity & Consumer Rights', icon: Zap },
+  { to: '/electrical-hazard-guide', label: 'Electrical Hazard Reporting Guide', icon: ShieldAlert },
   { to: '/community-energy-simulator', labelKey: 'nav.energySimulator', fallback: 'Community Energy Simulator', icon: Sun },
   { to: '/misinformation-triage-arena', labelKey: 'nav.misinformationTriage', fallback: 'Misinformation Triage Arena', icon: ShieldCheck },
   { to: '/forest-commons-game', labelKey: 'nav.forestCommonsGame', fallback: 'Forest Commons Game', icon: Trees },
@@ -2417,6 +2420,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/electricity-consumer-workspace',
                 label: 'Electricity & Consumer Rights',
                 icon: Zap,
+              })}
+              {renderNavLink({
+                to: '/electrical-hazard-guide',
+                activeTarget: '/electrical-hazard-guide',
+                label: 'Electrical Hazard Reporting Guide',
+                icon: ShieldAlert,
               })}
               {renderNavLink({
                 to: '/community-energy-simulator',

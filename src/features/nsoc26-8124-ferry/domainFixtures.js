@@ -1,0 +1,6 @@
+export const ferryFixtures = [
+ {id:'sample-ferry-01',district:'Example district',routeName:'Example public ferry route',operator:'Example public ferry authority (synthetic)',crossingPoint:'Example public landing point',noticeType:'Temporary suspension notice',noticePublishedAt:'2026-12-28',sourceUrl:'https://example.gov.in/transport/ferry/notice-01',verifiedAt:'2026-12-29',status:'authority-review',summary:'Synthetic suspension notice; not a real crossing status.'},
+ {id:'sample-ferry-02',district:'Example district / River sector B',routeName:'Example river crossing route',operator:'Example transport office (synthetic)',crossingPoint:'Example public landing point',noticeType:'Reopening notice',noticePublishedAt:'2026-12-27',sourceUrl:'https://example.gov.in/transport/ferry/notice-02',verifiedAt:'2026-12-28',status:'reopened',summary:'Synthetic reopening notice. Verify exact route and current instructions.'},
+ {id:'sample-ferry-03',district:'Example district',routeName:'Example public ferry route',operator:'Not confirmed',crossingPoint:'Example public landing point',noticeType:'Community suspension report',noticePublishedAt:'2026-11-01',sourceUrl:'',verifiedAt:'',status:'unverified',summary:'Synthetic unverified report; do not infer current service.'},
+];
+export default ferryFixtures;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { safeHttpUrl } from '../../utils/safeContent';
-import { parse, coverage, csv, filterStations } from './model';
+import { parse, coverage, csv, filterStations, formatMeasurementTimestamp, readingFreshness } from './model';
 import './stations.css';
 
 const loadData = async () => (await import('./data')).default;
@@ -51,6 +51,12 @@ function Readings({ data, station, series }) {
         Each point is a festival-day average in micrograms per cubic metre.
         Exact sampling hours are unconfirmed.
       </p>
+      <p className="station-provenance" role="note">
+        This archive contains historical annual observations. The cited report does not provide an
+        exact measurement timestamp for each value, so the explorer cannot assign a clock time or
+        claim a current reading. The declared display zone for any future timestamped source is
+        {` ${series.timeZone}.`}
+      </p>
       <p>
         <strong>{percent}% of selected periods reported</strong> · {count}{' '}
         numeric values across {rows.length} expected Diwali days. Zero counts as
@@ -60,13 +66,15 @@ function Readings({ data, station, series }) {
       {source.warning && <p>{source.warning}</p>}
       <table>
         <caption>
-          Bar length shows relative concentration. Each number gives the full
-          value.
+          Accessible data table of historical Diwali-day averages. The inline bar length compares
+          values within this selected station and pollutant. The printed value is the measurement.
+          Missing means the source did not report a value. This is not a current air-quality chart.
         </caption>
         <thead>
           <tr>
             <th scope="col">Year</th>
             <th scope="col">{series.unit}</th>
+            <th scope="col">Measurement timestamp</th>
             <th scope="col">Source</th>
           </tr>
         </thead>
@@ -83,6 +91,15 @@ function Readings({ data, station, series }) {
                     style={{ width: (value / max) * 100 + '%' }}
                   />
                 )}
+              </td>
+              <td>
+                {(() => {
+                  const reading = series.readings.find((item) => item.year === year);
+                  const freshness = readingFreshness(reading?.measuredAt);
+                  return reading?.measuredAt
+                    ? `${formatMeasurementTimestamp(reading.measuredAt, series.timeZone)} · ${freshness}`
+                    : `Not reported by source · display time zone ${series.timeZone}`;
+                })()}
               </td>
               <td>
                 {source.url ? (
@@ -110,6 +127,52 @@ function Readings({ data, station, series }) {
         Download selected table (CSV)
       </a>
     </>
+  );
+}
+
+function PollutantAndHealthContext({ sources }) {
+  const advisorySource = sources.cpcbhealth;
+  const calculationSource = sources.cpcbaqi;
+  const pollutantSource = sources.cpcbparticles;
+  const advisories = [
+    ['Good', '0–50', 'CPCB describes minimal expected health impact.'],
+    ['Satisfactory', '51–100', 'Some sensitive people may experience minor breathing discomfort.'],
+    ['Moderate', '101–200', 'People with lung or heart conditions, children and older adults may experience breathing discomfort.'],
+    ['Poor', '201–300', 'Prolonged exposure may cause breathing discomfort.'],
+    ['Very Poor', '301–400', 'Prolonged exposure may increase respiratory illness.'],
+    ['Severe', '401 and above', 'CPCB describes respiratory effects even among healthy people.'],
+  ];
+  return (
+    <section aria-labelledby="station-health-context">
+      <h2 id="station-health-context">Pollutants and official health context</h2>
+      <p>
+        PM10 and PM2.5 are airborne particle size fractions, with aerodynamic diameters up to 10 µm
+        and 2.5 µm. Their concentrations are reported here in µg/m³. PM10 and PM2.5 are separate
+        measurements and should not be treated as interchangeable.
+      </p>
+      <p>
+        Source: <a href={safeHttpUrl(pollutantSource.url)}>{pollutantSource.title}</a> · CPCB ·
+        {' '}last checked {pollutantSource.checked}.
+      </p>
+      <p>
+        CPCB’s general AQI health messages are context only. They do not diagnose an individual,
+        describe these historical station values, or replace current official health advice.
+      </p>
+      <table>
+        <caption>General health messages published with the National AQI categories</caption>
+        <thead><tr><th scope="col">AQI category</th><th scope="col">Range</th><th scope="col">CPCB health context</th></tr></thead>
+        <tbody>{advisories.map(([category, range, message]) => <tr key={category}><th scope="row">{category}</th><td>{range}</td><td>{message}</td></tr>)}</tbody>
+      </table>
+      <p>
+        Health source: <a href={safeHttpUrl(advisorySource.url)}>{advisorySource.title}</a> · CPCB ·
+        {' '}last checked {advisorySource.checked}. AQI requires its prescribed averaging periods and
+        sufficient pollutant data. This historical PM10/PM2.5 table does not calculate an AQI.
+      </p>
+      <p>
+        <a href={safeHttpUrl(calculationSource.url)}>{calculationSource.title}</a> · CPCB · last
+        checked {calculationSource.checked}.
+      </p>
+    </section>
   );
 }
 
@@ -189,6 +252,7 @@ function Directory({ data }) {
             {station.area} · {station.authority} · {station.type}
           </p>
           <p>Operation — {station.status}</p>
+          <p>Location provenance — {station.locationNote}</p>
           <Readings
             data={data}
             station={station}
@@ -235,6 +299,7 @@ function Directory({ data }) {
         <Source item={data.sources.inventory} />
         <Source item={data.sources.assessment} />
       </ul>
+      <PollutantAndHealthContext sources={data.sources} />
     </>
   );
 }
@@ -263,7 +328,7 @@ export default function Explorer({ load = loadData }) {
     <section className="section air-stations" aria-labelledby="stations-title">
       <div className="container">
         <Link to="/learn">All learning tools</Link>
-        <h1 id="stations-title">City air monitoring stations</h1>
+        <h1 id="stations-title">Air monitoring station data explorer</h1>
         <p>
           Delhi · Historical Diwali observations. PM10 and PM2.5 refer to
           different particle sizes. Traffic and residential sites can reflect

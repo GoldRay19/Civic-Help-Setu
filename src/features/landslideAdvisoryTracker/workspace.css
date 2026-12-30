@@ -1,0 +1,527 @@
+/* Scoped, theme-aware, low-bandwidth styles for Issue #8032:
+ * Landslide Advisory and Road Closure Public Information Tracker
+ */
+
+.lat-page {
+  --lat-bg: var(--bg-main, #050505);
+  --lat-surface: var(--bg-card, #121218);
+  --lat-surface-alt: var(--bg-tag, #1c1c26);
+  --lat-border: var(--border-main, rgba(255, 255, 255, 0.16));
+  --lat-border-strong: var(--border-interactive, rgba(255, 255, 255, 0.3));
+  --lat-text: var(--text-primary, #f8fafc);
+  --lat-muted: var(--text-secondary, #cbd5e1);
+  --lat-accent: var(--accent-main, #38bdf8);
+  --lat-focus: var(--focus-ring, #7dd3fc);
+  --lat-ok: #10b981;
+  --lat-ok-bg: rgba(16, 185, 129, 0.14);
+  --lat-warn: #f59e0b;
+  --lat-warn-bg: rgba(245, 158, 11, 0.14);
+  --lat-danger: #f87171;
+  --lat-danger-bg: rgba(239, 68, 68, 0.14);
+  --lat-info-bg: rgba(56, 189, 248, 0.12);
+
+  color: var(--lat-text);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+[data-theme="light"] .lat-page {
+  --lat-ok: #047857;
+  --lat-ok-bg: rgba(4, 120, 87, 0.1);
+  --lat-warn: #92400e;
+  --lat-warn-bg: rgba(217, 119, 6, 0.12);
+  --lat-danger: #991b1b;
+  --lat-danger-bg: rgba(220, 38, 38, 0.1);
+  --lat-info-bg: rgba(14, 165, 233, 0.1);
+}
+
+.lat-page--low-bw {
+  max-width: 960px;
+  font-size: 0.95rem;
+}
+
+.lat-page--low-bw .lat-card,
+.lat-page--low-bw .lat-subcard,
+.lat-page--low-bw .lat-rule {
+  box-shadow: none;
+  border-radius: 0.25rem;
+  padding: 0.75rem;
+}
+
+.lat-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.65rem 1rem;
+  background: var(--lat-focus);
+  color: #020617;
+  font-weight: 700;
+  border-radius: 0.4rem;
+  z-index: 1000;
+}
+
+.lat-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.lat-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lat-page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--lat-focus);
+  outline-offset: 2px;
+}
+
+.lat-quick-dial {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding: 0.9rem;
+  border: 2px solid var(--lat-danger);
+  border-radius: 0.75rem;
+  background: var(--lat-danger-bg);
+}
+
+.lat-quick-dial__title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lat-quick-dial__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--lat-border-strong);
+  border-radius: 0.5rem;
+  background: var(--lat-surface);
+  color: var(--lat-text);
+  text-decoration: none;
+}
+
+.lat-quick-dial__item strong {
+  font-size: 1.15rem;
+  color: var(--lat-accent);
+}
+
+.lat-quick-dial__item span {
+  font-size: 0.82rem;
+  color: var(--lat-muted);
+}
+
+.lat-summary-banner {
+  border: 1px solid var(--lat-border-strong);
+  border-left: 4px solid var(--lat-accent);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  background: var(--lat-surface);
+  margin-bottom: 1rem;
+}
+
+.lat-summary-banner__text {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.lat-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.lat-rule {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--lat-border);
+  border-radius: 0.5rem;
+  background: var(--lat-surface);
+  font-size: 0.88rem;
+}
+
+.lat-rule p {
+  margin: 0.25rem 0 0;
+  color: var(--lat-muted);
+}
+
+.lat-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--lat-border);
+}
+
+.lat-tab {
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--lat-border-strong);
+  background: var(--lat-surface);
+  color: var(--lat-text);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.lat-tab--active {
+  background: var(--lat-accent);
+  border-color: var(--lat-accent);
+  color: #020617;
+}
+
+.lat-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lat-plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.lat-card,
+.lat-subcard {
+  border: 1px solid var(--lat-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: var(--lat-surface);
+  box-sizing: border-box;
+}
+
+.lat-subcard {
+  background: var(--lat-surface-alt);
+}
+
+.lat-notice--flagged {
+  border-color: var(--lat-warn);
+  border-width: 2px;
+}
+
+.lat-h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-family: var(--font-heading, system-ui, sans-serif);
+}
+
+.lat-h3 {
+  margin: 0.4rem 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.lat-meta {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: var(--lat-muted);
+}
+
+.lat-muted {
+  color: var(--lat-muted);
+  font-size: 0.9rem;
+  margin: 0.3rem 0;
+}
+
+.lat-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.lat-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.lat-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.lat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.lat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.lat-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.lat-field :is(input, select, textarea) {
+  padding: 0.52rem 0.65rem;
+  border: 1px solid var(--lat-border-strong);
+  border-radius: 0.4rem;
+  background: var(--lat-bg);
+  color: var(--lat-text);
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.lat-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lat-check-label input[type="checkbox"] {
+  margin-top: 0.25rem;
+  width: auto;
+}
+
+.lat-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.lat-chip,
+.lat-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--lat-border-strong);
+  background: var(--lat-surface-alt);
+  color: var(--lat-text);
+}
+
+.lat-chip--outline {
+  background: transparent;
+  color: var(--lat-muted);
+}
+
+.lat-badge--ok {
+  background: var(--lat-ok-bg);
+  border-color: var(--lat-ok);
+  color: var(--lat-ok);
+}
+
+.lat-badge--warn {
+  background: var(--lat-warn-bg);
+  border-color: var(--lat-warn);
+  color: var(--lat-warn);
+}
+
+.lat-badge--danger {
+  background: var(--lat-danger-bg);
+  border-color: var(--lat-danger);
+  color: var(--lat-danger);
+}
+
+.lat-badge--neutral {
+  background: var(--lat-info-bg);
+  border-color: var(--lat-accent);
+  color: var(--lat-text);
+}
+
+.lat-callout {
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--lat-border-strong);
+  margin: 0.65rem 0;
+  font-size: 0.9rem;
+}
+
+.lat-callout__title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.lat-callout--info {
+  background: var(--lat-info-bg);
+  border-color: var(--lat-accent);
+}
+
+.lat-callout--warning {
+  background: var(--lat-warn-bg);
+  border-color: var(--lat-warn);
+}
+
+.lat-callout--danger {
+  background: var(--lat-danger-bg);
+  border-color: var(--lat-danger);
+}
+
+.lat-callout--ok {
+  background: var(--lat-ok-bg);
+  border-color: var(--lat-ok);
+}
+
+.lat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.lat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.45rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--lat-border-strong);
+  background: var(--lat-surface-alt);
+  color: var(--lat-text);
+}
+
+.lat-btn--primary {
+  background: var(--lat-accent);
+  border-color: var(--lat-accent);
+  color: #020617;
+}
+
+.lat-btn--secondary {
+  background: var(--lat-info-bg);
+  border-color: var(--lat-accent);
+  color: var(--lat-text);
+}
+
+.lat-btn--ghost {
+  background: transparent;
+  color: var(--lat-text);
+}
+
+.lat-list {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.lat-list li {
+  margin-bottom: 0.25rem;
+}
+
+.lat-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--lat-border);
+  padding-top: 0.6rem;
+}
+
+.lat-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--lat-accent);
+}
+
+.lat-history-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.88rem;
+  color: var(--lat-muted);
+}
+
+.lat-table-wrap {
+  overflow-x: auto;
+}
+
+.lat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.lat-table th,
+.lat-table td {
+  border: 1px solid var(--lat-border);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.lat-table th {
+  background: var(--lat-surface-alt);
+}
+
+.lat-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.lat-glossary__item {
+  border: 1px solid var(--lat-border);
+  border-radius: 0.5rem;
+  padding: 0.7rem;
+  background: var(--lat-surface-alt);
+}
+
+.lat-glossary__item dt {
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.lat-glossary__item dd {
+  margin: 0;
+  color: var(--lat-muted);
+  font-size: 0.88rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lat-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .lat-skip-link,
+  .lat-tablist,
+  .lat-actions,
+  .lat-form,
+  .lat-btn {
+    display: none !important;
+  }
+
+  .lat-page,
+  .lat-card,
+  .lat-subcard,
+  .lat-summary-banner,
+  .lat-quick-dial {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+}

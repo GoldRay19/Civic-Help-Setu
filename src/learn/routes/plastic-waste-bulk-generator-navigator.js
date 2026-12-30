@@ -1,0 +1,1 @@
+export default [{path:"plastic-waste-bulk-generator-navigator",title:"Plastic waste bulk generator compliance and municipal service navigator",summary:"A source-led environmental information workspace with record review, jurisdiction checks and safe request preparation.",load:()=>import("../../features/plastic-waste-bulk-generator-navigator/Workspace.jsx")}];

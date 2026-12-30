@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Explorer from './Explorer';
 import data from './data';
-import { coverage, csv, parse, filterStations } from './model';
+import { coverage, csv, parse, filterStations, formatMeasurementTimestamp, readingFreshness } from './model';
 const now = Date.parse(data.ingested);
 afterEach(() => {
   cleanup();
@@ -46,6 +46,27 @@ it('validates date boundaries, jurisdiction, duplicates and unit changes', () =>
     expect(() => parse(copy, now)).toThrow();
   }
 });
+it('formats equivalent timestamp offsets in the declared time zone and flags stale or future readings', () => {
+  const utc = formatMeasurementTimestamp('2026-12-30T00:00:00Z', 'Asia/Kolkata');
+  const offset = formatMeasurementTimestamp('2026-12-30T05:30:00+05:30', 'Asia/Kolkata');
+  expect(utc).toBe(offset);
+  expect(utc).toContain('5:30');
+  expect(readingFreshness(null, now)).toBe('unknown');
+  expect(readingFreshness('2026-12-30T00:00:00Z', Date.parse('2026-12-30T07:00:00Z'))).toBe('stale');
+  expect(readingFreshness('2026-12-30T08:00:00Z', Date.parse('2026-12-30T07:00:00Z'))).toBe('future');
+});
+it('preserves a relocation-history fixture without changing station identity', () => {
+  const moved = structuredClone(data);
+  moved.stations[0].history = [{
+    kind: 'Relocation',
+    date: '2024-01-01',
+    note: 'Fixture event used to verify that history entries are preserved.',
+    source: 'inventory',
+  }];
+  const parsed = parse(moved, Date.parse(data.ingested));
+  expect(parsed.stations[0].id).toBe(data.stations[0].id);
+  expect(parsed.stations[0].history[0]).toMatchObject({ kind: 'Relocation', source: 'inventory' });
+});
 it('combines geography, authority and pollutant', () => {
   const query = {
     area: 'East Delhi',
@@ -77,6 +98,9 @@ it('selects a station and pollutant and offers sourced data and link reporting',
   expect(
     decodeURIComponent(screen.getByText(/Download selected/).href),
   ).toContain(data.sources.assessment.url);
+  expect(screen.getAllByText(/Not reported by source · display time zone Asia\/Kolkata/)).toHaveLength(2);
+  expect(screen.getByText(/Pollutants and official health context/i)).toBeTruthy();
+  expect(screen.getByText(/AQI requires its prescribed averaging periods/i)).toBeTruthy();
   expect(screen.getAllByText(/Stale source/)).toHaveLength(3);
   expect(screen.getAllByText(/Report broken/)[0].href).toContain('issues/new');
   fireEvent.click(screen.getByText('Reset filters'));
@@ -105,5 +129,6 @@ it('retries retrieval and empty data and displays a sourced amendment', async ()
   await screen.findByText(/No stations/);
   fireEvent.click(screen.getByText('Retry'));
   await screen.findByText(/Relocation/);
+  expect(screen.getByText('Test amendment')).toBeTruthy();
   expect(screen.getByText(/Source unavailable/)).toBeTruthy();
 });

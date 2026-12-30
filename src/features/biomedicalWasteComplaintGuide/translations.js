@@ -1,6 +1,6 @@
 /**
  * @file translations.js
- * @description Plain-language English (en) and Hindi (hi) copy for Issue #7315.
+ * @description Plain-language English (en) and Hindi (hi) copy for Issue #7822.
  */
 
 export const SUPPORTED_LANGUAGES = Object.freeze([

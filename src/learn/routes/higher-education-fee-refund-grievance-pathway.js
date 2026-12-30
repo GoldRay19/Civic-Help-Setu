@@ -1,12 +1,10 @@
 export default [
   {
     path: 'higher-education-fee-refund-grievance-pathway',
-    title: 'Higher Education Fee Refund & Institutional Grievance Pathway',
+    title: 'Hostel Scholarship and Fee Reimbursement Grievance Assistant',
     summary:
-      'Privacy-safe, source-tracked citizen workflow for navigating higher-education fee refunds, admission withdrawals, caution deposits, withheld original certificates, scholarship clawback disputes, and SGRC/Ombudsperson/regulator escalations. Includes authority mapping, UGC/AICTE/state jurisdiction variation, official-source freshness tracking, separation-of-duties ambiguity holds, and strict separation between official guidance and unverified community reports.',
+      'Privacy-safe, source-tracked student workflow for understanding hostel support and scholarship fee reimbursement, preparing a delay or rejection grievance, mapping the responsible institution and authority, and tracking official follow-up. Scheme and academic-year rules must be verified.',
     load: () =>
-      import(
-        '../../features/higherEduFeeRefundPathway/HigherEduFeeRefundPathway.jsx'
-      ),
+      import('../../features/higherEduFeeRefundPathway/HigherEduFeeRefundPathway.jsx'),
   },
 ];

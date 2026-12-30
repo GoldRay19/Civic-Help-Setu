@@ -1,0 +1,1 @@
+export default [{path:"archaeological-site-accessibility-directory",title:"Public archaeological site accessibility and visitor service directory",summary:"A source-led visitor and heritage information workspace with jurisdiction checks and safe enquiry preparation.",load:()=>import("../../features/archaeological-site-accessibility-directory/Workspace.jsx")}];

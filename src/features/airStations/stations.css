@@ -28,6 +28,12 @@
   width: 100%;
   table-layout: fixed;
 }
+.air-stations .card {
+  min-width: 0;
+}
+.air-stations table {
+  overflow-wrap: anywhere;
+}
 .air-stations :is(th, td) {
   text-align: left;
   padding: 0.4rem;
@@ -51,4 +57,12 @@
 .air-stations :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+@media (max-width: 36rem) {
+  .air-stations table {
+    display: block;
+    overflow-x: auto;
+    table-layout: auto;
+  }
 }

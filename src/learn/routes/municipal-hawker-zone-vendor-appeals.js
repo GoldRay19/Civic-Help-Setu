@@ -1,0 +1,1 @@
+export default [{path:"municipal-hawker-zone-vendor-appeals",title:"Municipal hawker zone allocation and vendor appeal information system",summary:"A source-led public information workspace for vending-zone notices, survey records, corrections and appeal preparation.",load:()=>import("../../features/municipal-hawker-zone-vendor-appeals/Workspace.jsx")}];

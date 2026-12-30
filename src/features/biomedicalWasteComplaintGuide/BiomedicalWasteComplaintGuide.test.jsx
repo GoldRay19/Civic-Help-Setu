@@ -13,7 +13,7 @@ function renderGuide(props = {}) {
   );
 }
 
-describe('BiomedicalWasteComplaintGuide UI interactions (#7315)', () => {
+describe('BiomedicalWasteComplaintGuide UI interactions (#7822)', () => {
   beforeEach(() => {
     resetGuideMemoryForTests();
     window.localStorage.clear();
@@ -45,6 +45,26 @@ describe('BiomedicalWasteComplaintGuide UI interactions (#7315)', () => {
       target: { value: 'sharps_injury_hazard' },
     });
     expect(screen.getAllByText(/URGENT SAFETY/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('shows the health-system overlap and urgent exposure route without replacing the PCB/PCC', () => {
+    renderGuide();
+    fireEvent.change(screen.getByLabelText('Facility / Location Type'), {
+      target: { value: 'clinic_lab_dispensary' },
+    });
+    expect(screen.getByText(/State \/ UT Health Department \(facility oversight\)/)).toBeTruthy();
+    expect(screen.getByText(/SPCB\/PCC remains the BMWM prescribed authority/)).toBeTruthy();
+    expect(screen.getByText(/Do not present an allegation as an official finding/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Suspected Mishandling Category'), {
+      target: { value: 'exposure_or_needlestick_injury' },
+    });
+    expect(screen.getByText(/Healthcare exposure response/)).toBeTruthy();
+    expect(screen.getByText(/Seek urgent medical assessment/)).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: /Official source \(Directorate General of Health Services/ }),
+    ).toBeTruthy();
+    expect(screen.getByText(/Maharashtra Pollution Control Board/)).toBeTruthy();
   });
 
   it('supports accessible keyboard navigation across tabs and Hindi language toggle', () => {

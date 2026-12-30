@@ -12,7 +12,7 @@ import {
 } from './engine.js';
 import { FEATURE } from './data.js';
 
-describe("Public toilet accessibility and facility feedback form workspace helpers", () => {
+describe("Public ration card member change workspace helpers", () => {
   it('normalizes Unicode and case for search', () => {
     expect(normalize('  OFFICIAL Notice ')).toBe('official notice');
   });
@@ -62,4 +62,35 @@ describe("Public toilet accessibility and facility feedback form workspace helpe
     expect(FEATURE.tasks.length).toBeGreaterThanOrEqual(12);
     expect(FEATURE.warning.length).toBeGreaterThan(40);
   });
+
+describe('ration-card correction edge cases', () => {
+  it('keeps task filtering stable when the query is empty or contains Unicode', () => {
+    const tasks = [{ id: 'a', label: 'घर का सदस्य', group: 'Member' }, { id: 'b', label: 'Address proof', group: 'Documents' }];
+    expect(filterTasks(tasks, '').map((task) => task.id)).toEqual(['a', 'b']);
+    expect(filterTasks(tasks, 'घर')).toHaveLength(1);
+    expect(tasks).toHaveLength(2);
+  });
+  it('does not count unknown checklist IDs as completed work', () => {
+    const tasks = [{ id: 'known', required: true }, { id: 'optional', required: false }];
+    expect(getProgress(tasks, ['unknown'])).toMatchObject({ complete: 0, requiredComplete: 0, percent: 0 });
+  });
+  it('rejects credential-bearing and non-HTTPS source URLs', () => {
+    const base = { authority: 'State food department', jurisdiction: 'District', title: 'Member update rules' };
+    expect(validateSource({ ...base, url: 'http://example.gov.in' }).valid).toBe(false);
+    expect(validateSource({ ...base, url: 'https://user:pass@example.gov.in' }).valid).toBe(false);
+  });
+  it('treats future and missing verification dates as unverified', () => {
+    expect(sourceFreshness({ url: 'https://example.gov.in', verifiedAt: '2035-01-01' }, Date.parse('2030-01-01'))).toBe('unverified');
+    expect(sourceFreshness({ url: 'https://example.gov.in' }, Date.parse('2030-01-01'))).toBe('unverified');
+  });
+  it('recovers when browser storage throws and escapes all CSV formula starters', () => {
+    expect(readDraft({ getItem: () => { throw new Error('blocked'); } }, 'draft')).toEqual({ checked: [], sources: [], notes: '' });
+    const csv = sourcesToCsv([{ title: '=1+1' }, { title: '+SUM(A1)' }, { title: '@cmd' }, { title: '-1+2' }]);
+    expect(csv).toContain("'=1+1");
+    expect(csv).toContain("'+SUM(A1)");
+    expect(csv).toContain("'@cmd");
+    expect(csv).toContain("'-1+2");
+  });
+});
+
 });

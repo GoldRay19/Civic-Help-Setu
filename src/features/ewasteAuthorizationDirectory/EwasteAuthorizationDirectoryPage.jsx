@@ -328,7 +328,11 @@ export default function EwasteAuthorizationDirectoryPage({
               {meta.label}
             </span>
             {record.isDuplicate && (
-              <span className="ewdir-badge ewdir-badge--danger">Possible duplicate</span>
+              <span className="ewdir-badge ewdir-badge--danger">
+                {record.duplicateReasons.includes('collection_point_address')
+                  ? 'Possible duplicate collection point'
+                  : 'Possible duplicate listing'}
+              </span>
             )}
           </div>
         </div>
@@ -344,6 +348,16 @@ export default function EwasteAuthorizationDirectoryPage({
           <dd>
             {record.jurisdictionLabel} ({record.jurisdictionCode})
           </dd>
+
+          {record.collectionPoint?.address && (
+            <>
+              <dt>Collection point in source</dt>
+              <dd>
+                {record.collectionPoint.address}
+                {record.collectionPoint.locality ? ` · ${record.collectionPoint.locality}` : ''}
+              </dd>
+            </>
+          )}
 
           <dt>Source type</dt>
           <dd>
@@ -505,6 +519,20 @@ export default function EwasteAuthorizationDirectoryPage({
           </div>
         </section>
 
+        <section className="ewdir-banner ewdir-banner--info" aria-labelledby="ewdir-channel-guidance-heading">
+          <Info size={20} aria-hidden="true" style={{ flexShrink: 0, marginTop: '0.15rem' }} />
+          <div>
+            <strong id="ewdir-channel-guidance-heading">Choosing a channel</strong>
+            <p>
+              Households can start with the product brand’s official take-back page, then confirm the
+              item, condition, and local pickup or drop-off details. Institutions acting as bulk
+              consumers should hand e-waste only to a registered producer, refurbisher, or recycler;
+              confirm the receiving site and accepted items, and retain its written acknowledgement.
+              This directory’s personal handover note is not that acknowledgement.
+            </p>
+          </div>
+        </section>
+
         {isOffline && (
           <div className="ewdir-banner ewdir-banner--warning" role="status">
             <WifiOff size={20} aria-hidden="true" style={{ flexShrink: 0 }} />
@@ -544,8 +572,13 @@ export default function EwasteAuthorizationDirectoryPage({
         <section className="ewdir-section" aria-labelledby="ewdir-journey-heading">
           <h2 id="ewdir-journey-heading">{copy.journeyHeading}</h2>
           <p className="ewdir-lead">
-            Follow these plain-language steps before handing over phones, laptops, batteries, or appliances.
+            Follow these plain-language steps before handing over phones, laptops, power banks, chargers, or appliances.
             Progress: {draftState.completedSteps.length} of {JOURNEY_STEPS.length} ({progressPct}%).
+          </p>
+          <p className="ewdir-lead">
+            Loose waste batteries are covered by separate battery-waste rules. Confirm that a channel
+            explicitly accepts the item before travelling; a listing for e-waste does not establish
+            acceptance of loose batteries.
           </p>
           <div
             className="ewdir-progress-track"
@@ -697,6 +730,12 @@ export default function EwasteAuthorizationDirectoryPage({
               Verified official only
             </label>
           </div>
+
+          <p className="ewdir-lead">
+            Category filters help narrow candidate channels; they do not confirm that a facility accepts
+            a particular item or condition. Confirm acceptance before travelling. Loose waste batteries
+            use separate battery-waste rules.
+          </p>
 
           <div className="ewdir-status-line" role="status" aria-live="polite">
             Showing {filteredRecords.length} of {directory.counts.total} record(s): {officialRecords.length}{' '}
@@ -1036,9 +1075,31 @@ export default function EwasteAuthorizationDirectoryPage({
           </div>
 
           <h3 style={{ marginTop: '1.35rem' }}>Official Verification &amp; Grievance Portals</h3>
+          <div className="ewdir-banner ewdir-banner--info" role="note">
+            <Info size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <div>
+              <strong>Improper disposal or an unverified collector?</strong>
+              <p>
+                For suspected dumping, open burning, or collection by an operator whose authorisation
+                cannot be confirmed, report it to your State Pollution Control Board or Pollution
+                Control Committee using its current complaint route. Include the public location,
+                date, material, and the operator’s claimed name or authorisation reference when safe.
+                For an issue involving CPCB or the e-waste portal, use the CPCB ticket route; use
+                CPGRAMS for a Central Government service grievance. Keep the acknowledgement number.
+                Do not confront an operator or include passwords, OTPs, or full identity numbers.
+              </p>
+            </div>
+          </div>
           <div className="ewdir-channels">
             {OFFICIAL_ESCALATION_LINKS.map((src) => (
-              <SourceCard key={src.name} source={src} />
+              <article key={src.name} className="ewdir-escalation-card">
+                <p>{src.description}</p>
+                <SourceCard source={src} />
+                <p className="ewdir-source-checked">
+                  Source checked:{' '}
+                  <time dateTime={src.lastVerified}>{src.lastVerified}</time>
+                </p>
+              </article>
             ))}
           </div>
         </section>

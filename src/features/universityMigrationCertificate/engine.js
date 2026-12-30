@@ -7,8 +7,9 @@ export function filterTasks(tasks, query = '', group = 'all') {
 export function validateSource(source) {
   const errors = [];
   for (const key of ['authority','jurisdiction','reference']) if (!String(source[key] || '').trim()) errors.push(key + ' is required.');
-  try { if (new URL(source.url).protocol !== 'https:') errors.push('Source URL must use HTTPS.'); } catch { errors.push('Enter a valid HTTPS source URL.'); }
+  try { const parsed = new URL(source.url); if (parsed.protocol !== 'https:' || parsed.username || parsed.password) errors.push('Source URL must use HTTPS and must not contain embedded credentials.'); } catch { errors.push('Enter a valid HTTPS source URL.'); }
   for (const key of ['publishedAt','verifiedAt']) if (source[key] && !Number.isFinite(Date.parse(source[key]))) errors.push(key + ' is not a valid date.');
+  if (source.verifiedAt && Date.parse(source.verifiedAt) > Date.now()) errors.push('Verification date cannot be in the future.');
   return { valid: errors.length === 0, errors };
 }
 export function freshness(source, now = Date.now(), limitDays = 180) {

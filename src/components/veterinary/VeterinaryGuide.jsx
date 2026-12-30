@@ -3,14 +3,18 @@ import { PawPrint } from 'lucide-react';
 import StandardPageHeader from '../common/StandardPageHeader';
 import {
   checklist, findServices, needsReview, notices, observations, places,
-  types, vaccineSource, welfareSource,
+  contactList, offlineText, programmeSource, reportingAdvice, reportingSource,
+  serviceArea, serviceDetails, terms, types, vaccineSource, welfareSource,
 } from './directory.js';
+import { safeHttpUrl, safeTelHref } from '../../utils/safeContent';
 import './guide.css';
 
 function Citation({ source }) {
+  const url = safeHttpUrl(source?.url);
+  if (!url) return <p className="vet-source">Source unavailable. Confirm with the local office.</p>;
   return (
     <p className="vet-source">
-      <a href={source.url} target="_blank" rel="noopener noreferrer">{source.authority} ↗</a>
+      <a href={url} target="_blank" rel="noopener noreferrer">{source.authority} ↗</a>
       {' · '}Checked <time dateTime={source.checked}>{source.checked}</time>
       {source.accessUnconfirmed && <strong> · Link unavailable during last direct check. Confirm service details before travel.</strong>}
       {needsReview(source) && <strong> · Review overdue. Check the original before relying on this information.</strong>}
@@ -20,7 +24,7 @@ function Citation({ source }) {
 
 function Location({ value, onChange, reporting = false }) {
   return (
-    <label>{reporting ? 'Observation area' : 'Service area'}
+    <label>{reporting ? 'Observation area' : 'District or locality'}
       <select required={reporting} value={value} onChange={event => onChange(event.target.value)}>
         <option value="">{reporting ? 'Choose an area' : 'All covered areas'}</option>
         {Object.entries(places).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
@@ -29,15 +33,10 @@ function Location({ value, onChange, reporting = false }) {
   );
 }
 
-function Report({ area, offline }) {
-  const [place, setPlace] = useState(area);
+function Report({ place, setPlace, offline }) {
   const [kind, setKind] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    setPlace(area);
-  }, [area]);
 
   async function submit(event) {
     event.preventDefault();
@@ -84,8 +83,62 @@ function Report({ area, offline }) {
   );
 }
 
-export default function VeterinaryGuide() {
+function Contacts({ area, records }) {
+  // Urgent contacts stay visible even when the routine service filter has no matches.
+  const contacts = contactList(area, records);
+  if (!contacts.length) {
+    return <p>No verified phone here. Contact the local government veterinary office directly.</p>;
+  }
+  return (
+    <section aria-labelledby="vet-contacts">
+      <h2 id="vet-contacts">Contacts for {places[area] || 'all covered areas'}</h2>
+      <p>Choose the district where the animals are located. If two offices cover the area,
+        ask the first office to confirm responsibility and pass on the report.</p>
+      <div className="vet-grid">
+        {contacts.map(item => (
+          <article key={item.name}>
+            <strong>{serviceArea(item)} · {item.purpose}</strong>
+            <h3>{item.name}</h3>
+            <a href={safeTelHref(item.phone)} aria-label={'Call ' + item.name + ' on ' + item.phone}>
+              {item.phone}
+            </a>
+            <Citation source={item.source} />
+          </article>
+        ))}
+      </div>
+      <a className="vet-download" download={'veterinary-' + (area || 'all') + '.txt'}
+        href={'data:text/plain;charset=utf-8,' + encodeURIComponent(offlineText(area, contacts))}>
+        Save contacts for offline use (TXT)
+      </a>
+    </section>
+  );
+}
+
+function Provider({ item }) {
+  const details = serviceDetails(item);
+  return (
+    <article>
+      <strong>{serviceArea(item)} · {item.type}</strong>
+      <h3>{item.name}</h3>
+      {details.warning ? <p><strong>{details.warning}</strong></p> : (
+        <>
+          <p>{item.scope}</p>
+          <p><b>Published hours</b> · {details.hours}</p>
+          <p><b>Referral</b> · {details.referral}</p>
+        </>
+      )}
+      <Citation source={item.source} />
+    </article>
+  );
+}
+
+export default function VeterinaryGuide({ records }) {
   const [area, setArea] = useState('');
+  const [observationArea, setObservationArea] = useState('');
+  function changeArea(value) {
+    setArea(value);
+    setObservationArea(value);
+  }
   const [type, setType] = useState('');
   const [noticeType, setNoticeType] = useState('');
   const [offline, setOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -98,49 +151,59 @@ export default function VeterinaryGuide() {
       window.removeEventListener('offline', update);
     };
   }, []);
-  const matches = findServices(area, type);
+  const matches = findServices(area, type, records);
   const localNotices = notices.filter(item => (!area || item.places.includes(area)) && (!noticeType || item.kind === noticeType));
   return (
     <div className="container section vet-guide">
       <StandardPageHeader eyebrow="Animal welfare" eyebrowIcon={<PawPrint aria-hidden="true" />}
         title="Public veterinary services"
-        subtitle="Find a government provider, check vaccination paperwork and review dated animal-health notices." />
-      {offline && <p role="status">Offline. The saved directory is available. Links and reporting require a connection.</p>}
+        subtitle="Find government veterinary care, report suspected livestock disease and check vaccination information." />
+      {offline && <p role="status">Offline. You can still read and save phone numbers on this page. Calls need phone service. Web links and submissions need internet access.</p>}
+      <Location value={area} onChange={changeArea} />
+      <details>
+        <summary>Veterinary terms · हिन्दी · മലയാളം</summary>
+        <dl>
+          {terms.map(([english, hindi, malayalam]) => (
+            <div key={english}>
+              <dt>{english}</dt>
+              <dd><span lang="hi">{hindi}</span> · <span lang="ml">{malayalam}</span></dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <aside aria-label="Urgent help">
         <h2>Animal in immediate danger?</h2>
         <p>Contact the nearest emergency veterinary hospital now. For suspected cruelty in progress, contact local police. Do not wait for community review.</p>
         <Citation source={welfareSource} />
+        <h2>Report suspected livestock disease</h2>
+        <p>{reportingAdvice}</p>
+        <p>Give the location, time and what you observed directly to the official.
+          The private observation form below cannot notify a veterinarian or an authority.</p>
+        <Citation source={reportingSource} />
       </aside>
+      <Contacts area={area} records={records} />
       <section>
-        <h2>Find a provider</h2>
-        <p>Services cover selected areas of Delhi and Kerala. Surguja has notice coverage only. Confirm opening hours, animal type and referral arrangements directly.</p>
+        <h2>Routine appointments and provider directory</h2>
+        <p>Services cover selected areas of Delhi and Kerala. Surguja has notice coverage only.
+          Published hours cannot confirm live availability. Call before travel to check the species
+          treated, appointment requirements, fees and referrals.</p>
         <div className="vet-fields">
-          <Location value={area} onChange={setArea} />
           <label>Service type
             <select value={type} onChange={e => setType(e.target.value)}>
               <option value="">All services</option>
               {types.map(value => <option key={value}>{value}</option>)}
             </select>
           </label>
-          <button type="button" className="btn btn-secondary" onClick={() => { setArea(''); setType(''); setNoticeType(''); }}>Reset filters</button>
+          <button type="button" className="btn btn-secondary" onClick={() => { changeArea(''); setType(''); setNoticeType(''); }}>Reset filters</button>
         </div>
         <p role="status">{matches.length ? matches.length + ' listings' : 'No matching listing. Check the local animal husbandry office or broaden the filters.'}</p>
         <div className="vet-grid">
-          {matches.map(item => (
-            <article key={`${item.place}-${item.name}`}>
-              <strong>{places[item.place] || 'Kerala · statewide'} · {item.type}</strong>
-              <h3>{item.name}</h3>
-              <p>{item.scope}</p>
-              <p><b>Hours</b> · {item.hours}</p>
-              <p><b>Referral</b> · {item.referral}</p>
-              <Citation source={item.source} />
-            </article>
-          ))}
+          {matches.map(item => <Provider key={item.name} item={item} />)}
         </div>
       </section>
       <section>
         <h2>Animal-health notices</h2>
-        <p>The service area filters these dated references. Check current orders with the local animal husbandry department. Missing notices do not establish that an area is clear.</p>
+        <p>The district or locality filters these dated references. Check current orders with the local animal husbandry department. Missing notices do not establish that an area is clear.</p>
         <label>Notice source
           <select value={noticeType} onChange={event => setNoticeType(event.target.value)}>
             <option value="">All dated references</option>
@@ -162,7 +225,13 @@ export default function VeterinaryGuide() {
         </div>
       </section>
       <section>
-        <h2>Vaccination record checklist</h2>
+        <h2>Public livestock vaccination</h2>
+        <p>India’s National Animal Disease Control Programme covers foot-and-mouth disease and
+          brucellosis. Ask the government veterinarian which vaccinations apply to your animals,
+          when the next local session is scheduled and what records to bring.
+          This directory cannot confirm a camp date or vaccine stock.</p>
+        <Citation source={programmeSource} />
+        <h3>Vaccination record checklist</h3>
         <p>Use your own paperwork. Chandigarh’s non-poultry certificate is an example. Requirements vary by authority and purpose. This checklist clears when you leave the page.</p>
         <form>
           {checklist.map(step => <label key={step}><input type="checkbox" autoComplete="off" /> {step}</label>)}
@@ -170,7 +239,7 @@ export default function VeterinaryGuide() {
         </form>
         <Citation source={vaccineSource} />
       </section>
-      <Report area={area} offline={offline} />
+      <Report place={observationArea} setPlace={setObservationArea} offline={offline} />
     </div>
   );
 }

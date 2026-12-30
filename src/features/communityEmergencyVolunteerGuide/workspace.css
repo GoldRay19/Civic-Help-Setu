@@ -1,0 +1,428 @@
+.cevg-root {
+  --cevg-bg: var(--bg-primary, #f8fafc);
+  --cevg-surface: var(--bg-secondary, #ffffff);
+  --cevg-surface-alt: var(--glass-bg, #f1f5f9);
+  --cevg-text: var(--text-primary, #0f172a);
+  --cevg-muted: var(--text-secondary, #475569);
+  --cevg-border: var(--border-main, #cbd5e1);
+  --cevg-accent: var(--accent-main, #0369a1);
+  --cevg-accent-soft: rgba(3, 105, 161, 0.1);
+  --cevg-success: #047857;
+  --cevg-success-bg: rgba(16, 185, 129, 0.12);
+  --cevg-warning: #92400e;
+  --cevg-warning-bg: rgba(245, 158, 11, 0.15);
+  --cevg-danger: #991b1b;
+  --cevg-danger-bg: rgba(239, 68, 68, 0.12);
+  --cevg-neutral-bg: #e2e8f0;
+  color: var(--cevg-text);
+  background: var(--cevg-bg);
+  width: 100%;
+  box-sizing: border-box;
+  line-height: 1.55;
+}
+
+.cevg-root *,
+.cevg-root *::before,
+.cevg-root *::after {
+  box-sizing: border-box;
+}
+
+.cevg-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0.75rem 0 2rem;
+}
+
+.cevg-callout {
+  border: 1px solid var(--cevg-border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  background: var(--cevg-surface);
+  font-size: 0.94rem;
+}
+
+.cevg-callout--info {
+  border-left-color: var(--cevg-accent);
+  background: var(--cevg-accent-soft);
+}
+
+.cevg-callout--warning {
+  border-left-color: #d97706;
+  background: var(--cevg-warning-bg);
+}
+
+.cevg-callout--danger {
+  border-left-color: #dc2626;
+  background: var(--cevg-danger-bg);
+}
+
+.cevg-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.cevg-stat {
+  border: 1px solid var(--cevg-border);
+  border-radius: 10px;
+  padding: 0.8rem 0.95rem;
+  background: var(--cevg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.cevg-stat__value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--cevg-text);
+}
+
+.cevg-stat__label {
+  font-size: 0.84rem;
+  color: var(--cevg-muted);
+}
+
+.cevg-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.25rem 0 1rem;
+  border-bottom: 2px solid var(--cevg-border);
+  padding-bottom: 0.5rem;
+}
+
+.cevg-tab {
+  appearance: none;
+  border: 1px solid var(--cevg-border);
+  background: var(--cevg-surface);
+  color: var(--cevg-text);
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cevg-tab[aria-selected='true'] {
+  background: var(--cevg-accent);
+  border-color: var(--cevg-accent);
+  color: #ffffff;
+}
+
+.cevg-root :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.cevg-panel {
+  border: 1px solid var(--cevg-border);
+  border-radius: 12px;
+  padding: 1.1rem;
+  background: var(--cevg-surface);
+  margin-bottom: 1rem;
+}
+
+.cevg-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.cevg-panel h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.04rem;
+}
+
+.cevg-muted {
+  color: var(--cevg-muted);
+  font-size: 0.9rem;
+}
+
+.cevg-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+.cevg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cevg-field input,
+.cevg-field select,
+.cevg-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--cevg-border);
+  border-radius: 8px;
+  background: var(--cevg-surface);
+  color: var(--cevg-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.cevg-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.cevg-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.45rem 0.25rem;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.cevg-checkbox-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.cevg-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.75rem 0;
+}
+
+.cevg-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cevg-btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--cevg-accent);
+  background: var(--cevg-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cevg-btn--secondary {
+  background: var(--cevg-surface);
+  color: var(--cevg-text);
+  border-color: var(--cevg-border);
+}
+
+.cevg-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.cevg-card {
+  border: 1px solid var(--cevg-border);
+  border-radius: 10px;
+  padding: 1rem;
+  background: var(--cevg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.cevg-card--non-approved {
+  border-style: dashed;
+  background: var(--cevg-surface-alt);
+}
+
+.cevg-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cevg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.cevg-badge--verified {
+  color: var(--cevg-success);
+  background: var(--cevg-success-bg);
+  border-color: rgba(4, 120, 87, 0.35);
+}
+
+.cevg-badge--warning {
+  color: var(--cevg-warning);
+  background: var(--cevg-warning-bg);
+  border-color: rgba(146, 64, 14, 0.35);
+}
+
+.cevg-badge--danger {
+  color: var(--cevg-danger);
+  background: var(--cevg-danger-bg);
+  border-color: rgba(153, 27, 27, 0.35);
+}
+
+.cevg-badge--neutral {
+  color: var(--cevg-text);
+  background: var(--cevg-neutral-bg);
+  border-color: var(--cevg-border);
+}
+
+.cevg-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.7rem;
+  margin: 0.25rem 0;
+  font-size: 0.87rem;
+}
+
+.cevg-meta dt {
+  font-weight: 700;
+  color: var(--cevg-muted);
+}
+
+.cevg-meta dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.cevg-link {
+  color: var(--cevg-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.cevg-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.cevg-list li {
+  margin: 0.35rem 0;
+}
+
+.cevg-checklist {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.cevg-check-item {
+  border: 1px solid var(--cevg-border);
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.cevg-check-item input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+}
+
+.cevg-check-item small {
+  display: block;
+  color: var(--cevg-muted);
+  margin-top: 0.2rem;
+}
+
+.cevg-preview {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  background: var(--cevg-surface-alt);
+  border: 1px solid var(--cevg-border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  overflow-x: auto;
+}
+
+.cevg-table-wrap {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+}
+
+.cevg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.cevg-table th,
+.cevg-table td {
+  border: 1px solid var(--cevg-border);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cevg-table th {
+  background: var(--cevg-surface-alt);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .cevg-panel {
+    padding: 0.85rem;
+  }
+
+  .cevg-meta {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .cevg-meta dd {
+    margin-bottom: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cevg-root * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .cevg-tablist,
+  .cevg-btn-group,
+  .cevg-controls {
+    display: none !important;
+  }
+
+  .cevg-panel,
+  .cevg-card {
+    break-inside: avoid;
+    border-color: #000000;
+  }
+}

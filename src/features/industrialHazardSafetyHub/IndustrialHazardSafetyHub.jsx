@@ -97,11 +97,26 @@ function SourceInlineRef({ source }) {
 }
 
 function SourceCard({ source }) {
+
   return (
     <li className="ih-source-card">
       <SourceInlineRef source={source} />
     </li>
   );
+
+  const freshness = source.status === 'verified' ? 'verified recently' :
+    source.status === 'stale' ? 'last checked ' + (source.verified ? new Date(source.verified).toLocaleDateString() : 'unknown date') :
+    source.status === 'unavailable' ? 'unavailable' :
+    'under review';
+  return <li>
+    <strong>{source.title || 'Source unavailable'}</strong>
+    <p>{source.authority} · {source.geography}</p>
+    <p>Status: {freshness}</p>
+    <p>Version: {source.version || 'Version unknown'}</p>
+    <p>{source.status === 'verified' ? 'Publication date: ' + (source.published || 'Not stated on the page') : 'Link withheld pending source review'}</p>
+    {source.status === 'verified' && source.url && <a href={source.url} target="_blank" rel="noreferrer" aria-label={'Open ' + source.title + ' (new tab)'}>Open official page (new tab)</a>}
+  </li>;
+
 }
 
 function StepIndicator({ step }) {

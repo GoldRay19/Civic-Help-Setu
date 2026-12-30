@@ -1,0 +1,438 @@
+/* Lightweight, high-contrast, text-first stylesheet for Issue #8132.
+ * Uses existing Civic Help Setu design tokens with safe fallbacks so the
+ * page works on low-bandwidth devices and in high-contrast / print modes.
+ */
+
+.eio-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: var(--text-primary, #111827);
+  font-family: inherit;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+
+.eio-page *,
+.eio-page *::before,
+.eio-page *::after {
+  box-sizing: border-box;
+}
+
+.eio-page :focus-visible {
+  outline: 3px solid var(--accent-main, #0b5cab);
+  outline-offset: 2px;
+}
+
+.eio-page a[href^='http'] {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+  color: var(--link, #0b5cab);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.eio-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: 0.65rem 1rem;
+  background: var(--text-primary, #111827);
+  color: #ffffff;
+  font-weight: 700;
+  z-index: 100;
+  border-radius: 6px;
+}
+
+.eio-skip-link:focus {
+  position: static;
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.eio-banner {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-left: 5px solid #92400e;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #111827);
+}
+
+.eio-banner--offline {
+  border-left-color: #991b1b;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.eio-banner--conflict {
+  border-left-color: #991b1b;
+  background: #fff7ed;
+  color: #7c2d12;
+}
+
+.eio-banner--info {
+  border-left-color: #0b5cab;
+}
+
+.eio-banner p {
+  margin: 0.35rem 0 0;
+  min-width: 0;
+}
+
+.eio-banner strong {
+  display: inline;
+}
+
+.eio-controls {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0 1.25rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.eio-controls__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 0.85rem;
+}
+
+.eio-field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.eio-field input,
+.eio-field select,
+.eio-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-main, #64748b);
+  border-radius: 6px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #111827);
+  font: inherit;
+  font-weight: 400;
+}
+
+.eio-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.eio-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-main, #e2e8f0);
+}
+
+.eio-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eio-checkbox input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+
+.eio-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 0.7rem;
+  margin: 0 0 1.1rem;
+}
+
+.eio-metric {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.eio-metric__label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #475569);
+}
+
+.eio-metric__value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-top: 0.15rem;
+}
+
+.eio-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  margin: 1rem 0 1.25rem;
+  padding-bottom: 0.35rem;
+}
+
+.eio-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 6px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #111827);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eio-tab.is-active {
+  background: var(--accent-main, #0b5cab);
+  border-color: var(--accent-main, #0b5cab);
+  color: #ffffff;
+}
+
+.eio-section-title {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.eio-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.9rem;
+}
+
+.eio-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eio-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 9px;
+  padding: 1rem;
+  background: var(--surface-card, #ffffff);
+  min-width: 0;
+}
+
+.eio-card--synthetic {
+  border-style: dashed;
+  border-width: 2px;
+  border-color: #92400e;
+}
+
+.eio-card--conflict {
+  border-left: 5px solid #991b1b;
+}
+
+.eio-card--stale {
+  border-left: 5px solid #b45309;
+}
+
+.eio-card--unavailable {
+  border-left: 5px solid #475569;
+}
+
+.eio-card--current {
+  border-left: 5px solid #166534;
+}
+
+.eio-card h3 {
+  font-size: 1.05rem;
+  margin: 0.45rem 0 0.4rem;
+}
+
+.eio-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.eio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.eio-badge--ok {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.eio-badge--warn {
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.eio-badge--danger {
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.eio-badge--muted {
+  color: #334155;
+  background: #f1f5f9;
+}
+
+.eio-badge--sample {
+  color: #7c2d12;
+  background: #ffedd5;
+}
+
+.eio-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0.65rem 0;
+}
+
+.eio-dl dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary, #475569);
+}
+
+.eio-dl dd {
+  margin: 0;
+  font-size: 0.9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eio-card-text {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #64748b);
+  border-radius: 8px;
+  background: var(--surface-muted, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.eio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+
+.eio-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent-main, #0b5cab);
+  background: var(--accent-main, #0b5cab);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eio-btn--secondary {
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #111827);
+  border-color: var(--border-main, #64748b);
+}
+
+.eio-error-text {
+  color: #991b1b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin: 0.2rem 0 0;
+}
+
+.eio-form {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 720px;
+}
+
+.eio-conflict-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.eio-conflict-box {
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  padding: 0.65rem;
+  background: #ffffff;
+}
+
+.eio-source-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.eio-source-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.eio-source-table th,
+.eio-source-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+@media (max-width: 640px) {
+  .eio-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media print {
+  .eio-no-print {
+    display: none;
+  }
+
+  .eio-page {
+    padding: 0;
+    max-width: none;
+    color: #000000;
+  }
+
+  .eio-card,
+  .eio-card-text {
+    border-color: #000000;
+    background: #ffffff;
+    color: #000000;
+  }
+}

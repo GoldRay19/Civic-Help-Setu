@@ -366,6 +366,37 @@ export default function EmergencyHelplineModal({ isOpen, onClose }) {
             })
           )}
         </div>
+
+        {/* Controlled wrong-number / failed-contact reporting link */}
+        <div
+          style={{
+            padding: '0.85rem 1.5rem',
+            borderTop: '1px solid var(--border-light, #334155)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.8rem',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          <span>Wrong, disconnected, duplicate, or misrouted number?</span>
+          <a
+            href="/learn/emergency-helpline-reporting"
+            onClick={() => onClose?.()}
+            style={{
+              color: 'var(--accent-main, #38bdf8)',
+              fontWeight: '600',
+              textDecoration: 'underline',
+              minHeight: '44px',
+              display: 'inline-flex',
+              alignItems: 'center',
+            }}
+          >
+            Report a helpline issue
+          </a>
+        </div>
       </div>
     </div>
   );

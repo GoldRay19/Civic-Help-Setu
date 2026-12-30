@@ -1,0 +1,450 @@
+/* Accessible, responsive styles for Emergency Migrant-Worker Navigator (#8099) */
+
+.emwn-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+  box-sizing: border-box;
+}
+
+.emwn-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  z-index: 1000;
+  border-radius: 6px;
+}
+
+.emwn-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.emwn-banner {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--card-bg, rgba(255, 255, 255, 0.04));
+}
+
+.emwn-banner--disclaimer {
+  border-left: 4px solid #d97706;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.emwn-banner--privacy {
+  border-left: 4px solid #0284c7;
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.emwn-banner--offline,
+.emwn-banner--danger {
+  border-left: 4px solid #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+.emwn-banner--unverified {
+  border: 2px dashed #b45309;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.emwn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+}
+
+.emwn-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.emwn-lang-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.emwn-notice {
+  margin: 0.5rem 0 1rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 0.92rem;
+}
+
+.emwn-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.emwn-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.emwn-tab[aria-selected='true'] {
+  background: var(--accent-main, #0284c7);
+  color: #ffffff;
+  border-color: var(--accent-main, #0284c7);
+}
+
+.emwn-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.emwn-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.emwn-lead {
+  margin: 0.25rem 0 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary, #475569);
+}
+
+.emwn-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .emwn-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.emwn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.emwn-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  background: var(--card-bg, rgba(255, 255, 255, 0.03));
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.emwn-card--confirmed {
+  border-left: 4px solid #059669;
+}
+
+.emwn-card--unverified {
+  border: 1px dashed #b45309;
+  border-left: 4px solid #b45309;
+  background: rgba(245, 158, 11, 0.07);
+}
+
+.emwn-subcard {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.emwn-subcard--alt {
+  border-left: 3px solid #0284c7;
+}
+
+.emwn-subcard--warn {
+  border: 1px dashed #b45309;
+  background: rgba(245, 158, 11, 0.09);
+}
+
+.emwn-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.emwn-card h2,
+.emwn-card h3,
+.emwn-subcard h3,
+.emwn-subcard h4 {
+  margin: 0;
+}
+
+.emwn-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #475569);
+}
+
+.emwn-strong {
+  margin: 0;
+  font-weight: 700;
+}
+
+.emwn-warning-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #b45309;
+}
+
+.emwn-action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-main, #cbd5e1);
+}
+
+.emwn-action h3,
+.emwn-action p {
+  margin: 0;
+}
+
+.emwn-action--critical {
+  border: 2px solid #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.emwn-action--high {
+  border-left: 4px solid #d97706;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.emwn-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.emwn-field label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.emwn-select,
+.emwn-input,
+.emwn-textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  background: var(--input-bg, #ffffff);
+  color: var(--input-text, #0f172a);
+}
+
+.emwn-select--compact {
+  width: auto;
+  min-width: 145px;
+}
+
+.emwn-textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.emwn-fieldset {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+}
+
+.emwn-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.emwn-checkgrid {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .emwn-checkgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.emwn-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.emwn-check--compact {
+  align-items: center;
+}
+
+.emwn-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.emwn-inline-actions,
+.emwn-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.emwn-btn,
+.emwn-chip {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #94a3b8);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.emwn-chip {
+  border-radius: 999px;
+}
+
+.emwn-chip--active,
+.emwn-btn--primary {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.emwn-btn--call {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.emwn-link {
+  color: var(--accent-main, #0284c7);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.emwn-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.emwn-badge--confirmed {
+  color: #065f46;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.emwn-badge--aging,
+.emwn-badge--stale,
+.emwn-badge--verify_locally {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.emwn-badge--unverified {
+  color: #9a3412;
+  background: rgba(251, 146, 60, 0.18);
+  border-style: dashed;
+}
+
+.emwn-badge--disputed,
+.emwn-badge--expired {
+  color: #991b1b;
+  background: rgba(220, 38, 38, 0.14);
+  border-style: dashed;
+}
+
+.emwn-redflags {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.emwn-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.emwn-step h3,
+.emwn-step p {
+  margin: 0.2rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emwn-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .emwn-skip-link,
+  .emwn-toolbar,
+  .emwn-tablist {
+    display: none !important;
+  }
+
+  .emwn-card {
+    break-inside: avoid;
+  }
+}

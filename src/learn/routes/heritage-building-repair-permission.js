@@ -1,0 +1,1 @@
+export default [{path:"heritage-building-repair-permission",title:"Heritage building repair permission and public authority navigator",summary:"A source-led visitor and heritage information workspace with jurisdiction checks and safe enquiry preparation.",load:()=>import("../../features/heritage-building-repair-permission/Workspace.jsx")}];

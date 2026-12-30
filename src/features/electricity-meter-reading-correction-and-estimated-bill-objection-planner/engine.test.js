@@ -12,7 +12,7 @@ import {
   validateSource,
 } from './engine.js';
 
-describe('feature workspace helpers', () => {
+describe('electricity meter name transfer and account correction workspace helpers', () => {
   it('normalizes text for case-insensitive search', () => {
     expect(normalize('  OFFICIAL Notice ')).toBe('official notice');
   });
@@ -101,4 +101,36 @@ describe('feature workspace helpers', () => {
   it('includes a substantive feature checklist', () => {
     expect(FEATURE.tasks.length).toBeGreaterThanOrEqual(18);
   });
+
+  it('includes consumer name transfer and account correction checks', () => {
+    const transferTasks = FEATURE.tasks.filter((task) => task.group === 'Consumer name transfer and account correction');
+    expect(transferTasks).toHaveLength(4);
+    expect(transferTasks.every((task) => task.required)).toBe(true);
+    expect(transferTasks.map((task) => task.label).join(' ')).toMatch(/ownership|occupancy|DISCOM|acknowledgement/i);
+  });
+
+describe('consumer account correction edge cases', () => {
+  it('normalizes full-width and mixed-case search text', () => {
+    expect(normalize('  ＯＦＦＩＣＩＡＬ Meter NOTICE ')).toBe('official meter notice');
+  });
+  it('does not mark unknown checklist IDs as complete', () => {
+    expect(getProgress([{ id: 'transfer', required: true }], ['other'])).toMatchObject({ complete: 0, requiredComplete: 0, percent: 0 });
+  });
+  it('rejects embedded URL credentials and future verification dates', () => {
+    const base = { authority: 'Distribution utility', jurisdiction: 'Supply area', title: 'Name transfer schedule' };
+    expect(validateSource({ ...base, url: 'https://user:secret@example.gov.in' }).valid).toBe(false);
+    expect(validateSource({ ...base, url: 'https://example.gov.in', verifiedAt: '2035-01-01' }).valid).toBe(false);
+  });
+  it('keeps source freshness deterministic at the exact age boundary', () => {
+    const now = Date.parse('2030-01-01T00:00:00Z');
+    const boundary = new Date(now - 180 * 86400000).toISOString();
+    expect(sourceFreshness({ url: 'https://example.gov.in', verifiedAt: boundary }, now, 180)).toBe('current');
+    expect(sourceFreshness({ url: 'https://example.gov.in', verifiedAt: boundary }, now + 1, 180)).toBe('stale');
+  });
+  it('recovers from storage exceptions and protects spreadsheet exports', () => {
+    expect(readDraft({ getItem: () => { throw new Error('storage disabled'); } }, 'draft')).toEqual({ checked: [], sources: [], notes: '' });
+    expect(sourcesToCsv([{ title: '=HYPERLINK("x")' }])).toContain("'=HYPERLINK(");
+  });
+});
+
 });

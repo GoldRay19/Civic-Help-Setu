@@ -1,0 +1,1 @@
+export default [{path:"heatwave-relief-water-point-locator",title:"Heatwave relief centre and drinking water point locator",summary:"Source-led public service directory with scenario guidance, authority routing and correction preparation.",load:()=>import("../../features/heatwave-relief-water-point-locator/Workspace.jsx")}];

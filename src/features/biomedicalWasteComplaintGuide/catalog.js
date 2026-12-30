@@ -1,6 +1,6 @@
 /**
  * @file catalog.js
- * @description Source-grounded catalog for Issue #7315:
+ * @description Source-grounded catalog for Issue #7822:
  * Biomedical Waste Facility Complaint and Compliance Information Guide.
  *
  * Legal foundation: Bio-Medical Waste Management (BMWM) Rules, 2016
@@ -15,7 +15,7 @@
  */
 
 export const GUIDE_METADATA = Object.freeze({
-  issueNumber: 7315,
+  issueNumber: 7822,
   slug: 'biomedical-waste-complaint-compliance-guide',
   ruleVersion: 'BMWM Rules, 2016 (amended 2018/2019) · EPA 1986 (post-Jan Vishwas 2023)',
   referenceDate: '2026-12-29',
@@ -91,30 +91,42 @@ export const FACILITY_TYPES = Object.freeze([
     label: 'Hospital / Nursing Home (Bedded HCF)',
     plainHint: 'Public or private bedded healthcare facility generating biomedical waste daily.',
     primaryResponsibility: 'Occupier must hold valid SPCB/PCC Authorisation (Form III), segregate under Schedule I, use bar codes, and file Form IV annually.',
+    authorityScope: 'spcb_pcc',
   },
   {
     id: 'clinic_lab_dispensary',
     label: 'Clinic / Dispensary / Diagnostic Lab / Dental Clinic',
     plainHint: 'Non-bedded outpatient clinic, pathology lab, imaging centre, or dental practice.',
     primaryResponsibility: 'Rule 10 requires SPCB/PCC Authorisation irrespective of waste quantity generated.',
+    authorityScope: 'spcb_pcc',
   },
   {
     id: 'veterinary_blood_bank',
     label: 'Veterinary Institution / Animal House / Blood Bank',
     plainHint: 'Animal hospitals, labs, research facilities, or blood banks covered by BMWM Rules.',
     primaryResponsibility: 'Subject to the same Schedule I segregation, pre-treatment, and CBWTF tie-up duties.',
+    authorityScope: 'spcb_pcc',
+  },
+  {
+    id: 'armed_forces_hcf',
+    label: 'Armed Forces Healthcare Establishment (Ministry of Defence)',
+    plainHint: 'A healthcare establishment confirmed to fall under the Ministry of Defence; do not infer this from a facility name alone.',
+    primaryResponsibility: 'For Armed Forces healthcare establishments under the Ministry of Defence, CPCB material identifies DGAFMS as the prescribed BMWM authority. Confirm the establishment falls within that jurisdiction.',
+    authorityScope: 'dgafms',
   },
   {
     id: 'cbwtf_operator',
     label: 'Common Bio-Medical Waste Treatment Facility (CBWTF) / Transport Vehicle',
     plainHint: 'Dedicated treatment plant, incinerator, autoclave facility, or waste collection van.',
     primaryResponsibility: 'Rule 5 requires bar-code scanning, GPS-tracked transport, emission compliance, and Form IV annual reporting.',
+    authorityScope: 'spcb_pcc',
   },
   {
     id: 'offsite_unknown_dump',
     label: 'Off-site Open Dump / Municipal Bin / Drain / Vacant Lot',
     plainHint: 'Suspected biomedical waste found outside any identifiable facility boundary.',
     primaryResponsibility: 'Report to SPCB/PCC regional office AND municipal/ULB sanitation helpline for urgent safe containment without touching the waste.',
+    authorityScope: 'spcb_pcc',
   },
 ]);
 
@@ -145,6 +157,15 @@ export const INCIDENT_CATEGORIES = Object.freeze([
     summary: 'Uncapped needles, blades, or broken vials accessible to sanitation workers, children, or the public.',
     ruleRef: 'Schedule I (White & Blue categories) · Rule 4',
     recommendedFirstAction: 'Do NOT pick up sharps. Alert the facility safety officer/ULB for trained containment and report to SPCB/PCC. Seek emergency medical care if injured.',
+  },
+  {
+    id: 'exposure_or_needlestick_injury',
+    label: 'Needlestick, sharps, splash, or suspected chemical exposure to a person',
+    urgentSafety: true,
+    severity: 'critical',
+    summary: 'A person may have been exposed to a used sharp, blood/body fluid, or chemical associated with suspected biomedical waste.',
+    ruleRef: 'BMWM Rules, 2016 · Rule 15 (accident reporting) and applicable health-facility exposure protocol',
+    recommendedFirstAction: 'Seek urgent medical assessment. If the exposure occurred at a healthcare facility, notify its infection-control or post-exposure officer. Keep medical and patient identifiers out of any public complaint.',
   },
   {
     id: 'overdue_48h_storage',
@@ -207,6 +228,34 @@ export const OFFICIAL_SOURCES = Object.freeze([
     freshnessState: 'verified',
     dataKind: 'official_reference',
     summary: 'Primary statutory rules covering Schedule I colour coding, Rule 4/5 duties, Rule 8(6) 48-hour storage limit, Rule 10 Authorisation, Rule 13 Form IV, Rule 15 accidents, and Rule 16 appeals.',
+  },
+  {
+    id: 'src-cpcb-role-mapping',
+    title: 'CPCB Centralised Barcode System — Stakeholder Roles',
+    authority: 'Central Pollution Control Board (CPCB)',
+    sourceUrl:
+      'https://cpcb.nic.in/openpdffile.php?id=VGVuZGVyRmlsZXMvNzUxXzE2NjExNjc5ODNfUHJlLUJpZC1NT00tUmV2aXNlZC1UZW5kZXItRG9jLTIyMDgyMDIyLnBkZg%3D%3D',
+    geography: 'India (All States & UTs)',
+    tier: 'central',
+    ruleVersion: 'BMWM Rules, 2016 · CPCB centralized barcode system stakeholder guidance',
+    lastVerifiedAt: '2026-12-30',
+    freshnessState: 'verified',
+    dataKind: 'official_reference',
+    summary: 'CPCB describes SPCB/PCC as the prescribed authority, DGAFMS for Armed Forces healthcare establishments under the Ministry of Defence, and a State Health Department role in verifying healthcare-facility implementation.',
+  },
+  {
+    id: 'src-dghs-exposure-guidance',
+    title: 'DGHS Hospital Manual — Sharps / Needlestick Injury Response',
+    authority: 'Directorate General of Health Services (DGHS), Ministry of Health and Family Welfare',
+    sourceUrl:
+      'https://dghs.mohfw.gov.in/uploads/assets/b9gSYbHAzy9pIrF74o1Aw7bvw91KW9Axd5wrlqPd.pdf',
+    geography: 'India (Healthcare facilities)',
+    tier: 'central',
+    ruleVersion: 'DGHS Hospital Manual, April 2025',
+    lastVerifiedAt: '2026-12-30',
+    freshnessState: 'verified',
+    dataKind: 'official_reference',
+    summary: 'Official health-facility guidance directs needlestick incidents to the facility committee and post-exposure nodal officer, with urgent clinical assessment through an emergency/ART/CMO service as applicable.',
   },
   {
     id: 'src-cpcb-portal',

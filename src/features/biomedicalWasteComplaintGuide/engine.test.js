@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OFFICIAL_SOURCES, RULES_FEES_DEADLINES } from './catalog.js';
+import { FACILITY_TYPES, OFFICIAL_SOURCES, RULES_FEES_DEADLINES } from './catalog.js';
 import {
   addDaysIso,
   buildCorrectionReportDraft,
@@ -19,7 +19,7 @@ import {
 } from './engine.js';
 import { DEFAULT_REFERENCE_DATE } from './schema.js';
 
-describe('biomedicalWasteComplaintGuide engine (#7315)', () => {
+describe('biomedicalWasteComplaintGuide engine (#7822)', () => {
   it('routes verified, outdated, conflicting, and incomplete jurisdictions transparently', () => {
     const mh = resolveComplaintRoute({ stateCode: 'MH', referenceDate: DEFAULT_REFERENCE_DATE });
     expect(mh.primaryAuthority).toContain('Maharashtra Pollution Control Board');
@@ -57,6 +57,71 @@ describe('biomedicalWasteComplaintGuide engine (#7315)', () => {
     });
     expect(overdueForm.urgentSafetyWarning).toBe(false);
     expect(overdueForm.requiresMunicipalContainment).toBe(false);
+  });
+
+  it('maps every healthcare facility category to the correct prescribed authority', () => {
+    expect(FACILITY_TYPES.map((facility) => facility.id)).toEqual([
+      'hospital_nursing_home',
+      'clinic_lab_dispensary',
+      'veterinary_blood_bank',
+      'armed_forces_hcf',
+      'cbwtf_operator',
+      'offsite_unknown_dump',
+    ]);
+
+    for (const facility of FACILITY_TYPES) {
+      const route = resolveComplaintRoute({
+        stateCode: 'KA',
+        facilityTypeId: facility.id,
+        incidentTypeId: 'overdue_form_iv_report',
+      });
+      expect(route.facility.id).toBe(facility.id);
+      expect(route.facility.primaryResponsibility).toBeTruthy();
+      if (facility.authorityScope === 'dgafms') {
+        expect(route.primaryAuthority).toContain('DGAFMS');
+        expect(route.authorityPortalUrl).toBeNull();
+        expect(route.linkedSources[0].id).toBe('src-cpcb-role-mapping');
+      } else {
+        expect(route.primaryAuthority).toContain('Karnataka State Pollution Control Board');
+        expect(route.authorityPortalUrl).toBe('https://kspcb.karnataka.gov.in/');
+      }
+      expect(route.requiresMunicipalContainment).toBe(facility.id === 'offsite_unknown_dump');
+    }
+  });
+
+  it('keeps overlapping health, municipal, and BMWM complaint roles distinct', () => {
+    const facilityComplaint = resolveComplaintRoute({
+      stateCode: 'MH',
+      facilityTypeId: 'clinic_lab_dispensary',
+      incidentTypeId: 'unauthorized_operation',
+    });
+    expect(facilityComplaint.primaryAuthority).toContain('Maharashtra Pollution Control Board');
+    expect(facilityComplaint.overlappingAuthorities.map((item) => item.id)).toEqual([
+      'health-department',
+    ]);
+    expect(facilityComplaint.overlappingAuthorities[0].source.id).toBe('src-cpcb-role-mapping');
+    expect(facilityComplaint.overlappingAuthorities[0].role).toContain(
+      'SPCB/PCC remains the BMWM prescribed authority',
+    );
+
+    const publicExposure = resolveComplaintRoute({
+      stateCode: 'MH',
+      facilityTypeId: 'offsite_unknown_dump',
+      incidentTypeId: 'exposure_or_needlestick_injury',
+    });
+    expect(publicExposure.urgentSafetyWarning).toBe(true);
+    expect(publicExposure.requiresHealthResponse).toBe(true);
+    expect(publicExposure.requiresMunicipalContainment).toBe(true);
+    expect(publicExposure.overlappingAuthorities.map((item) => item.id)).toEqual([
+      'municipal-containment',
+      'health-response',
+    ]);
+    expect(publicExposure.overlappingAuthorities[1].source.id).toBe(
+      'src-dghs-exposure-guidance',
+    );
+    expect(publicExposure.incident.recommendedFirstAction).toContain(
+      'Keep medical and patient identifiers out',
+    );
   });
 
   it('promotes verified sources older than 180 days to outdated and counts health accurately', () => {

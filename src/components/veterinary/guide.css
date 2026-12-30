@@ -161,3 +161,31 @@
 .vet-guide :focus-visible {
   outline: 3px solid var(--accent-main, currentColor);
 }
+
+.vet-guide .vet-download,
+.vet-guide summary {
+  padding-block: .75rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.vet-guide .vet-download {
+  display: inline-block;
+}
+
+.vet-guide .page-header-eyebrow {
+  --accent-main: var(--focus-ring);
+}
+
+.vet-guide dt {
+  margin-top: .5rem;
+  font-weight: 600;
+}
+
+.vet-guide dd {
+  margin-inline-start: 0;
+}
+
+.vet-guide a {
+  color: var(--focus-ring);
+}

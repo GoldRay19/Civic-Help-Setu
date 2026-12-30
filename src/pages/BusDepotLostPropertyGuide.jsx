@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './BusDepotLostPropertyGuide.css';
 
 const GUIDE = {
   title: "Public Bus Depot Lost Property Claim and Follow-up Guide",
@@ -22,6 +23,14 @@ export default function BusDepotLostPropertyGuide() {
   const [completed, setCompleted] = useState([]);
   const [sourceState, setSourceState] = useState('unavailable');
   const [privateNotes, setPrivateNotes] = useState('');
+  const [operator, setOperator] = useState('');
+  const [depot, setDepot] = useState('');
+  const [officialContactRoute, setOfficialContactRoute] = useState('');
+  const [routeDetails, setRouteDetails] = useState('');
+  const [travelDate, setTravelDate] = useState('');
+  const [itemCategory, setItemCategory] = useState('');
+  const [contactSourceUrl, setContactSourceUrl] = useState('');
+  const safeContactSource = (() => { try { const parsed = new URL(contactSourceUrl); return parsed.protocol === 'https:' ? parsed.href : ''; } catch { return ''; } })();
   const progress = Math.round((completed.length / GUIDE.checklist.length) * 100);
 
   const toggleItem = (item) => {
@@ -47,6 +56,24 @@ export default function BusDepotLostPropertyGuide() {
         <p className="mt-3 text-sm text-slate-600">Civic Help Setu provides preparation guidance only. Applications, inspections, approvals, records and final decisions remain with the responsible official authority.</p>
       </section>
 
+      <section aria-labelledby="contact-summary-title" className="bus-lost-contact-panel rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-slate-900">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><p className="text-xs font-bold uppercase tracking-wide text-indigo-800">Contact route at a glance</p><h2 id="contact-summary-title" className="mt-1 text-xl font-semibold">Confirm the operator before contacting a depot</h2></div>
+          <span className="rounded-full border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold">No live directory connected</span>
+        </div>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">There is no single nationwide bus lost-property desk. Use the operator shown on your ticket or vehicle and confirm its own published depot contact route.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div><label className="block text-sm font-semibold" htmlFor="lost-operator">Bus operator (as printed on ticket / vehicle)</label><input id="lost-operator" value={operator} onChange={(event) => setOperator(event.target.value)} maxLength={120} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white p-2" placeholder="Enter operator name" /></div>
+          <div><label className="block text-sm font-semibold" htmlFor="lost-depot">Depot or enquiry office</label><input id="lost-depot" value={depot} onChange={(event) => setDepot(event.target.value)} maxLength={120} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white p-2" placeholder="Enter depot if known" /></div>
+          <div><label className="block text-sm font-semibold" htmlFor="lost-contact-route">Official contact route</label><input id="lost-contact-route" value={officialContactRoute} onChange={(event) => setOfficialContactRoute(event.target.value)} maxLength={180} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white p-2" placeholder="Published phone / portal / counter name" /></div>
+          <div><label className="block text-sm font-semibold" htmlFor="lost-source-url">Operator's official contact page</label><input id="lost-source-url" type="url" value={contactSourceUrl} onChange={(event) => setContactSourceUrl(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white p-2" placeholder="https://..." /></div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          {safeContactSource ? <a className="font-semibold text-indigo-800 underline underline-offset-2" href={safeContactSource} target="_blank" rel="noreferrer">Open operator contact source</a> : <span className="text-amber-900">Official contact source not verified — enter an HTTPS page from the operator.</span>}
+          <span className="text-slate-600">Contact details above are your notes, not a verified Civic Help Setu directory listing.</span>
+        </div>
+      </section>
+
       <section aria-labelledby="steps-title" className="space-y-3">
         <h2 id="steps-title" className="text-xl font-semibold">Step-by-step process</h2>
         <ol className="space-y-3">
@@ -57,6 +84,16 @@ export default function BusDepotLostPropertyGuide() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section aria-labelledby="journey-details-title" className="space-y-3 rounded-xl border border-slate-200 p-5">
+        <h2 id="journey-details-title" className="text-xl font-semibold">Journey details to prepare for the claim</h2>
+        <p className="text-sm leading-6 text-slate-600">These fields help you prepare a concise enquiry. Do not enter a full ticket number, payment credential, home address or identifying details of other passengers.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><label htmlFor="lost-route" className="block text-sm font-medium">Route / service description</label><input id="lost-route" value={routeDetails} onChange={(event) => setRouteDetails(event.target.value)} maxLength={140} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 p-2" /></div>
+          <div><label htmlFor="lost-date" className="block text-sm font-medium">Travel date</label><input id="lost-date" type="date" value={travelDate} onChange={(event) => setTravelDate(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 p-2" /></div>
+          <div><label htmlFor="lost-item" className="block text-sm font-medium">Lost item category (avoid unique details)</label><select id="lost-item" value={itemCategory} onChange={(event) => setItemCategory(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 bg-white p-2"><option value="">Choose category</option><option>Bag or luggage</option><option>Clothing or personal accessory</option><option>Book or document folder</option><option>Electronic device</option><option>Other personal item</option></select></div>
+        </div>
       </section>
 
       <section aria-labelledby="checklist-title" className="space-y-3 rounded-xl border border-slate-200 p-5">
@@ -108,6 +145,11 @@ export default function BusDepotLostPropertyGuide() {
       <section aria-labelledby="followup-title" className="space-y-3 rounded-xl border border-slate-200 p-5">
         <h2 id="followup-title" className="text-xl font-semibold">Acknowledgement and follow-up record</h2>
         <p className="text-sm leading-6 text-slate-700">Keep the official acknowledgement/reference, submission date, office or department, and the next follow-up action in your own records. Do not enter passwords, OTPs, full identity numbers, bank credentials or unnecessary personal details here.</p>
+        <div className="rounded-lg bg-slate-50 p-4 text-sm leading-6" aria-live="polite">
+          <h3 className="font-semibold">Enquiry details summary</h3>
+          <dl className="mt-2 grid gap-2 sm:grid-cols-2"><div><dt className="font-semibold">Operator</dt><dd>{operator || 'Not entered'}</dd></div><div><dt className="font-semibold">Depot</dt><dd>{depot || 'Not entered'}</dd></div><div><dt className="font-semibold">Contact route</dt><dd>{officialContactRoute || 'Not entered'}</dd></div><div><dt className="font-semibold">Route / service</dt><dd>{routeDetails || 'Not entered'}</dd></div><div><dt className="font-semibold">Travel date</dt><dd>{travelDate || 'Not entered'}</dd></div><div><dt className="font-semibold">Item category</dt><dd>{itemCategory || 'Not selected'}</dd></div></dl>
+          <p className="mt-3 text-xs text-slate-600">This summary stays in the current page state and is not sent to an operator.</p>
+        </div>
         <label htmlFor="private-notes" className="block text-sm font-medium">Optional private preparation notes (stay on this page only)</label>
         <textarea id="private-notes" value={privateNotes} onChange={(event) => setPrivateNotes(event.target.value)} rows={3} maxLength={500} placeholder="Example: date of enquiry, reference label, or question to ask the office." className="w-full rounded-md border border-slate-300 p-3" />
         <p className="text-xs text-slate-500">{privateNotes.length}/500 characters. Notes are not submitted or saved by this guide.</p>

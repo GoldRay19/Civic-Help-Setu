@@ -35,7 +35,7 @@ import {
   resolveRoutingPlan,
   validateGrievanceInputs,
 } from './engine.js';
-import { redactSensitiveText } from './privacy.js';
+import { detectSensitiveData, redactSensitiveText } from './privacy.js';
 import './workspace.css';
 
 const TABS = Object.freeze([
@@ -230,6 +230,10 @@ export default function AirPollutionGrievanceRouting({
   );
 
   const liveValidation = useMemo(() => validateGrievanceInputs(values), [values]);
+  const corrSensitiveFindings = useMemo(
+    () => detectSensitiveData(corrNotes),
+    [corrNotes]
+  );
 
   const plan = useMemo(
     () =>
@@ -280,6 +284,10 @@ export default function AirPollutionGrievanceRouting({
       }
       return updated;
     });
+    if (field === 'urgency') {
+      setSubmitted(false);
+    }
+    setPacketText('');
     setErrors((prev) => ({ ...prev, [field]: undefined }));
     setStatusMessage('');
   };
@@ -291,7 +299,13 @@ export default function AirPollutionGrievanceRouting({
       referenceId: redactSensitiveText(prev.referenceId),
       factualSummary: redactSensitiveText(prev.factualSummary),
     }));
+    setPacketText('');
     setStatusMessage('Detected sensitive patterns were redacted from your session inputs.');
+  };
+
+  const handleRedactCorrectionNotes = () => {
+    setCorrNotes((prev) => redactSensitiveText(prev));
+    setCorrStatus('Detected sensitive patterns were redacted from your correction notes.');
   };
 
   const handleRouteSubmit = (event) => {
@@ -1114,12 +1128,32 @@ export default function AirPollutionGrievanceRouting({
                   </label>
                 </div>
 
+                {corrSensitiveFindings.length > 0 ? (
+                  <div className="apgr-privacy-alert" role="alert">
+                    <p>
+                      <strong>Sensitive data detected in correction notes:</strong>{' '}
+                      {corrSensitiveFindings.map((f) => f.label).join(', ')}. Sensitive values will
+                      be redacted before building the draft.
+                    </p>
+                    <button
+                      type="button"
+                      className="apgr-btn apgr-btn--secondary"
+                      onClick={handleRedactCorrectionNotes}
+                    >
+                      Redact correction notes
+                    </button>
+                  </div>
+                ) : null}
+
                 <label className="apgr-field">
                   <span>Discrepancy notes (public info only)</span>
                   <textarea
                     rows={3}
                     value={corrNotes}
-                    onChange={(e) => setCorrNotes(e.target.value)}
+                    onChange={(e) => {
+                      setCorrNotes(e.target.value);
+                      setCorrStatus('');
+                    }}
                     placeholder="Example: Portal moved to a new HTTPS page or a newer circular replaced the listed notice."
                   />
                 </label>

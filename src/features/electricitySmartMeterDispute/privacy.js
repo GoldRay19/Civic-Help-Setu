@@ -5,7 +5,7 @@ const SENSITIVE_RULES = Object.freeze([
     category: 'credential-or-otp',
     label: 'OTP / Password / PIN / Secret',
     // Bounded quantifiers only to avoid catastrophic backtracking.
-    pattern: /\b(?:otp|one[- ]time password|password|passwd|pwd|mpin|atm pin|cvv|secret key|auth token)\s*[:=#-]\s*\S{1,64}/gi,
+    pattern: /\b(?:(?:otp|one[- ]time password|password|passwd|pwd|mpin|atm pin|cvv|secret key|auth token|access token|api[ _-]?key)\s*(?:[:=#-]|\bis\b)\s*\S{1,64}|otp\s+\d{4,8}\b|bearer\s+[A-Za-z0-9._~+/-]{8,128}={0,2})/gi,
     replacement: '[REDACTED-SECRET]',
   },
   {
@@ -27,10 +27,36 @@ const SENSITIVE_RULES = Object.freeze([
     replacement: '[REDACTED-PAN]',
   },
   {
+    category: 'pan',
+    label: 'PAN number',
+    pattern: /\bpan(?:\s*(?:no|number|id|#))?\.?\s*(?:[:=#-]|\bis\b)\s*[a-z]{5}\d{4}[a-z]\b/gi,
+    replacement: '[REDACTED-PAN]',
+  },
+  {
     category: 'ifsc',
     label: 'IFSC code',
     pattern: /\b[A-Z]{4}0[A-Z0-9]{6}\b/g,
     replacement: '[REDACTED-IFSC]',
+  },
+  {
+    category: 'card-or-bank-number',
+    label: 'Bank account / card-like digit sequence',
+    // Run before 12-digit Aadhaar rule so 16-digit card numbers never leak trailing digits.
+    pattern: /\b\d(?:[ -]?\d){12,18}\b/g,
+    replacement: '[REDACTED-NUMBER]',
+  },
+  {
+    category: 'passport',
+    label: 'Passport-like number',
+    pattern: /\bpassport(?:\s*(?:no|number|id|#))?\.?\s*(?:[:=#-]|\bis\b)?\s*[A-Z]\d{7}\b/gi,
+    replacement: '[REDACTED-PASSPORT]',
+  },
+  {
+    category: 'account-or-meter-id',
+    label: 'Consumer / Account / Meter ID',
+    // Require at least one digit in the captured identifier to avoid false positives on prose.
+    pattern: /\b(?:consumer(?:\s+(?:no|number|id))?|ca(?:\s+(?:no|number|id))?|account(?:\s+(?:no|number|id))?|k(?:\s+(?:no|number))|service\s+(?:connection\s+)?(?:no|number|id)|meter\s+(?:serial(?:\s+(?:no|number|id))?|no|number)|ivrs(?:\s+(?:no|number|id))?|usc(?:\s+(?:no|number))?|rr(?:\s+(?:no|number))?|bp(?:\s+(?:no|number))?|bank\s+(?:a\/c|account)(?:\s+(?:no|number))?)\.?(?:\s*(?:[:=#-]|\bis\b)\s*|\s+)(?=[A-Z0-9/-]*\d)[A-Z0-9/-]{4,24}/gi,
+    replacement: '[REDACTED-ID]',
   },
   {
     category: 'aadhaar',
@@ -39,27 +65,9 @@ const SENSITIVE_RULES = Object.freeze([
     replacement: '[REDACTED-AADHAAR]',
   },
   {
-    category: 'passport',
-    label: 'Passport-like number',
-    pattern: /\bpassport(?:\s*(?:no|number|id|#))?\s*[:=#-]?\s*[A-Z]\d{7}\b/gi,
-    replacement: '[REDACTED-PASSPORT]',
-  },
-  {
-    category: 'account-or-meter-id',
-    label: 'Consumer / Account / Meter ID',
-    pattern: /\b(?:consumer\s*(?:no|number|id)|ca\s*(?:no|number|id)|account\s*(?:no|number|id)|k\s*(?:no|number)|service\s*(?:no|number|connection)|meter\s*(?:serial|no|number)|bank\s*(?:a\/c|account)(?:\s*(?:no|number))?)\s*[:=#-]?\s*[A-Z0-9/-]{4,24}/gi,
-    replacement: '[REDACTED-ID]',
-  },
-  {
-    category: 'card-or-bank-number',
-    label: 'Bank account / card-like digit sequence',
-    pattern: /\b(?:\d[ -]?){13,19}\b/g,
-    replacement: '[REDACTED-NUMBER]',
-  },
-  {
     category: 'phone',
     label: 'Phone / mobile number',
-    pattern: /(?:\+91[ -]?)?(?<![\dA-Za-z])[6-9]\d{9}(?![\dA-Za-z])/g,
+    pattern: /(?<![\dA-Za-z])(?:\+91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}(?![\dA-Za-z])/g,
     replacement: '[REDACTED-PHONE]',
   },
 ]);
@@ -76,8 +84,12 @@ export function detectSensitiveData(value) {
   for (const rule of SENSITIVE_RULES) {
     const matcher = new RegExp(rule.pattern.source, rule.pattern.flags);
     if (matcher.test(text)) {
-      categories.push(rule.category);
-      labels.push(rule.label);
+      if (!categories.includes(rule.category)) {
+        categories.push(rule.category);
+      }
+      if (!labels.includes(rule.label)) {
+        labels.push(rule.label);
+      }
     }
   }
   return {
@@ -108,6 +120,7 @@ export function safeOfficialHttpsUrl(rawUrl, allowedHosts = ALLOWED_OFFICIAL_HOS
     return null;
   }
   if (parsed.protocol !== 'https:') return null;
+  if (parsed.port) return null;
   if (parsed.username || parsed.password) return null;
   const normalizedHost = parsed.hostname.toLowerCase();
   const allowedSet = new Set(allowedHosts.map((host) => String(host).toLowerCase()));
@@ -130,11 +143,13 @@ export function safeShareableOfficialUrl(rawUrl, allowedHosts = ALLOWED_OFFICIAL
   return parsed.href;
 }
 
+const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function sanitizePublicRecord(record = {}) {
   const safe = {};
   const forbidden = new Set(PUBLIC_VIEW_FORBIDDEN_FIELDS);
   for (const [key, value] of Object.entries(record)) {
-    if (forbidden.has(key)) continue;
+    if (forbidden.has(key) || PROTOTYPE_KEYS.has(key)) continue;
     if (typeof value === 'string') {
       safe[key] = redactSensitiveText(value).trim();
     } else if (typeof value === 'number' || typeof value === 'boolean' || value === null) {

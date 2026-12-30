@@ -11,7 +11,8 @@ describe('DistrictEmergencyShelterDirectory SSR', () => {
       </MemoryRouter>,
     );
     expect((html.match(/<h1/g) || []).length).toBe(1);
-    expect(html).toContain('District Emergency Shelter Accessibility');
+    expect(html).toContain('Public Emergency Shelter Status, Service &amp; Accessibility Directory');
+    expect(html).toContain('Community reports stay unverified');
     expect(html).toContain('https://sachet.ndma.gov.in/');
     expect(html).toContain('https://www.osdma.org/shelter-locations/');
     expect(html).toContain('does not confirm live bed availability');

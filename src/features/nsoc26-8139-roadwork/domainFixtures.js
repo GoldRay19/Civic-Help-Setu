@@ -1,0 +1,6 @@
+export const roadworkFixtures = [
+ {id:'sample-road-01',roadSegment:'Example district / Ward A public road',workType:'Road excavation notice',roadOwner:'Not confirmed',noticeTitle:'Example public roadwork notice',workOrderReference:'SAMPLE-WO-01',noticeStatus:'active',observedDate:'2026-12-28',sourceUrl:'https://example.gov.in/roads/work-01',verifiedAt:'2026-12-29',status:'source-check',summary:'Synthetic notice fixture. Not a real worksite or road closure.'},
+ {id:'sample-road-02',roadSegment:'Example district / Ward B footpath',workType:'Pedestrian access notice',roadOwner:'Not confirmed',noticeTitle:'Example pedestrian diversion',workOrderReference:'SAMPLE-WO-02',noticeStatus:'withdrawn',observedDate:'2026-11-01',sourceUrl:'https://example.gov.in/roads/work-02',verifiedAt:'2026-11-01',status:'withdrawn',summary:'Synthetic withdrawn notice; do not treat as current.'},
+ {id:'sample-road-03',roadSegment:'Example district / Ward A public road',workType:'Utility excavation notice',roadOwner:'Utility / road owner not confirmed',noticeTitle:'Example utility trench notice',workOrderReference:'',noticeStatus:'unknown',observedDate:'2026-12-29',sourceUrl:'http://example.gov.in/roads/work-03',verifiedAt:'',status:'unverified',summary:'Synthetic record with invalid source and no verification date.'},
+];
+export default roadworkFixtures;

@@ -14,7 +14,12 @@ import {
   STATE_PROFILES,
   STATUS_GLOSSARY,
 } from './catalog.js';
-import { safeHttpsUrl, sanitizeCorrectionDraft, stripForbiddenKeys } from './privacy.js';
+import {
+  safeHttpsUrl,
+  sanitizeCorrectionDraft,
+  sanitizeTrackerEntry,
+  stripForbiddenKeys,
+} from './privacy.js';
 import {
   AGING_AFTER_DAYS,
   BUILDING_AGE_BRACKETS,
@@ -77,13 +82,24 @@ export function evaluateSourceFreshness(source, referenceDate = DEFAULT_REFERENC
     reported === DATA_QUALITY_STATUSES.INCOMPLETE ||
     !lastVerifiedDate ||
     ageDays === null ||
-    ageDays < 0
+    ageDays < 0 ||
+    !safeUrl
   ) {
     status = DATA_QUALITY_STATUSES.INCOMPLETE;
-    reason =
-      ageDays !== null && ageDays < 0
-        ? 'Verification date is in the future relative to reference date; review snapshot metadata.'
-        : 'Missing or unverified last-verified date. Treat as incomplete until confirmed directly on the official portal.';
+    if (
+      !safeUrl &&
+      reported !== DATA_QUALITY_STATUSES.INCOMPLETE &&
+      lastVerifiedDate &&
+      ageDays !== null &&
+      ageDays >= 0
+    ) {
+      reason = 'Official HTTPS source URL is missing or failed the government-domain allowlist check.';
+    } else {
+      reason =
+        ageDays !== null && ageDays < 0
+          ? 'Verification date is in the future relative to reference date; review snapshot metadata.'
+          : 'Missing or unverified last-verified date. Treat as incomplete until confirmed directly on the official portal.';
+    }
   } else if (ageDays > STALE_AFTER_DAYS || reported === DATA_QUALITY_STATUSES.STALE) {
     status = DATA_QUALITY_STATUSES.STALE;
     reason = `Snapshot is ${ageDays} days old (exceeds ${STALE_AFTER_DAYS}-day threshold). Verify active circulars before relying on it.`;
@@ -220,8 +236,46 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
       message:
         'In Mumbai and several Maharashtra ULBs, buildings over 30 years old carry mandatory structural audit duties. Confirm the latest ward circular because audit cycle guidance can vary across society FAQs.',
     });
+  } else if (isOver30) {
+    alerts.push({
+      id: 'alert_age_audit_general',
+      level: 'info',
+      title: 'Older Building — Check Local Structural Audit Thresholds',
+      message:
+        'Mandatory structural audit age thresholds vary across states and municipal bye-laws. Check with your local engineering department whether periodic stability certification applies to buildings over 30 years old.',
+    });
   }
-  if (safeAnswers.localBodyType === 'cantonment_board' || safeAnswers.localBodyType === 'development_authority' || safeAnswers.localBodyType === 'gram_panchayat') {
+  if (safeAnswers.buildingType === 'commercial_public') {
+    alerts.push({
+      id: 'alert_public_assembly',
+      level: 'info',
+      title: 'Commercial / School / Public-Assembly Safety Overlap',
+      message:
+        'Public-assembly premises often require Fire NOC / life-safety compliance (NBC Part 4) alongside municipal structural checks. Cross-check State Fire & Rescue or licensing authority records where relevant.',
+    });
+  } else if (safeAnswers.buildingType === 'old_tenanted') {
+    alerts.push({
+      id: 'alert_old_tenanted',
+      level: 'info',
+      title: 'Old / Tenanted / Heritage Building Safeguards',
+      message:
+        'Verify whether rent-control, repair-board, or heritage conservation rules apply before demolition or major alteration, and confirm written notice copies and alternative-shelter procedures.',
+    });
+  } else if (safeAnswers.buildingType === 'under_construction') {
+    alerts.push({
+      id: 'alert_under_construction',
+      level: 'info',
+      title: 'Under-Construction / Adjacent Excavation Check',
+      message:
+        'Check whether a valid municipal commencement certificate, sanctioned plan board, or excavation permit is displayed, and confirm whether planning/development authority enforcement overlaps with the ward office.',
+    });
+  }
+  if (
+    safeAnswers.localBodyType === 'cantonment_board' ||
+    safeAnswers.localBodyType === 'development_authority' ||
+    safeAnswers.localBodyType === 'gram_panchayat' ||
+    safeAnswers.localBodyType === 'unsure_local_body'
+  ) {
     alerts.push({
       id: 'alert_jurisdiction_overlap',
       level: 'info',
@@ -301,7 +355,13 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
     if (doc.appliesTo.includes('all')) return true;
     if (doc.appliesTo.includes(safeAnswers.riskScenario)) return true;
     if (isDisputedNotice && doc.appliesTo.includes('disputed_notice')) return true;
+    if (safeAnswers.noticeStatus === 'repair_or_audit_notice' && doc.id === 'doc_notice_copy') {
+      return true;
+    }
     if (isOver30 && doc.id === 'doc_audit_oc_ref') return true;
+    if (safeAnswers.buildingType === 'under_construction' && doc.id === 'doc_alteration_permit') {
+      return true;
+    }
     return false;
   });
 
@@ -393,6 +453,13 @@ export function buildPlainTextSummary(plan, checkedDocIds = []) {
     '',
     'FOUR-TIER AUTHORITY MAP:',
     ...plan.authorityTiers.map((t) => `- [${t.tier.toUpperCase()}] ${t.title}: ${t.body}`),
+    ...(plan.alerts.length > 0
+      ? [
+          '',
+          'ACTIVE CONTEXTUAL ALERTS:',
+          ...plan.alerts.map((a) => `- [${a.level.toUpperCase()}] ${a.title}: ${a.message}`),
+        ]
+      : []),
     '',
     'DOCUMENT PREPARATION CHECKLIST (LOCAL ONLY):',
     ...plan.documents.map(
@@ -400,10 +467,11 @@ export function buildPlainTextSummary(plan, checkedDocIds = []) {
     ),
     '',
     'OFFICIAL SOURCES & FRESHNESS:',
-    ...plan.pointOfUseSources.map(
-      (s) =>
-        `- ${s.title} | ${s.statusLabel} | Verified: ${s.lastVerifiedDate || 'missing'} | ${s.safeUrl || 'blocked/unverified'}`,
-    ),
+    ...plan.pointOfUseSources.map((s) => {
+      const fallbackSuffix =
+        s.needsAttention && s.fallbackChannel ? ` | Fallback: ${s.fallbackChannel}` : '';
+      return `- ${s.title} | ${s.statusLabel} | Verified: ${s.lastVerifiedDate || 'missing'} | ${s.safeUrl || 'blocked/unverified'}${fallbackSuffix}`;
+    }),
     '',
     'Transmitted: false | Officially Confirmed: false',
   ];
@@ -414,7 +482,23 @@ export function buildPlainTextSummary(plan, checkedDocIds = []) {
  * Builds a structured privacy-safe JSON export payload with forbidden keys stripped.
  */
 export function buildJsonExportPayload(plan, workspaceState = {}) {
-  const safeState = stripForbiddenKeys(workspaceState);
+  const safeCheckedDocs = Array.isArray(safeState.checkedDocs)
+    ? Array.from(
+        new Set(
+          safeState.checkedDocs
+            .filter((id) => typeof id === 'string')
+            .map((id) => id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64))
+            .filter(Boolean),
+        ),
+      ).slice(0, 50)
+    : [];
+  const safeTrackerEntries = Array.isArray(safeState.trackerEntries)
+    ? safeState.trackerEntries
+        .slice(0, 30)
+        .map((entry) => sanitizeTrackerEntry(stripForbiddenKeys(entry)).entry)
+        .filter(Boolean)
+    : [];
+
   return {
     schema: 'chs.municipal-building-safety-referral.export.v1',
     ruleVersion: plan.ruleVersion,
@@ -436,8 +520,8 @@ export function buildJsonExportPayload(plan, workspaceState = {}) {
       title: t.title,
       body: t.body,
     })),
-    checkedDocs: Array.isArray(safeState.checkedDocs) ? safeState.checkedDocs : [],
-    trackerEntries: Array.isArray(safeState.trackerEntries) ? safeState.trackerEntries : [],
+    checkedDocs: safeCheckedDocs,
+    trackerEntries: safeTrackerEntries,
     sources: plan.pointOfUseSources.map((s) => ({
       id: s.id,
       title: s.title,

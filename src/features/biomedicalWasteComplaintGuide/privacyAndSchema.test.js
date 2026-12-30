@@ -18,7 +18,7 @@ import {
   saveGuideState,
 } from './storage.js';
 
-describe('biomedicalWasteComplaintGuide privacy, schema & consent storage (#7315)', () => {
+describe('biomedicalWasteComplaintGuide privacy, schema & consent storage (#7822)', () => {
   const originalLocalStorage = globalThis.localStorage;
 
   function createMemoryStorage() {

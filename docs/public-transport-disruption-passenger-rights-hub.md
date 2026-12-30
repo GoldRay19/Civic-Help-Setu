@@ -21,6 +21,14 @@ This hub adds a unified **source-backed disruption & passenger rights workflow**
 4. Deterministic conflict detection (`contradictory_resumption`, `route_diversion_mismatch`, `refund_eligibility_dispute`, `accessibility_gap_unreported`, `missing_official_advisory`) plus a validated review state machine and SHA-256 hash-chained audit history reusing `canonicalStringify`, `GENESIS_AUDIT_HASH`, and `sha256Hex` from [`src/services/privacyIntegrityService.js`](../src/services/privacyIntegrityService.js).
 5. Privacy-minimised local logging, automatic PII redaction, masked reference validation, and CWE-1236 formula-safe CSV/JSON exports.
 
+## Emergency Public Transport Continuity Notices (`#8061`)
+
+- The `Emergency Notices` tab provides operator and district/service-area filters for curated official notices covering temporary route or stop changes, suspensions, pickup points, and accessible travel advisories. Each notice must match a listed operator source and include publication and last-verified timestamps.
+- Separate operators remain separate even when service areas overlap. Overlaps are called out for confirmation with each operator. A revised notice supersedes its predecessor; withdrawn and superseded notices leave the active view and remain in expandable history. Notices last checked more than 24 hours ago, or with unknown/future check times, are withheld from active route details.
+- The repository has no live operator feed and no verified emergency notice to publish at this update. The active feed starts empty and links residents to dated official operator sources. Curators may add a notice only after checking the official source, jurisdiction, route wording, accessibility details, and any withdrawal or revision state. A checked source landing page does not confirm live service.
+- Maintainers add curated rows to `CURATED_EMERGENCY_NOTICES` in `src/features/publicTransportDisruptionHub/emergencyNoticeEngine.js` after reviewing the operator notice. Keep its official source ID matched to the operating authority, preserve publication and last-verified timestamps, and add a new row with `supersedesId` when an official route notice is revised.
+- Crowd-sourced reports remain unverified in the separate passenger-report workflow and can never appear as approved evacuation routes. No live vehicle positions are inferred. On connectivity loss, the existing offline banner says official pages cannot be checked live; missing operator sources are shown as unavailable rather than guessed.
+
 ## Configuration Reference
 
 | Configuration | File | Default Value | Purpose |

@@ -1,0 +1,450 @@
+/* Scoped styles for Issue #8033: Industrial Incident Public Advisory & Authority Contact Hub.
+ * Reuses design-system custom properties from src/index.css for dark and light themes.
+ */
+
+.iiah-page {
+  --iiah-bg: var(--bg-main, #050505);
+  --iiah-surface: var(--bg-card, #121218);
+  --iiah-surface-alt: var(--bg-tag, #1c1c26);
+  --iiah-text: var(--text-primary, #f8fafc);
+  --iiah-muted: var(--text-secondary, #cbd5e1);
+  --iiah-border: var(--border-main, rgba(255, 255, 255, 0.16));
+  --iiah-border-strong: var(--border-interactive, rgba(255, 255, 255, 0.28));
+  --iiah-accent: var(--accent-main, #38bdf8);
+  --iiah-focus: var(--focus-ring, #7dd3fc);
+
+  color: var(--iiah-text);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  line-height: 1.55;
+}
+
+.iiah-page.is-compact {
+  max-width: 860px;
+  padding: 0.75rem;
+  line-height: 1.45;
+}
+
+.iiah-page a {
+  color: var(--iiah-accent);
+  overflow-wrap: anywhere;
+}
+
+.iiah-page :focus-visible {
+  outline: 3px solid var(--iiah-focus);
+  outline-offset: 2px;
+}
+
+.iiah-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--iiah-focus);
+  color: #020617;
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  z-index: 1000;
+}
+
+.iiah-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.iiah-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.iiah-toolbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.iiah-inline-label {
+  font-size: 0.9rem;
+  color: var(--iiah-muted);
+}
+
+.iiah-eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--iiah-accent);
+  font-weight: 600;
+}
+
+.iiah-hero h1 {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  line-height: 1.2;
+  margin: 0.25rem 0 0.65rem;
+}
+
+.iiah-lead {
+  color: var(--iiah-muted);
+  max-width: 74ch;
+  margin: 0 0 1rem;
+}
+
+.iiah-banners,
+.iiah-stack {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.iiah-banner,
+.iiah-card {
+  background: var(--iiah-surface);
+  border: 1px solid var(--iiah-border);
+  border-radius: var(--radius-md, 0.75rem);
+  padding: 0.95rem 1.1rem;
+}
+
+.iiah-page.is-compact .iiah-banner,
+.iiah-page.is-compact .iiah-card {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.35rem;
+}
+
+.iiah-banner p {
+  margin: 0.3rem 0 0;
+}
+
+.iiah-banner--emergency {
+  border-left: 4px solid #ea580c;
+}
+
+.iiah-banner--safety {
+  border-left: 4px solid #dc2626;
+}
+
+.iiah-banner--scope {
+  border-left: 4px solid var(--iiah-accent);
+}
+
+.iiah-banner--live {
+  border-left: 4px solid #818cf8;
+}
+
+.iiah-banner--offline,
+.iiah-banner--stale {
+  border-left: 4px solid #d97706;
+}
+
+.iiah-banner--unavailable {
+  border-left: 4px solid #64748b;
+}
+
+.iiah-emergency-list,
+.iiah-simple-list,
+.iiah-card-list {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.iiah-emergency-link {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.iiah-tablist-wrap {
+  margin: 1.15rem 0 1rem;
+  overflow-x: auto;
+}
+
+.iiah-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--iiah-border);
+  padding-bottom: 0.5rem;
+}
+
+.iiah-tab {
+  background: var(--iiah-surface-alt);
+  color: var(--iiah-text);
+  border: 1px solid var(--iiah-border-strong);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iiah-tab.is-active {
+  background: var(--iiah-accent);
+  color: #020617;
+  border-color: var(--iiah-accent);
+}
+
+.iiah-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.iiah-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.85rem;
+}
+
+.iiah-page.is-compact .iiah-grid-2,
+.iiah-page.is-compact .iiah-filters {
+  grid-template-columns: 1fr;
+}
+
+.iiah-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.iiah-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.iiah-page select,
+.iiah-page input[type='search'],
+.iiah-page input[type='text'],
+.iiah-page input[type='url'],
+.iiah-page textarea {
+  background: var(--iiah-surface-alt);
+  color: var(--iiah-text);
+  border: 1px solid var(--iiah-border-strong);
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  font: inherit;
+  max-width: 100%;
+}
+
+.iiah-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.iiah-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.iiah-check input[type='checkbox'] {
+  margin-top: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+.iiah-btn {
+  border-radius: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--iiah-border-strong);
+}
+
+.iiah-btn--primary {
+  background: var(--iiah-accent);
+  color: #020617;
+  border-color: var(--iiah-accent);
+}
+
+.iiah-btn--secondary {
+  background: var(--iiah-surface-alt);
+  color: var(--iiah-text);
+}
+
+.iiah-link-btn {
+  background: none;
+  border: 0;
+  color: var(--iiah-accent);
+  text-decoration: underline;
+  padding: 0.15rem 0;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.iiah-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.iiah-advisory-header,
+.iiah-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.iiah-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  border: 1px solid var(--iiah-border-strong);
+  background: var(--iiah-surface-alt);
+}
+
+.iiah-badge--withdrawn,
+.iiah-badge--superseded {
+  border-color: #ef4444;
+}
+
+.iiah-badge--conflicting {
+  border-color: #f97316;
+}
+
+.iiah-badge--stale,
+.iiah-badge--outdated {
+  border-color: #eab308;
+}
+
+.iiah-badge--unavailable {
+  border-color: #94a3b8;
+}
+
+.iiah-badge--demo {
+  border-style: dashed;
+}
+
+.iiah-alert-inline {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--iiah-border-strong);
+  background: var(--iiah-surface-alt);
+}
+
+.iiah-alert-inline--withdrawn {
+  border-left: 4px solid #ef4444;
+}
+
+.iiah-alert-inline--conflict {
+  border-left: 4px solid #f97316;
+}
+
+.iiah-alert-inline--stale {
+  border-left: 4px solid #eab308;
+}
+
+.iiah-alert-inline--unavailable {
+  border-left: 4px solid #94a3b8;
+}
+
+.iiah-source-meta {
+  margin-top: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--iiah-border);
+  font-size: 0.92rem;
+}
+
+.iiah-source-meta p {
+  margin: 0.2rem 0;
+}
+
+.iiah-warnings-list,
+.iiah-conflict-list,
+.iiah-guideline-list {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.iiah-muted {
+  color: var(--iiah-muted);
+  font-size: 0.92rem;
+}
+
+.iiah-note {
+  margin-top: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.iiah-dates {
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.iiah-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.iiah-error {
+  color: #f87171;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.iiah-draft-output {
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--iiah-border-strong);
+  border-radius: 0.45rem;
+  background: var(--iiah-surface-alt);
+}
+
+.iiah-draft-output pre {
+  margin: 0.5rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iiah-page *,
+  .iiah-page *::before,
+  .iiah-page *::after {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .iiah-skip-link,
+  .iiah-tablist-wrap,
+  .iiah-toolbar-controls,
+  .iiah-actions,
+  .iiah-link-btn,
+  .iiah-form {
+    display: none;
+  }
+
+  .iiah-page,
+  .iiah-card,
+  .iiah-banner {
+    background: #ffffff;
+    color: #000000;
+    border-color: #999999;
+  }
+}

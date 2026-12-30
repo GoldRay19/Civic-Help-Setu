@@ -1,8 +1,10 @@
 export default [
   {
     path: 'public-university-migration-certificate-checklist',
-    title: "Public University Migration Certificate Application Checklist",
-    summary: "A source-first citizen workspace for public university migration certificate application preparation and official document checklist.",
-    load: () => import('../../features/universityMigrationCertificate/UniversityMigrationCertificateWorkspace.jsx'),
+    title: 'Public University Migration Certificate Application Guide',
+    summary:
+      'A university-aware preparation workspace for checking migration certificate requirements, confirming the issuing authority, preparing documents and following up through official student-support channels.',
+    load: () =>
+      import('../../features/universityMigrationCertificate/UniversityMigrationCertificateWorkspace.jsx'),
   },
 ];

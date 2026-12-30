@@ -1,0 +1,411 @@
+.enec-root {
+  --enec-bg: var(--bg-primary, #f8fafc);
+  --enec-surface: var(--bg-secondary, #ffffff);
+  --enec-surface-alt: var(--glass-bg, #f1f5f9);
+  --enec-text: var(--text-primary, #0f172a);
+  --enec-muted: var(--text-secondary, #475569);
+  --enec-border: var(--border-main, #cbd5e1);
+  --enec-accent: var(--accent-main, #0369a1);
+  --enec-accent-soft: rgba(3, 105, 161, 0.12);
+  --enec-success: #047857;
+  --enec-success-bg: rgba(16, 185, 129, 0.14);
+  --enec-warning: #92400e;
+  --enec-warning-bg: rgba(245, 158, 11, 0.16);
+  --enec-danger: #991b1b;
+  --enec-danger-bg: rgba(239, 68, 68, 0.14);
+  --enec-slate: #334155;
+  --enec-slate-bg: rgba(100, 116, 139, 0.14);
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--enec-text);
+  background: var(--enec-bg);
+  box-sizing: border-box;
+}
+
+.enec-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.enec-callout {
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin: 0.85rem 0;
+  border: 1px solid var(--enec-border);
+  border-left-width: 4px;
+  background: var(--enec-surface);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.enec-callout--info {
+  border-left-color: var(--enec-accent);
+  background: var(--enec-accent-soft);
+}
+
+.enec-callout--warning {
+  border-left-color: #d97706;
+  background: var(--enec-warning-bg);
+}
+
+.enec-callout--danger {
+  border-left-color: #dc2626;
+  background: var(--enec-danger-bg);
+}
+
+.enec-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.enec-stat-card {
+  background: var(--enec-surface);
+  border: 1px solid var(--enec-border);
+  border-radius: 10px;
+  padding: 0.8rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.enec-stat-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--enec-text);
+}
+
+.enec-stat-label {
+  font-size: 0.85rem;
+  color: var(--enec-muted);
+}
+
+.enec-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  background: var(--enec-surface);
+  border: 1px solid var(--enec-border);
+  border-radius: 10px;
+}
+
+.enec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.enec-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--enec-text);
+}
+
+.enec-field input,
+.enec-field select,
+.enec-field textarea {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--enec-border);
+  border-radius: 6px;
+  background: var(--enec-bg);
+  color: var(--enec-text);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.enec-field-error {
+  font-size: 0.82rem;
+  color: var(--enec-danger);
+  margin: 0;
+}
+
+.enec-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1rem;
+  border-bottom: 2px solid var(--enec-border);
+  padding-bottom: 0.5rem;
+}
+
+.enec-tab {
+  appearance: none;
+  border: 1px solid var(--enec-border);
+  background: var(--enec-surface);
+  color: var(--enec-text);
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.enec-tab.is-active {
+  background: var(--enec-accent);
+  color: #ffffff;
+  border-color: var(--enec-accent);
+}
+
+.enec-btn {
+  appearance: none;
+  border: 1px solid var(--enec-border);
+  background: var(--enec-surface);
+  color: var(--enec-text);
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.enec-btn--primary {
+  background: var(--enec-accent);
+  color: #ffffff;
+  border-color: var(--enec-accent);
+}
+
+.enec-btn--danger {
+  border-color: #dc2626;
+  color: var(--enec-danger);
+  background: var(--enec-danger-bg);
+}
+
+.enec-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.enec-tab:focus-visible,
+.enec-btn:focus-visible,
+.enec-root input:focus-visible,
+.enec-root select:focus-visible,
+.enec-root textarea:focus-visible,
+.enec-root a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.enec-card-list {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.enec-notice-card {
+  background: var(--enec-surface);
+  border: 1px solid var(--enec-border);
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.enec-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.enec-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.enec-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.enec-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.enec-badge--current {
+  background: var(--enec-success-bg);
+  color: var(--enec-success);
+  border-color: rgba(4, 120, 87, 0.3);
+}
+
+.enec-badge--expired,
+.enec-badge--superseded {
+  background: var(--enec-slate-bg);
+  color: var(--enec-slate);
+  border-color: rgba(51, 65, 85, 0.3);
+}
+
+.enec-badge--withdrawn {
+  background: var(--enec-danger-bg);
+  color: var(--enec-danger);
+  border-color: rgba(153, 27, 27, 0.3);
+}
+
+.enec-badge--unverified,
+.enec-badge--flag {
+  background: var(--enec-warning-bg);
+  color: var(--enec-warning);
+  border-color: rgba(146, 64, 14, 0.3);
+}
+
+.enec-badge--archived {
+  background: var(--enec-accent-soft);
+  color: var(--enec-accent);
+  border-color: rgba(3, 105, 161, 0.3);
+}
+
+.enec-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.45rem 1rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.enec-meta-grid dt {
+  font-weight: 700;
+  color: var(--enec-muted);
+}
+
+.enec-meta-grid dd {
+  margin: 0;
+  color: var(--enec-text);
+  word-break: break-word;
+}
+
+.enec-reasons {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  color: var(--enec-muted);
+}
+
+.enec-revisions {
+  background: var(--enec-surface-alt);
+  border-radius: 6px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.enec-revisions summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.enec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.enec-form {
+  background: var(--enec-surface);
+  border: 1px solid var(--enec-border);
+  border-radius: 10px;
+  padding: 1.15rem;
+  display: grid;
+  gap: 0.85rem;
+  max-width: 720px;
+}
+
+.enec-table-wrap {
+  overflow-x: auto;
+  background: var(--enec-surface);
+  border: 1px solid var(--enec-border);
+  border-radius: 10px;
+}
+
+.enec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.enec-table th,
+.enec-table td {
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--enec-border);
+  vertical-align: top;
+}
+
+.enec-table th {
+  background: var(--enec-surface-alt);
+  font-weight: 700;
+}
+
+.enec-table caption {
+  text-align: left;
+  padding: 0.75rem 0.8rem 0.35rem;
+  font-weight: 700;
+}
+
+.enec-brief-pre {
+  background: var(--enec-surface-alt);
+  border: 1px solid var(--enec-border);
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .enec-root {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .enec-tablist {
+    flex-direction: column;
+  }
+
+  .enec-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enec-root * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .enec-tablist,
+  .enec-toolbar,
+  .enec-actions,
+  .enec-form {
+    display: none !important;
+  }
+
+  .enec-root {
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+  }
+
+  .enec-notice-card {
+    break-inside: avoid;
+    border-color: #94a3b8;
+  }
+}

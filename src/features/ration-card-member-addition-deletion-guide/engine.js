@@ -35,7 +35,7 @@ export function validateSource(source) {
   }
   try {
     const parsed = new URL(source.url);
-    if (parsed.protocol !== 'https:') errors.push('Use an HTTPS source URL.');
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) errors.push('Use an HTTPS source URL without embedded credentials.');
   } catch {
     errors.push('Enter a valid HTTPS source URL.');
   }

@@ -119,6 +119,7 @@ describe('AirPollutionGrievanceRouting UI', () => {
     fireEvent.change(screen.getByLabelText(/Discrepancy notes/i), {
       target: { value: 'Moved link, reply to bad@example.com' },
     });
+    expect(screen.getByText(/Sensitive data detected in correction notes:/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Build correction draft' }));
     expect(screen.getByText(/Draft generated with sensitive text redacted/i)).toBeTruthy();
     const sourcesPanel = screen.getByRole('tabpanel', { name: /3\. Sources & Report Issue/i });
@@ -126,6 +127,79 @@ describe('AirPollutionGrievanceRouting UI', () => {
     expect(draftPre.textContent).toContain('SOURCE CORRECTION REPORT');
     expect(draftPre.textContent).toContain('[REDACTED_EMAIL]');
     expect(draftPre.textContent).not.toContain('bad@example.com');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Redact correction notes' }));
+    expect(screen.getByLabelText(/Discrepancy notes/i).value).toContain('[REDACTED_EMAIL]');
+  });
+
+  it('shows district tier sources, stale/conflicting warnings, unavailable fallback, and offline link warning', () => {
+    render(
+      <AirPollutionGrievanceRouting
+        initialTab="sources"
+        initialOffline={true}
+        referenceDate="2027-08-01"
+        conflictingIds={['mpcb-main']}
+      />
+    );
+    expect(screen.getByText(/Offline mode detected:/i)).toBeTruthy();
+    expect(
+      screen.getAllByText(/past the 180-day review window/i).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(/You appear to be offline\. Reconnect before opening/i).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Link withheld:/i).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.change(screen.getByLabelText('Authority tier'), {
+      target: { value: 'district' },
+    });
+    expect(
+      screen.getByRole('heading', { name: /District Collector \/ SDM \/ Transport & Block Office/i })
+    ).toBeTruthy();
+
+    cleanup();
+    render(<AirPollutionGrievanceRouting referenceDate="2026-12-29" />);
+    fireEvent.click(screen.getByLabelText(/No immediate danger/i));
+    fireEvent.change(screen.getByLabelText(/State or Union Territory/i), {
+      target: { value: 'other_unknown' },
+    });
+    fireEvent.change(screen.getByLabelText(/Air pollution issue category/i), {
+      target: { value: 'industrial_emission' },
+    });
+    fireEvent.change(screen.getByLabelText(/Current grievance stage/i), {
+      target: { value: 'preparing' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Find official authorities' }));
+    expect(
+      screen.getByRole('heading', { name: /State-Specific Portal Unavailable/i })
+    ).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: /Maharashtra Pollution Control Board/i })).toBeNull();
+  });
+
+  it('keeps the Evidence & Packet preview synchronized after editing state or urgency', () => {
+    render(<AirPollutionGrievanceRouting referenceDate="2026-12-29" />);
+    fireEvent.click(screen.getByLabelText(/No immediate danger/i));
+    fireEvent.change(screen.getByLabelText(/State or Union Territory/i), {
+      target: { value: 'delhi' },
+    });
+    fireEvent.change(screen.getByLabelText(/Air pollution issue category/i), {
+      target: { value: 'industrial_emission' },
+    });
+    fireEvent.change(screen.getByLabelText(/Current grievance stage/i), {
+      target: { value: 'preparing' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Find official authorities' }));
+
+    fireEvent.change(screen.getByLabelText(/State or Union Territory/i), {
+      target: { value: 'rajasthan' },
+    });
+    fireEvent.click(screen.getByRole('tab', { name: '2. Evidence & Packet' }));
+
+    const evidencePanel = screen.getByRole('tabpanel', { name: /2\. Evidence & Packet/i });
+    const privatePacketPre = evidencePanel.querySelector('pre.apgr-pre');
+    expect(privatePacketPre.textContent).toContain('State / UT: Rajasthan');
+    expect(privatePacketPre.textContent).not.toContain('State / UT: Delhi (NCT)');
+    expect(privatePacketPre.textContent).toContain('https://rpcb.rajasthan.gov.in/');
   });
 
   it('handles loading, empty, error with retry, and offline events', () => {

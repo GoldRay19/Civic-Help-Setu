@@ -1,0 +1,734 @@
+/* Issue #6889: Time-Bound Public Grievance Escalation and Appeal Tracker
+ * Theme-aware (dark default + [data-theme="light"]), accessible, mobile-first styles.
+ */
+
+.pge-workspace {
+  max-width: var(--page-max-width, 1200px);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) var(--page-gutter, 1rem) 3rem;
+  color: var(--text-primary, #ffffff);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.pge-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pge-hero {
+  margin-bottom: 1.25rem;
+}
+
+.pge-kicker {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent-main, #38bdf8);
+  margin: 0 0 0.35rem;
+}
+
+.pge-hero h1 {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+  line-height: 1.2;
+  margin: 0 0 0.65rem;
+}
+
+.pge-lead {
+  color: var(--text-secondary, #b4b4bd);
+  max-width: 72ch;
+  margin: 0 0 1rem;
+}
+
+.pge-scope-banner {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-left: 4px solid var(--accent-main, #38bdf8);
+  background: var(--bg-card, #121212);
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.94rem;
+}
+
+.pge-storage-status {
+  font-size: 0.88rem;
+  color: var(--text-secondary, #b4b4bd);
+  margin: 0.35rem 0 0;
+}
+
+/* Tab navigation */
+.pge-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+}
+
+.pge-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #ffffff);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pge-tab:hover {
+  background: var(--glass-bg-hover, rgba(255, 255, 255, 0.1));
+}
+
+.pge-tab-active {
+  border-color: var(--accent-main, #38bdf8);
+  background: var(--accent-light, rgba(56, 189, 248, 0.1));
+  font-weight: 700;
+}
+
+.pge-workspace :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 2px;
+}
+
+/* Panels */
+.pge-panel {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  background: var(--bg-card, #121212);
+  border-radius: var(--radius-md, 1rem);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.pge-panel h2 {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  margin: 0 0 0.45rem;
+}
+
+.pge-subpanel {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+}
+
+.pge-muted {
+  color: var(--text-secondary, #b4b4bd);
+  margin: 0 0 1rem;
+}
+
+/* Forms */
+.pge-fieldset {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.9rem 1rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.pge-fieldset legend {
+  font-weight: 600;
+  padding: 0 0.35rem;
+}
+
+.pge-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.pge-field-wide {
+  grid-column: 1 / -1;
+}
+
+.pge-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.pge-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.pge-field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-surface, #0e0e11);
+  color: var(--text-primary, #ffffff);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.pge-field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.pge-field-hint {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #b4b4bd);
+  margin: 0;
+}
+
+.pge-field-error {
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: #fca5a5;
+  margin: 0;
+}
+
+[data-theme="light"] .pge-field-error {
+  color: #b91c1c;
+}
+
+.pge-radio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.pge-radio-card,
+.pge-check-card,
+.pge-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  background: var(--bg-surface, #0e0e11);
+  cursor: pointer;
+}
+
+.pge-checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pge-check-detail {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #b4b4bd);
+}
+
+/* Buttons */
+.pge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.pge-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.05rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  color: var(--text-primary, #ffffff);
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-btn-primary {
+  background: #0369a1;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.pge-btn-primary:hover {
+  background: #075985;
+}
+
+.pge-btn-secondary:hover,
+.pge-btn-ghost:hover {
+  background: var(--glass-bg-hover, rgba(255, 255, 255, 0.1));
+}
+
+.pge-btn-ghost {
+  background: transparent;
+}
+
+/* Alerts & Badges */
+.pge-alerts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.pge-alert {
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  font-size: 0.92rem;
+}
+
+.pge-alert-critical {
+  border-left: 4px solid #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.pge-alert-warning {
+  border-left: 4px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.pge-alert-info {
+  border-left: 4px solid #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.pge-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pge-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-tag, #1c1c22);
+  color: var(--text-primary, #ffffff);
+}
+
+.pge-badge-selected {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.pge-badge-verification-verified,
+.pge-badge-freshness-fresh {
+  border-color: #10b981;
+}
+
+.pge-badge-verification-conflicting,
+.pge-badge-freshness-aging {
+  border-color: #f59e0b;
+}
+
+.pge-badge-verification-outdated,
+.pge-badge-verification-unavailable,
+.pge-badge-freshness-outdated {
+  border-color: #ef4444;
+}
+
+/* Matrix & Source Cards */
+.pge-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pge-matrix-card {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.9rem;
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-matrix-card-active {
+  border-color: var(--accent-main, #38bdf8);
+  border-width: 2px;
+}
+
+.pge-matrix-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.pge-matrix-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.pge-sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.pge-source-card {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-left-width: 4px;
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.9rem 1rem;
+  background: var(--bg-card, #121212);
+}
+
+.pge-source-card-compact {
+  margin-top: 0.6rem;
+}
+
+.pge-status-border-verified {
+  border-left-color: #10b981;
+}
+
+.pge-status-border-partial {
+  border-left-color: #38bdf8;
+}
+
+.pge-status-border-conflicting {
+  border-left-color: #f59e0b;
+}
+
+.pge-status-border-outdated,
+.pge-status-border-unavailable {
+  border-left-color: #ef4444;
+}
+
+.pge-status-border-out_of_scope {
+  border-left-color: #94a3b8;
+}
+
+.pge-source-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.pge-source-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pge-source-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #b4b4bd);
+}
+
+.pge-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 0.9rem;
+  margin: 0 0 0.65rem;
+  font-size: 0.88rem;
+}
+
+.pge-meta-grid dt {
+  font-weight: 700;
+  color: var(--text-secondary, #b4b4bd);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.pge-meta-grid dd {
+  margin: 0.1rem 0 0;
+}
+
+.pge-link {
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+}
+
+[data-theme="light"] .pge-link {
+  color: #075985;
+}
+
+.pge-unavailable-text {
+  color: var(--text-secondary, #b4b4bd);
+  font-style: italic;
+}
+
+.pge-source-note,
+.pge-inline-alert {
+  font-size: 0.88rem;
+  margin: 0.4rem 0 0;
+}
+
+.pge-inline-alert {
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.35rem;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.pge-source-actions {
+  margin-top: 0.65rem;
+}
+
+/* Stages & Calculator */
+.pge-stage-list,
+.pge-ladder-list,
+.pge-status-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pge-ladder-list {
+  list-style: decimal;
+  padding-left: 1.3rem;
+}
+
+.pge-stage-card {
+  display: grid;
+  grid-template-columns: 2.3rem 1fr;
+  gap: 0.85rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.85rem;
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-stage-num {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  background: #0369a1;
+  color: #ffffff;
+}
+
+.pge-stage-body h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+}
+
+.pge-stage-body p {
+  margin: 0.25rem 0;
+  font-size: 0.91rem;
+}
+
+.pge-stage-rule {
+  color: var(--text-secondary, #b4b4bd);
+}
+
+.pge-calc-result,
+.pge-output-box {
+  margin-top: 1rem;
+  padding: 0.95rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-calc-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.pge-result-card {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.75rem 0.9rem;
+}
+
+.pge-result-card h4 {
+  margin: 0 0 0.4rem;
+}
+
+.pge-result-card p {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.pge-warning-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.89rem;
+}
+
+.pge-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.pge-output-head h4 {
+  margin: 0;
+}
+
+.pge-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  padding: 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  background: var(--bg-card, #121212);
+  max-height: 420px;
+  overflow: auto;
+}
+
+.pge-status-card {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  border-radius: var(--radius-sm, 0.5rem);
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-status-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.pge-status-card p {
+  margin: 0.35rem 0 0;
+  font-size: 0.91rem;
+}
+
+.pge-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 0.9rem;
+}
+
+.pge-filter-bar .pge-field {
+  flex: 1 1 200px;
+}
+
+.pge-storage-box {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm, 0.5rem);
+  border: 1px dashed var(--border-interactive, rgba(255, 255, 255, 0.28));
+  background: var(--bg-surface, #0e0e11);
+}
+
+.pge-empty-state {
+  margin-top: 0.85rem;
+  padding: 1rem;
+  border: 1px dashed var(--border-interactive, rgba(255, 255, 255, 0.28));
+  border-radius: var(--radius-sm, 0.5rem);
+  color: var(--text-secondary, #b4b4bd);
+  text-align: center;
+}
+
+.pge-status-line {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pge-privacy-note {
+  margin: 0.7rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #b4b4bd);
+}
+
+/* Loading skeleton */
+.pge-loading-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pge-skeleton-line,
+.pge-skeleton-card {
+  border-radius: 0.4rem;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+}
+
+.pge-skeleton-line {
+  height: 1rem;
+  width: 100%;
+}
+
+.pge-skeleton-short {
+  width: 65%;
+}
+
+.pge-skeleton-card {
+  height: 7rem;
+  width: 100%;
+}
+
+.pge-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-main, rgba(255, 255, 255, 0.15));
+  font-size: 0.88rem;
+  color: var(--text-secondary, #b4b4bd);
+}
+
+@media (max-width: 720px) {
+  .pge-form-grid,
+  .pge-radio-grid,
+  .pge-matrix-grid,
+  .pge-meta-grid,
+  .pge-calc-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .pge-tablist {
+    flex-direction: column;
+  }
+
+  .pge-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pge-workspace * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .pge-tablist,
+  .pge-actions,
+  .pge-filter-bar {
+    display: none !important;
+  }
+
+  .pge-workspace,
+  .pge-panel,
+  .pge-source-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #999999 !important;
+  }
+}

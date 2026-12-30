@@ -1,0 +1,1 @@
+export default [{path:"municipal-slaughterhouse-hygiene-guide",title:"Municipal slaughterhouse licence and public hygiene information guide",summary:"A source-led public information workspace with record review, jurisdiction checks and safe request preparation.",load:()=>import("../../features/municipal-slaughterhouse-hygiene-guide/Workspace.jsx")}];

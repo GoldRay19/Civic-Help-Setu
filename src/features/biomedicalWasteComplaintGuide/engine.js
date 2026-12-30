@@ -1,6 +1,6 @@
 /**
  * @file engine.js
- * @description Pure deterministic logic for Issue #7315:
+ * @description Pure deterministic logic for Issue #7822:
  * - 180-day freshness evaluation for official sources
  * - Jurisdiction-aware authority routing with urgent safety & data-gap flags
  * - Adaptive evidence/document checklists
@@ -170,7 +170,11 @@ export function resolveComplaintRoute({
   const incident =
     INCIDENT_CATEGORIES.find((item) => item.id === incidentTypeId) || INCIDENT_CATEGORIES[0];
 
-  const linkedSources = (jurisdiction.sourceIds || [])
+  const usesDgafms = facility.authorityScope === 'dgafms';
+  const linkedSourceIds = usesDgafms
+    ? ['src-cpcb-role-mapping', 'src-cpcb-bmwm-pdf']
+    : jurisdiction.sourceIds || [];
+  const linkedSources = linkedSourceIds
     .map((id) => getSourceById(id, referenceDate))
     .filter(Boolean);
 
@@ -183,6 +187,38 @@ export function resolveComplaintRoute({
     incident.id === 'mixing_municipal_garbage' ||
     incident.id === 'open_dumping_or_burning' ||
     incident.id === 'sharps_injury_hazard';
+  const requiresHealthResponse = incident.id === 'exposure_or_needlestick_injury';
+
+  const overlappingAuthorities = [];
+  if (
+    !usesDgafms &&
+    ['hospital_nursing_home', 'clinic_lab_dispensary', 'veterinary_blood_bank'].includes(
+      facility.id,
+    )
+  ) {
+    overlappingAuthorities.push({
+      id: 'health-department',
+      title: 'State / UT Health Department (facility oversight)',
+      role: 'The health department may verify healthcare-facility implementation, including authorisation, CBWTF registration, and barcode systems. Use it for health-system oversight; the SPCB/PCC remains the BMWM prescribed authority for a regulatory complaint.',
+      source: getSourceById('src-cpcb-role-mapping', referenceDate),
+    });
+  }
+  if (requiresMunicipalContainment) {
+    overlappingAuthorities.push({
+      id: 'municipal-containment',
+      title: 'Municipal / local sanitation body (public-space containment)',
+      role: 'Ask the local body for trained, prompt containment of waste found in a public bin, road, drain, or other public space. This operational response does not replace the BMWM complaint to the prescribed authority.',
+      source: null,
+    });
+  }
+  if (requiresHealthResponse) {
+    overlappingAuthorities.push({
+      id: 'health-response',
+      title: 'Healthcare exposure response (facility infection-control / post-exposure officer)',
+      role: 'Seek urgent clinical assessment. For an exposure at a healthcare facility, notify its infection-control or post-exposure officer; a public-space exposure can be routed through the district health office. Keep patient and medical identifiers out of public complaint text.',
+      source: getSourceById('src-dghs-exposure-guidance', referenceDate),
+    });
+  }
 
   const dataWarnings = [];
   if (effectiveJurisdictionStatus === 'outdated') {
@@ -209,7 +245,17 @@ export function resolveComplaintRoute({
     },
     facility,
     incident,
-    primaryAuthority: jurisdiction.authorityName,
+    primaryAuthority: usesDgafms
+      ? 'Director General, Armed Forces Medical Services (DGAFMS)'
+      : jurisdiction.authorityName,
+    primaryAuthorityNote: usesDgafms
+      ? 'CPCB material identifies DGAFMS as the prescribed authority for Armed Forces healthcare establishments under the Ministry of Defence. Confirm that this facility is within that jurisdiction; this guide does not have a verified public DGAFMS complaint portal.'
+      : 'The State PCB / UT PCC is the prescribed authority for BMWM Rules complaints. Other health or municipal channels can support facility oversight, urgent care, or safe public-space containment as described below.',
+    authorityPortalUrl: usesDgafms
+      ? null
+      : safeOfficialHttpsUrl(jurisdiction.portalUrl, { allowAnyOfficialGov: true }),
+    requiresHealthResponse,
+    overlappingAuthorities,
     requiresMunicipalContainment,
     urgentSafetyWarning: Boolean(incident.urgentSafety),
     municipalChannelNote: requiresMunicipalContainment

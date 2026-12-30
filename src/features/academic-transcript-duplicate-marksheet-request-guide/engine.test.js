@@ -12,7 +12,7 @@ import {
 } from './engine.js';
 import { FEATURE } from './data.js';
 
-describe("Public toilet accessibility and facility feedback form workspace helpers", () => {
+describe("Academic transcript and record correction workspace helpers", () => {
   it('normalizes Unicode and case for search', () => {
     expect(normalize('  OFFICIAL Notice ')).toBe('official notice');
   });
@@ -62,4 +62,30 @@ describe("Public toilet accessibility and facility feedback form workspace helpe
     expect(FEATURE.tasks.length).toBeGreaterThanOrEqual(12);
     expect(FEATURE.warning.length).toBeGreaterThan(40);
   });
+
+describe('transcript and academic record correction edge cases', () => {
+  it('supports Unicode search and leaves the source checklist unchanged', () => {
+    const tasks = [{ id: 'a', label: 'अंकपत्र', group: 'Records' }, { id: 'b', label: 'Transcript fee', group: 'Fees' }];
+    expect(filterTasks(tasks, 'अंकपत्र')).toHaveLength(1);
+    expect(filterTasks(tasks, '').map((task) => task.id)).toEqual(['a', 'b']);
+  });
+  it('keeps unknown checklist identifiers out of progress totals', () => {
+    expect(getProgress([{ id: 'transcript', required: true }], ['unknown'])).toMatchObject({ complete: 0, requiredComplete: 0, percent: 0 });
+  });
+  it('rejects credential-bearing URLs and invalid source dates', () => {
+    const base = { authority: 'University registrar', jurisdiction: 'University', title: 'Transcript application rules' };
+    expect(validateSource({ ...base, url: 'https://student:secret@example.edu.in' }).valid).toBe(false);
+    expect(validateSource({ ...base, url: 'https://example.edu.in', publishedAt: 'not-a-date' }).valid).toBe(false);
+    expect(validateSource({ ...base, url: 'https://example.edu.in', verifiedAt: 'not-a-date' }).valid).toBe(false);
+  });
+  it('marks a source with a future verification date as unverified', () => {
+    expect(sourceFreshness({ url: 'https://example.edu.in', verifiedAt: '2035-01-01' }, Date.parse('2030-01-01'))).toBe('unverified');
+  });
+  it('recovers from inaccessible storage and escapes formula-like CSV cells', () => {
+    expect(readDraft({ getItem: () => { throw new Error('blocked'); } }, 'draft')).toEqual({ checked: [], sources: [], notes: '' });
+    expect(sourcesToCsv([{ title: '=1+1' }, { title: '+2+3' }])).toContain("'=1+1");
+    expect(sourcesToCsv([{ title: '+2+3' }])).toContain("'+2+3");
+  });
+});
+
 });

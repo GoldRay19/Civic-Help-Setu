@@ -57,7 +57,12 @@ const ServiceGuide = ({ service, focusMode = false, onToggleFocusMode, onMakeChe
 .service-guide--unavailable a:focus-visible{outline:3px solid var(--accent-main);outline-offset:3px}
 @media(max-width:560px){.service-guide--unavailable{padding:.9rem!important}.service-guide--unavailable a{width:100%;justify-content:center}}
 @media(max-width:380px){.service-guide--unavailable h2{font-size:1rem}.service-guide--unavailable p{font-size:.88rem}}
-@media(prefers-reduced-motion:reduce){.service-guide--unavailable *{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion: reduce) {
+  .service-guide--unavailable * {
+    transition: none;
+    animation: none;
+  }
+}
 @media(prefers-contrast:more){.service-guide--unavailable{border-width:2px}}
 @media(forced-colors:active){.service-guide--unavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}.service-guide--unavailable a{border:1px solid LinkText}}
 
@@ -71,7 +76,7 @@ const ServiceGuide = ({ service, focusMode = false, onToggleFocusMode, onMakeChe
 .service-guide--unavailable a:focus-visible{outline:3px solid var(--accent-main);outline-offset:3px}
 @media(max-width:560px){.service-guide--unavailable{padding:.9rem!important}.service-guide--unavailable a{width:100%;justify-content:center}}
 @media(max-width:380px){.service-guide--unavailable h2{font-size:1rem}.service-guide--unavailable p{font-size:.88rem}}
-@media(prefers-reduced-motion:reduce){.service-guide--unavailable *{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion: reduce) { .service-guide--unavailable * { transition: none; animation: none; } }
 @media(prefers-contrast:more){.service-guide--unavailable{border-width:2px}}
 @media(forced-colors:active){.service-guide--unavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}.service-guide--unavailable a{border:1px solid LinkText}}
 

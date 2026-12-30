@@ -49,6 +49,7 @@ describe('industrial hazard source routing', () => {
     expect(resolveGuide({ ...selection, region: 'Other or unknown' }, day).state).toBe('unavailable');
   });
 
+
   it('returns central, state, district, and local governance tiers with rule version', () => {
     const guide = resolveGuide(
       { ...selection, concern: CONCERNS[2], localArea: 'Mumbai municipal area', stage: STAGES[2] },
@@ -67,6 +68,17 @@ describe('industrial hazard source routing', () => {
   });
 
   it('flags invalid, stale, near-stale, future, conflicting and unavailable sources', () => {
+
+  it('handles new region mappings for Madhya Pradesh, Karnataka, and Central/India', () => {
+    // Madhya Pradesh and Karnataka only have district mappings; test with unclear concern (district kind)
+    expect(resolveGuide({ ...selection, region: 'Madhya Pradesh', concern: CONCERNS[3] }, day).sources[0].id).toBe('mpcz');
+    expect(resolveGuide({ ...selection, region: 'Karnataka', concern: CONCERNS[3] }, day).sources[0].id).toBe('kspcb');
+    // Central/India has pollution mapping; test with air/water concern
+    expect(resolveGuide({ ...selection, region: 'Central/India', concern: CONCERNS[0] }, day).sources[0].id).toBe('cpcb');
+  });
+
+  it('flags invalid, stale, future, conflicting and unavailable sources', () => {
+
     const source = SOURCES.mpcb;
     expect(sourceState(source, day)).toBe('verified');
     expect(sourceState(source, '2027-01-16')).toBe('stale');

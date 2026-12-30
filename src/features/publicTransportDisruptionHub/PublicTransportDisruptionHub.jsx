@@ -32,9 +32,11 @@ import {
 import { DEFAULT_REFERENCE_DATE, isValidIsoDate } from './schema.js';
 import { clearHubState, loadHubState, saveHubState } from './storage.js';
 import { getCopy, SUPPORTED_LANGUAGES } from './translations.js';
+import EmergencyTransportNoticesPanel from './EmergencyTransportNoticesPanel.jsx';
+import { CURATED_EMERGENCY_NOTICES } from './emergencyNoticeEngine.js';
 import './workspace.css';
 
-const TAB_KEYS = ['pathway', 'records', 'conflicts', 'log', 'sources'];
+const TAB_KEYS = ['pathway', 'emergency', 'records', 'conflicts', 'log', 'sources'];
 
 export default function PublicTransportDisruptionHub({
   initialTab = 'pathway',
@@ -43,6 +45,7 @@ export default function PublicTransportDisruptionHub({
   simulateOffline = false,
   simulateLoadError = false,
   referenceDate = DEFAULT_REFERENCE_DATE,
+  emergencyNotices = CURATED_EMERGENCY_NOTICES,
 } = {}) {
   const safeRefDate = isValidIsoDate(referenceDate) ? referenceDate : DEFAULT_REFERENCE_DATE;
   const [activeTab, setActiveTab] = useState(
@@ -277,6 +280,13 @@ export default function PublicTransportDisruptionHub({
                     onChange={handleStatePatch}
                     route={route}
                     referenceDate={safeRefDate}
+                    leavesNotice={copy.leavesNotice}
+                  />
+                )}
+                {activeTab === 'emergency' && (
+                  <EmergencyTransportNoticesPanel
+                    notices={emergencyNotices}
+                    now={new Date().toISOString()}
                     leavesNotice={copy.leavesNotice}
                   />
                 )}

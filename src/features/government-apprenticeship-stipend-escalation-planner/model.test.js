@@ -1,0 +1,11 @@
+import {describe,expect,it} from 'vitest';
+import {FEATURE,buildPreparationNote,classifyRecord,filterRecords,isSafeSourceUrl,parseIsoDate,summarizeRecords,validateRecord} from './model.js';
+const today=new Date('2026-12-30T12:00:00.000Z');
+describe('ApprenticeshipStipendEscalationPlanner model',()=>{
+ it('includes domain-specific steps and privacy safeguards',()=>{expect(FEATURE.stages.length).toBeGreaterThanOrEqual(4);expect(FEATURE.checklist.length).toBeGreaterThanOrEqual(6);expect(FEATURE.privacy.length).toBeGreaterThanOrEqual(2);});
+ it('rejects insecure source URLs and embedded credentials',()=>{expect(isSafeSourceUrl('https://authority.gov.in/notice')).toBe(true);expect(isSafeSourceUrl('http://example.org')).toBe(false);expect(isSafeSourceUrl('https://user:pass@example.org')).toBe(false);});
+ it('validates dates and publication chronology',()=>{expect(parseIsoDate('2026-02-30')).toBeNull();expect(parseIsoDate('2026-12-30')?.toISOString()).toContain('2026-12-30');expect(validateRecord({title:'Notice',jurisdiction:'District',sourceUrl:'https://authority.gov.in',publicationDate:'2026-12-30',lastChecked:'2026-12-01'})).toContain('Last-checked date cannot be earlier than the publication date.');});
+ it('marks sources unverified or outdated without treating them as official findings',()=>{expect(classifyRecord({sourceUrl:'https://authority.gov.in'},today)).toBe('Unverified');expect(classifyRecord({sourceUrl:'https://authority.gov.in',lastChecked:'2025-01-01'},today)).toBe('Outdated source');expect(classifyRecord({sourceUrl:'https://authority.gov.in',lastChecked:'2026-12-20'},today)).toBe('Reviewed recently');});
+ it('filters and summarizes source records',()=>{const rows=[{title:'Official notice',jurisdiction:'Central district',category:FEATURE.categories[0],sourceUrl:'https://authority.gov.in',lastChecked:'2026-12-20'}];expect(filterRecords(rows,{query:'central'})).toHaveLength(1);expect(filterRecords(rows,{status:'Reviewed recently',today})).toHaveLength(1);expect(summarizeRecords(rows,today).total).toBe(1);});
+ it('builds a neutral note and strips angle-bracket markup',()=>{const note=buildPreparationNote({jurisdiction:'<script>Area',concern:'Public enquiry'});expect(note).not.toContain('<script>');expect(note).toContain('not an official finding');});
+});

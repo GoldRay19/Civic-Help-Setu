@@ -1,0 +1,1 @@
+export default [{path:"public-market-sanitation-inspection-explorer",title:"Public market sanitation inspection and corrective action explorer",summary:"A source-led public information workspace with record review, jurisdiction checks and safe request preparation.",load:()=>import("../../features/public-market-sanitation-inspection-explorer/Workspace.jsx")}];

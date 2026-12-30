@@ -188,7 +188,12 @@ export function RouteAndSafetyPanel({
           <StatusBadge status={route.jurisdiction.effectiveStatus} />
         </div>
         <p className="bmw-highlight-title">{route.primaryAuthority}</p>
+        <p className="bmw-muted">{route.primaryAuthorityNote}</p>
         <p>{route.incident.recommendedFirstAction}</p>
+        <p className="bmw-alert bmw-alert--warning">
+          Describe what you personally observed and mark unconfirmed details as suspected. Do not
+          present an allegation as an official finding or include patient or medical identifiers.
+        </p>
 
         <dl className="bmw-dl">
           <div>
@@ -221,11 +226,35 @@ export function RouteAndSafetyPanel({
           </div>
         </dl>
 
+        {route.overlappingAuthorities.length > 0 && (
+          <section className="bmw-overlap-panel" aria-labelledby="bmw-overlap-heading">
+            <h4 id="bmw-overlap-heading">Other Relevant Authority Channels</h4>
+            <ul>
+              {route.overlappingAuthorities.map((authority) => (
+                <li key={authority.id}>
+                  <strong>{authority.title}.</strong> {authority.role}{' '}
+                  {authority.source?.safeUrl && (
+                    <a
+                      className="bmw-ext-link"
+                      href={authority.source.safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Official source ({authority.source.authority}; verified{' '}
+                      {authority.source.lastVerifiedAt})
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <div className="bmw-action-row">
-          {route.jurisdiction.safePortalUrl && (
+          {route.authorityPortalUrl && (
             <a
               className="bmw-btn bmw-btn--primary"
-              href={route.jurisdiction.safePortalUrl}
+              href={route.authorityPortalUrl}
               target="_blank"
               rel="noopener noreferrer"
             >

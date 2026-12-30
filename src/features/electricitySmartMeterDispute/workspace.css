@@ -420,11 +420,16 @@
   margin: 0.45rem 0;
 }
 
+.esmd-source-meta span {
+  overflow-wrap: anywhere;
+}
+
 .esmd-link {
   color: var(--esmd-accent-text);
   font-weight: 600;
   text-decoration: underline;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .esmd-progress-track {

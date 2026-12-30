@@ -167,23 +167,45 @@ export function evaluateSourceFreshness(
     };
   }
 
-  if (source.publishedDate != null) {
-    const pubDay = parseIsoDay(source.publishedDate);
-    if (!Number.isFinite(pubDay) || pubDay > verifiedDay) {
-      return {
-        status: 'unverified',
-        label: FRESHNESS_META.unverified.label,
-        shortLabel: FRESHNESS_META.unverified.shortLabel,
-        reason: 'Publication date is invalid or later than the last-verified date; link withheld.',
-        linkAllowed: false,
-        requiresReverification: true,
-        ageDays: null,
-        safeUrl: null,
-      };
-    }
+  const pubDay = source.publishedDate != null ? parseIsoDay(source.publishedDate) : NaN;
+  if (source.publishedDate != null && (!Number.isFinite(pubDay) || pubDay > verifiedDay)) {
+    return {
+      status: 'unverified',
+      label: FRESHNESS_META.unverified.label,
+      shortLabel: FRESHNESS_META.unverified.shortLabel,
+      reason: 'Publication date is invalid or later than the last-verified date; link withheld.',
+      linkAllowed: false,
+      requiresReverification: true,
+      ageDays: null,
+      safeUrl: null,
+    };
   }
 
   const expiresDay = source.expiresOn != null ? parseIsoDay(source.expiresOn) : NaN;
+  if (source.expiresOn != null && !Number.isFinite(expiresDay)) {
+    return {
+      status: 'unverified',
+      label: FRESHNESS_META.unverified.label,
+      shortLabel: FRESHNESS_META.unverified.shortLabel,
+      reason: 'Expiry date is invalid; link withheld pending review.',
+      linkAllowed: false,
+      requiresReverification: true,
+      ageDays: null,
+      safeUrl: null,
+    };
+  }
+  if (Number.isFinite(pubDay) && Number.isFinite(expiresDay) && expiresDay < pubDay) {
+    return {
+      status: 'unverified',
+      label: FRESHNESS_META.unverified.label,
+      shortLabel: FRESHNESS_META.unverified.shortLabel,
+      reason: 'Expiry date is earlier than the publication date; link withheld pending review.',
+      linkAllowed: false,
+      requiresReverification: true,
+      ageDays: null,
+      safeUrl: null,
+    };
+  }
   if (source.status === 'expired' || (Number.isFinite(expiresDay) && expiresDay < refDay)) {
     return {
       status: 'expired',
@@ -379,6 +401,16 @@ export function resolveRoutingPlan(
 
   // Local / municipal tier (only attach city-specific portal when explicitly matched)
   (localBodyMeta.localSourceIds || []).forEach(pushUnique);
+
+  // District tier (directory lookup without fabricating a district-specific portal URL)
+  if (
+    categoryMeta.primaryTier === 'district' ||
+    localBodyMeta.id === 'rural_panchayat' ||
+    values.stageId === 'delayed_no_action' ||
+    values.stageId === 'appeal_escalation'
+  ) {
+    pushUnique('district-directory-fallback');
+  }
 
   // Regional CAQM overlay ONLY for notified NCR geography
   if (ncrApplied) {

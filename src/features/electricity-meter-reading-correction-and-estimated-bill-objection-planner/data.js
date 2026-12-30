@@ -8,7 +8,8 @@ export const FEATURE = {
     "Meter reading evidence",
     "Estimated bill comparison",
     "Correction objection submission",
-    "Acknowledgement and escalation"
+    "Acknowledgement and escalation",
+    "Consumer name transfer and account correction"
   ],
   "tasks": [
     {
@@ -130,14 +131,38 @@ export const FEATURE = {
       "group": "Acknowledgement and escalation",
       "label": "Record the official source title, HTTPS URL and last verification date for complaint reference, inspection request and consumer grievance escalation; mark unknown details unverified.",
       "required": false
+    },
+    {
+      "id": "check-21",
+      "group": "Consumer name transfer and account correction",
+      "label": "Identify whether the request is a new owner or occupier name transfer, spelling correction, relationship update or another consumer-record change.",
+      "required": true
+    },
+    {
+      "id": "check-22",
+      "group": "Consumer name transfer and account correction",
+      "label": "Confirm the distribution company’s current name-transfer form, eligible applicant categories and proof-of-occupancy or ownership requirements.",
+      "required": true
+    },
+    {
+      "id": "check-23",
+      "group": "Consumer name transfer and account correction",
+      "label": "Ask the DISCOM to publish or confirm any applicable transfer fee, security-deposit adjustment, inspection requirement and effective date before payment.",
+      "required": true
+    },
+    {
+      "id": "check-24",
+      "group": "Consumer name transfer and account correction",
+      "label": "Retain the official acknowledgement and verify the corrected consumer name on the next bill; do not share a full consumer number in public notes.",
+      "required": true
     }
   ],
   "sourceTypes": [
-    "Official provider portal",
-    "India Post or PLI publication",
-    "Published consumer service rules",
-    "Official grievance channel",
-    "Written servicing office clarification"
+    "Official DISCOM portal",
+    "State electricity supply code and consumer service rules",
+    "Published transfer or servicing schedule",
+    "Official consumer grievance channel",
+    "Written subdivision office clarification"
   ]
 };
 

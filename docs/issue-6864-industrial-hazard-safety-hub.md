@@ -10,7 +10,11 @@ Residents can identify an official starting point across Central, State, Distric
 
 For immediate danger or uncertainty, the workspace directs users to emergency services on **112** in India and SACHET public alerts (`https://sachet.ndma.gov.in/`). Do not approach or handle unknown material. Users outside India should use their local emergency service.
 
+
 ## Data flow and jurisdiction model
+
+The browser accepts fixed choices for safety, state, concern and reporting stage. The routing table in `catalog.js` maps supported states to official starting points. Maharashtra includes pollution, industrial safety and district coordination references, with a Mumbai municipal disaster management page for the selected municipal area. Tamil Nadu includes a pollution complaint help desk and industrial safety help desk, Delhi a workplace safety directorate, Uttar Pradesh a district coordination reference, Madhya Pradesh and Karnataka district-level pollution control board references. Other combinations fall back to the national government directory. A directory entry is a starting point, and the responsible local office must be confirmed.
+
 
 ```text
 Fixed user choices (urgency, state/UT, concern, stage, optional local area)

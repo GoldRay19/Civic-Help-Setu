@@ -1,6 +1,6 @@
 /**
  * @file privacy.js
- * @description Privacy-first & patient-identity protection helpers for Issue #7315.
+ * @description Privacy-first & patient-identity protection helpers for Issue #7822.
  *
  * Reuses repository utilities (`src/utils/dataMinimization.js` and
  * `src/utils/safeContent.js`) and adds biomedical-waste-specific safeguards:

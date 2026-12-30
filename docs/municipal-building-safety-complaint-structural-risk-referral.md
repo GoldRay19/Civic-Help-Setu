@@ -1,4 +1,4 @@
-# Municipal Building Safety Complaint and Structural Risk Referral (#6927)
+# Municipal Building Safety Complaint and Structural Risk Referral (#6887 / #6927)
 
 ## Overview & Non-Impersonation Scope
 Route: `/learn/municipal-building-safety-complaint-structural-risk-referral`
@@ -21,18 +21,19 @@ No shared application files (`src/App.jsx`, `package.json`, etc.) are modified. 
 - `src/features/municipalBuildingSafetyReferral/workspace.css` — mobile-first, high-contrast, reduced-motion, and print-friendly styles using repository CSS variables with safe fallbacks.
 
 ### Runtime Data Flow
-1. Resident selects observed risk scenario, state/UT, local-body/planning area (including Cantonment Board, Development Authority overlap, and Gram Panchayat), building type, approximate building age, role/privacy sensitivity, and current notice/report status.
+1. Resident selects observed risk scenario, state/UT, local-body/planning area (including Cantonment Board, Development Authority overlap, Gram Panchayat, and unsure authority lookup), building type, approximate building age, role/privacy sensitivity, and current notice/report status.
 2. `buildJurisdictionPlan()` deterministically produces:
-   - contextual safety/privacy/jurisdiction alerts (immediate `112` precaution, retaliation-risk confidentiality reminder, MH >30-year s. 353B structural audit notice, conflicting structural reports / TAC note, special jurisdiction overlaps),
+   - contextual safety/privacy/jurisdiction alerts (immediate `112` precaution, retaliation-risk confidentiality reminder, building-type overlap notes for commercial/public-assembly, old/tenanted/heritage, and under-construction sites, MH >30-year s. 353B structural audit notice and non-MH age-threshold reminder, conflicting structural reports / TAC note, and special/unsure jurisdiction overlaps),
    - the 4-tier authority map (Central standards/NDMA/ERSS, State municipal statute & dept., District Collector/DDMA/Fire/DLSA, Local Body engineering desk),
-   - tailored document checklist, 6-stage lifecycle, status glossary, safe escalation ladder, and point-of-use official sources with freshness badges.
-3. Optional checklist ticks and masked tracker entries stay strictly in browser `localStorage` (or in-memory session fallback). Zero network calls or backend submissions occur.
-4. Exports (`Text` / `JSON`) and correction report drafts always set `transmitted: false` and `officiallyConfirmed: false`.
+   - tailored document checklist (including alteration/excavation permit checks for under-construction buildings and municipal notice copies for repair/audit notices), 6-stage lifecycle, status glossary, safe escalation ladder, and point-of-use official sources with freshness badges, caveats, and offline fallbacks.
+3. Optional checklist ticks and masked tracker entries (max 30) stay strictly in browser `localStorage` (or in-memory session fallback). Zero network calls, backend submissions, or public views occur.
+4. Exports (`Text` / `JSON`) and correction report drafts always set `transmitted: false` and `officiallyConfirmed: false`. Plain-text summaries include active contextual alerts and offline fallback channels for flagged sources.
 
 ## Privacy & Sensitive Submission Protection
 - Collects **no** names, flat/door numbers, GPS coordinates, Aadhaar, PAN, passport, EPIC, phone numbers, emails, ownership deeds, or photo uploads.
-- `redactSensitiveText()` strips control characters and redacts emails, Aadhaar, PAN, EPIC, passport, mobile numbers, GPS coordinates, PIN codes, flat/door/unit numbers, named person labels (`owner:`, `tenant:`, `complainant:`, etc.), and URL credentials.
+- `redactSensitiveText()` normalizes line breaks and tabs to spaces (preserving regex word boundaries across multiline notes), strips remaining control characters, and redacts emails, Aadhaar, PAN, EPIC, passport, mobile numbers (contiguous, spaced, or hyphenated), GPS coordinates, PIN codes, flat/door/unit numbers, named person labels (`owner:`, `tenant:`, `complainant:`, etc.), and URL credentials.
 - `maskReferenceId()` retains only the last 4 characters of optional municipal grievance/diary codes.
+- `buildJsonExportPayload()` deduplicates/sanitizes `checkedDocs`, strips forbidden keys from top-level and nested `trackerEntries`, and re-sanitizes every tracker entry before export.
 - `safeHttpsUrl()` enforces credential-free `https:` links strictly matching `ALLOWED_OFFICIAL_HOSTS` (or exact subdomains).
 - Retaliation-risk / confidentiality-sensitive role selection surfaces guidance recommending anonymous/official desks and NALSA/DLSA (`15100`) awareness.
 - One-click **Clear Local Data** removes both `localStorage` and in-memory state immediately.
@@ -50,7 +51,7 @@ Every entry in `OFFICIAL_SOURCES` includes:
 ### Freshness Classification Priority
 1. Explicit `unavailable` → **Unavailable (Use Offline Fallback)**
 2. Explicit `conflicting` → **Conflicting Guidance Flagged**
-3. Explicit `incomplete`, missing date, or future date → **Incomplete Metadata / Date Check Needed**
+3. Explicit `incomplete`, missing date, future date, or URL failing `safeHttpsUrl()` allowlist check → **Incomplete Metadata / Date Check Needed**
 4. Age > 180 days → **Stale (>180 days)**
 5. Age > 90 days → **Aging (>90 days)**
 6. Otherwise → **Verified Snapshot**
@@ -69,10 +70,10 @@ Residents who notice a broken link, outdated municipal section, conflicting circ
 - Free-text summaries are auto-redacted before display so personal data is not leaked into GitHub issue reports.
 
 ## Accessibility, Offline & Safety Support
-- Single `<h1>`, skip link, explicit `<label htmlFor>` associations, ARIA `tablist` keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`), `aria-live="polite"` announcements, visible `:focus-visible` outlines, reduced-motion CSS support, and print styles.
+- Single `<h1>`, skip link targeting `<main tabIndex={-1}>`, explicit `<label htmlFor>` associations, human-readable `aria-live="polite"` field-update announcements, `aria-invalid`/`aria-describedby` form validation wiring, ARIA `tablist` keyboard navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`), screen-reader new-tab indicators, keyboard-scrollable export/draft boxes, one-click empty-state filter resets, visible `:focus-visible` outlines, dark/light theme token pairing (`--bg-surface`, `--bg-card`, `--text-primary`, `--text-secondary`, `--focus-ring`), reduced-motion CSS support, and print styles.
 - Offline detection listens to browser `online`/`offline` events (plus `simulateOffline` prop) while keeping local rules, checklists, and tracker notes usable.
 - Dedicated emergency notice banner highlights `112` without implying emergency dispatch.
-- English (`en`) and Hindi (`hi`) language toggle plus Compact / Print View.
+- English (`en`) and Hindi (`hi`) language toggle for workspace chrome, banners, tabs, and storage labels (note: detailed jurisdiction profiles, checklist items, and glossary entries are currently English-only) plus Compact / Print View.
 
 ## Related Internal Guides
 - `/learn/fire-safety-certificate-verification-building-complaint-navigator`
@@ -90,4 +91,3 @@ npx vitest run src/features/municipalBuildingSafetyReferral src/learn/LearnRoute
 npx eslint src/features/municipalBuildingSafetyReferral src/learn/routes/municipal-building-safety-complaint-structural-risk-referral.js
 npm run lint:security
 npm run build
-```

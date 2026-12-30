@@ -47,7 +47,7 @@ const validOfficialRecord = {
   changeHistory: [],
 };
 
-describe('ewasteAuthorizationDirectory engine (#6112)', () => {
+describe('ewasteAuthorizationDirectory engine (#7823)', () => {
   beforeEach(() => {
     setCurrentActor(null);
     clearDraft(null);
@@ -101,6 +101,29 @@ describe('ewasteAuthorizationDirectory engine (#6112)', () => {
     expect(expired.expiryStatus).toBe('expired');
     expect(expired.needsRecheck).toBe(true);
 
+    const lastValidDay = evaluateRecordFreshness(
+      { lastVerified: '2026-12-27', validUntil: '2026-12-27' },
+      REF_DATE,
+    );
+    expect(lastValidDay.expiryStatus).toBe('within-listed-period');
+    expect(evaluateRecordFreshness(
+      { lastVerified: '2026-12-27', validUntil: '2026-12-26' },
+      REF_DATE,
+    ).expiryStatus).toBe('expired');
+
+    const catalogExpiredAuth = buildAuthorizationDirectory(AUTHORIZATION_CATALOG, REF_DATE)
+      .records.find((record) => record.id === 'dist-mh-nagpur-suritex');
+    expect(catalogExpiredAuth.effectiveStatus).toBe('expired');
+    expect(catalogExpiredAuth.validUntil).toBe('2026-02-28');
+
+    const catalogLegacySource = buildAuthorizationDirectory(
+      AUTHORIZATION_CATALOG,
+      new Date('2026-12-31T12:00:00Z'),
+    )
+      .records.find((record) => record.id === 'state-dpcc-delhi');
+    expect(catalogLegacySource.effectiveStatus).toBe('stale');
+    expect(catalogLegacySource.isVerifiedOfficial).toBe(false);
+
     const stale = evaluateRecordFreshness(
       { lastVerified: '2026-01-01', validUntil: null },
       REF_DATE,
@@ -145,9 +168,42 @@ describe('ewasteAuthorizationDirectory engine (#6112)', () => {
     expect(detection.flaggedIds.has('dup-ev')).toBe(true);
   });
 
+  it('flags the same physical collection point when separate listings use different operator names', () => {
+    const first = {
+      ...validOfficialRecord,
+      id: 'point-a',
+      name: 'Recycler One',
+      evidenceReference: 'MPCB-POINT-001',
+      collectionPoint: { address: 'Plot 14, MIDC Industrial Area, Butibori, Nagpur' },
+    };
+    const second = {
+      ...validOfficialRecord,
+      id: 'point-b',
+      name: 'Recycler Two',
+      evidenceReference: 'MPCB-POINT-002',
+      collectionPoint: { address: 'PLOT 14 MIDC INDUSTRIAL AREA BUTIBORI NAGPUR' },
+    };
+
+    const directory = buildAuthorizationDirectory([first, second], REF_DATE);
+    expect(directory.duplicates.groups).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          reason: 'collection_point_address',
+          recordIds: ['point-a', 'point-b'],
+        }),
+      ]),
+    );
+    expect(directory.records.every((record) => record.isDuplicate)).toBe(true);
+    expect(directory.records[0].duplicateReasons).toContain('collection_point_address');
+  });
+
   it('filters records cleanly by jurisdiction, handlerType, category, status, and verifiedOnly', () => {
     const dir = buildAuthorizationDirectory(AUTHORIZATION_CATALOG, REF_DATE);
     expect(filterDirectoryRecords(dir.records, { jurisdiction: 'national' })).toHaveLength(1);
+    expect(
+      filterDirectoryRecords(dir.records, { category: 'phones_tablets' }).every((record) =>
+        record.acceptedCategories.includes('phones_tablets')),
+    ).toBe(true);
     expect(filterDirectoryRecords(dir.records, { status: 'expired' }).length).toBeGreaterThan(0);
     expect(
       filterDirectoryRecords(dir.records, { verifiedOnly: true }).every((r) => r.isVerifiedOfficial),

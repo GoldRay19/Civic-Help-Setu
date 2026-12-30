@@ -210,7 +210,15 @@ export function validateAuthorizationRecord(raw, referenceDate = new Date()) {
   }
 
   // Sensitive data check across public text fields
-  const publicText = [name, issuingAuthority, raw.accessNote, raw.hoursNote, raw.evidenceReference]
+  const publicText = [
+    name,
+    issuingAuthority,
+    raw.accessNote,
+    raw.hoursNote,
+    raw.evidenceReference,
+    raw.collectionPoint?.address,
+    raw.collectionPoint?.locality,
+  ]
     .filter((v) => typeof v === 'string')
     .join(' ');
   const sensitiveIssues = findSensitiveDataIssues(publicText);
@@ -255,6 +263,7 @@ export function validateAuthorizationRecord(raw, referenceDate = new Date()) {
   const requestedStatus = VALID_STATUSES.has(raw.verificationStatus) ? raw.verificationStatus : 'unverified';
   if (requestedStatus === 'superseded') reviewFlags.push('superseded');
   if (requestedStatus === 'conflicting') reviewFlags.push('conflicting');
+  if (requestedStatus === 'stale') reviewFlags.push('stale');
   if (requestedStatus === 'unavailable') reviewFlags.push('unavailable');
   if (requestedStatus === 'incomplete') reviewFlags.push('incomplete');
   if (requestedStatus === 'unverified') reviewFlags.push('unverified');
@@ -302,8 +311,9 @@ export function validateAuthorizationRecord(raw, referenceDate = new Date()) {
  */
 function normKey(value) {
   return String(value || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .normalize('NFKC')
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
 
@@ -311,12 +321,13 @@ function normKey(value) {
  * Detects duplicate records using:
  * 1) Same normalized authority + name + jurisdictionCode
  * 2) Same non-empty evidenceReference (excluding generic placeholders)
- * 3) Same canonical sourceUrl + jurisdictionCode + name
+ * 3) Same physical collection-point address, even if a directory uses a different operator name
  */
 export function detectDuplicates(records = []) {
   const groups = [];
   const byIdentity = new Map();
   const byEvidence = new Map();
+  const byCollectionPoint = new Map();
 
   for (const record of records) {
     if (!record?.id) continue;
@@ -330,6 +341,14 @@ export function detectDuplicates(records = []) {
     if (evRef && evRef.length >= 6 && !['general ulb guidance', 'conflict pending review'].includes(evRef)) {
       if (!byEvidence.has(evRef)) byEvidence.set(evRef, []);
       byEvidence.get(evRef).push(record.id);
+    }
+
+    const pointAddress = normKey(record.collectionPoint?.address);
+    // Ignore short fragments such as a city or industrial-area name. A point address
+    // needs enough detail to identify a premises before it can be a duplicate signal.
+    if (pointAddress.length >= 16) {
+      if (!byCollectionPoint.has(pointAddress)) byCollectionPoint.set(pointAddress, []);
+      byCollectionPoint.get(pointAddress).push(record.id);
     }
   }
 
@@ -349,6 +368,27 @@ export function detectDuplicates(records = []) {
         groups.push({ reason: 'evidence_reference', key, recordIds: [...ids] });
       }
     }
+  }
+
+  for (const [key, ids] of byCollectionPoint.entries()) {
+    if (ids.length > 1) {
+      const pairKey = [...ids].sort().join(',');
+      const existing = groups.find((group) => [...group.recordIds].sort().join(',') === pairKey);
+      if (existing) {
+        existing.reasons = [...new Set([...(existing.reasons || [existing.reason]), 'collection_point_address'])];
+      } else {
+        groups.push({
+          reason: 'collection_point_address',
+          reasons: ['collection_point_address'],
+          key,
+          recordIds: [...ids],
+        });
+      }
+    }
+  }
+
+  for (const group of groups) {
+    if (!group.reasons) group.reasons = [group.reason];
   }
 
   const flaggedIds = new Set(groups.flatMap((g) => g.recordIds));
@@ -434,6 +474,13 @@ export function buildAuthorizationDirectory(rawEntries = [], referenceDate = new
       evidenceType: cleanLine(raw.evidenceType, 80),
       evidenceVerified: raw.evidenceVerified === true,
       acceptedCategories,
+      collectionPoint: raw.collectionPoint && typeof raw.collectionPoint === 'object'
+        ? {
+            address: cleanLine(raw.collectionPoint.address, 320),
+            locality: cleanLine(raw.collectionPoint.locality, 120),
+          }
+        : null,
+      duplicateReasons: [],
       hoursNote: cleanLine(raw.hoursNote, 200),
       accessNote: cleanLine(raw.accessNote, 320),
       availabilityState: raw.availabilityState === 'unavailable' ? 'unavailable' : 'available',
@@ -447,8 +494,10 @@ export function buildAuthorizationDirectory(rawEntries = [], referenceDate = new
 
   const duplicates = detectDuplicates(validRecords);
   for (const rec of validRecords) {
-    if (duplicates.flaggedIds.has(rec.id)) {
+    const recordGroups = duplicates.groups.filter((group) => group.recordIds.includes(rec.id));
+    if (recordGroups.length > 0) {
       rec.isDuplicate = true;
+      rec.duplicateReasons = [...new Set(recordGroups.flatMap((group) => group.reasons || [group.reason]))];
       if (!rec.reviewFlags.includes('duplicate')) {
         rec.reviewFlags.push('duplicate');
       }
@@ -511,6 +560,8 @@ export function filterDirectoryRecords(records = [], criteria = {}) {
         rec.sourceName,
         rec.accessNote,
         rec.evidenceReference,
+        rec.collectionPoint?.address,
+        rec.collectionPoint?.locality,
       ]
         .join(' ')
         .toLowerCase();

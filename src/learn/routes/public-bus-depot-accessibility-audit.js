@@ -1,0 +1,1 @@
+export default [{path:"public-bus-depot-accessibility-audit",title:"Public bus depot accessibility audit and remedial request workflow",summary:"A source-led public information workspace with record review, jurisdiction checks and safe request preparation.",load:()=>import("../../features/public-bus-depot-accessibility-audit/Workspace.jsx")}];

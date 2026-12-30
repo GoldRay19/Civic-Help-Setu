@@ -1,0 +1,529 @@
+.ersa-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  box-sizing: border-box;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ersa-page * {
+  box-sizing: border-box;
+}
+
+.ersa-page--compact {
+  padding: 0.75rem 0.65rem 2rem;
+  font-size: 0.94rem;
+}
+
+.ersa-page--compact .ersa-card,
+.ersa-page--compact .ersa-banner,
+.ersa-page--compact .ersa-toolbar {
+  padding: 0.65rem 0.75rem;
+  box-shadow: none;
+}
+
+.ersa-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ersa-page :focus-visible {
+  outline: 3px solid var(--focus-ring, #7dd3fc);
+  outline-offset: 2px;
+}
+
+.ersa-banner {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  border-left: 4px solid var(--accent-main, #38bdf8);
+  border-radius: 10px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary, #f8fafc);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.ersa-banner--warning {
+  border-left-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.ersa-banner--error {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.ersa-banner--offline {
+  border-left-color: #fb923c;
+  background: rgba(251, 146, 60, 0.14);
+}
+
+.ersa-banner--success {
+  border-left-color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+[data-theme='light'] .ersa-banner--warning {
+  background: #fffbeb;
+  color: #451a03;
+}
+
+[data-theme='light'] .ersa-banner--error {
+  background: #fef2f2;
+  color: #450a0a;
+}
+
+[data-theme='light'] .ersa-banner--offline {
+  background: #fff7ed;
+  color: #431407;
+}
+
+[data-theme='light'] .ersa-banner--success {
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.ersa-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  border-radius: 10px;
+  background: var(--bg-card, #121212);
+}
+
+.ersa-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ersa-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+}
+
+.ersa-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  border-radius: 8px;
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ersa-tab:hover {
+  border-color: var(--accent-main, #38bdf8);
+}
+
+.ersa-tab--active {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+[data-theme='light'] .ersa-tab--active {
+  background: #075985;
+  border-color: #075985;
+  color: #ffffff;
+}
+
+.ersa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.25));
+  border-radius: 8px;
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ersa-btn--primary {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+[data-theme='light'] .ersa-btn--primary {
+  background: #075985;
+  border-color: #075985;
+  color: #ffffff;
+}
+
+.ersa-btn:hover {
+  border-color: var(--accent-main, #38bdf8);
+}
+
+.ersa-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.ersa-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.ersa-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.ersa-section-title {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  color: var(--text-primary, #f8fafc);
+}
+
+.ersa-muted {
+  color: var(--text-secondary, #b4b4bd);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.ersa-card {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.18));
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #f8fafc);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ersa-card--selected {
+  border-color: var(--accent-main, #38bdf8);
+  border-width: 2px;
+}
+
+.ersa-card--stale {
+  border-left: 5px solid #f59e0b;
+}
+
+.ersa-card--unavailable {
+  border-left: 5px solid #ef4444;
+}
+
+.ersa-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.ersa-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+
+.ersa-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.ersa-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.ersa-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ersa-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+}
+
+.ersa-field input,
+.ersa-field select,
+.ersa-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-interactive, rgba(255, 255, 255, 0.3));
+  border-radius: 8px;
+  background: var(--bg-surface, #0e0e11);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.ersa-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.ersa-field-error {
+  color: #fca5a5;
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+[data-theme='light'] .ersa-field-error {
+  color: #b91c1c;
+}
+
+.ersa-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ersa-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.25));
+  background: var(--glass-bg, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #f8fafc);
+}
+
+.ersa-badge--verified {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.ersa-badge--warning {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.ersa-badge--error {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.ersa-badge--neutral {
+  border-color: var(--border-main, rgba(255, 255, 255, 0.28));
+}
+
+[data-theme='light'] .ersa-badge--verified {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+[data-theme='light'] .ersa-badge--warning {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+[data-theme='light'] .ersa-badge--error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.ersa-meta-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.ersa-access-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ersa-access-item {
+  border: 1px solid var(--border-light, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  background: var(--glass-bg-subtle, rgba(255, 255, 255, 0.03));
+}
+
+.ersa-link {
+  color: var(--accent-main, #38bdf8);
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+[data-theme='light'] .ersa-link {
+  color: #0369a1;
+}
+
+.ersa-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  padding: 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.2));
+  background: var(--bg-surface, #0e0e11);
+  color: var(--text-primary, #f8fafc);
+  margin: 0;
+}
+
+.ersa-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ersa-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ersa-table th,
+.ersa-table td {
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.16));
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ersa-table th {
+  background: var(--glass-bg, rgba(255, 255, 255, 0.07));
+  font-weight: 700;
+}
+
+.ersa-group-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ersa-pill-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main, rgba(255, 255, 255, 0.25));
+  background: var(--bg-card, #121212);
+  color: var(--text-primary, #f8fafc);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ersa-pill-btn--active {
+  background: #0c4a6e;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+[data-theme='light'] .ersa-pill-btn--active {
+  background: #075985;
+  border-color: #075985;
+  color: #ffffff;
+}
+
+.ersa-steps {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: 0.45rem;
+  line-height: 1.5;
+}
+
+.ersa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+@media (min-width: 760px) {
+  .ersa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ersa-filters {
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .ersa-access-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ersa-page *,
+  .ersa-page *::before,
+  .ersa-page *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .ersa-no-print,
+  .ersa-tablist,
+  .ersa-toolbar {
+    display: none !important;
+  }
+
+  .ersa-page {
+    max-width: none;
+    padding: 0;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+
+  .ersa-card,
+  .ersa-banner,
+  .ersa-pre {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #444444 !important;
+    break-inside: avoid;
+  }
+}

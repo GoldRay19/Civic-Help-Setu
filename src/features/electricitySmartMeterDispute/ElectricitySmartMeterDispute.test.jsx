@@ -23,6 +23,14 @@ describe('ElectricitySmartMeterDispute UI', () => {
     );
     expect(screen.getAllByText(/Action link withheld:/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/Last verified:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Source URL:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Withheld pending verification/i).length).toBeGreaterThanOrEqual(2);
+
+    await user.type(
+      screen.getByLabelText(/District \/ circle \/ ward/i),
+      'Nagpur 98765 43210',
+    );
+    expect(screen.getByText(/Sensitive pattern detected/i)).toBeTruthy();
 
     await user.selectOptions(
       screen.getByLabelText(/State \/ local body \/ licensee/i),
@@ -68,8 +76,15 @@ describe('ElectricitySmartMeterDispute UI', () => {
     const curUnits = screen.getByLabelText(/Current billed units/i);
     await user.type(curUnits, '-5');
     expect(screen.getByText(/must be a non-negative number/i)).toBeTruthy();
+    expect(curUnits.getAttribute('aria-invalid')).toBe('true');
 
     await user.clear(curUnits);
+    await user.type(screen.getByLabelText(/Previous meter reading/i), '14200');
+    expect(
+      screen.getByText(/Enter both previous and current meter readings/i),
+    ).toBeTruthy();
+    await user.clear(screen.getByLabelText(/Previous meter reading/i));
+
     await user.type(curUnits, '650');
     await user.type(screen.getByLabelText(/Previous 6-cycle avg units/i), '100');
     expect(screen.getByText(/High spike flagged/i)).toBeTruthy();
@@ -93,9 +108,12 @@ describe('ElectricitySmartMeterDispute UI', () => {
     await user.click(screen.getByRole('tab', { name: /3\. Evidence & Privacy Packet/i }));
 
     expect(screen.getByText(/No preparation packet generated yet/i)).toBeTruthy();
-    await user.selectOptions(screen.getByLabelText(/Current process stage/i), '');
+    const stageSelect = screen.getByLabelText(/Current process stage/i);
+    await user.selectOptions(stageSelect, '');
     await user.click(screen.getByRole('button', { name: /Generate preparation packet/i }));
     expect(screen.getByText(/Please complete required fields/i)).toBeTruthy();
+    expect(stageSelect.getAttribute('aria-invalid')).toBe('true');
+    expect(stageSelect.getAttribute('aria-describedby')).toBeTruthy();
 
     await user.selectOptions(
       screen.getByLabelText(/Current process stage/i),
@@ -143,16 +161,43 @@ describe('ElectricitySmartMeterDispute UI', () => {
     expect(await screen.findByText(/Ministry of Power \(India\) — Official Portal/i)).toBeTruthy();
 
     await user.type(
+      screen.getByLabelText(/Public official URL/i),
+      'https://evil.example/notice',
+    );
+    await user.type(
       screen.getByLabelText(/Description of correction needed/i),
       'Reach me at citizen@example.org',
     );
+    expect(screen.getByText(/Sensitive pattern detected/i)).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /Build privacy-safe correction draft/i }));
+    expect(screen.getByText(/URL withheld:/i)).toBeTruthy();
     expect(screen.getByText(/Sensitive information masked/i)).toBeTruthy();
     expect(screen.getByText(/\[REDACTED-EMAIL\]/i)).toBeTruthy();
 
     const onlineSpy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     fireEvent(window, new Event('offline'));
     expect(screen.getByText(/Offline mode detected/i)).toBeTruthy();
+    onlineSpy.mockReturnValue(true);
+    fireEvent(window, new Event('online'));
+    expect(screen.queryByText(/Offline mode detected/i)).toBeNull();
     onlineSpy.mockRestore();
+  });
+
+  it('moves keyboard focus to correction form and populates source version metadata', async () => {
+    const user = userEvent.setup();
+    render(<ElectricitySmartMeterDispute referenceDate="2026-12-29" />);
+
+    const reportButtons = screen.getAllByRole('button', { name: /Report outdated \/ wrong info/i });
+    await user.click(reportButtons[0]);
+
+    const titleInput = screen.getByLabelText(/Source title \/ reference/i);
+    expect(document.activeElement).toBe(titleInput);
+    expect(titleInput.value.length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole('button', { name: /Build privacy-safe correction draft/i }));
+    const draftHeading = screen.getByRole('heading', { name: /Correction report draft/i });
+    expect(draftHeading.parentElement.textContent).toContain('Rule / notice version:');
+    expect(draftHeading.parentElement.textContent).toContain('Last verified date:');
+    expect(draftHeading.parentElement.textContent).toContain('Current source status:');
   });
 });

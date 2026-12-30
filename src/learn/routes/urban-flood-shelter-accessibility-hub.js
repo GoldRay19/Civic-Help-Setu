@@ -1,0 +1,1 @@
+export default [{path:"urban-flood-shelter-accessibility-hub",title:"Urban flood shelter accessibility and capacity information hub",summary:"Source-led public service directory with scenario guidance, authority routing and correction preparation.",load:()=>import("../../features/urban-flood-shelter-accessibility-hub/Workspace.jsx")}];

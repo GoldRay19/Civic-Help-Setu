@@ -13,7 +13,7 @@ function renderStatic(props = {}) {
   );
 }
 
-describe('BiomedicalWasteComplaintGuide SSR safety & route discovery (#7315)', () => {
+describe('BiomedicalWasteComplaintGuide SSR safety & route discovery (#7822)', () => {
   it('registers its conflict-free auto-discovered route under LearnRoutes', () => {
     const defs = Object.values(allRouteModules).flatMap((mod) => mod.default || []);
     const match = defs.find(

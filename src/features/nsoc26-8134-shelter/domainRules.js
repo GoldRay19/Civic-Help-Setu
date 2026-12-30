@@ -1,0 +1,28 @@
+const PRIVATE_PATTERNS=[/\b\d{12}\b/,/\b(?:otp|password|passcode|pin)\b/i,/\b(?:phone|mobile)\s*(?:number|no\.?)/i,/\b(?:room|bed|occupancy|capacity)\s*(?:number|count|total|no\.?)/i,/\bsecurity\s*(?:code|layout|entry point|staff roster)/i];
+const clean=(value)=>String(value??'').normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+const norm=(value)=>clean(value).toLocaleLowerCase();
+export function containsShelterSensitiveDetail(value){return PRIVATE_PATTERNS.some((pattern)=>pattern.test(String(value||'')));}
+export function validDate(value,asOf=new Date().toISOString().slice(0,10)){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return false;const date=new Date(value+'T00:00:00Z');return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value&&value<=asOf;}
+export function validSource(value){try{const url=new URL(String(value||''));return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}}
+export function validateEntry(values,workflow,asOf=new Date().toISOString().slice(0,10)){
+ const errors={};
+ for(const field of workflow.fields){const value=clean(values[field.name]);if(field.required&&!value)errors[field.name]='This field is required.';if(field.maxLength&&value.length>field.maxLength)errors[field.name]='Keep this entry within '+field.maxLength+' characters.';if(containsShelterSensitiveDetail(value))errors[field.name]='Do not include occupancy, room, security or personal details.';if(field.type==='date'&&value&&!validDate(value,asOf))errors[field.name]='Enter a valid date that is not in the future.';if(field.type==='url'&&value&&!validSource(value))errors[field.name]='Use an HTTPS source without embedded credentials.';if(field.type==='select'&&value&&!field.options.includes(value))errors[field.name]='Choose a listed option.';}
+ if(values.publicSummary&&/\b\d+\s*(?:beds|people|occupants|residents)\b/i.test(values.publicSummary))errors.publicSummary='Do not publish occupancy counts or capacity estimates.';
+ if(values.status==='verified-update'&&(!validSource(values.sourceUrl)||!values.authority))errors.status='An authority-verified update needs a named issuing authority and official HTTPS source.';
+ return errors;
+}
+export function findDuplicate(values,records,workflow){const keys=workflow.duplicateKeys||[];const key=keys.map((field)=>norm(values[field])).join('|');return key.replace(/\|/g,'')?records.find((record)=>keys.map((field)=>norm(record[field])).join('|')===key)||null:null;}
+export function classifyRecord(record,workflow,asOf=new Date().toISOString().slice(0,10)){
+ if(record.status==='withdrawn')return{state:'withdrawn',label:'Withdrawn report or notice'};
+ if(record.status==='community-reported')return{state:'unverified',label:'Community report — not authority verified'};
+ if(!validSource(record.sourceUrl)||!validDate(record.verifiedAt,asOf))return{state:'unverified',label:'Source or last-checked date is missing'};
+ const age=(Date.parse(asOf+'T00:00:00Z')-Date.parse(record.verifiedAt+'T00:00:00Z'))/86400000;
+ if(age>(workflow.maxAgeDays||14))return{state:'stale',label:'Shelter information needs a fresh authority check'};
+ if(record.status==='authority-review')return{state:'authority-review',label:'Awaiting competent authority review'};
+ return{state:'date-recorded',label:'Date recorded; do not infer occupancy or safety'};
+}
+export function canTransition(record,next,workflow){const current=record.status||'draft';if(!(workflow.transitions[current]||[]).includes(next))return{allowed:false,reason:'This local review transition is not allowed.'};if(next==='verified-update'&&(!validSource(record.sourceUrl)||!record.authority))return{allowed:false,reason:'Only a sourced authority update may be marked verified.'};return{allowed:true,reason:'Local review status only; this does not certify shelter conditions.'};}
+export function createEntry(values,sequence,workflow){return{...Object.fromEntries(Object.entries(values).map(([key,value])=>[key,clean(value)])),localReference:'LOCAL-SHELTER-'+String(sequence).padStart(4,'0'),createdAt:new Date().toISOString(),status:values.status||workflow.initialStatus||'draft',localOnly:true};}
+export function summarize(records,workflow,asOf=new Date().toISOString().slice(0,10)){const states=records.map((record)=>classifyRecord(record,workflow,asOf).state);return{total:records.length,unverified:states.filter((state)=>state==='unverified').length,stale:states.filter((state)=>state==='stale').length,awaitingAuthority:states.filter((state)=>state==='authority-review').length,withdrawn:states.filter((state)=>state==='withdrawn').length};}
+export function buildDraft(record,workflow){return[workflow.draftTitle,'Local reference: '+record.localReference+' (not an authority acknowledgement)','District / area: '+clean(record.district),'Facility type: '+clean(record.facilityType),'Observed service gap: '+clean(record.gapCategory),'Access impact: '+clean(record.accessImpact),'Observation date: '+clean(record.observationDate),'Source: '+clean(record.sourceUrl),'Last checked: '+clean(record.verifiedAt),'','Do not include occupancy estimates, room/bed counts, shelter security arrangements or personal details.','A community report is unverified until reviewed by the competent authority.','This note is local only and has not been submitted.'].join('\n');}
+export function buildExport(records,workflow){const keys=workflow.exportFields||Object.keys(records[0]||{});const cell=(value)=>{const text=String(value??'').replace(/[\r\n]+/g,' ').replace(/"/g,'""');return'"'+(/^[=+@\-]/.test(text)?"'"+text:text)+'"';};return[keys.join(','),...records.map((record)=>keys.map((key)=>cell(record[key])).join(','))].join('\n');}

@@ -1,0 +1,6 @@
+export const sanitationSupportFixtures = [
+  { id: 'sample-san-01', serviceArea: 'Example district / Ward A', issueCategory: 'Protective support unavailable', affectedService: 'Emergency sanitation service', reportingRoute: 'Municipal occupational safety desk (to be confirmed)', sourceUrl: 'https://example.gov.in/sanitation/support-01', verifiedAt: '2026-12-28', status: 'authority-review', summary: 'Synthetic example only; no worker identity or actual complaint is represented.' },
+  { id: 'sample-san-02', serviceArea: 'Example district / Ward B', issueCategory: 'Wage or relief delay', affectedService: 'Municipal sanitation contract', reportingRoute: 'Labour department route (to be confirmed)', sourceUrl: '', verifiedAt: '', status: 'unverified', summary: 'Synthetic example with no verified source.' },
+  { id: 'sample-san-03', serviceArea: 'Example district / Ward A', issueCategory: 'Unsafe emergency assignment', affectedService: 'Public sanitation response', reportingRoute: 'Occupational safety authority (to be confirmed)', sourceUrl: 'https://example.gov.in/sanitation/support-03', verifiedAt: '2026-11-01', status: 'follow-up', summary: 'Synthetic example with a stale review date.' },
+];
+export default sanitationSupportFixtures;

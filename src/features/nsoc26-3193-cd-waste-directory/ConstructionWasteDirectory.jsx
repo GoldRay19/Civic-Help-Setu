@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CalendarCheck, ClipboardList, FileCheck2, MapPin, Recycle, Search, ShieldCheck, Truck } from 'lucide-react';
+import { AlertCircle, FileCheck2, MapPin, Recycle, Search, ShieldCheck, Truck, BookOpen } from 'lucide-react';
 import {
+  CD_GUIDE_AREAS,
+  CD_PERMISSION_SOURCES,
+  CD_ROLE_GUIDANCE,
   CD_MATERIALS,
   createBookingChecklist,
   createDumpingReport,
@@ -10,6 +13,9 @@ import {
   evaluateFee,
   filterFacilities,
   findFacilityDuplicates,
+  getCdwAreaSources,
+  getCdwGuideArea,
+  resolveCdwServiceArea,
   readWorkspace,
   validateFeeRecord,
   writeWorkspace,
@@ -140,6 +146,8 @@ export default function ConstructionWasteDirectory() {
   const [dumpType, setDumpType] = useState('roadside');
   const [dumpDate, setDumpDate] = useState(new Date().toISOString().slice(0, 10));
   const [dumpDetails, setDumpDetails] = useState('');
+  const [guideAreaId, setGuideAreaId] = useState('national');
+  const [localityCheck, setLocalityCheck] = useState('');
   const facilities = useMemo(() => filterFacilities(workspace.facilities, { query, material, status }), [workspace.facilities, query, material, status]);
   const duplicates = useMemo(() => findFacilityDuplicates(workspace.facilities), [workspace.facilities]);
   const selected = workspace.facilities.find((item) => item.id === selectedId) || null;
@@ -188,6 +196,9 @@ export default function ConstructionWasteDirectory() {
   };
 
   const selectedFacility = selected;
+  const guideArea = getCdwGuideArea(guideAreaId);
+  const areaSources = getCdwAreaSources(guideAreaId);
+  const boundary = resolveCdwServiceArea(guideAreaId, localityCheck);
   const exportReceipts = () => {
     const rows = [['Date', 'Facility', 'Reference', 'Notes'], ...workspace.receipts.map((receipt) => [
       receipt.date,
@@ -212,6 +223,47 @@ export default function ConstructionWasteDirectory() {
         <p>Prepare a lawful debris collection or drop-off, check material acceptance and keep a booking receipt record.</p>
         <div className="cdw-warning"><AlertCircle size={18} aria-hidden="true"/><span>No live municipal facility or fee registry is connected. The list starts empty; community leads are not verified facilities.</span></div>
       </header>
+
+      <section className="cdw-panel cdw-permission-guide" aria-labelledby="cdw-permission-title">
+        <div className="cdw-heading">
+          <div><small>Local authority navigator · Rules effective 1 April 2026</small><h2 id="cdw-permission-title">Permission, collection and complaint guide</h2></div>
+          <BookOpen size={22} aria-hidden="true" />
+        </div>
+        <p>Start with the local or development authority responsible for the site. The national rules set duties, while collection points, permissions, service areas and charges depend on current local notices.</p>
+        <div className="cdw-guide-grid">
+          <Field label="Select the local authority or service area">
+            <select value={guideAreaId} onChange={(event) => { setGuideAreaId(event.target.value); setLocalityCheck(''); }}>
+              {CD_GUIDE_AREAS.map((area) => <option value={area.id} key={area.id}>{area.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Check a city or locality against this area" hint="Only exact catalogued area names are matched. Unlisted wards and boundary cases need confirmation from the authority.">
+            <input value={localityCheck} onChange={(event) => setLocalityCheck(event.target.value)} maxLength={100} placeholder="For example, Mumbai" />
+          </Field>
+        </div>
+        {boundary.status === 'within_selected_area' && <p className="cdw-boundary cdw-boundary--ok" role="status">The locality matches this catalogued service-area label. Confirm the exact ward and property boundary with the local authority.</p>}
+        {boundary.status === 'outside_selected_area' && <p className="cdw-boundary cdw-boundary--warning" role="status">This locality matches another catalogued area. Do not use the selected authority for collection or permissions until the site boundary is confirmed.</p>}
+        {boundary.status === 'unverified' && <p className="cdw-boundary cdw-boundary--warning" role="status">This locality is not mapped in the catalog. The responsible local body is unverified here. Check the official ward or service-area map before applying.</p>}
+        {guideArea.providerStatus === 'unavailable' && <p className="cdw-boundary cdw-boundary--warning" role="status"><strong>Collection provider unavailable:</strong> no current, authority-confirmed C&amp;D pickup provider, facility availability or booking channel is listed for {guideArea.label}. Ask the local authority for its authorised collection point or agency. Community leads below are not approvals.</p>}
+        <div className="cdw-role-grid">
+          {CD_ROLE_GUIDANCE.map((item) => <article key={item.role}><h3>{item.role}</h3><small>{item.rule}</small><p>{item.summary}</p></article>)}
+        </div>
+        <h3>How to request collection</h3>
+        <ol>
+          <li>Confirm which local or development authority covers the work site and ask for its current C&amp;D collection point or authorised agency.</li>
+          <li>Ask whether the authority accepts a pickup request or requires delivery to a designated collection point. Confirm accepted material streams, quantity rules, vehicle access and any published fee before moving waste.</li>
+          <li>Use the official request channel named in the current local notice and keep its acknowledgement and any handover receipt privately. This guide does not place a booking or confirm a pickup slot.</li>
+        </ol>
+        <p><strong>Fees:</strong> No current local fee schedule is confirmed here. Use only a fee amount, unit and effective date published by the responsible authority. A contractor quote or community entry is not an official fee notice.</p>
+        <p><strong>Possible illegal dumping:</strong> Report the public locality and observation through the responsible local authority’s official complaint route. The State Pollution Control Board or Pollution Control Committee handles enforcement under the national rules. Do not confront suspected dumpers or publish private addresses or identifying details.</p>
+        <div className="cdw-guide-sources">
+          <h3>Official sources and dates</h3>
+          <p>National rules published 2 April 2025 and effective 1 April 2026. Local records below may be historical and do not confirm current service availability.</p>
+          <ul>
+            <li><a href={CD_PERMISSION_SOURCES.rules2025.url} target="_blank" rel="noopener noreferrer">{CD_PERMISSION_SOURCES.rules2025.title}</a> · India · published {CD_PERMISSION_SOURCES.rules2025.publishedAt} · last checked {CD_PERMISSION_SOURCES.rules2025.lastVerifiedAt}</li>
+            {areaSources.filter((source) => source !== CD_PERMISSION_SOURCES.rules2025).map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> · {source.jurisdiction} · last checked {source.lastVerifiedAt}. {source.title.includes('historical') ? 'Historical reference only.' : 'Does not establish current pickup availability or fees.'}</li>)}
+          </ul>
+        </div>
+      </section>
 
       <section className="cdw-panel" aria-labelledby="cdw-directory-title">
         <div className="cdw-heading"><div><small>City-specific directory workspace</small><h2 id="cdw-directory-title">Collection and drop-off facilities</h2></div><button type="button" onClick={() => setPanel('add')}><Recycle size={15} aria-hidden="true"/> Add community lead</button></div>

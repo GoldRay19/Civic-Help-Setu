@@ -1,4 +1,4 @@
-/* Biomedical Waste Facility Complaint & Compliance Guide (#7315) */
+/* Biomedical Waste Facility Complaint & Compliance Guide (#7822) */
 
 .bmw-workspace {
   padding: 2rem 1rem 4rem;
@@ -203,6 +203,28 @@
   margin-top: 0;
   margin-bottom: 0.5rem;
   color: var(--text-primary, #0f172a);
+}
+
+.bmw-overlap-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-left: 4px solid var(--accent-main, #0369a1);
+  border-radius: 8px;
+  background: var(--surface-bg, rgba(255, 255, 255, 0.7));
+}
+
+.bmw-overlap-panel h4 {
+  margin: 0 0 0.5rem;
+}
+
+.bmw-overlap-panel ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.bmw-overlap-panel li + li {
+  margin-top: 0.65rem;
 }
 
 .bmw-muted {

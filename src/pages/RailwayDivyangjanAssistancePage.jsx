@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import './RailwayDivyangjanAssistancePage.css';
 
 const steps = [
   "Identify the railway zone, station and train journey relevant to the assistance request.",
@@ -68,7 +69,17 @@ export default function RailwayDivyangjanAssistancePage() {
 
   const stale =
     !checked ||
+    Number.isNaN(new Date(checked).getTime()) ||
+    new Date(checked).getTime() > Date.now() ||
     Date.now() - new Date(checked).getTime() > 90 * 86400000;
+  const officialSourceUrl = (() => {
+    try {
+      const candidate = new URL(url);
+      return candidate.protocol === 'https:' ? candidate.href : '';
+    } catch {
+      return '';
+    }
+  })();
 
   const copy = async () => {
     try {
@@ -86,7 +97,7 @@ export default function RailwayDivyangjanAssistancePage() {
       </style>
 
       <header className="rd-hero">
-        <small>Railway passenger guide · Issue #4778</small>
+        <small>Railway passenger guide · Accessibility and assistance</small>
         <h1>Railway Divyangjan Assistance &amp; Station Accessibility Guide</h1>
         <p>
           Organise station accessibility and Divyangjan assistance enquiries
@@ -101,9 +112,19 @@ export default function RailwayDivyangjanAssistancePage() {
         numbers here.
       </div>
 
+      <section className="rd-card rd-assistance-overview" aria-labelledby="rd-overview-title">
+        <h2 id="rd-overview-title">Plan assistance in three steps</h2>
+        <ol>
+          <li><strong>Check the station:</strong> confirm the station's accessible facilities and the route between the entrance, booking area and platform.</li>
+          <li><strong>Confirm the service:</strong> ask the railway which assistance options are available and whether advance coordination is required.</li>
+          <li><strong>Keep the reference:</strong> retain the official booking or assistance acknowledgement and reconfirm arrangements before travel.</li>
+        </ol>
+        <p className="rd-muted">These are preparation prompts, not a promise that a facility or assistance service is available at a particular station.</p>
+      </section>
+
       <div className="rd-grid">
         <section className="rd-card">
-          <h2>Station and journey</h2>
+          <h2 id="rd-journey-title">1. Station and journey details</h2>
           <div className="rd-fields">
             <div className="rd-field">
               <label htmlFor="rd-station">Station</label>
@@ -142,7 +163,7 @@ export default function RailwayDivyangjanAssistancePage() {
         </section>
 
         <section className="rd-card">
-          <h2>Assistance request</h2>
+          <h2 id="rd-assistance-title">2. Assistance enquiry</h2>
           <div className="rd-field">
             <label htmlFor="rd-assistance">Assistance needed</label>
             <select
@@ -174,11 +195,11 @@ export default function RailwayDivyangjanAssistancePage() {
       <Checklist />
 
       <section className="rd-card">
-        <h2>Official railway source</h2>
+        <h2 id="rd-source-title">3. Official railway source and freshness</h2>
         <p className="rd-muted">
           Record the official railway or station source after checking its
-          current applicability. This guide does not fetch live lift, ramp or
-          assistance status.
+          current applicability. Only HTTPS links are shown as openable sources.
+          This guide does not fetch live lift, ramp or assistance status.
         </p>
         <div className="rd-fields">
           <div className="rd-field">
@@ -217,6 +238,7 @@ export default function RailwayDivyangjanAssistancePage() {
             />
           </div>
         </div>
+        {officialSourceUrl && <p><a href={officialSourceUrl} target="_blank" rel="noreferrer" className="rd-source-link">Open recorded HTTPS source</a></p>}
         <p>
           <span className="rd-pill">
             {!authority || !url

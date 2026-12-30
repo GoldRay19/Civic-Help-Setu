@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const WORKSPACE = {
+export const WORKSPACE = {
   "title": "Soil Health Card Correction and Retest Planner",
   "subtitle": "Prepare a record-correction or soil-retesting request with the local agriculture authority.",
   "category": "Agriculture record",
@@ -56,17 +56,19 @@ const EMPTY_FORM = Object.freeze(
 const PRIVACY_NOTICE =
   'Do not enter Aadhaar numbers, OTPs, passwords, bank credentials, full account numbers, or copies of identity documents.';
 
-function cleanText(value) {
-  return String(value ?? '').replace(/[<>]/g, '').trim();
+export function cleanText(value) {
+  return String(value ?? '').replace(/[<>]/g, '').replace(/[\\u0000-\\u001F\\u007F]/g, ' ').replace(/\\s+/g, ' ').trim();
 }
 
-function isValidDate(value) {
+export function isValidDate(value) {
   if (!value) return true;
-  const parsed = new Date(value + 'T00:00:00');
-  return !Number.isNaN(parsed.getTime());
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
 }
 
-function safeFileName(value) {
+export function safeFileName(value) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
@@ -76,7 +78,7 @@ function createLocalDate() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
 
-function buildExport(form, checked, notes, timeline) {
+export function buildExport(form, checked, notes, timeline) {
   const lines = [
     WORKSPACE.title,
     '='.repeat(WORKSPACE.title.length),
@@ -231,7 +233,7 @@ function downloadDocument(filename, content) {
   URL.revokeObjectURL(objectUrl);
 }
 
-function validateForm(form) {
+export function validateForm(form) {
   const errors = {};
   WORKSPACE.fields.forEach((field) => {
     const value = form[field] || '';
@@ -243,10 +245,10 @@ function validateForm(form) {
   return errors;
 }
 
-function buildFollowUpMessage(form) {
+export function buildFollowUpMessage(form) {
   const selected = WORKSPACE.fields
     .filter((field) => form[field])
-    .map((field) => field + ': ' + form[field]);
+    .map((field) => field + ': ' + cleanText(form[field]));
   return [
     'Subject: Request for information about ' + WORKSPACE.category.toLowerCase(),
     '',
@@ -262,7 +264,7 @@ function buildFollowUpMessage(form) {
   ].join('\n');
 }
 
-function createTimelineEntry(text) {
+export function createTimelineEntry(text) {
   return {
     id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
     date: createLocalDate(),

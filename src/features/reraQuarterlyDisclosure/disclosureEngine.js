@@ -603,6 +603,184 @@ export function verifyAuditChain(history = []) {
 }
 
 /**
+ * Computes a summary of completion changes between two disclosure records.
+ * Highlights date slips, progress regressions, and newly missing certificates.
+ */
+export function computeCompletionChangeSummary(earlier, later, asOfDate = new Date().toISOString().slice(0, 10)) {
+  if (!earlier || !later) return { changes: [], totalDaysSlip: 0 };
+
+  const changes = [];
+  const earlierEval = evaluateDisclosureStatus(earlier, asOfDate);
+  const laterEval = evaluateDisclosureStatus(later, asOfDate);
+
+  // Declared completion date shift
+  if (later.declaredCompletionDate && earlier.declaredCompletionDate) {
+    const slipDays = daysBetweenIso(earlier.declaredCompletionDate, later.declaredCompletionDate);
+    if (slipDays != null && slipDays > 0) {
+      changes.push({
+        type: 'completion_date_slip',
+        severity: 'high',
+        label: 'Declared Completion Date Extended',
+        detail: `Moved from ${earlier.declaredCompletionDate} to ${later.declaredCompletionDate} (+${slipDays} days).`,
+      });
+    }
+  }
+
+  // Physical progress regression
+  if (
+    typeof later.physicalProgressPercent === 'number' &&
+    typeof earlier.physicalProgressPercent === 'number'
+  ) {
+    const delta = earlier.physicalProgressPercent - later.physicalProgressPercent;
+    if (delta > 0) {
+      changes.push({
+        type: 'progress_regression',
+        severity: 'high',
+        label: 'Physical Progress Regression',
+        detail: `Dropped from ${earlier.physicalProgressPercent}% to ${later.physicalProgressPercent}% (${delta} pp).`,
+      });
+    }
+  }
+
+  // CA certificate missing newly
+  if (
+    earlier.artifacts?.ca_certificate?.present === true &&
+    later.artifacts?.ca_certificate?.present !== true
+  ) {
+    changes.push({
+      type: 'missing_artifact',
+      severity: 'high',
+      label: 'Newly Missing: CA Withdrawal Certificate',
+      detail: 'Chartered Accountant certificate no longer present in later quarter.',
+    });
+  }
+
+  // Engineer certificate missing newly
+  if (
+    earlier.artifacts?.engineer_certificate?.present === true &&
+    later.artifacts?.engineer_certificate?.present !== true
+  ) {
+    changes.push({
+      type: 'missing_artifact',
+      severity: 'high',
+      label: 'Newly Missing: Engineer Cost Certificate',
+      detail: 'Engineer certificate no longer present in later quarter.',
+    });
+  }
+
+  // Sold units decrease
+  if (
+    typeof later.soldUnitsCount === 'number' &&
+    typeof earlier.soldUnitsCount === 'number' &&
+    later.soldUnitsCount < earlier.soldUnitsCount
+  ) {
+    changes.push({
+      type: 'sold_units_decrease',
+      severity: 'medium',
+      label: 'Sold/Booked Unit Count Decreased',
+      detail: `Dropped from ${earlier.soldUnitsCount} to ${later.soldUnitsCount}. Check for cancellations.`,
+    });
+  }
+
+  // Cost estimate increase
+  if (
+    typeof later.estimatedCostInrLakhs === 'number' &&
+    typeof earlier.estimatedCostInrLakhs === 'number' &&
+    later.estimatedCostInrLakhs > earlier.estimatedCostInrLakhs
+  ) {
+    changes.push({
+      type: 'cost_increase',
+      severity: 'medium',
+      label: 'Estimated Cost Increased',
+      detail: `Increased by ₹${later.estimatedCostInrLakhs - earlier.estimatedCostInrLakhs} lakh.`,
+    });
+  }
+
+  // Authority order tracking: check for order-related artifact changes or status flags
+  if (laterEval.effectiveStatus === 'conflicting') {
+    changes.push({
+      type: 'authority_order',
+      severity: 'high',
+      label: 'Conflicting Disclosure Flagged',
+      detail: 'Disclosure values conflict across linked documents or versions. Review authority orders.',
+    });
+  }
+
+  return { changes, totalDaysSlip: 0, laterStatus: laterEval.effectiveStatus, earlierStatus: earlierEval.effectiveStatus };
+}
+
+/**
+ * Builds a structured monitoring summary for completion changes and authority orders
+ * between two disclosure records, with visible dates and authority guidance.
+ */
+export function buildCompletionMonitorSummary({
+  earlierRecord,
+  laterRecord,
+  asOfDate = new Date().toISOString().slice(0, 10),
+}) {
+  if (!earlierRecord || !laterRecord) {
+    return {
+      monitoringEnabled: false,
+      reason: 'Select two disclosure records to compare completion changes.',
+    };
+  }
+
+  const earlierEval = evaluateDisclosureStatus(earlierRecord, asOfDate);
+  const laterEval = evaluateDisclosureStatus(laterRecord, asOfDate);
+  const changeSummary = computeCompletionChangeSummary(
+    earlierRecord,
+    laterRecord,
+    asOfDate,
+  );
+
+  const jur = JURISDICTION_RULES[laterRecord.jurisdiction] || JURISDICTION_RULES.MAHARASHTRA;
+  const authorityName = jur?.authorityName || 'Authority';
+  const portalUrl = jur?.portalUrl || '#';
+
+  return {
+    monitoringEnabled: true,
+    authorityName,
+    portalUrl,
+    asOfDate,
+    earlierQuarter: earlierRecord.quarter,
+    laterQuarter: laterRecord.quarter,
+    earlierStatus: earlierEval.effectiveStatus,
+    laterStatus: laterEval.effectiveStatus,
+    isStale: laterEval.isStale,
+    ageDays: laterEval.ageDays,
+    completionChanges: changeSummary.changes,
+    totalChanges: changeSummary.changes.length,
+    earlierCompletionDate: earlierRecord.declaredCompletionDate || '—',
+    laterCompletionDate: laterRecord.declaredCompletionDate || '—',
+    earlierProgress: typeof earlierRecord.physicalProgressPercent === 'number'
+      ? `${earlierRecord.physicalProgressPercent}%`
+      : '—',
+    laterProgress: typeof laterRecord.physicalProgressPercent === 'number'
+      ? `${laterRecord.physicalProgressPercent}%`
+      : '—',
+    earlierCost: typeof earlierRecord.estimatedCostInrLakhs === 'number'
+      ? `₹${earlierRecord.estimatedCostInrLakhs}L`
+      : '—',
+    laterCost: typeof laterRecord.estimatedCostInrLakhs === 'number'
+      ? `₹${laterRecord.estimatedCostInrLakhs}L`
+      : '—',
+    earlierSold: earlierRecord.soldUnitsCount != null ? `${earlierRecord.soldUnitsCount}/${earlierRecord.totalUnitsCount}` : '—',
+    laterSold: laterRecord.soldUnitsCount != null ? `${laterRecord.soldUnitsCount}/${laterRecord.totalUnitsCount}` : '—',
+    missingArtifactsNew: changeSummary.changes.filter((c) => c.type === 'missing_artifact').length,
+    authorityOrderFlag: changeSummary.changes.some((c) => c.type === 'authority_order'),
+    plainLanguageIntro:
+      'Review the changes below to understand how your project\'s quarterly disclosures have evolved. '
+      + 'Missing certificates, date slips, or progress regressions may warrant a query to the official RERA authority.',
+    nextSteps: [
+      `1. Confirm the latest filing directly at ${portalUrl}.`,
+      '2. If disclosures are missing or conflicting, prepare a buyer query using the evidence-backed steps.',
+      '3. Submit written clarification or complaint only through the official authority channel.',
+      '4. Record your official acknowledgement/receipt reference privately after submission.',
+    ],
+  };
+}
+
+/**
  * Builds the plain-language printable summary text for an evidence-backed buyer query.
  */
 export function buildPrintableQuerySummary({

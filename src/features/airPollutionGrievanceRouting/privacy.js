@@ -26,6 +26,7 @@ export const ALLOWED_OFFICIAL_HOSTS = Object.freeze(
     'hspcb.gov.in',
     'wbpcb.gov.in',
     'gpcb.gujarat.gov.in',
+    'rpcb.rajasthan.gov.in',
   ])
 );
 
@@ -48,7 +49,8 @@ const SENSITIVE_PATTERNS = Object.freeze([
   {
     type: 'PHONE',
     label: 'Phone number',
-    buildRegex: () => /(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g,
+    buildRegex: () =>
+      /(?<!\d)(?:\+91[\s-]?)?[6-9]\d{2}(?:\d{2}[\s-]?\d{5}|[\s-]\d{3}[\s-]\d{4})(?!\d)/g,
   },
   {
     type: 'IFSC',

@@ -11,6 +11,7 @@ import {
 import { FACILITY_TYPE_LABELS } from '../../data/communityFacilityContract';
 import { getFacilityFreshness, formatCommunityFacilityInstructions } from '../../services/communityFacilityService';
 import { useToast } from '../../context/ToastContext';
+import FacilityAccessibilitySummary from './FacilityAccessibilitySummary';
 
 export default function FacilityCard({
   facility,
@@ -191,29 +192,8 @@ export default function FacilityCard({
           </div>
         </div>
 
-        {/* Accessibility & Features Chips */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1.25rem' }}>
-          {facility.accessibility?.wheelchairAccessible && (
-            <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', borderRadius: '4px', backgroundColor: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
-              ♿ Ramp Access
-            </span>
-          )}
-          {facility.accessibility?.parkingAvailable && (
-            <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', borderRadius: '4px', backgroundColor: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
-              🚗 Parking
-            </span>
-          )}
-          {facility.accessibility?.elevatorAvailable && (
-            <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', borderRadius: '4px', backgroundColor: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
-              🛗 Elevator
-            </span>
-          )}
-          {facility.eventPermits?.some((p) => p.name.includes('Sound') || p.name.includes('Loudspeaker')) && (
-            <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', borderRadius: '4px', backgroundColor: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
-              🔊 Sound NOC Verified
-            </span>
-          )}
-        </div>
+        {/* Consistent, explicitly labelled accessibility summary */}
+        <FacilityAccessibilitySummary facility={facility} />
 
         {/* Mandatory Live-Slot Disclaimer */}
         <div

@@ -1,0 +1,1 @@
+export default [{path:'domestic-worker-welfare-registration',title:'Domestic worker welfare registration and grievance pathway',summary:'Map official welfare-board information, registration guidance and safe grievance routes without collecting sensitive worker details.',load:()=>import('../../features/domestic-worker-welfare-registration/DomesticWorkerWelfareWorkspace.jsx')}];

@@ -167,5 +167,49 @@ describe('WaterQualityIncidentExplainer UI, accessibility, and states', () => {
     const draft = screen.getByLabelText(/Generated source correction draft/i);
     expect(draft.textContent).not.toContain('test@example.com');
     expect(draft.textContent).toContain('[REDACTED]');
+    expect(within(sourcesPanel).getByText(/Showing \d+ of \d+ official sources\./i)).toBeTruthy();
+  });
+
+  it('flags stale packets, resets all session state, links field errors via aria-describedby, and honors catalog conflicts', async () => {
+    const user = userEvent.setup();
+    const { SOURCE_CATALOG } = await import('./catalog.js');
+    const conflictedCatalog = SOURCE_CATALOG.map((src) =>
+      src.id === 'djb-water-quality' ? { ...src, status: 'conflicting' } : src,
+    );
+    render(
+      <WaterQualityIncidentExplainer
+        catalog={conflictedCatalog}
+        todayOverride="2026-12-29"
+      />,
+    );
+
+    const routePanel = screen.getByRole('tabpanel', { name: /1\. Route & Jurisdiction/i });
+    expect(within(routePanel).getByText(/Routing: conflicting/i)).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: /2\. Lab Result Explainer/i }));
+    const labPanel = screen.getByRole('tabpanel', { name: /2\. Lab Result Explainer/i });
+    await user.type(within(labPanel).getByLabelText(/Reported reading/i), '2.5');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    expect(within(labPanel).getByText(/Between acceptable & permissible limit/i)).toBeTruthy();
+
+    await user.click(screen.getByRole('tab', { name: /3\. Evidence & Privacy Packet/i }));
+    const areaInput = screen.getByLabelText(/General area \/ ward \/ village/i);
+    const refInput = screen.getByLabelText(/Complaint \/ lab reference ID/i);
+    await user.type(areaInput, 'Ward 12');
+    await user.type(refInput, 'X'.repeat(65));
+    await user.click(screen.getByRole('button', { name: /Generate session packet/i }));
+    const refErrId = refInput.getAttribute('aria-describedby');
+    expect(refErrId).toBeTruthy();
+    expect(document.getElementById(refErrId)?.textContent).toMatch(/under 60 characters/i);
+
+    await user.clear(refInput);
+    await user.click(screen.getByRole('button', { name: /Generate session packet/i }));
+    await user.type(screen.getByLabelText(/Non-sensitive factual summary/i), 'Cloudy water');
+    expect(screen.getByText(/Inputs changed since this packet was generated/i)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Reset all/i }));
+    expect(areaInput.value).toBe('');
+    await user.click(screen.getByRole('tab', { name: /2\. Lab Result Explainer/i }));
+    expect(screen.getByText(/No laboratory readings added yet/i)).toBeTruthy();
   });
 });

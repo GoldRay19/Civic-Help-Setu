@@ -1,0 +1,6 @@
+export const telecomFixtures = [
+ {id:'sample-telecom-01',district:'Example district',locality:'Example public area / Ward A',provider:'Example telecom provider (synthetic)',affectedService:'Mobile data',outageType:'Public service interruption notice',outageStart:'2026-12-28',offlineAlternative:'Use the authority-published offline service desk information',sourceUrl:'https://example.gov.in/telecom/notice-01',verifiedAt:'2026-12-29',status:'authority-review',summary:'Synthetic service notice; no subscriber information or contact number.'},
+ {id:'sample-telecom-02',district:'Example district / Ward B',locality:'Example public area',provider:'Example internet provider (synthetic)',affectedService:'Fixed broadband',outageType:'Community outage report',outageStart:'2026-12-27',offlineAlternative:'Not published',sourceUrl:'',verifiedAt:'',status:'unverified',summary:'Synthetic unverified report.'},
+ {id:'sample-telecom-03',district:'Example district',locality:'Example public area / Ward A',provider:'Example telecom provider (synthetic)',affectedService:'Mobile voice',outageType:'Withdrawn service notice',outageStart:'2026-11-01',offlineAlternative:'Not applicable',sourceUrl:'https://example.gov.in/telecom/notice-03',verifiedAt:'2026-11-01',status:'withdrawn',summary:'Synthetic withdrawn notice.'},
+];
+export default telecomFixtures;

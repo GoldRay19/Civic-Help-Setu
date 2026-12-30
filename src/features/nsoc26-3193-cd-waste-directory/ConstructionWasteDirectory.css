@@ -44,6 +44,58 @@
   background: var(--bg-card, #fff);
 }
 
+.cdw-guide-grid,
+.cdw-role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: .8rem;
+  margin: 1rem 0;
+}
+
+.cdw-role-grid article {
+  padding: .9rem;
+  border: 1px solid var(--border-main, #d7dee8);
+  border-radius: .7rem;
+  background: var(--bg-secondary, #f8fafc);
+}
+
+.cdw-role-grid article h3 {
+  margin-bottom: .35rem;
+}
+
+.cdw-role-grid article p,
+.cdw-guide-sources li {
+  color: var(--text-secondary, #526174);
+  font-size: .85rem;
+  line-height: 1.55;
+}
+
+.cdw-boundary {
+  padding: .75rem .85rem;
+  border-radius: .6rem;
+  font-size: .85rem;
+}
+
+.cdw-boundary--warning {
+  border: 1px solid #d99b30;
+  background: #fff8e8;
+}
+
+.cdw-boundary--ok {
+  border: 1px solid #5a9b74;
+  background: #effaf2;
+}
+
+.cdw-guide-sources {
+  border-top: 1px solid var(--border-main, #d7dee8);
+  margin-top: 1rem;
+  padding-top: .8rem;
+}
+
+.cdw-guide-sources ul {
+  padding-left: 1.25rem;
+}
+
 .cdw-warning {
   display: flex;
   align-items: flex-start;

@@ -51,6 +51,23 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
       target: { value: 'cantonment_board' },
     });
     expect(screen.getByText(/Special Jurisdiction Note: Cantonment Board/i)).toBeTruthy();
+    expect(
+      screen.getByText(/Updated Local Body \/ Planning Area\. Jurisdiction guidance refreshed\./i),
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Building \/ Occupancy Type/i), {
+      target: { value: 'under_construction' },
+    });
+    expect(screen.getByText(/Under-Construction \/ Adjacent Excavation Check/i)).toBeTruthy();
+  });
+
+  it('surfaces point-of-use caveats, offline fallbacks, and accessible external-link metadata', () => {
+    renderWorkflow({ initialStateCode: 'MH' });
+    expect(screen.getByRole('main').getAttribute('tabindex')).toBe('-1');
+    expect(screen.getAllByText(/Source note:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Offline fallback:/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/BMC helpline 1916/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\(opens in new tab\)/i).length).toBeGreaterThan(0);
   });
 
   it('supports keyboard tablist navigation (ArrowRight, ArrowLeft, End, Home)', () => {
@@ -80,6 +97,8 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
       target: { value: 'zzz-nothing-here' },
     });
     expect(screen.getByText(/No checklist items match your current filter/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Clear filters/i }));
+    expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('tab', { name: /4\. Official Sources/i }));
     expect(screen.getByText(/Official Source Registry & Freshness/i)).toBeTruthy();
@@ -88,6 +107,13 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
       target: { value: 'unavailable' },
     });
     expect(screen.getByText(/e-NagarSewa UP/i)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Search authority \/ state/i), {
+      target: { value: 'zzz-no-source' },
+    });
+    expect(screen.getByText(/No official sources match your filters/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Clear filters/i }));
+    expect(screen.getByText(/MyBMC \(MCGM\) Portal/i)).toBeTruthy();
   });
 
   it('validates tracker entries, auto-redacts PII, masks references, previews exports, and clears data', () => {
@@ -95,6 +121,9 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Save Local Note/i }));
     expect(screen.getByText(/Enter a short non-personal label/i)).toBeTruthy();
+    expect(
+      screen.getByLabelText(/Short non-personal label/i).getAttribute('aria-invalid'),
+    ).toBe('true');
 
     fireEvent.change(screen.getByLabelText(/Short non-personal label/i), {
       target: { value: 'West wall crack email test@example.com' },
@@ -128,10 +157,22 @@ describe('MunicipalBuildingSafetyReferralWorkflow UI', () => {
     fireEvent.change(screen.getByLabelText(/Suggested official HTTPS URL/i), {
       target: { value: 'https://portal.mcgm.gov.in/' },
     });
+    fireEvent.change(screen.getByLabelText(/Describe discrepancy/i), {
+      target: { value: 'Updated circular; contact 98765 43210 removed from draft.' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /Generate Local Correction Draft/i }));
+    expect(screen.getByText(/Auto-redacted sensitive fields in local draft: phone/i)).toBeTruthy();
     expect(screen.getByTestId('correction-draft-output').textContent).toContain(
       '"officiallyConfirmed": false',
     );
+    expect(screen.getByTestId('correction-draft-output').textContent).toContain('[REDACTED-PHONE]');
+    expect(screen.queryByText(/`transmitted: false`/)).toBeNull();
+
+    // Changing any correction input clears the stale generated draft.
+    fireEvent.change(screen.getByLabelText(/Describe discrepancy/i), {
+      target: { value: 'Revised discrepancy note without phone number.' },
+    });
+    expect(screen.queryByTestId('correction-draft-output')).toBeNull();
   });
 
   it('supports Hindi toggle, loading, offline, and error/retry states', () => {

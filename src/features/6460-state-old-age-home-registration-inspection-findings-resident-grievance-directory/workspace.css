@@ -1,0 +1,62 @@
+/* ============================================================
+ * Workspace styles for State Old Age Home Registration Directory
+ * ========================================================== */
+
+/* Page layout */
+.cg-page { font-family: system-ui, -apple-system, sans-serif; }
+/* Hero header */
+.cg-hero { background: #f8f9fa; padding: 1.5rem; border-bottom: 1px solid #e0e0e0; }
+/* Kicker span */
+.cg-kicker { color: #6c757d; font-size: 0.85rem; margin-bottom: 0.5rem; }
+/* Progress bar */
+.cg-progress { background: #e9ecef; height: 8px; border-radius: 4px; margin: 1rem 0; }
+.cg-progress .cg-track { height: 100%; background: #28a745; width: 0%; transition: width 0.3s; }
+/* Grid layout */
+.cg-grid { display: grid; grid-template-areas: "main side"; grid-template-columns: 1fr 300px; gap: 1.5rem; margin: 1.5rem 0; }
+@media (max-width: 768px) { .cg-grid { grid-template-columns: 1fr; grid-template-areas: "main" "side"; } }
+/* Main content area */
+.cg-main { grid-area: main; }
+/* Side bar */
+.cg-side { grid-area: side; background: #f8f9fa; padding: 1rem; border-radius: 8px; }
+/* Cards */
+.cg-card { background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; }
+/* Search input */
+.cg-search { width: 100%; padding: 0.5rem; border: 1px solid #ced4da; border-radius: 4px; margin-bottom: 1rem; }
+/* Task items */
+.cg-task { display: flex; align-items: flex-start; margin: 0.5rem 0; }
+.cg-task.done { text-decoration: line-through; color: #6c757d; }
+/* Checkbox */
+.cg-task input[type="checkbox"] { margin-right: 0.5rem; margin-left: 0; flex-shrink: 0; }
+/* Status messages */
+.cg-status { margin-top: 0.5rem; padding: 0.5rem; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; }
+/* Filters */
+.cg-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media (max-width: 480px) { .cg-fields { grid-template-columns: 1fr; } }
+/* Actions */
+.cg-actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.cg-secondary { background: #6c757d; color: #fff; border: none; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; }
+/* Alert */
+.cg-alert { padding: 0.75rem; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 4px; color: #856404; margin-bottom: 1rem; }
+/* Stats */
+.cg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.cg-stat { text-align: center; }
+.cg-stat-value { font-size: 1.5rem; font-weight: bold; color: #28a745; }
+/* Filters grid */
+.cg-filters { margin-bottom: 1rem; }
+.cg-field { margin-bottom: 0.5rem; }
+.cg-field label { display: block; margin-bottom: 0.25rem; }
+.cg-field select, .cg-field input { width: 100%; padding: 0.5rem; border: 1px solid #ced4da; border-radius: 4px; }
+.cg-muted { color: #6c757d; font-size: 0.85rem; }
+/* Table styles */
+.cg-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.cg-table th, .cg-table td { padding: 0.5rem; border: 1px solid #dee2e6; text-align: left; }
+.cg-table th { background: #f8f9fa; }
+/* Progress track */
+.cg-progress-track { height: 0.5rem; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+.cg-progress-fill { height: 100%; background: #28a745; width: 0%; transition: width 0.3s; }
+/* Tab styles */
+.cg-tab { padding: 0.5rem 1rem; background: #fff; border: 1px solid #dee2e6; border-radius: 4px 4px 0 0; cursor: pointer; margin-right: 2px; }
+.cg-tab.active { background: #fff; border-bottom: 1px solid #fff; }
+/* Skip link */
+.cg-skip-link { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.cg-skip-link:focus { position: fixed; left: 2rem; top: 2rem; background: #fff; padding: 1rem; z-index: 100; }

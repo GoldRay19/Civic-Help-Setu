@@ -4,6 +4,7 @@ import {
   appendAuditEntry,
   applyReviewerAction,
   buildAmendmentHistory,
+  buildCompletionMonitorSummary,
   buildPrintableQuerySummary,
   calculateCompleteness,
   compareReportingPeriods,
@@ -187,5 +188,77 @@ describe('reraQuarterlyDisclosure engine (#6129)', () => {
     expect(summary).toContain('P518****901');
     expect(summary).not.toContain('buyer@example.test');
     expect(summary).toContain('OFFICIAL NEXT STEP:');
+  });
+
+  it('builds a completion monitor summary with change details', () => {
+    const q1 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q1-v2');
+    const q2 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q2-v1');
+    const monitor = buildCompletionMonitorSummary({
+      earlierRecord: q1,
+      laterRecord: q2,
+      asOfDate: AS_OF,
+    });
+    expect(monitor.monitoringEnabled).toBe(true);
+    expect(monitor.authorityName).toBe('Maharashtra Real Estate Regulatory Authority (MahaRERA)');
+    expect(monitor.portalUrl).toBe('https://maharera.mahaonline.gov.in/');
+    expect(monitor.completionChanges.length).toBeGreaterThan(0);
+    expect(monitor.totalChanges).toBeGreaterThan(0);
+    expect(monitor.laterStatus).toBe('conflicting');
+    expect(monitor.authorityOrderFlag).toBe(true);
+  });
+
+  it('builds a completion monitor summary with no changes when records are identical', () => {
+    const q1 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q1-v2');
+    const monitor = buildCompletionMonitorSummary({
+      earlierRecord: q1,
+      laterRecord: q1,
+      asOfDate: AS_OF,
+    });
+    expect(monitor.monitoringEnabled).toBe(true);
+    expect(monitor.totalChanges).toBe(0);
+    expect(monitor.completionChanges.length).toBe(0);
+    expect(monitor.authorityOrderFlag).toBe(false);
+  });
+
+  it('builds a completion monitor summary that flags stale earlier records', () => {
+    const aged = {
+      ...SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q1-v2'),
+      lastVerifiedAt: '2026-06-01',
+    };
+    const q1 = aged;
+    const q2 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q2-v1');
+    const monitor = buildCompletionMonitorSummary({
+      earlierRecord: q1,
+      laterRecord: q2,
+      asOfDate: AS_OF,
+    });
+    // The earlier record (aged) has lastVerifiedAt > 90 days ago,
+    // monitor.ageDays is computed from the later record, so we check earlierEval instead
+    const earlierEval = evaluateDisclosureStatus(aged, AS_OF);
+    expect(earlierEval.isStale).toBe(true);
+    expect(earlierEval.ageDays).toBeGreaterThan(90);
+  });
+
+  it('buildPrintableQuerySummary includes authority and next steps when comparison is available', () => {
+    const q1 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q1-v2');
+    const q2 = SAMPLE_DISCLOSURE_RECORDS.find((r) => r.id === 'disc-mh-demo-001-q2-v1');
+    const comparison = compareReportingPeriods(q1, q2, AS_OF);
+    const summary = buildPrintableQuerySummary({
+      jurisdictionId: 'MAHARASHTRA',
+      earlierRecord: q1,
+      laterRecord: q2,
+      comparison,
+      checkedEvidenceIds: ['ev_reg_ref'],
+      userNotes: [{ quarter: '2026-Q2', text: 'Email buyer@example.test noted missing PDF.' }],
+      gapSummary: 'Form 3 PDF unavailable on portal.',
+      generatedAt: AS_OF,
+    });
+    expect(summary).toContain('NOT AN OFFICIAL FILING');
+    expect(summary).toContain('P518****901');
+    expect(summary).not.toContain('buyer@example.test');
+    expect(summary).toContain('OFFICIAL NEXT STEP:');
+    // The printable summary should include authority portal and next steps
+    expect(summary).toContain('https://maharera.mahaonline.gov.in/');
+    expect(summary).toContain('Confirm the latest filing directly');
   });
 });

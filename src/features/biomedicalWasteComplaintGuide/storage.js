@@ -1,6 +1,6 @@
 /**
  * @file storage.js
- * @description Consent-gated browser localStorage persistence for Issue #7315.
+ * @description Consent-gated browser localStorage persistence for Issue #7822.
  *
  * Guarantees:
  * - ZERO writes to localStorage before explicit user opt-in (`consentGranted: true`)

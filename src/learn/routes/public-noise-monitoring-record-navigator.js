@@ -1,0 +1,1 @@
+export default [{path:"public-noise-monitoring-record-navigator",title:"Public noise monitoring record and authority complaint correlation",summary:"A source-led environmental information workspace with record review, jurisdiction checks and safe request preparation.",load:()=>import("../../features/public-noise-monitoring-record-navigator/Workspace.jsx")}];

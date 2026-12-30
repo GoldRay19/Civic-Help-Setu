@@ -1,0 +1,6 @@
+export const lpgFixtures = [
+ {id:'sample-lpg-01',district:'Example district',serviceArea:'Example public distributor area',provider:'Example LPG provider (synthetic)',issueType:'Public delivery disruption notice',noticeDate:'2026-12-28',authority:'Example district consumer service authority (synthetic)',sourceUrl:'https://example.gov.in/lpg/notice-01',verifiedAt:'2026-12-29',status:'provider-review',summary:'Synthetic public service notice; no consumer number or booking record.'},
+ {id:'sample-lpg-02',district:'Example district / Block B',serviceArea:'Example public distributor area',provider:'Example LPG provider (synthetic)',issueType:'Booking delay reported',noticeDate:'2026-12-27',authority:'Not confirmed',sourceUrl:'',verifiedAt:'',status:'unverified',summary:'Synthetic unverified service report.'},
+ {id:'sample-lpg-03',district:'Example district',serviceArea:'Example public distributor area',provider:'Example LPG provider (synthetic)',issueType:'Withdrawn supply notice',noticeDate:'2026-11-01',authority:'Example consumer service authority (synthetic)',sourceUrl:'https://example.gov.in/lpg/notice-03',verifiedAt:'2026-11-01',status:'withdrawn',summary:'Synthetic withdrawn notice; not a current delivery status.'},
+];
+export default lpgFixtures;

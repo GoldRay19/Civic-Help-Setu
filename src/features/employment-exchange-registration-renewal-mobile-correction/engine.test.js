@@ -12,7 +12,7 @@ import {
   validateSource,
 } from './engine.js';
 
-describe('feature workspace helpers', () => {
+describe('employment exchange registration and renewal workspace helpers', () => {
   it('normalizes text for case-insensitive search', () => {
     expect(normalize('  OFFICIAL Notice ')).toBe('official notice');
   });
@@ -101,4 +101,27 @@ describe('feature workspace helpers', () => {
   it('includes a substantive feature checklist', () => {
     expect(FEATURE.tasks.length).toBeGreaterThanOrEqual(18);
   });
+
+describe('employment exchange renewal edge cases', () => {
+  it('handles empty and Unicode checklist searches without mutating tasks', () => {
+    const tasks = [{ id: 'a', label: 'नवीनीकरण', group: 'Renewal' }, { id: 'b', label: 'Mobile correction', group: 'Profile' }];
+    expect(filterTasks(tasks, '').map((task) => task.id)).toEqual(['a', 'b']);
+    expect(filterTasks(tasks, 'नवीनीकरण')).toHaveLength(1);
+    expect(tasks).toHaveLength(2);
+  });
+  it('rejects unknown completion IDs and preserves required task counts', () => {
+    expect(getProgress([{ id: 'registration', required: true }, { id: 'optional' }], ['missing'])).toMatchObject({ complete: 0, required: 1, requiredComplete: 0, percent: 0 });
+  });
+  it('rejects credential-bearing source links and future verification timestamps', () => {
+    const base = { authority: 'State employment department', jurisdiction: 'State', title: 'Renewal instructions' };
+    expect(validateSource({ ...base, url: 'https://person:password@example.gov.in' }).valid).toBe(false);
+    expect(validateSource({ ...base, url: 'https://example.gov.in', verifiedAt: '2035-01-01' }).valid).toBe(false);
+  });
+  it('handles malformed storage and protects spreadsheet formulas in exports', () => {
+    expect(readDraft({ getItem: () => '{not-json' }, 'draft')).toEqual({ checked: [], sources: [], notes: '' });
+    expect(sourcesToCsv([{ title: '@SUM(A1)' }, { title: '-2+3' }])).toContain("'@SUM(A1)");
+    expect(sourcesToCsv([{ title: '-2+3' }])).toContain("'-2+3");
+  });
+});
+
 });

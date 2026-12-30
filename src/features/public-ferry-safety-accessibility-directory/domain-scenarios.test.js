@@ -1,0 +1,8 @@
+import{describe,expect,it}from'vitest';import{PUBLIC_FERRY_SAFETY_ACCESSIBILITY_DIRECTORY_SCENARIOS,assessFerryAccessibility,buildFerryActionPlan,buildFerryEnquiry,searchFerryScenarios,summariseFerryScenarios,validateFerrySource}from'./domain-scenarios.js';
+describe('Public ferry safety and accessibility scenarios',()=>{
+it('contains 60 unique passenger information scenarios',()=>{expect(PUBLIC_FERRY_SAFETY_ACCESSIBILITY_DIRECTORY_SCENARIOS).toHaveLength(60);expect(summariseFerryScenarios().unique).toBe(60);});
+it('searches by topic and safe next step',()=>{expect(searchFerryScenarios('accessibility').length).toBeGreaterThan(0);expect(searchFerryScenarios('missing-topic')).toHaveLength(0);});
+it('builds seven-step plans without markup',()=>{const p=buildFerryActionPlan(PUBLIC_FERRY_SAFETY_ACCESSIBILITY_DIRECTORY_SCENARIOS[0],{route:'<script>Route'});expect(p).toHaveLength(7);expect(p.join(' ')).not.toContain('<script>');});
+it('validates source authority, HTTPS and date',()=>{expect(validateFerrySource({title:'Timetable',authority:'Operator',sourceUrl:'https://example.gov.in',checkedOn:'2026-12-30'})).toHaveLength(0);expect(validateFerrySource({title:'Timetable',authority:'Operator',sourceUrl:'http://bad',checkedOn:''})).toHaveLength(2);});
+it('reports accessibility answers without assuming unknown means no',()=>{const a=assessFerryAccessibility({stepFreeBoarding:'yes',rampCondition:'no'});expect(a.known).toBe(1);expect(a.unknown).toBe(8);});
+it('creates a neutral local enquiry',()=>{const q=buildFerryEnquiry({route:'Harbour route',terminal:'<b>West'});expect(q).not.toContain('<b>');expect(q).toContain('not a live booking');});});

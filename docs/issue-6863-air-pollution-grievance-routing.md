@@ -1,6 +1,6 @@
 # Air Pollution Grievance Evidence and Multi-Authority Routing System
 
-Issues: #6863 and #6883
+Issues: #6863, #6883, and #6903
 
 ## Purpose and Scope
 
@@ -20,9 +20,9 @@ Rules and complaint portals vary across central, regional, state, district, and 
 | Tier | Representative Authority | Geographic Scope & Notes |
 |---|---|---|
 | Local / Municipal | MCD (Delhi), BMC (Mumbai), BBMP (Bengaluru), or generic fallback | Local portals are only attached when explicitly matched (e.g., BMC applies only to Mumbai municipal limits, not all of Maharashtra). |
-| District | District Collector / SDM / District Transport / Block Office | Relevant for rural stubble burning, smoking vehicles, and inter-department escalation. No district-level portal is fabricated. |
-| Regional | Commission for Air Quality Management (CAQM) | Applied only to NCT Delhi and user-confirmed notified NCR/adjoining districts in Uttar Pradesh and Haryana. |
-| State / UT | DPCC, MPCB, TNPCB, KSPCB, UPPCB, HSPCB, WBPCB, GPCB | Unlisted states return an honest `unavailable` routing status with national fallback links rather than substituting another state's board. |
+| District | District Collector / SDM / District Transport / Block Office (`district-directory-fallback`) | Relevant for rural stubble burning, smoking vehicles, mixed sources, and inter-department escalation. Points to the National Government Directory rather than fabricating a district-level portal URL. |
+| Regional | Commission for Air Quality Management (CAQM) | Applied only to NCT Delhi and user-confirmed notified NCR/adjoining districts in Uttar Pradesh, Haryana, and Rajasthan. |
+| State / UT | DPCC, MPCB, TNPCB, KSPCB, UPPCB, HSPCB, WBPCB, GPCB, RSPCB | Unlisted states return an honest `unavailable` routing status with national fallback links rather than substituting another state's board. |
 | Central / National | CPCB, MoEFCC, NAAQS 2009, India Code (Air Act, 1981), CPGRAMS, National Government Directory | National standards, policy context, and escalation/fallback references. |
 
 ## Data Flow and Privacy Model
@@ -30,7 +30,7 @@ Rules and complaint portals vary across central, regional, state, district, and 
 1. **Client-side inputs:** Guided choices (`urgency`, `stateId`, optional `localBodyId` and `ncrZone`, `categoryId`, `stageId`) and optional non-sensitive notes (`generalArea`, `referenceId`, `factualSummary`).
 2. **In-memory session only:** All form values, checklist progress, and drafts live strictly in React component memory. The module writes zero cookies, zero `localStorage`/`sessionStorage` entries, zero analytics events, and sends zero network requests.
 3. **Emergency short-circuit:** Selecting immediate danger or unsure immediately displays India Dial 112 guidance without asking the resident to fill out grievance details.
-4. **Sensitive-data protection:** `privacy.js` scans text inputs for Aadhaar-like numbers, PAN, email addresses, Indian phone numbers, IFSC codes, bank account numbers, passport-like IDs, bearer tokens, and OTP/password/secret values. Detected values trigger an inline warning, offer one-click redaction, and are automatically redacted in generated packets and source-correction drafts.
+4. **Sensitive-data protection:** `privacy.js` scans text inputs (including the Source Correction form notes) for Aadhaar-like numbers, PAN, email addresses, Indian phone numbers (including grouped formats), IFSC codes, bank account numbers, passport-like IDs, bearer tokens, and OTP/password/secret values. Detected values trigger an inline warning, offer one-click redaction, and are automatically redacted in generated packets and source-correction drafts. Packet previews clear on field edits so stale drafts are never shown after changing jurisdiction, urgency, or redaction.
 5. **Public-view isolation:** `sanitizePublicSummaryRecord()` strips free-text notes, street landmarks, raw reference IDs, and personal identifiers so sensitive submissions cannot appear in any public view. The Evidence & Packet tab displays a side-by-side Private Session Packet vs Public-View Safeguard Preview.
 6. **External link validation:** `safeOfficialHttpsUrl()` allows only `https://` URLs with no embedded credentials on an explicit official host allowlist (`ALLOWED_OFFICIAL_HOSTS`). `safeShareableOfficialUrl()` strips query strings and URL fragments from copied/exported citations.
 
@@ -50,14 +50,14 @@ Freshness rules (`evaluateSourceFreshness`):
 - `active`: Valid metadata, valid official HTTPS URL, verified within the 180-day review cycle.
 - `stale`: Older than 180 days. Remains visible with a prominent re-verification warning.
 - `conflicting`, `expired`, `unverified`, `unavailable`: Clickable action links are withheld and the reason plus national fallback references are shown instead.
-- Date integrity checks reject invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, and `publishedDate > lastVerifiedDate` as `unverified`.
+- Date integrity checks reject invalid calendar dates (e.g., `2026-02-30`), future `lastVerifiedDate` values, `publishedDate > lastVerifiedDate`, and invalid or out-of-order `expiresOn` dates as `unverified`.
 
 **Maintainer review workflow:**
 
 1. Open each official URL directly in a browser and confirm the issuing authority, active notice/version, and geographic scope.
 2. Update `lastVerifiedDate` only after verifying the live page; leave `publishedDate` as `null` if no canonical date is published.
 3. Set `status: 'conflicting'` (with `conflictNote`) or pass the ID in `conflictingIds` while conflicting official guidance is under review.
-4. Note: Catalog entries in this update retain `lastVerifiedDate: '2026-12-28'` from the baseline `#6863` metadata; maintainers should re-check live government portals when internet access is available.
+4. Note: Catalog entries retain `lastVerifiedDate: '2026-12-28'` (and `2026-12-29` for `rspcb-main`, aligned with existing repo metadata); live government portals were not re-checked in offline environments, so maintainers should verify live URLs when online.
 5. Re-run the automated tests after any catalog or host-allowlist change.
 
 ## Reporting Incorrect Information
@@ -80,7 +80,7 @@ npm test -- src/features/airPollutionGrievanceRouting src/data/international-sup
 
 Key checks covered by automated tests:
 
-- Representative jurisdiction variations (Delhi + MCD + CAQM, Maharashtra + Mumbai BMC vs non-Mumbai, Tamil Nadu, Karnataka + BBMP, Uttar Pradesh NCR vs non-NCR, Haryana NCR vs non-NCR, West Bengal, Gujarat, unlisted fallback)
-- Source-freshness edge cases (`active`, `stale`, `conflicting`, `expired`, `unverified`, `unavailable`, invalid URLs, invalid/future dates)
-- Sensitive-data detection, redaction, shareable URL sanitization, and public-view isolation
-- Accessible keyboard tabs, validation errors, loading/empty/error/retry/offline states, emergency short-circuit, error boundary fallback, SSR rendering, and Learn route registration uniqueness
+- Representative jurisdiction variations (Delhi + MCD + CAQM, Maharashtra + Mumbai BMC vs non-Mumbai, Tamil Nadu, Karnataka + BBMP, Uttar Pradesh NCR vs non-NCR, Haryana NCR vs non-NCR, Rajasthan NCR vs non-NCR, West Bengal, Gujarat, district-tier directory lookup, unlisted fallback)
+- Source-freshness edge cases (`active`, `stale`, `conflicting`, `expired`, `unverified`, `unavailable`, invalid URLs, invalid/future dates, invalid/out-of-order `expiresOn`)
+- Sensitive-data detection, redaction (including grouped phone numbers and correction notes), shareable URL sanitization, live packet synchronization after edits, and public-view isolation
+- Accessible keyboard tabs, validation errors, loading/empty/error/retry/offline states (including inline offline and stale/conflicting notices), emergency short-circuit, error boundary fallback, SSR rendering, and Learn route registration uniqueness

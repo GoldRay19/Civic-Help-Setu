@@ -16,7 +16,7 @@ const PAN_REGEX = /\b[A-Z]{5}\d{4}[A-Z]\b/gi;
 const PASSPORT_REGEX = /\b(?:passport\s*(?:no\.?|number|#|:)?\s*)?[A-Z][1-9]\d{6}\b/gi;
 const VOTER_ID_REGEX = /\b[A-Z]{3}\d{7}\b/gi;
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const PHONE_REGEX = /(?:\+91[\s-]?)?\b[6-9]\d{9}\b/g;
+const PHONE_REGEX = /(?:\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/g;
 const PIN_CODE_REGEX = /\b(?:pin(?:\s*code)?[\s:#-]*)?[1-9]\d{5}\b/gi;
 const GPS_COORD_REGEX = /\b-?\d{1,2}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}\b/g;
 const UNIT_ADDRESS_REGEX =
@@ -79,6 +79,7 @@ export function redactSensitiveText(input, maxLength = 400) {
   }
 
   let output = Array.from(input)
+    .map((ch) => (ch === '\r' || ch === '\n' || ch === '\t' ? ' ' : ch))
     .filter((ch) => {
       const code = ch.charCodeAt(0);
       return code >= 32 && code !== 127;
