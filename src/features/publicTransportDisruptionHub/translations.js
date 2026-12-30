@@ -9,9 +9,9 @@ export const SUPPORTED_LANGUAGES = Object.freeze(['en', 'hi']);
 const COPY = Object.freeze({
   en: Object.freeze({
     eyebrow: 'Civic Help Setu · Source-Backed Rights Hub',
-    title: 'Public Transport Disruption & Passenger Rights Hub',
+    title: 'Public Transport Emergency Continuity & Passenger Rights Hub',
     subtitle:
-      'Jurisdiction-aware authority routing, passenger rights references, conflict review, and privacy-minimised disruption logging across Indian bus, metro, and rail systems.',
+      'Official emergency route and service notices, jurisdiction-aware passenger guidance, source checks, conflict review, and privacy-minimised disruption logging across Indian bus, metro, and rail systems.',
     skipToMain: 'Skip to main hub workspace',
     disclaimerTitle: 'Informational Guidance Only — No Official Determinations',
     disclaimerBody:
@@ -24,18 +24,19 @@ const COPY = Object.freeze({
     clearConfirmMsg: 'Local passenger reports, checklist items, and audit history cleared.',
     tabs: Object.freeze({
       pathway: '1. Routing & Rights',
-      records: '2. Advisories vs Reports',
-      conflicts: '3. Conflicts & Audit',
-      log: '4. Log Report & Export',
-      sources: '5. Sources & Checklist',
+      emergency: '2. Emergency Notices',
+      records: '3. Advisories vs Reports',
+      conflicts: '4. Conflicts & Audit',
+      log: '5. Log Report & Export',
+      sources: '6. Sources & Checklist',
     }),
     leavesNotice: '(leaves Civic Help Setu)',
   }),
   hi: Object.freeze({
     eyebrow: 'सिविक हेल्प सेतु · स्रोत-आधारित अधिकार केंद्र',
-    title: 'सार्वजनिक परिवहन व्यवधान और यात्री अधिकार केंद्र',
+    title: 'सार्वजनिक परिवहन आपातकालीन निरंतरता और यात्री अधिकार केंद्र',
     subtitle:
-      'भारतीय बस, मेट्रो और रेल सेवाओं के लिए क्षेत्राधिकार-आधारित प्राधिकरण मार्गदर्शन, यात्री अधिकार संदर्भ, विवाद समीक्षा और गोपनीयता-सुरक्षित लॉगिंग।',
+      'भारतीय बस, मेट्रो और रेल सेवाओं के लिए आधिकारिक आपातकालीन मार्ग सूचनाएँ, क्षेत्राधिकार मार्गदर्शन, यात्री अधिकार संदर्भ और गोपनीयता-सुरक्षित लॉगिंग।',
     skipToMain: 'मुख्य कार्यक्षेत्र पर जाएं',
     disclaimerTitle: 'केवल सूचनात्मक मार्गदर्शन — कोई आधिकारिक निर्णय नहीं',
     disclaimerBody:
@@ -48,10 +49,11 @@ const COPY = Object.freeze({
     clearConfirmMsg: 'स्थानीय यात्री रिपोर्ट, चेकलिस्ट और ऑडिट इतिहास साफ़ कर दिए गए।',
     tabs: Object.freeze({
       pathway: '1. प्राधिकरण व अधिकार',
-      records: '2. सूचनाएँ बनाम रिपोर्ट',
-      conflicts: '3. विवाद व ऑडिट',
-      log: '4. रिपोर्ट व निर्यात',
-      sources: '5. स्रोत व चेकलिस्ट',
+      emergency: '2. आपातकालीन सूचनाएँ',
+      records: '3. सूचनाएँ बनाम रिपोर्ट',
+      conflicts: '4. विवाद व ऑडिट',
+      log: '5. रिपोर्ट व निर्यात',
+      sources: '6. स्रोत व चेकलिस्ट',
     }),
     leavesNotice: '(सिविक हेल्प सेतु से बाहर जाता है)',
   }),

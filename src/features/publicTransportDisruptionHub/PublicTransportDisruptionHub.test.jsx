@@ -60,16 +60,61 @@ describe('PublicTransportDisruptionHub UI', () => {
     );
     expect(langBtn).toBeTruthy();
     act(() => langBtn.click());
-    expect(host.textContent).toContain('सार्वजनिक परिवहन व्यवधान और यात्री अधिकार केंद्र');
+    expect(host.textContent).toContain('सार्वजनिक परिवहन आपातकालीन निरंतरता और यात्री अधिकार केंद्र');
 
     const tabs = host.querySelectorAll('[role="tab"]');
-    expect(tabs.length).toBe(5);
+    expect(tabs.length).toBe(6);
     act(() => {
       tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     });
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    act(() => {
+      tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
     expect(host.textContent).toContain('Official-Format / Demo Advisories');
     expect(host.textContent).toContain('User-Submitted / Unverified Reports');
+  });
+
+  it('shows emergency source fallback and an explicit no verified live-notice state', () => {
+    renderHub({ initialTab: 'emergency' });
+    expect(host.textContent).toContain('No current verified emergency transport notices');
+    expect(host.textContent).toContain('no live service or vehicle position is inferred');
+    expect(host.textContent).toContain('Last verified: 2026-12-28');
+    expect(host.textContent).toContain('Official source unavailable for this operator in the catalog.');
+    expect(host.querySelector('#ptd-emergency-operator')).toBeTruthy();
+    expect(host.querySelector('#ptd-emergency-area')).toBeTruthy();
+  });
+
+  it('renders a source-linked official emergency notice with publication and verification times', () => {
+    renderHub({
+      initialTab: 'emergency',
+      emergencyNotices: [{
+        id: 'notice-dmrc-ui-1',
+        authorityId: 'dmrc-delhi',
+        sourceId: 'src-dmrc',
+        serviceArea: 'Delhi NCT',
+        operatorName: 'Delhi Metro Rail Corporation',
+        mode: 'metro_rail',
+        noticeType: 'accessibility_advisory',
+        routeSummary: 'Check the official page for the current accessible interchange advisory.',
+        pickupPoint: '',
+        accessibilitySummary: 'Accessible entry status must be checked with DMRC.',
+        status: 'active',
+        publishedAt: '2026-12-29T10:00:00.000Z',
+        lastVerifiedAt: '2026-12-29T11:00:00.000Z',
+        effectiveFrom: '2026-12-29T10:00:00.000Z',
+        effectiveUntil: '',
+        supersedesId: '',
+        dataOrigin: 'official_notice',
+        verificationStatus: 'verified',
+      }],
+    });
+    expect(host.textContent).toContain('Verified official notice');
+    expect(host.textContent).toContain('Published');
+    expect(host.textContent).toContain('Last checked');
+    expect(host.textContent).toContain('Delhi NCT');
+    expect(host.querySelector('a[href="https://new.delhimetrorail.com/"]')).toBeTruthy();
   });
 
   it('separates advisories vs reports and shows empty state for unmatched filter', () => {

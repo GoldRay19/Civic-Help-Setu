@@ -11,7 +11,7 @@ describe('PublicTransportDisruptionHub SSR', () => {
       </MemoryRouter>,
     );
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
-    expect(html).toContain('Public Transport Disruption');
+    expect(html).toContain('Public Transport Emergency Continuity');
     expect(html).toContain('No Official Determinations');
     expect(html).toContain('does not issue official determinations');
   });
