@@ -1,0 +1,331 @@
+/* Scoped styles for Issue #8351: Industrial-Area Public Hazard Advisory & Coordination Platform. */
+
+.iahc-page {
+  --iahc-bg: var(--bg-main, #0b1120);
+  --iahc-surface: var(--bg-card, #111827);
+  --iahc-surface-alt: var(--bg-tag, #1e293b);
+  --iahc-text: var(--text-primary, #f8fafc);
+  --iahc-muted: var(--text-secondary, #cbd5e1);
+  --iahc-border: var(--border-main, rgba(255, 255, 255, 0.16));
+  --iahc-accent: var(--accent-main, #38bdf8);
+  --iahc-focus: var(--focus-ring, #7dd3fc);
+  --iahc-ok: #34d399;
+  --iahc-warn: #fbbf24;
+  --iahc-danger: #f87171;
+
+  color: var(--iahc-text);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem) clamp(0.85rem, 3vw, 1.5rem) 3rem;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  line-height: 1.55;
+}
+
+.iahc-page :focus-visible {
+  outline: 3px solid var(--iahc-focus);
+  outline-offset: 2px;
+}
+
+.iahc-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--iahc-focus);
+  color: #020617;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  border-radius: 0.4rem;
+  z-index: 1000;
+}
+
+.iahc-skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+}
+
+.iahc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.iahc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.iahc-eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--iahc-accent);
+  font-weight: 600;
+}
+
+.iahc-hero h1 {
+  font-family: var(--font-heading, system-ui, sans-serif);
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+  line-height: 1.2;
+  margin: 0.25rem 0 0.6rem;
+}
+
+.iahc-lead {
+  color: var(--iahc-muted);
+  max-width: 76ch;
+  margin: 0 0 1rem;
+}
+
+.iahc-card {
+  background: var(--iahc-surface);
+  border: 1px solid var(--iahc-border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+.iahc-banner--safety {
+  border-left: 4px solid var(--iahc-warn);
+}
+
+.iahc-banner--rbac {
+  border-left: 4px solid var(--iahc-accent);
+}
+
+.iahc-banner--error {
+  border-left: 4px solid var(--iahc-danger);
+}
+
+.iahc-banner--ok {
+  border-left: 4px solid var(--iahc-ok);
+}
+
+.iahc-emergency-link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-weight: 700;
+  color: var(--iahc-warn);
+}
+
+.iahc-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 1px solid var(--iahc-border);
+  padding-bottom: 0.55rem;
+  margin: 1.2rem 0 1rem;
+}
+
+.iahc-tab {
+  background: var(--iahc-surface-alt);
+  color: var(--iahc-text);
+  border: 1px solid var(--iahc-border);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iahc-tab[aria-selected='true'] {
+  background: var(--iahc-accent);
+  color: #020617;
+  border-color: var(--iahc-accent);
+}
+
+.iahc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+.iahc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.iahc-stat {
+  background: var(--iahc-surface-alt);
+  border: 1px solid var(--iahc-border);
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.iahc-stat-value {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.iahc-stat-label {
+  font-size: 0.82rem;
+  color: var(--iahc-muted);
+}
+
+.iahc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+.iahc-field label,
+.iahc-inline-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--iahc-muted);
+}
+
+.iahc-input,
+.iahc-select,
+.iahc-textarea {
+  background: var(--iahc-surface-alt);
+  color: var(--iahc-text);
+  border: 1px solid var(--iahc-border);
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.iahc-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.8rem;
+  font-size: 0.92rem;
+}
+
+.iahc-btn {
+  background: var(--iahc-surface-alt);
+  color: var(--iahc-text);
+  border: 1px solid var(--iahc-border);
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iahc-btn--primary {
+  background: var(--iahc-accent);
+  color: #020617;
+  border-color: var(--iahc-accent);
+}
+
+.iahc-btn--danger {
+  border-color: var(--iahc-danger);
+  color: var(--iahc-danger);
+}
+
+.iahc-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.iahc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.55rem;
+}
+
+.iahc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--iahc-surface-alt);
+  border: 1px solid var(--iahc-border);
+}
+
+.iahc-badge--ok {
+  border-color: var(--iahc-ok);
+  color: var(--iahc-ok);
+}
+
+.iahc-badge--warn {
+  border-color: var(--iahc-warn);
+  color: var(--iahc-warn);
+}
+
+.iahc-badge--danger {
+  border-color: var(--iahc-danger);
+  color: var(--iahc-danger);
+}
+
+.iahc-timeline {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0 0 0 0.9rem;
+  border-left: 2px solid var(--iahc-border);
+}
+
+.iahc-timeline li {
+  margin-bottom: 0.55rem;
+  font-size: 0.88rem;
+}
+
+.iahc-muted {
+  color: var(--iahc-muted);
+  font-size: 0.88rem;
+}
+
+.iahc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.iahc-table th,
+.iahc-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--iahc-border);
+  vertical-align: top;
+}
+
+.iahc-bar-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.3fr) 2fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.iahc-bar-track {
+  height: 0.65rem;
+  background: var(--iahc-surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.iahc-bar-fill {
+  height: 100%;
+  background: var(--iahc-accent);
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .iahc-bar-row {
+    grid-template-columns: 1fr auto;
+  }
+  .iahc-bar-track {
+    grid-column: 1 / -1;
+  }
+}
