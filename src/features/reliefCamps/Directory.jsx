@@ -8,13 +8,17 @@ import {
   levels,
   supplies,
   categories,
+  services,
   zones,
   parse,
   current,
   select,
   totals,
   publicUpdate,
+  publicIncident,
 } from './model';
+import { FloodStatus, SiteMap } from './FloodStatus';
+import '../../components/shelterAccess/access.css';
 import './directory.css';
 
 function Report({ site, lang }) {
@@ -45,14 +49,15 @@ function Report({ site, lang }) {
       <summary>{t('Report a concern', 'समस्या की सूचना दें')}</summary>
       <p>
         {t(
-          'Unverified observation for private platform review. Only the site, category and zone are sent. This does not dispatch help. Contact the district directly for assistance.',
-          'केवल स्थान, श्रेणी और क्षेत्र निजी समीक्षा के लिए भेजे जाएँगे। मदद के लिए सीधे जिले से संपर्क करें।',
+          'Unverified observation for private platform review. Only the site, service, category and zone are sent. This does not dispatch help. Contact the district directly for assistance.',
+          'केवल स्थान, सेवा, श्रेणी और क्षेत्र निजी समीक्षा के लिए भेजे जाएँगे। मदद के लिए सीधे जिले से संपर्क करें।',
         )}
       </p>
       <form onSubmit={send} onChange={() => set('')}>
         <fieldset disabled={status === 'sending'}>
           <legend>{district.label[lang]}</legend>
           {[
+            ['service', services, t('Affected service', 'प्रभावित सेवा')],
             ['category', categories, t('Concern', 'समस्या')],
             ['zone', zones, t('Location', 'स्थान')],
           ].map(([name, list, label]) => (
@@ -78,8 +83,8 @@ function Report({ site, lang }) {
             )
           : status === 'duplicate'
             ? t(
-                'Similar observation already recorded within 30 minutes.',
-                'पिछले 30 मिनट में ऐसी सूचना दर्ज है।',
+                'Saved and linked to a similar report from the last 30 minutes.',
+                'सूचना दर्ज हुई और पिछले 30 मिनट की समान सूचना से जोड़ी गई।',
               )
             : status === 'failed'
               ? t(
@@ -92,7 +97,9 @@ function Report({ site, lang }) {
       </p>
       <a href={district.contact}>
         {district.authority[lang]} ·{' '}
-        {t('Select BALASORE and relay the concern', 'BALASORE चुनें और सूचना दें')}
+        {camps[site].district === 'chennai'
+          ? t('Chennai helplines', 'चेन्नई हेल्पलाइन')
+          : t('Select BALASORE and relay the concern', 'BALASORE चुनें और सूचना दें')}
       </a>
     </details>
   );
@@ -154,7 +161,12 @@ function History({ site, lang }) {
 export default function Directory() {
   const [lang, change] = useState(0),
     [district, choose] = useState(''),
-    [need, filter] = useState('');
+    [need, filter] = useState(''),
+    [ward, setWard] = useState(''),
+    [access, setAccess] = useState(''),
+    [map, setMap] = useState(false),
+    [lite, setLite] = useState(false),
+    [incidents, setIncidents] = useState([]);
   const [now, tick] = useState(Date.now),
     [index, set] = useState(null),
     [attempt, retry] = useState(0);
@@ -162,7 +174,9 @@ export default function Directory() {
   useEffect(() => {
     const controller = new AbortController();
     const timer = setInterval(() => tick(Date.now()), 1000);
-    const refresh = setTimeout(() => retry((n) => n + 1), 60000);
+    const refresh = lite
+      ? undefined
+      : setTimeout(() => retry((n) => n + 1), 60000);
     const fail = () => {
       controller.abort();
       set(false);
@@ -175,9 +189,11 @@ export default function Directory() {
     })
       .then(async (response) => {
         if (!response.ok) throw Error();
-        const data = parse((await response.json()).updates);
+        const payload = await response.json();
+        const data = parse(payload.updates);
         if (!controller.signal.aborted) {
           tick(Date.now());
+          setIncidents((payload.incidents ?? []).map(publicIncident));
           set(data);
         }
       })
@@ -190,8 +206,8 @@ export default function Directory() {
       clearTimeout(refresh);
       window.removeEventListener('offline', fail);
     };
-  }, [attempt]);
-  const ids = select(index || {}, district, need, now);
+  }, [attempt, lite]);
+  const ids = select(index || {}, district, need, now, ward, access);
   const counts = totals(index || {}, ids, now);
   return (
     <div
@@ -212,21 +228,79 @@ export default function Directory() {
           'District plan sites only. Confirm opening, safe transport and accessible evacuation with the district before travel. This page cannot arrange rescue. Checks expire after 30 minutes.',
           'जिला योजना के स्थल। जाने से पहले जिले से केंद्र खुलने, सुरक्षित परिवहन और सुलभ निकासी की पुष्टि करें। यहाँ बचाव सेवा नहीं मिलती। जाँच 30 मिनट बाद पुरानी है।',
         )}
-        {Object.entries(districts).map(([id, d]) => (
-          <p key={id}>
-            <a href={d.contact}>
-              {d.authority[lang]} · {t('Select', 'चुनें')} {id.toUpperCase()}
-            </a>
-          </p>
-        ))}
+        <p>
+          <a href="https://www.dgfscdhg.gov.in/floods">
+            {t('Government flood guidance', 'सरकारी बाढ़ निर्देश')}
+          </a>{' '}
+          ·{' '}
+          {t(
+            'Follow official evacuation instructions. Do not walk through moving water.',
+            'आधिकारिक निकासी निर्देश मानें। बहते पानी में पैदल न चलें।',
+          )}
+        </p>
+        {Object.entries(districts).map(
+          ([id, d]) =>
+            (!district || id === district) && (
+              <p key={id}>
+                <a href={d.contact}>
+                  {d.authority[lang]} ·{' '}
+                  {id === 'balasore'
+                    ? t('Select BALASORE', 'BALASORE चुनें')
+                    : t('Chennai helplines', 'चेन्नई हेल्पलाइन')}
+                </a>
+                {id === 'chennai' && (
+                  <>
+                    {' '}
+                    · {t(
+                      'District disaster helpline',
+                      'जिला आपदा हेल्पलाइन',
+                    )}{' '}
+                    <a href="tel:1077">1077</a> ·{' '}
+                    {t('Civic complaints', 'नगर शिकायतें')}{' '}
+                    <a href="tel:1913">1913</a>
+                  </>
+                )}
+              </p>
+            ),
+        )}
       </aside>
       <label>
         {t('District', 'जिला')}
-        <select value={district} onChange={(e) => choose(e.target.value)}>
+        <select
+          value={district}
+          onChange={(e) => {
+            choose(e.target.value);
+            setWard('');
+          }}
+        >
           <option value="">{t('All', 'सभी')}</option>
           {Object.entries(districts).map(([id, d]) => (
             <option key={id} value={id}>
               {d.label[lang]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {(!district || district === 'chennai') && (
+        <label>
+          {t('Chennai ward', 'चेन्नई वार्ड')}
+          <select value={ward} onChange={(e) => setWard(e.target.value)}>
+            <option value="">{t('Any', 'सभी')}</option>
+            {Object.values(camps)
+              .filter((c) => c.ward)
+              .map((c) => (
+                <option key={c.ward}>{c.ward}</option>
+              ))}
+          </select>
+        </label>
+      )}
+      <label>
+        {t('Verified accessibility', 'सत्यापित सुगमता')}
+        <select value={access} onChange={(e) => setAccess(e.target.value)}>
+          <option value="">{t('Any', 'सभी')}</option>
+          {['ramp', 'toilet', 'sign', 'older', 'disability'].map((key) => (
+            <option key={key} value={key}>
+              {supplies[key][lang]}
             </option>
           ))}
         </select>
@@ -246,6 +320,8 @@ export default function Directory() {
         onClick={() => {
           choose('');
           filter('');
+          setWard('');
+          setAccess('');
         }}
       >
         {t('Reset filters', 'फ़िल्टर हटाएँ')}
@@ -258,6 +334,20 @@ export default function Directory() {
       >
         {t('Refresh checks', 'जाँच अपडेट करें')}
       </button>
+      <button
+        aria-pressed={lite}
+        onClick={() => {
+          setLite(!lite);
+          setMap(false);
+        }}
+      >
+        {t('Low bandwidth · manual refresh', 'कम डेटा · स्वयं अपडेट करें')}
+      </button>
+      {!lite && (
+        <button aria-pressed={map} onClick={() => setMap(!map)}>
+          {t('Site map', 'स्थल मानचित्र')}
+        </button>
+      )}
       <button onClick={() => window.print()}>
         {t('Print camp summary', 'सारांश प्रिंट करें')}
       </button>
@@ -292,14 +382,42 @@ export default function Directory() {
             .join(' · ')}
         </p>
       )}
+      {index && (
+        <FloodStatus
+          incidents={incidents}
+          district={district}
+          ward={ward}
+          lang={lang}
+          now={now}
+        />
+      )}
+      {map && ids.length > 0 && <SiteMap ids={ids} lang={lang} />}
       {ids.map((site) => {
         const camp = camps[site],
           area = districts[camp.district],
           row = index?.[site],
           live = current(row, now);
         return (
-          <article key={site}>
+          <article key={site} id={'camp-' + site} tabIndex={-1}>
             <h2>{camp.name}</h2>
+            {camp.ward && (
+              <p>
+                {t('Ward', 'वार्ड')} {camp.ward} ·{' '}
+                {t(
+                  'Planned capacity, not vacancies',
+                  'नियोजित क्षमता, रिक्तियाँ नहीं',
+                )}{' '}
+                · {camp.capacity}
+              </p>
+            )}
+            {!live && (
+              <p>
+                {t(
+                  'Current facilities and accessibility unconfirmed.',
+                  'वर्तमान सेवाएँ और सुगमता अपुष्ट।',
+                )}
+              </p>
+            )}
             <p>
               {area.label[lang]} · {area.authority[lang]}
             </p>

@@ -33,3 +33,29 @@
     display: none !important;
   }
 }
+.relief-directory :is(h3, figure, li, time) {
+  color: #172f43;
+}
+.relief-directory button[aria-pressed='true'] {
+  background: #104982;
+  color: white;
+}
+.relief-wards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+.relief-wards a {
+  display: block;
+  padding: 0.8rem;
+  margin-block: 0.4rem;
+  background: #dceefa;
+  border-radius: 0.5rem;
+}
+.relief-directory article {
+  scroll-margin-top: 6rem;
+}
+.shelter-access.relief-directory :is(p[role='status'], figcaption) {
+  color: #172f43;
+  background: #f5fafc;
+}

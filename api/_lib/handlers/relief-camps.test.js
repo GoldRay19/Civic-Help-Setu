@@ -7,6 +7,7 @@ function setup(actor = { userId: 'test-reviewer' }) {
   function ref(path) {
     return {
       path,
+      id: path.split('/').pop(),
       collection: (key) => ref(path + '/' + key),
       where: () => ({
         limit: () => ({
@@ -18,6 +19,9 @@ function setup(actor = { userId: 'test-reviewer' }) {
         }),
       }),
       orderBy: () => ({
+        limit() {
+          return this;
+        },
         get: async () => ({
           docs: [...store]
             .filter(([k]) => k.startsWith(path + '/'))
@@ -122,4 +126,64 @@ it('preserves superseded checks and strips reviewer identities', async () => {
   const { history } = await send('GET', null, { site: update.site });
   expect(history.map((r) => r.action)).toEqual(['withdraw', 'update']);
   expect(JSON.stringify(history)).not.toContain('test-reviewer');
+});
+it('preserves linked reports, moderates privately and publishes only confirmed referral history', async () => {
+  const send = setup();
+  const report = {
+    site: 'chennai70',
+    category: 'unsafe',
+    zone: 'vicinity',
+    service: 'power',
+  };
+  expect((await send('POST', { ...report, service: 'unknown' })).code).toBe(
+    400,
+  );
+  await send('POST', report);
+  await send('POST', report);
+  expect((await send('POST', { ...report, service: 'water' })).duplicate).toBe(
+    false,
+  );
+  const { items } = await send('PATCH', { action: 'list' });
+  expect(items).toHaveLength(3);
+  const { id } = items[0];
+  expect(items[1].duplicateOf).toBe(id);
+  expect(items[1].id).not.toBe(id);
+  expect((await send('GET')).incidents).toEqual([]);
+  const change = {
+    action: 'advance',
+    stage: 'verified',
+    confirmed: true,
+    previous: 1,
+    id,
+  };
+  expect((await setup({ status: 403 })('PATCH', change)).code).toBe(403);
+  expect((await send('PATCH', { ...change, confirmed: false })).code).toBe(400);
+  expect((await send('PATCH', { ...change, id: items[1].id })).code).toBe(409);
+  expect((await send('PATCH', { ...change, stage: 'resolved' })).code).toBe(
+    409,
+  );
+  const steps = [
+    'verified',
+    'referred',
+    'acknowledged',
+    'escalated',
+    'resolved',
+  ];
+  for (const [i, stage] of steps.entries()) {
+    expect(
+      (await send('PATCH', { ...change, stage, previous: i + 1 })).code,
+    ).toBe(200);
+    expect((await send('PATCH', change)).code).toBe(409);
+    expect((await send('PATCH', { action: 'reviewed', id })).code).toBe(409);
+  }
+  const { incidents } = await send('GET');
+  expect(incidents).toHaveLength(1);
+  expect(incidents[0].history.map((e) => e.stage)).toEqual([
+    'submitted',
+    ...steps,
+  ]);
+  expect(incidents[0].history.every((e) => Number.isFinite(e.at))).toBe(true);
+  expect(incidents[0].history[2].owner).toBe('power');
+  expect(incidents[0].history[4].owner).toBe('control');
+  expect(JSON.stringify(incidents)).not.toMatch(/test-reviewer|duplicateOf/);
 });
