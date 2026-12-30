@@ -1,0 +1,534 @@
+/* Styles for Public Bus Concession Pass Renewal & Rejection Appeal Guide (#7892) */
+
+.pbca-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.pbca-container {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.pbca-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  z-index: 60;
+}
+
+.pbca-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.pbca-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pbca-hero {
+  margin-bottom: 1.25rem;
+}
+
+.pbca-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary, #475569);
+}
+
+.pbca-hero h1 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  line-height: 1.2;
+}
+
+.pbca-lead {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-secondary, #334155);
+}
+
+.pbca-banner {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.pbca-banner--safeguard {
+  border-left: 5px solid #1e3a8a;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+
+.pbca-banner--info {
+  border-left: 5px solid #0284c7;
+  background: #f0f9ff;
+  color: #0c4a6e;
+}
+
+.pbca-banner--warn {
+  border-color: #b45309;
+  border-left: 5px solid #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.pbca-banner--error {
+  border-color: #b91c1c;
+  border-left: 5px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.pbca-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1.15rem;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+}
+
+.pbca-card--warn {
+  border-color: #b45309;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.pbca-card--error {
+  border-color: #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+.pbca-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.pbca-card__head h2,
+.pbca-card__head h3 {
+  margin: 0;
+}
+
+.pbca-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pbca-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.pbca-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+
+.pbca-source-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.9rem;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.pbca-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.pbca-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pbca-field--full {
+  grid-column: 1 / -1;
+}
+
+.pbca-field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.pbca-field select,
+.pbca-field input,
+.pbca-field textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.94rem;
+}
+
+.pbca-field textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.pbca-error-text {
+  margin: 0.15rem 0 0;
+  color: #b91c1c;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.pbca-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-main, #e2e8f0);
+  font-size: 0.9rem;
+}
+
+.pbca-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.pbca-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pbca-tab.is-active {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.pbca-steps,
+.pbca-ladder {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pbca-step-item,
+.pbca-ladder-item {
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.pbca-step-item h3,
+.pbca-ladder-item h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.pbca-step-item p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.pbca-list,
+.pbca-list-ordered {
+  margin: 0.45rem 0 0.75rem;
+  padding-left: 1.25rem;
+  line-height: 1.5;
+}
+
+.pbca-progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 0.6rem 0;
+}
+
+.pbca-progress-fill {
+  height: 100%;
+  background: #047857;
+  transition: width 0.2s ease;
+}
+
+.pbca-fieldset {
+  border: 1px solid var(--border-main, #e2e8f0);
+  border-radius: 10px;
+  padding: 0.85rem;
+  margin: 0.9rem 0 0;
+}
+
+.pbca-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.pbca-checklist {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.pbca-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.pbca-check-item.is-checked {
+  background: #ecfdf5;
+  border-color: #047857;
+}
+
+.pbca-check-item input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.pbca-check-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.pbca-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.pbca-tag--warn {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.pbca-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.pbca-badge--verified {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.pbca-badge--stale {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.pbca-badge--unavailable {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.pbca-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pbca-body {
+  margin: 0.35rem 0 0.6rem;
+  line-height: 1.55;
+}
+
+.pbca-meta {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  line-height: 1.45;
+}
+
+.pbca-meta--warn {
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.pbca-break {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  margin: 0.4rem 0 0;
+}
+
+.pbca-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.pbca-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.pbca-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pbca-btn--primary {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.pbca-status {
+  margin: 0.65rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #065f46;
+}
+
+.pbca-preview {
+  margin-top: 0.9rem;
+}
+
+.pbca-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0.45rem 0 0;
+  padding: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.pbca-shell :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .pbca-shell {
+    padding: 1rem 0.7rem 2.5rem;
+  }
+
+  .pbca-form-grid,
+  .pbca-grid-2,
+  .pbca-source-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pbca-tablist {
+    flex-direction: column;
+  }
+
+  .pbca-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pbca-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .pbca-skip-link,
+  .pbca-tablist,
+  .pbca-actions {
+    display: none !important;
+  }
+
+  .pbca-card,
+  .pbca-source-card,
+  .pbca-step-item,
+  .pbca-ladder-item {
+    break-inside: avoid;
+    border: 1px solid #000000;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
