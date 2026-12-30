@@ -20,6 +20,9 @@ describe('privacy safeguards & public-safe projection (#6898)', () => {
       ['OTP: 482910', 'credential_otp'],
       ['APAAR ID 998877665544', 'labelled_student_id'],
       ['PEN: 21098765432', 'labelled_student_id'],
+      ['Student name: Rohan Sharma', 'labelled_student_name'],
+      ['09876543210', 'phone'],
+      ['987-65-43210', 'phone'],
       ['DOB: 14/05/2014', 'dob'],
       ['ABC1234567', 'voter_id'],
     ];
@@ -37,7 +40,7 @@ describe('privacy safeguards & public-safe projection (#6898)', () => {
 
   it('does not false-positive on normal civic references or ISO circular dates', () => {
     const safeText =
-      'Ask the DEO about RTE Act 2009 Section 5(3) and circular dated 2026-12-10 for Grade 6 admission.';
+      'Ask the DEO about RTE Act 2009 Section 5(3) and circular dated 2026-12-10 for Grade 6 admission. The pen is broken at the desk.';
     const scan = scanForSensitiveData(safeText);
     expect(scan.hasBlockingData).toBe(false);
     expect(validateFreeTextField('Note', safeText).valid).toBe(true);
@@ -72,6 +75,7 @@ describe('privacy safeguards & public-safe projection (#6898)', () => {
     });
     expect(nonGovUrl.ok).toBe(false);
     expect(nonGovUrl.errors.suggestedReferenceUrl).toContain('.gov.in');
+    expect(nonGovUrl.errors.suggestedReferenceUrl).toContain('.ac.in');
 
     const safe = buildPublicSafeCorrectionReport(
       {
@@ -110,6 +114,7 @@ describe('privacy safeguards & public-safe projection (#6898)', () => {
     expect(text).not.toContain('parent@example.org');
     expect(text).toContain('[REDACTED:PHONE]');
     expect(text).toContain('[REDACTED:EMAIL]');
+    expect(text).toContain('#6918');
     expect(text).toContain('NOT an official application or approval');
   });
 });

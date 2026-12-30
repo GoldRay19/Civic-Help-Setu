@@ -102,6 +102,7 @@ describe('GovtSchoolTransferContinuity UI (#6898)', () => {
     setSelectValue(destSelect, 'Delhi');
     clickButtonByText(el, 'Review authorities');
     expect(el.textContent).toContain('Origin and destination states match');
+    expect(destSelect.getAttribute('aria-describedby')).toBeTruthy();
 
     setSelectValue(destSelect, 'Karnataka');
     setSelectValue(mgmtSelect, 'local_body');
@@ -215,9 +216,40 @@ describe('GovtSchoolTransferContinuity UI (#6898)', () => {
     expect(el.textContent).not.toContain('Saved public-safe local correction draft');
     expect(el.textContent).toContain('Phone / mobile number');
 
-    setInputValue(summaryBox, 'Official state portal notice moved to a new URL.');
+    setInputValue(summaryBox, 'Official state portal notice dated 14/05/2026 moved to a new URL.');
     clickButtonByText(el, 'Validate & save local draft');
     expect(el.textContent).toContain('Local Draft — Not Published');
+    expect(el.textContent).toContain('Saved public-safe local correction draft');
+    expect(el.textContent).toContain('Ensure this DD/MM/YYYY date refers to a public circular/notice');
+  });
+
+  it('gives Flag issue buttons unique accessible names, moves focus, and clears draft inputs on reset', () => {
+    const el = renderPage();
+    clickButtonByText(el, '4. Sources & Freshness');
+    const flagButtons = [...el.querySelectorAll('button')].filter((b) =>
+      b.textContent.trim() === 'Flag issue',
+    );
+    expect(flagButtons.length).toBeGreaterThan(2);
+    const ariaLabels = flagButtons.map((b) => b.getAttribute('aria-label'));
+    expect(ariaLabels.every((label) => label && label.startsWith('Flag issue with '))).toBe(true);
+    expect(new Set(ariaLabels).size).toBe(ariaLabels.length);
+
+    act(() => {
+      flagButtons[0].click();
+    });
+    expect(el.textContent).toContain('Draft a Source Correction Report');
+    const selects = [...el.querySelectorAll('select')];
+    expect(document.activeElement).toBe(selects[0]);
+
+    const geoInput = [...el.querySelectorAll('input[type="text"]')][0];
+    setInputValue(geoInput, 'Bhopal, Madhya Pradesh');
+    clickButtonByText(el, 'Validate & save local draft');
+    expect(el.textContent).toContain('Please fix 1 issue before saving this local draft');
+    expect(el.querySelector('form [role="alert"]')).not.toBeNull();
+
+    clickButtonByText(el, 'Clear session & local data');
+    expect(geoInput.value).toBe('');
+    expect(el.querySelector('form [role="alert"]')).toBeNull();
   });
 
   it('recovers safely from corrupted localStorage and respects opt-in persistence + clear action', () => {

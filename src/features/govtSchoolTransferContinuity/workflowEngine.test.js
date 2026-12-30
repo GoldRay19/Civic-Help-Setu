@@ -145,7 +145,48 @@ describe('workflowEngine — jurisdiction variations & edge cases (#6898)', () =
       expect(recovered.status).toBe('recovered_corrupt');
       expect(recovered.warning).toBeTruthy();
       expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+
+      saveWorkspaceState({
+        persistOnDevice: true,
+        correctionDrafts: [
+          {
+            draftId: 'draft-tampered',
+            visibility: 'local_draft_only',
+            issueType: 'outdated_circular',
+            sourceId: 'state-up-upmsp',
+            sourceTitle: 'UPMSP',
+            applicableGeography: 'Lucknow 9876543210',
+            summary: 'Student name: Test Minor emailed parent@example.org',
+            suggestedReferenceUrl: 'https://evil.example.com/notice',
+            extraLeak: 'should-be-dropped',
+          },
+        ],
+      });
+      const sanitizedLoaded = loadWorkspaceState();
+      expect(sanitizedLoaded.state.correctionDrafts).toHaveLength(1);
+      const draft = sanitizedLoaded.state.correctionDrafts[0];
+      expect(draft.applicableGeography).toContain('[REDACTED:PHONE]');
+      expect(draft.summary).toContain('[REDACTED:LABELLED_STUDENT_NAME]');
+      expect(draft.summary).toContain('[REDACTED:EMAIL]');
+      expect(draft.suggestedReferenceUrl).toBeNull();
+      expect(draft).not.toHaveProperty('extraLeak');
     }
     clearWorkspaceState();
+  });
+
+  it('propagates custom referenceDate cleanly even when source records are omitted', () => {
+    const partial = evaluateTransferWorkflow(
+      {
+        transferScope: 'inter_state',
+        originState: 'Assam',
+        destinationState: 'Ladakh',
+        schoolManagement: 'state_govt',
+        gradeStage: 'elementary_1_8',
+      },
+      { sourceRecords: [], referenceDate: '2026-08-15' },
+    );
+    expect(partial.referenceDate).toBe('2026-08-15');
+    expect(partial.authorityChain[0].freshness.id).toBe(FRESHNESS_STATUSES.UNAVAILABLE);
+    expect(partial.authorityChain[1].freshness.id).toBe(FRESHNESS_STATUSES.UNAVAILABLE);
   });
 });

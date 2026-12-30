@@ -1,6 +1,6 @@
 # Government School Transfer and Inter-State Student Record Continuity
 
-Issue: #6898  
+Issue: #6898 / #6918 (hardening)  
 Route: `/learn/government-school-transfer-interstate-continuity`  
 Scope: **Information and navigation aid only** — Civic Help Setu is not a government authority, does not process or approve transfers, does not issue legal determinations, is not an emergency dispatch system, and does not guarantee admission, seat availability, or eligibility.
 
@@ -42,8 +42,10 @@ flowchart TD
 - **Session-only by default:** No data is written to `localStorage` unless the user explicitly enables *"Remember non-sensitive draft on this device"*.
 - **Zero backend upload:** There are no API calls or public submission endpoints.
 - **No secret echoing:** When `scanForSensitiveData()` flags Aadhaar/12-digit IDs, APAAR/PEN/roll numbers, phone numbers, emails, PAN, IFSC, bank accounts, voter IDs, passports, DOB phrases, or OTP/passwords, validation messages report only the category label — never the entered value.
-- **Disk-level redaction & export scrubbing:** Both `saveWorkspaceState()` (opt-in `localStorage`) and `buildSafePacketText()` redact blocking sensitive patterns before writing or exporting.
-- **Local-only correction drafts:** `buildPublicSafeCorrectionReport()` applies a strict allowlist of fields, rejects non-official URLs outside `.gov.in` / `.nic.in` / `.edu.in` / `.ac.in`, stamps `visibility: 'local_draft_only'` and `published: false`, and drops any unexpected keys.
+- **Disk-level redaction & export scrubbing:** Both `saveWorkspaceState()` (opt-in `localStorage`) and `buildSafePacketText()` redact blocking sensitive patterns before writing or exporting; `storage.js` also re-sanitizes `correctionDrafts` (including `.gov.in` / `.nic.in` / `.edu.in` / `.ac.in` URL checks and redaction) on both save and load.
+- **Student-name & phone coverage:** `scanForSensitiveData()` blocks labelled minor/student names and dashed/dotted/0-prefixed Indian phone formats while requiring digits in labelled student/PEN IDs to prevent false positives on ordinary prose (such as `"the pen is broken"`).
+- **Local-only correction drafts:** `buildPublicSafeCorrectionReport()` applies a strict allowlist of fields, rejects non-official URLs outside `.gov.in` / `.nic.in` / `.edu.in` / `.ac.in`, stamps `visibility: 'local_draft_only'` and `published: false`, surfaces non-blocking date review warnings on saved draft cards, and drops any unexpected keys.
+- **Accessible focus & feedback handoff:** Clicking **Flag issue** gives every button a unique accessible name and moves focus to the correction source selector; clearing the session also resets draft form inputs; packet and correction actions report status inline within their respective cards; and warning hints use theme-aware `.gstc-warn-text` contrast for light and dark modes.
 
 ## Jurisdiction & Authority Tier Model
 
