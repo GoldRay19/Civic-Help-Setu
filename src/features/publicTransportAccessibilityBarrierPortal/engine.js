@@ -2,7 +2,7 @@
  * @file engine.js
  * @description Pure domain logic for freshness evaluation, jurisdiction routing
  * across Central/State/District/Local-Body levels, conflict detection,
- * document checklists, draft validation, safe exports, and correction reports (#6897).
+ * document checklists, draft validation, safe exports, and correction reports (#6897, #6917).
  */
 
 import {
@@ -17,6 +17,7 @@ import {
   escapeCsvCell,
   safeHttpsUrl,
   safeShareableHttpsUrl,
+  sanitizeAuditDraftForStorage,
   sanitizeCorrectionNote,
 } from './privacy.js';
 import {
@@ -208,7 +209,9 @@ export function resolveJurisdictionRoute(rawAnswers = {}, referenceDate = REFERE
       ? enrichSource('src_state_dl_dtc', referenceDate)
       : answers.stateId === 'tamil_nadu' && answers.transportMode === 'city_bus_fleet'
         ? enrichSource('src_state_tn_mtc', referenceDate)
-        : enrichSource('src_local_ulb_shelter', referenceDate);
+        : answers.stateId === 'kerala' && answers.transportMode === 'city_bus_fleet'
+          ? enrichSource('src_state_kl_rtc', referenceDate)
+          : enrichSource('src_local_ulb_shelter', referenceDate);
 
   const districtRole = isRail
     ? 'Railways is a central subject — DRM / Divisional Commercial Manager acts as the divisional tier rather than the District RTO.'
@@ -331,6 +334,15 @@ export function resolveJurisdictionRoute(rawAnswers = {}, referenceDate = REFERE
       title: 'Confirm exact road or asset owner first',
       detail:
         'When operator or municipal boundary is unknown, note the nearest bus stop/station name and ask both the depot desk and Ward Office to confirm ownership in writing.',
+    });
+  }
+
+  if (answers.areaType === 'rural_block' && answers.transportMode === 'metro_rapid_transit') {
+    reliabilityAlerts.push({
+      severity: 'incomplete',
+      title: 'Check metro corridor vs rural boundary',
+      detail:
+        'Metro rail networks normally operate inside urban or metropolitan authorities. Confirm whether the barrier lies inside a metro station parcel or on a rural feeder road.',
     });
   }
 
@@ -481,7 +493,8 @@ export function validateAuditDraft(draft, referenceDate = REFERENCE_DATE_ISO) {
  */
 export function buildExportSummary(draft, resolution, checkedDocIds = [], mode = 'private_local') {
   const isPublic = mode === 'public_redacted';
-  const safeProjection = buildPublicSafeProjection(draft);
+  const sanitizedDraft = sanitizeAuditDraftForStorage(draft);
+  const safeProjection = buildPublicSafeProjection(sanitizedDraft);
   const checklist = buildDocumentChecklist(resolution.answers);
 
   const lines = [
@@ -489,7 +502,7 @@ export function buildExportSummary(draft, resolution, checkedDocIds = [], mode =
     isPublic
       ? 'Mode: REDACTED PUBLIC-SAFE PREVIEW (NOT PUBLISHED AUTOMATICALLY)'
       : 'Mode: PRIVATE LOCAL PREPARATION PACKET (DO NOT SHARE UNREDACTED)',
-    'Reference: Civic Help Setu (#6897) — Information & navigation aid only',
+    'Reference: Civic Help Setu (#6897, #6917) — Information & navigation aid only',
     '',
     'SCOPE DISCLAIMER',
     SCOPE_DISCLAIMER.body,
@@ -501,7 +514,7 @@ export function buildExportSummary(draft, resolution, checkedDocIds = [], mode =
     `- Short Title: ${safeProjection.shortTitle}`,
     `- General Area: ${safeProjection.generalAreaOnly}`,
     `- Observation ${isPublic ? 'Month' : 'Date'}: ${
-      isPublic ? safeProjection.observationMonth : draft?.observedDate || 'Not provided'
+      isPublic ? safeProjection.observationMonth : sanitizedDraft.observedDate || 'Not provided'
     }`,
     `- Summary: ${safeProjection.factualSummary}`,
   ];
@@ -588,7 +601,7 @@ export function buildCorrectionReportText(source, issueType, note) {
   const safeReportUrl = safeHttpsUrl(CORRECTION_REPORT_URL);
 
   return [
-    'OFFICIAL SOURCE CORRECTION REPORT (#6897)',
+    'OFFICIAL SOURCE CORRECTION REPORT (#6897, #6917)',
     `Report URL: ${safeReportUrl}`,
     `Source ID: ${srcId}`,
     `Source Title: ${srcTitle}`,

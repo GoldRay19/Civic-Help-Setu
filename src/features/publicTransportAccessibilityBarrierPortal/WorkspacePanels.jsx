@@ -697,6 +697,9 @@ export function LocalDraftsPanel({
                 checked={form.publicLocationConfirmed}
                 onChange={(e) => handleFieldChange('publicLocationConfirmed', e.target.checked)}
                 aria-invalid={Boolean(validation.errors.publicLocationConfirmed)}
+                aria-describedby={
+                  validation.errors.publicLocationConfirmed ? 'ptabp-err-public-loc' : undefined
+                }
               />
               <span>
                 This draft uses a general public transit landmark only (no house number, unit, or
@@ -704,7 +707,9 @@ export function LocalDraftsPanel({
               </span>
             </label>
             {validation.errors.publicLocationConfirmed && (
-              <span className="ptabp-error-text">{validation.errors.publicLocationConfirmed}</span>
+              <span id="ptabp-err-public-loc" className="ptabp-error-text">
+                {validation.errors.publicLocationConfirmed}
+              </span>
             )}
 
             <label className="ptabp-check-row">
@@ -715,6 +720,11 @@ export function LocalDraftsPanel({
                   handleFieldChange('excludeSensitiveDataConfirmed', e.target.checked)
                 }
                 aria-invalid={Boolean(validation.errors.excludeSensitiveDataConfirmed)}
+                aria-describedby={
+                  validation.errors.excludeSensitiveDataConfirmed
+                    ? 'ptabp-err-exclude-sensitive'
+                    : undefined
+                }
               />
               <span>
                 I excluded Aadhaar, UDID/disability certificate numbers, PAN, OTP, bank/UPI details,
@@ -722,7 +732,7 @@ export function LocalDraftsPanel({
               </span>
             </label>
             {validation.errors.excludeSensitiveDataConfirmed && (
-              <span className="ptabp-error-text">
+              <span id="ptabp-err-exclude-sensitive" className="ptabp-error-text">
                 {validation.errors.excludeSensitiveDataConfirmed}
               </span>
             )}
