@@ -18,7 +18,7 @@ export default {
     { id: 'canal', label: 'Canal, branch or distributary name identified', detail: 'Use an official project map or sign visible from a safe public place.' },
     { id: 'reach', label: 'Affected village/reach and public landmark recorded', detail: 'Do not publish a private household address or personal coordinates.' },
     { id: 'issue', label: 'Blockage or damage type described factually', detail: 'Do not guess the cause or assign blame.' },
-    { id: 'authority', label: 'Responsible division/subdivision verified', detail: 'Check the state department's official directory.' },
+    { id: 'authority', label: 'Responsible division/subdivision verified', detail: "Check the state department's official directory." },
     { id: 'evidence', label: 'Safe evidence and observation date noted', detail: 'Do not enter the canal, private land or unsafe embankment.' },
     { id: 'ack', label: 'Official complaint acknowledgement retained', detail: 'Keep reference details private and request written status.' },
     { id: 'escalation', label: 'Emergency or grievance escalation route checked', detail: 'Use emergency channels immediately for breach/flood risk.' }
