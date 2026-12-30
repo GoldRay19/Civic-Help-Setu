@@ -1,7 +1,7 @@
 /**
  * @file schema.js
  * @description Domain constants, schema version, enums, and defaults for the
- * Public Transport Accessibility Audit and Barrier Resolution Portal (#6897).
+ * Public Transport Accessibility Audit and Barrier Resolution Portal (#6897, #6917).
  *
  * Scope boundary: Informational navigation aid only. It is not a government
  * service, legal determination, emergency dispatch system, or guarantee of
@@ -9,6 +9,8 @@
  */
 
 export const ISSUE_NUMBER = 6897;
+export const RELATED_ISSUES = Object.freeze([6897, 6917]);
+export const VALID_TAB_IDS = Object.freeze(['workflow', 'authorities', 'drafts', 'sources']);
 export const SCHEMA_VERSION = '1.0.0';
 export const STORAGE_KEY = 'chs_ptabp_6897_v1';
 export const MAX_LOCAL_DRAFTS = 25;

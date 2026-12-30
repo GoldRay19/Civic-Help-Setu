@@ -2,19 +2,40 @@
  * @file storage.js
  * @description Offline-first localStorage persistence with schema-version check,
  * pre-save PII redaction, corrupt-JSON recovery, and in-memory fallback when
- * browser storage is blocked or full (#6897).
+ * browser storage is blocked or full (#6897, #6917).
  */
 
+import {
+  DOCUMENT_CHECKLIST_ITEMS,
+  PROCESS_STAGES,
+  STATE_PROFILES,
+} from './catalog.js';
 import {
   sanitizeAuditDraftForStorage,
 } from './privacy.js';
 import {
+  BARRIER_CATEGORIES,
+  JURISDICTION_AREA_TYPES,
   MAX_LOCAL_DRAFTS,
+  OPERATOR_TYPES,
   SCHEMA_VERSION,
   STORAGE_KEY,
+  TRANSPORT_MODES,
+  URGENCY_LEVELS,
+  VALID_TAB_IDS,
   createDefaultAnswers,
   createDefaultPortalState,
 } from './schema.js';
+
+const VALID_STATE_IDS = new Set(STATE_PROFILES.map((s) => s.id));
+const VALID_AREA_TYPES = new Set(JURISDICTION_AREA_TYPES.map((a) => a.id));
+const VALID_TRANSPORT_MODES = new Set(TRANSPORT_MODES.map((m) => m.id));
+const VALID_BARRIER_CATEGORIES = new Set(BARRIER_CATEGORIES.map((b) => b.id));
+const VALID_OPERATOR_TYPES = new Set(OPERATOR_TYPES.map((o) => o.id));
+const VALID_URGENCY_LEVELS = new Set(URGENCY_LEVELS.map((u) => u.id));
+const VALID_STAGE_IDS = new Set(PROCESS_STAGES.map((s) => s.id));
+const VALID_DOCUMENT_IDS = new Set(DOCUMENT_CHECKLIST_ITEMS.map((d) => d.id));
+const VALID_TABS = new Set(VALID_TAB_IDS);
 
 let memoryFallback = null;
 
@@ -34,19 +55,35 @@ export function resetMemoryFallbackForTests() {
   memoryFallback = null;
 }
 
+function pickAllowed(value, allowedSet, fallback) {
+  return typeof value === 'string' && allowedSet.has(value) ? value : fallback;
+}
+
 function normalizeAnswers(raw) {
   const defaults = createDefaultAnswers();
   if (!raw || typeof raw !== 'object') return defaults;
   return {
-    stateId: typeof raw.stateId === 'string' ? raw.stateId : defaults.stateId,
-    areaType: typeof raw.areaType === 'string' ? raw.areaType : defaults.areaType,
-    transportMode: typeof raw.transportMode === 'string' ? raw.transportMode : defaults.transportMode,
-    barrierCategory: typeof raw.barrierCategory === 'string' ? raw.barrierCategory : defaults.barrierCategory,
-    operatorType: typeof raw.operatorType === 'string' ? raw.operatorType : defaults.operatorType,
-    urgency: typeof raw.urgency === 'string' ? raw.urgency : defaults.urgency,
+    stateId: pickAllowed(raw.stateId, VALID_STATE_IDS, defaults.stateId),
+    areaType: pickAllowed(raw.areaType, VALID_AREA_TYPES, defaults.areaType),
+    transportMode: pickAllowed(raw.transportMode, VALID_TRANSPORT_MODES, defaults.transportMode),
+    barrierCategory: pickAllowed(raw.barrierCategory, VALID_BARRIER_CATEGORIES, defaults.barrierCategory),
+    operatorType: pickAllowed(raw.operatorType, VALID_OPERATOR_TYPES, defaults.operatorType),
+    urgency: pickAllowed(raw.urgency, VALID_URGENCY_LEVELS, defaults.urgency),
     hasPreviousRef: Boolean(raw.hasPreviousRef),
     disagreementObserved: Boolean(raw.disagreementObserved),
   };
+}
+
+function normalizeCheckedDocumentIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const unique = new Set();
+  for (const id of raw) {
+    if (typeof id === 'string' && VALID_DOCUMENT_IDS.has(id)) {
+      unique.add(id);
+    }
+    if (unique.size >= 40) break;
+  }
+  return Array.from(unique);
 }
 
 export function loadPortalState() {
@@ -72,9 +109,7 @@ export function loadPortalState() {
       ? parsed.drafts.slice(0, MAX_LOCAL_DRAFTS).map(sanitizeAuditDraftForStorage)
       : [];
 
-    const checkedDocumentIds = Array.isArray(parsed.checkedDocumentIds)
-      ? parsed.checkedDocumentIds.filter((id) => typeof id === 'string').slice(0, 40)
-      : [];
+    const checkedDocumentIds = normalizeCheckedDocumentIds(parsed.checkedDocumentIds);
 
     return {
       state: {
@@ -82,9 +117,8 @@ export function loadPortalState() {
         answers: normalizeAnswers(parsed.answers),
         checkedDocumentIds,
         drafts,
-        activeTab: typeof parsed.activeTab === 'string' ? parsed.activeTab : defaults.activeTab,
-        activeStageId:
-          typeof parsed.activeStageId === 'string' ? parsed.activeStageId : defaults.activeStageId,
+        activeTab: pickAllowed(parsed.activeTab, VALID_TABS, defaults.activeTab),
+        activeStageId: pickAllowed(parsed.activeStageId, VALID_STAGE_IDS, defaults.activeStageId),
         acknowledgedSafetyNotice: Boolean(parsed.acknowledgedSafetyNotice),
       },
       backend,
@@ -103,14 +137,12 @@ export function savePortalState(state) {
   const safePayload = {
     schemaVersion: SCHEMA_VERSION,
     answers: normalizeAnswers(state?.answers),
-    checkedDocumentIds: Array.isArray(state?.checkedDocumentIds)
-      ? state.checkedDocumentIds.filter((id) => typeof id === 'string').slice(0, 40)
-      : [],
+    checkedDocumentIds: normalizeCheckedDocumentIds(state?.checkedDocumentIds),
     drafts: Array.isArray(state?.drafts)
       ? state.drafts.slice(0, MAX_LOCAL_DRAFTS).map(sanitizeAuditDraftForStorage)
       : [],
-    activeTab: typeof state?.activeTab === 'string' ? state.activeTab : 'workflow',
-    activeStageId: typeof state?.activeStageId === 'string' ? state.activeStageId : 'stage_observe',
+    activeTab: pickAllowed(state?.activeTab, VALID_TABS, 'workflow'),
+    activeStageId: pickAllowed(state?.activeStageId, VALID_STAGE_IDS, 'stage_observe'),
     acknowledgedSafetyNotice: Boolean(state?.acknowledgedSafetyNotice),
   };
 
@@ -154,10 +186,10 @@ export function clearPortalState() {
   if (storage) {
     try {
       storage.removeItem(STORAGE_KEY);
-      return { cleared: true, error: null };
+      return { cleared: true, backend: 'localStorage', error: null };
     } catch {
-      return { cleared: false, error: 'Could not clear browser storage.' };
+      return { cleared: false, backend: 'memory', error: 'Could not clear browser storage.' };
     }
   }
-  return { cleared: true, error: null };
+  return { cleared: true, backend: 'memory', error: null };
 }

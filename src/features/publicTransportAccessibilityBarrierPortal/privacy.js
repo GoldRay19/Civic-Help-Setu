@@ -2,7 +2,7 @@
  * @file privacy.js
  * @description Data-minimization, redaction, safe URL handling, CSV formula-injection
  * neutralization, and public-exposure safeguards for the Public Transport
- * Accessibility Audit and Barrier Resolution Portal (#6897).
+ * Accessibility Audit and Barrier Resolution Portal (#6897, #6917).
  *
  * Reuses repository-wide helpers from src/utils/dataMinimization.js and
  * src/utils/safeContent.js so redaction and URL validation stay consistent.
@@ -14,6 +14,12 @@ import { safeHttpUrl, sanitizePlainText } from '../../utils/safeContent.js';
 const TRANSIT_REDACTION_PATTERNS = [
   [/\b(?:otp|pin|passcode)\s*[:=-]?\s*\d{4,8}\b/gi, '[REDACTED_OTP]', 'OTP or passcode'],
   [/\b[A-Z]{2}[\s-]?\d{2}[\s-]?[A-Z]{1,2}[\s-]?\d{4}\b/gi, '[REDACTED_VEHICLE]', 'vehicle registration number'],
+  [/\b\d{2}[\s-]?BH[\s-]?\d{4}[\s-]?[A-HJ-NP-Z]{1,2}\b/gi, '[REDACTED_VEHICLE]', 'vehicle registration number'],
+  [
+    /\b(?:dob|d\.o\.b\.?|date\s+of\s+birth)\s*[:=-]?\s*(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{4}[/-]\d{1,2}[/-]\d{1,2})\b/gi,
+    '[REDACTED_DOB]',
+    'date of birth',
+  ],
   [/\b[A-Z]{4}0[A-Z0-9]{6}\b/gi, '[REDACTED_IFSC]', 'IFSC code'],
   [
     /\b[A-Za-z0-9._-]{2,}@(?:ok(?:axis|hdfcbank|icici|sbi)|ybl|upi|ibl|paytm)\b/gi,

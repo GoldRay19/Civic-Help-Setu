@@ -101,6 +101,14 @@ describe('PublicTransportAccessibilityBarrierPortal UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /Save local draft/i }));
     expect(screen.getByText(/Validation needs attention/i)).toBeTruthy();
     expect(screen.getByLabelText(/Barrier title/i).getAttribute('aria-invalid')).toBe('true');
+    const pubLocCheck = screen.getByLabelText(/general public transit landmark only/i);
+    const excludeCheck = screen.getByLabelText(/I excluded Aadhaar/i);
+    expect(pubLocCheck.getAttribute('aria-describedby')).toBe('ptabp-err-public-loc');
+    expect(excludeCheck.getAttribute('aria-describedby')).toBe('ptabp-err-exclude-sensitive');
+    expect(document.getElementById('ptabp-err-public-loc')?.textContent).toMatch(/general only/i);
+    expect(document.getElementById('ptabp-err-exclude-sensitive')?.textContent).toMatch(
+      /Aadhaar, UDID/i,
+    );
 
     fireEvent.change(screen.getByLabelText(/Barrier title/i), {
       target: { value: 'Broken bus ramp at gate' },
@@ -177,5 +185,26 @@ describe('PublicTransportAccessibilityBarrierPortal UI', () => {
     const alertBox = errorAlert.closest('[role="alert"]');
     fireEvent.click(within(alertBox).getByRole('button', { name: /Dismiss/i }));
     expect(screen.queryByText(/could not be parsed/i)).toBeNull();
+  });
+
+  it('recovers from tampered persisted tab and announces #6917 alongside #6897', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        activeTab: 'broken_tab',
+        activeStageId: 'broken_stage',
+        answers: { stateId: 'kerala', transportMode: 'city_bus_fleet' },
+        checkedDocumentIds: ['doc_general_location', 'unknown_doc'],
+        drafts: [],
+      }),
+    );
+
+    renderPortal();
+    expect(screen.getByText(/Issues #6897, #6917/i)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Guided Workflow/i }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(screen.getByText(/Outdated State operator source detected/i)).toBeTruthy();
+    expect(screen.getByText(/1 of \d+ ready/i)).toBeTruthy();
   });
 });
