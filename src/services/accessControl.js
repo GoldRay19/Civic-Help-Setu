@@ -59,6 +59,8 @@ export const PERMISSIONS = {
   'availabilityNotices.manage': { roles: ['admin'], resource: 'service availability notices', description: 'Add, edit, publish or withdraw a service availability notice' },
   'shelterStatus.publish': { roles: ['admin'], resource: 'civicbridge_shelter_status_publications_v1', description: 'Publish or review source-owner-confirmed emergency shelter status, services and accessibility information' },
   'shelterStatus.audit': { roles: ['admin'], resource: 'civicbridge_shelter_status_publications_v1', description: 'Read the emergency shelter status publication and review audit history' },
+  'healthContinuity.publish': { roles: ['admin'], resource: 'civicbridge_health_facility_continuity_v1', description: 'Verify and publish public health facility service status, disruptions and referral notices' },
+  'healthContinuity.audit': { roles: ['admin'], resource: 'civicbridge_health_facility_continuity_v1', description: 'Read the public health facility continuity publication and gap-review audit history' },
   'freshness.review': { roles: ['admin'], resource: 'service review overrides', description: 'Record that a service guide was reviewed' },
   'ownership.read': { roles: ['admin'], resource: 'civicbridge_service_ownership_v1', description: 'Read who is assigned to review each service guide, with private notes' },
   'ownership.manage': { roles: ['admin'], resource: 'civicbridge_service_ownership_v1', description: 'Assign, reassign or clear the reviewer of a service guide' },
