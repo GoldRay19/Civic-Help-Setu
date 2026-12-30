@@ -1,0 +1,435 @@
+/* Accessible, responsive styles for Community Toilet Maintenance Inspection & Complaint Guide (#7895) */
+
+.ctig-shell {
+  padding: 1.5rem 1rem 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.ctig-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.ctig-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  z-index: 50;
+  border-radius: 6px;
+}
+
+.ctig-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+.ctig-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ctig-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-main, #cbd5e1);
+}
+
+.ctig-tab {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ctig-tab--active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.ctig-tab:focus-visible,
+.ctig-btn:focus-visible,
+.ctig-link:focus-visible,
+.ctig-field input:focus-visible,
+.ctig-field select:focus-visible,
+.ctig-field textarea:focus-visible,
+.ctig-check-row input:focus-visible,
+.ctig-skip-link:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.ctig-panel {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  background: var(--surface-card, #ffffff);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.ctig-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.ctig-panel__header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.ctig-lead {
+  color: #334155;
+  margin: 0 0 1rem;
+  line-height: 1.55;
+}
+
+.ctig-notice {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin: 0.85rem 0;
+  border: 1px solid #cbd5e1;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.ctig-notice ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.ctig-notice--disclaimer {
+  background: #fefce8;
+  border-color: #ca8a04;
+  color: #422006;
+}
+
+.ctig-notice--info {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  color: #1e3a8a;
+}
+
+.ctig-notice--warning {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #7c2d12;
+}
+
+.ctig-notice--error {
+  background: #fef2f2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.ctig-notice--success {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+.ctig-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+  margin: 0.9rem 0;
+}
+
+.ctig-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 0.85rem;
+  margin: 0.9rem 0;
+}
+
+.ctig-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+
+.ctig-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ctig-field input,
+.ctig-field select,
+.ctig-field textarea {
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #94a3b8;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.95rem;
+}
+
+.ctig-field__hint {
+  font-size: 0.83rem;
+  color: #475569;
+  margin: 0;
+}
+
+.ctig-field__error {
+  font-size: 0.85rem;
+  color: #b91c1c;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ctig-card {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.95rem 1rem;
+  background: var(--surface-card, #ffffff);
+  margin-bottom: 0.75rem;
+}
+
+.ctig-card--subtle {
+  background: #f8fafc;
+}
+
+.ctig-card--selected {
+  border-color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.ctig-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.ctig-card__top h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.ctig-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.25rem 0;
+}
+
+.ctig-check-row input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+.ctig-sublist {
+  list-style: none;
+  padding: 0.5rem 0 0 1.65rem;
+  margin: 0.5rem 0 0;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.ctig-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.ctig-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.ctig-badge {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.ctig-badge--verified {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.ctig-badge--outdated {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.ctig-badge--conflicting {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.ctig-badge--incomplete {
+  background: #ffedd5;
+  color: #7c2d12;
+}
+
+.ctig-badge--unavailable {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.ctig-badge--high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.ctig-meta {
+  font-size: 0.87rem;
+  color: #475569;
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+
+.ctig-provenance {
+  border-left: 4px solid #1e3a8a;
+  background: #f8fafc;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin: 0.9rem 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.ctig-link {
+  color: #1d4ed8;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.ctig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+
+.ctig-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.ctig-btn--primary {
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+.ctig-btn--secondary {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+
+.ctig-btn--link {
+  background: transparent;
+  color: #b91c1c;
+  text-decoration: underline;
+  padding: 0;
+  min-height: auto;
+  border: 0;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.ctig-pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.95rem 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin: 0.75rem 0 0;
+}
+
+.ctig-footer {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-main, #cbd5e1);
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .ctig-shell {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .ctig-panel {
+    padding: 1rem;
+  }
+
+  .ctig-tablist {
+    flex-direction: column;
+  }
+
+  .ctig-tab {
+    width: 100%;
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ctig-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  .ctig-tablist,
+  .ctig-skip-link,
+  .ctig-actions {
+    display: none !important;
+  }
+
+  .ctig-panel {
+    border: 1px solid #000000;
+    break-inside: avoid;
+  }
+}
