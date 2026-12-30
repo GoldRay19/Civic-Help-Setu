@@ -26,7 +26,7 @@ export default {
   scenarios: [
     { title: 'Canal is blocked by debris or silt', response: 'Report the affected reach and observed obstruction to the responsible canal division; do not remove it yourself.' },
     { title: 'Embankment is damaged or water is escaping', response: 'Keep away and alert district emergency/disaster-management authorities and the irrigation department immediately.' },
-    { title: 'The responsible division is unclear', response: 'Use the state water-resources department's project and division directory; ask the district office to confirm jurisdiction.' },
+    { title: 'The responsible division is unclear', response: "Use the state water-resources department's project and division directory; ask the district office to confirm jurisdiction." },
     { title: 'No acknowledgement is received', response: 'Use the official grievance route and request a dated acknowledgement; do not submit duplicate reports to unverified contacts.' }
   ],
   sourceHints: [
