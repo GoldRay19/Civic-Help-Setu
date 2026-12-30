@@ -1,0 +1,514 @@
+/* District Public Transport Concession Policy Change & Passenger Transition Analyzer (#5621) */
+
+.dtcp-workspace {
+  padding: 1.5rem 0 3rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.dtcp-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+.dtcp-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 0.7rem 1rem;
+  z-index: 1000;
+}
+
+.dtcp-skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  border-radius: 0.375rem;
+}
+
+.dtcp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.dtcp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.dtcp-stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.dtcp-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dtcp-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.dtcp-toolbar-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dtcp-card {
+  background: var(--glass-bg, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.dtcp-card--boundary {
+  border-left: 5px solid #d97706;
+}
+
+.dtcp-card--observation {
+  border-left: 5px solid #6366f1;
+}
+
+.dtcp-card--danger {
+  border: 2px solid #dc2626;
+}
+
+.dtcp-subpanel {
+  border: 1px solid var(--border-light, #e2e8f0);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.dtcp-section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.dtcp-subtitle {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.dtcp-text {
+  margin: 0 0 0.6rem;
+  line-height: 1.55;
+}
+
+.dtcp-muted {
+  color: var(--text-secondary, #475569);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+
+.dtcp-note-sm {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  margin: 0.35rem 0 0;
+}
+
+.dtcp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.dtcp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.85rem;
+}
+
+.dtcp-kpi-card {
+  background: var(--glass-bg, #ffffff);
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.65rem;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.dtcp-kpi-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+  font-weight: 600;
+}
+
+.dtcp-kpi-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.dtcp-kpi-value--danger {
+  color: #b91c1c;
+}
+
+.dtcp-kpi-value--warn {
+  color: #b45309;
+}
+
+.dtcp-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.dtcp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dtcp-field--inline {
+  min-width: 180px;
+}
+
+.dtcp-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dtcp-field input,
+.dtcp-field select,
+.dtcp-field textarea,
+.dtcp-toolbar-select select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.45rem;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.dtcp-textarea-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  width: 100%;
+}
+
+.dtcp-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.dtcp-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  padding-bottom: 0.45rem;
+}
+
+.dtcp-tab {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 0.5rem;
+  background: var(--glass-bg, #f8fafc);
+  color: var(--text-primary, #0f172a);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dtcp-tab--active {
+  background: var(--accent-main, #0284c7);
+  border-color: var(--accent-main, #0284c7);
+  color: #ffffff;
+}
+
+.dtcp-btn {
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 0.45rem;
+  background: var(--glass-bg, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dtcp-btn--primary,
+.dtcp-btn--active {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.dtcp-btn--ghost {
+  background: transparent;
+}
+
+.dtcp-btn--danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
+.dtcp-btn--danger-outline {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.dtcp-link-btn {
+  margin-top: 0.3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #0369a1;
+  text-decoration: underline;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dtcp-workspace :focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.dtcp-alert {
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.dtcp-alert--warn {
+  background: #fef3c7;
+  color: #78350f;
+  border: 1px solid #f59e0b;
+}
+
+.dtcp-alert--danger {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border: 1px solid #ef4444;
+}
+
+.dtcp-alert--info {
+  background: #e0f2fe;
+  color: #0c4a6e;
+  border: 1px solid #38bdf8;
+}
+
+.dtcp-badge {
+  display: inline-block;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.dtcp-badge--verified_current {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.dtcp-badge--aging,
+.dtcp-badge--incomplete,
+.dtcp-badge--awaiting_editorial_review {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.dtcp-badge--stale,
+.dtcp-badge--unavailable,
+.dtcp-badge--superseded {
+  background: #e2e8f0;
+  color: #334155;
+  border-color: #94a3b8;
+}
+
+.dtcp-badge--conflicting,
+.dtcp-badge--withdrawn {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.dtcp-lane-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+}
+
+.dtcp-lane-tag--official {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.dtcp-lane-tag--observation {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.dtcp-origin-tag {
+  font-size: 0.74rem;
+  color: var(--text-secondary, #475569);
+  margin-top: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.dtcp-inline-flag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #991b1b;
+  margin-top: 0.2rem;
+}
+
+.dtcp-change-pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.dtcp-change-pill--modified,
+.dtcp-change-pill--added,
+.dtcp-change-pill--removed_or_unavailable {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.dtcp-change-pill--unchanged,
+.dtcp-change-pill--unavailable {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.dtcp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.dtcp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 640px;
+}
+
+.dtcp-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.4rem 0 0.65rem;
+  color: var(--text-secondary, #475569);
+}
+
+.dtcp-table th,
+.dtcp-table td {
+  border: 1px solid var(--border-light, #cbd5e1);
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.dtcp-table thead th {
+  background: var(--bg-subtle, #f1f5f9);
+  font-weight: 700;
+}
+
+.dtcp-row--changed {
+  background: rgba(254, 243, 199, 0.35);
+}
+
+.dtcp-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 0.85rem;
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.dtcp-dl dt {
+  font-weight: 700;
+}
+
+.dtcp-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dtcp-list,
+.dtcp-link-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.6;
+}
+
+.dtcp-code-preview {
+  max-height: 360px;
+  overflow: auto;
+  padding: 0.85rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  margin-top: 0.75rem;
+}
+
+.dtcp-workspace--print .dtcp-toolbar,
+.dtcp-workspace--print .dtcp-tablist {
+  display: none;
+}
+
+@media print {
+  .dtcp-toolbar,
+  .dtcp-tablist,
+  .dtcp-skip-link {
+    display: none;
+  }
+  .dtcp-card {
+    break-inside: avoid;
+  }
+}
+
+@media (max-width: 640px) {
+  .dtcp-container {
+    padding: 0 0.75rem;
+  }
+  .dtcp-card {
+    padding: 0.95rem;
+  }
+  .dtcp-dl {
+    grid-template-columns: 1fr;
+  }
+}
