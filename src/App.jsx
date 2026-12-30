@@ -49,6 +49,16 @@ const SchoolMealContinuity = lazy(() => import('./features/school-meal-continuit
 const DomesticWorkerWelfareGuide = lazy(() => import('./pages/DomesticWorkerWelfareGuide'));
 const CitizenDataWallet = lazy(() => import('./pages/CitizenDataWallet'));
 
+const PublicExaminationDuplicateCertificatePlanner = lazy(() => import('./pages/PublicExaminationDuplicateCertificatePlanner'));
+const MunicipalBirthDelayedRegistrationGuide = lazy(() => import('./pages/MunicipalBirthDelayedRegistrationGuide'));
+const DeathCertificateCorrectionDuplicateNavigator = lazy(() => import('./pages/DeathCertificateCorrectionDuplicateNavigator'));
+const DisabilityPensionPaymentDelayWorkflow = lazy(() => import('./pages/DisabilityPensionPaymentDelayWorkflow'));
+const OldAgePensionLifeCertificateGuide = lazy(() => import('./pages/OldAgePensionLifeCertificateGuide'));
+const PublicHealthCentreMedicineComplaintTool = lazy(() => import('./pages/PublicHealthCentreMedicineComplaintTool'));
+const GovernmentBloodBankLicenceDirectory = lazy(() => import('./pages/GovernmentBloodBankLicenceDirectory'));
+const PublicVaccinationSessionVerificationGuide = lazy(() => import('./pages/PublicVaccinationSessionVerificationGuide'));
+const SchoolTransferCertificateGrievanceNavigator = lazy(() => import('./pages/SchoolTransferCertificateGrievanceNavigator'));
+const SchoolInfrastructureComplaintTracker = lazy(() => import('./pages/SchoolInfrastructureComplaintTracker'));
 import VerifiableEvidenceBundleWorkspace from './pages/VerifiableEvidenceBundleWorkspace';
 
 
@@ -843,8 +853,8 @@ function AppRoot() {
                                     <ComplaintDraftsPage />
                                 </ProtectedRoute>
                             } />
-                            <Route path="/wallet" element={
                             <Route path="/banking-access-disruption" element={<BankingAccessDisruption />} />
+                            <Route path="/wallet" element={
                                 <ProtectedRoute>
                                     <CitizenDataWallet />
                                 </ProtectedRoute>
@@ -2046,6 +2056,16 @@ function AppRoot() {
                             <Route path="/language-preferences" element={<LanguagePreferenceSettings />} />
                             <Route path="/disability-research-fellowship-guide" element={<DisabilityResearchFellowshipGuide />} />
                             <Route path="/public-park-maintenance-directory" element={<PublicParkDirectory />} />
+                            <Route path="/public-examination-duplicate-certificate-planner" element={<PublicExaminationDuplicateCertificatePlanner />} />
+                            <Route path="/municipal-birth-delayed-registration-guide" element={<MunicipalBirthDelayedRegistrationGuide />} />
+                            <Route path="/death-certificate-correction-duplicate-navigator" element={<DeathCertificateCorrectionDuplicateNavigator />} />
+                            <Route path="/disability-pension-payment-delay-workflow" element={<DisabilityPensionPaymentDelayWorkflow />} />
+                            <Route path="/old-age-pension-life-certificate-guide" element={<OldAgePensionLifeCertificateGuide />} />
+                            <Route path="/public-health-centre-medicine-complaint-tool" element={<PublicHealthCentreMedicineComplaintTool />} />
+                            <Route path="/government-blood-bank-licence-directory" element={<GovernmentBloodBankLicenceDirectory />} />
+                            <Route path="/public-vaccination-session-verification-guide" element={<PublicVaccinationSessionVerificationGuide />} />
+                            <Route path="/school-transfer-certificate-grievance-navigator" element={<SchoolTransferCertificateGrievanceNavigator />} />
+                            <Route path="/school-infrastructure-complaint-tracker" element={<SchoolInfrastructureComplaintTracker />} />
                             <Route path="/faq" element={<FAQPage />} />
                             <Route path="*" element={<NotFound />} />
                           </Routes>

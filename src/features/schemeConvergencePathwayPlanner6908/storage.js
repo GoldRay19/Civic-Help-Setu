@@ -1,21 +1,21 @@
 /**
  * @file storage.js
  * @description Memory-only-by-default local preference persistence for Issue #6908.
- * Only strictly allowlisted non-sensitive configuration fields are persisted, and
+ * Only strictly allowlisted non-sensitive enum/boolean/ID fields are persisted, and
  * ONLY after explicit user opt-in (`consentToStoreLocally === true`).
- * Free-text notes, reference hints, observed dates, and correction drafts are NEVER saved.
+ * Free-text notes, reminder hints, observed dates, and correction drafts are NEVER saved.
  */
 
 import {
-  DEFAULT_PATHWAY_INPUT,
-  SCHEMA_VERSION,
-  STORAGE_KEY,
-  STATE_OPTIONS,
-  LOCAL_BODY_TYPES,
   APPLICANT_PROFILES,
+  DEFAULT_PATHWAY_INPUT,
+  LOCAL_BODY_TYPES,
+  SCHEMA_VERSION,
   SITUATION_MODES,
+  STATE_OPTIONS,
+  STORAGE_KEY,
 } from './schema.js';
-import { SCHEME_CATALOG, DOCUMENT_CATALOG } from './sources.js';
+import { DOCUMENT_CATALOG, SCHEME_CATALOG } from './sources.js';
 
 const VALID_STATE_CODES = new Set(STATE_OPTIONS.map((s) => s.code));
 const VALID_LOCAL_BODY_TYPES = new Set(LOCAL_BODY_TYPES.map((t) => t.id));
@@ -117,7 +117,7 @@ export function loadLocalPreferences(adapter) {
     try {
       storage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore cleanup failures in restricted contexts.
+      // Ignore cleanup errors in restricted browser contexts.
     }
     return defaultState('Saved local preferences were corrupted and reset to memory-only defaults.');
   }
@@ -126,7 +126,7 @@ export function loadLocalPreferences(adapter) {
     try {
       storage.removeItem(STORAGE_KEY);
     } catch {
-      // Ignore cleanup failures.
+      // Ignore cleanup errors.
     }
     return defaultState('Saved preferences used an older format and were reset safely.');
   }
@@ -143,7 +143,7 @@ export function loadLocalPreferences(adapter) {
 }
 
 /**
- * Saves strictly allowlisted non-sensitive preferences when opted-in, or removes
+ * Saves strictly allowlisted non-sensitive preferences when opted-in, or deletes
  * stored data immediately when consent is false.
  */
 export function saveLocalPreferences(state, adapter) {

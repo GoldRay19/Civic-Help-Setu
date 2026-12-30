@@ -113,6 +113,7 @@
 
 .apgr-privacy-box {
   background: #f1f5f9;
+  color: #0f172a;
   border: 1px solid #94a3b8;
   border-radius: 8px;
   padding: 0.75rem 1rem;
@@ -139,6 +140,11 @@
 .apgr-error-summary ul {
   margin: 0;
   padding-inline-start: 1.25rem;
+}
+
+.apgr-error-summary a {
+  color: #7f1d1d;
+  font-weight: 600;
 }
 
 .apgr-form {
@@ -174,18 +180,20 @@
   border-radius: 8px;
   padding: 0.75rem;
   background: #f8fafc;
+  color: #0f172a;
   cursor: pointer;
 }
 
 .apgr-radio-card--selected {
   border-color: #1d4ed8;
   background: #eff6ff;
+  color: #0f172a;
 }
 
 .apgr-radio-card small {
   display: block;
   margin-top: 0.2rem;
-  color: var(--text-secondary, #475569);
+  color: #475569;
 }
 
 .apgr-field-grid {
@@ -267,6 +275,19 @@
 .apgr-btn--secondary {
   background: #ffffff;
   color: #0f172a;
+}
+
+.apgr-btn--compact {
+  padding: 0.42rem 0.8rem;
+  min-height: 2.2rem;
+  font-size: 0.85rem;
+}
+
+.apgr-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .apgr-link-btn {
@@ -355,6 +376,7 @@
 .apgr-info-box,
 .apgr-caveats {
   background: #f8fafc;
+  color: #0f172a;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   padding: 0.9rem 1rem;
@@ -388,6 +410,7 @@
   border-radius: 8px;
   padding: 0.95rem 1rem;
   background: #ffffff;
+  color: #0f172a;
 }
 
 .apgr-source-card--active {
@@ -517,6 +540,7 @@
   border-radius: 8px;
   padding: 0.9rem;
   background: #f8fafc;
+  color: #0f172a;
 }
 
 .apgr-preview-card h3 {
@@ -534,6 +558,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: #ffffff;
+  color: #0f172a;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   padding: 0.75rem;
@@ -584,12 +609,79 @@
   padding: 0.6rem 0.75rem;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  font-size: 0.84rem;
+  background: #ffffff;
   color: #334155;
+  font-size: 0.84rem;
 }
 
 .apgr-filter-bar {
   margin-bottom: 1rem;
+}
+
+.apgr-source-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+}
+
+.apgr-matrix-section {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border-main, #cbd5e1);
+  padding-top: 1.25rem;
+}
+
+.apgr-matrix-section h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.apgr-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.apgr-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 540px;
+  font-size: 0.88rem;
+}
+
+.apgr-matrix-table caption {
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  font-weight: 700;
+  background: #f8fafc;
+  color: #0f172a;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.apgr-matrix-table th,
+.apgr-matrix-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.apgr-matrix-table thead th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.apgr-matrix-table tbody th {
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+
+.apgr-matrix-table tbody tr:last-child th,
+.apgr-matrix-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .apgr-correction-section {

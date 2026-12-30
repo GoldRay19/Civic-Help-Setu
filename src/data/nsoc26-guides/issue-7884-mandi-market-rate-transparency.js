@@ -20,7 +20,7 @@ export default {
     { id: 'observation', label: 'Market observation date recorded', detail: 'Separate it from the page retrieval or download timestamp.' },
     { id: 'fields', label: 'Minimum, modal and maximum labels understood', detail: 'These are wholesale market-reported values, not retail or guaranteed prices.' },
     { id: 'arrivals', label: 'Arrival quantity and context checked', detail: 'Record units and any missing arrival data.' },
-    { id: 'freshness', label: 'Stale or missing update metadata flagged', detail: 'Never carry forward an older value as today's price.' },
+    { id: 'freshness', label: 'Stale or missing update metadata flagged', detail: "Never carry forward an older value as today's price." },
     { id: 'report', label: 'Mismatch sent through official market channel', detail: 'Keep the report and acknowledgement; do not alter source data.' }
   ],
   scenarios: [

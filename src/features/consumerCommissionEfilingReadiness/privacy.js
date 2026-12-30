@@ -29,6 +29,11 @@ const CONSUMER_REDACTION_PATTERNS = [
     /\b(?:CC|DC|SC|NC|DCDRC|SCDRC|NCDRC|FA|RP|EA|MA|RA|ED|EJG|NCH|CONF|DOCKET|DIARY)[/-][A-Z0-9/-]{3,}\b/gi,
     '[REDACTED_CASE_REF]',
   ],
+  // Spaced official case / complaint / filing / diary reference numbers
+  [
+    /\b(?:case|complaint|filing|diary|docket)\s*(?:no\.?|number|id|#)\s*[:=-]?\s*[A-Z0-9][A-Z0-9/-]{2,}\b/gi,
+    '[REDACTED_CASE_REF]',
+  ],
   // House / flat / plot / door / street numbers
   [
     /\b(?:house|flat|apt|apartment|door|plot|h\.?no\.?|ward\s*no\.?)\s*[:#-]?\s*[A-Za-z0-9/-]{1,14}\b/gi,

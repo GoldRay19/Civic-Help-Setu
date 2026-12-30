@@ -15,6 +15,7 @@ import {
 } from '../../components/common/AsyncStatePanel.jsx';
 import StandardPageHeader from '../../components/common/StandardPageHeader.jsx';
 import {
+  CompactSourceLine,
   CorrectionReportPanel,
   DocumentsAndDraftPanel,
   EscalationAndSafetyPanel,
@@ -42,10 +43,22 @@ import {
 import {
   clearWorkspaceState,
   getDefaultWorkspaceState,
+  isPersistentStorageAvailable,
   loadWorkspaceState,
   saveWorkspaceState,
 } from './storage.js';
 import './workspace.css';
+
+const FIELD_ERROR_TARGETS = {
+  stateId: 'ccer-state',
+  considerationRupees: 'ccer-consideration',
+  plannedFilingDate: 'ccer-filing-date',
+  causeDate: 'ccer-cause-date',
+  secondaryCauseDate: 'ccer-alt-cause-date',
+  customRuleDate: 'ccer-custom-date',
+  customDistrictUpToRupees: 'ccer-custom-district',
+  customStateUpToRupees: 'ccer-custom-state',
+};
 
 const TABS = [
   { id: 'route', label: 'Route & Check' },
@@ -63,6 +76,7 @@ export default function ConsumerCommissionEfilingReadiness({
   initialOffline = null,
 }) {
   const initialSaved = useMemo(() => loadWorkspaceState(), []);
+  const [hasPersistentStorage] = useState(() => isPersistentStorageAvailable());
   const tabRefs = useRef([]);
 
   const [viewState, setViewState] = useState(initialViewState);
@@ -97,7 +111,8 @@ export default function ConsumerCommissionEfilingReadiness({
     saveWorkspaceState(formState);
   }, [formState]);
 
-  const effectiveRefDate = isValidIsoDate(referenceDate) ? referenceDate : DEFAULT_REFERENCE_DATE;
+  const isRefDateValid = isValidIsoDate(referenceDate);
+  const effectiveRefDate = isRefDateValid ? referenceDate : DEFAULT_REFERENCE_DATE;
 
   const decisionResult = useMemo(
     () => resolveAuthorityAndJurisdiction(formState, effectiveRefDate),
@@ -235,6 +250,22 @@ export default function ConsumerCommissionEfilingReadiness({
           credentials, or full case IDs.
         </div>
 
+        {!hasPersistentStorage && (
+          <div className="ccer-callout ccer-callout--warning" role="status" aria-live="polite">
+            <strong>Session-only storage:</strong> Browser local storage is blocked or unavailable.
+            Checklist ticks and redacted notes stay in memory for this session only — download a summary
+            or CSV before closing the tab.
+          </div>
+        )}
+
+        {!isRefDateValid && (
+          <div className="ccer-callout ccer-callout--warning" role="alert">
+            <strong>Reference date check:</strong> Enter a valid reference date (YYYY-MM-DD). Using
+            snapshot default <strong>{DEFAULT_REFERENCE_DATE}</strong> for freshness and limitation
+            checks until corrected.
+          </div>
+        )}
+
         {isOffline && (
           <div className="ccer-callout ccer-callout--offline" role="status" aria-live="polite">
             <strong>Offline mode:</strong> You appear to be offline. Local guidance, calculations, and
@@ -291,6 +322,7 @@ export default function ConsumerCommissionEfilingReadiness({
                 className="ccer-tabpanel"
                 role="tabpanel"
                 aria-labelledby={`ccer-tab-${activeTab}`}
+                tabIndex={0}
               >
               {activeTab === 'route' && (
                 <div className="ccer-stack">
@@ -305,9 +337,20 @@ export default function ConsumerCommissionEfilingReadiness({
                       <div className="ccer-callout ccer-callout--error" role="alert">
                         <strong>Please correct {errorEntries.length} input issue(s):</strong>
                         <ul>
-                          {errorEntries.map(([fieldKey, message]) => (
-                            <li key={fieldKey}>{message}</li>
-                          ))}
+                          {errorEntries.map(([fieldKey, message]) => {
+                            const targetId = FIELD_ERROR_TARGETS[fieldKey];
+                            return (
+                              <li key={fieldKey}>
+                                {targetId ? (
+                                  <a className="ccer-error-summary-link" href={`#${targetId}`}>
+                                    {message}
+                                  </a>
+                                ) : (
+                                  message
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     )}
@@ -320,6 +363,7 @@ export default function ConsumerCommissionEfilingReadiness({
                           value={formState.stateId}
                           onChange={(e) => updateField('stateId', e.target.value)}
                           aria-invalid={Boolean(validationErrors.stateId)}
+                          aria-describedby={validationErrors.stateId ? 'ccer-state-err' : undefined}
                         >
                           {STATE_PROFILES.map((profile) => (
                             <option key={profile.id} value={profile.id}>
@@ -328,7 +372,7 @@ export default function ConsumerCommissionEfilingReadiness({
                           ))}
                         </select>
                         {validationErrors.stateId && (
-                          <span className="ccer-error" role="alert">
+                          <span id="ccer-state-err" className="ccer-error" role="alert">
                             {validationErrors.stateId}
                           </span>
                         )}
@@ -419,9 +463,12 @@ export default function ConsumerCommissionEfilingReadiness({
                           value={formState.plannedFilingDate}
                           onChange={(e) => updateField('plannedFilingDate', e.target.value)}
                           aria-invalid={Boolean(validationErrors.plannedFilingDate)}
+                          aria-describedby={
+                            validationErrors.plannedFilingDate ? 'ccer-filing-date-err' : undefined
+                          }
                         />
                         {validationErrors.plannedFilingDate && (
-                          <span className="ccer-error" role="alert">
+                          <span id="ccer-filing-date-err" className="ccer-error" role="alert">
                             {validationErrors.plannedFilingDate}
                           </span>
                         )}
@@ -435,9 +482,12 @@ export default function ConsumerCommissionEfilingReadiness({
                           value={formState.causeDate}
                           onChange={(e) => updateField('causeDate', e.target.value)}
                           aria-invalid={Boolean(validationErrors.causeDate)}
+                          aria-describedby={
+                            validationErrors.causeDate ? 'ccer-cause-date-err' : undefined
+                          }
                         />
                         {validationErrors.causeDate && (
-                          <span className="ccer-error" role="alert">
+                          <span id="ccer-cause-date-err" className="ccer-error" role="alert">
                             {validationErrors.causeDate}
                           </span>
                         )}
@@ -453,9 +503,14 @@ export default function ConsumerCommissionEfilingReadiness({
                           value={formState.secondaryCauseDate}
                           onChange={(e) => updateField('secondaryCauseDate', e.target.value)}
                           aria-invalid={Boolean(validationErrors.secondaryCauseDate)}
+                          aria-describedby={
+                            validationErrors.secondaryCauseDate
+                              ? 'ccer-alt-cause-date-err'
+                              : undefined
+                          }
                         />
                         {validationErrors.secondaryCauseDate && (
-                          <span className="ccer-error" role="alert">
+                          <span id="ccer-alt-cause-date-err" className="ccer-error" role="alert">
                             {validationErrors.secondaryCauseDate}
                           </span>
                         )}
@@ -566,9 +621,13 @@ export default function ConsumerCommissionEfilingReadiness({
                                 type="date"
                                 value={formState.customRuleDate}
                                 onChange={(e) => updateField('customRuleDate', e.target.value)}
+                                aria-invalid={Boolean(validationErrors.customRuleDate)}
+                                aria-describedby={
+                                  validationErrors.customRuleDate ? 'ccer-custom-date-err' : undefined
+                                }
                               />
                               {validationErrors.customRuleDate && (
-                                <span className="ccer-error" role="alert">
+                                <span id="ccer-custom-date-err" className="ccer-error" role="alert">
                                   {validationErrors.customRuleDate}
                                 </span>
                               )}
@@ -583,9 +642,15 @@ export default function ConsumerCommissionEfilingReadiness({
                                 onChange={(e) =>
                                   updateField('customDistrictUpToRupees', e.target.value)
                                 }
+                                aria-invalid={Boolean(validationErrors.customDistrictUpToRupees)}
+                                aria-describedby={
+                                  validationErrors.customDistrictUpToRupees
+                                    ? 'ccer-custom-district-err'
+                                    : undefined
+                                }
                               />
                               {validationErrors.customDistrictUpToRupees && (
-                                <span className="ccer-error" role="alert">
+                                <span id="ccer-custom-district-err" className="ccer-error" role="alert">
                                   {validationErrors.customDistrictUpToRupees}
                                 </span>
                               )}
@@ -600,9 +665,15 @@ export default function ConsumerCommissionEfilingReadiness({
                                 onChange={(e) =>
                                   updateField('customStateUpToRupees', e.target.value)
                                 }
+                                aria-invalid={Boolean(validationErrors.customStateUpToRupees)}
+                                aria-describedby={
+                                  validationErrors.customStateUpToRupees
+                                    ? 'ccer-custom-state-err'
+                                    : undefined
+                                }
                               />
                               {validationErrors.customStateUpToRupees && (
-                                <span className="ccer-error" role="alert">
+                                <span id="ccer-custom-state-err" className="ccer-error" role="alert">
                                   {validationErrors.customStateUpToRupees}
                                 </span>
                               )}
@@ -658,6 +729,10 @@ export default function ConsumerCommissionEfilingReadiness({
                           Consideration used: <strong>{decisionResult.valueLabel}</strong>
                         </p>
                         <p className="ccer-muted">Rule: {decisionResult.limitVersion.title}</p>
+                        <CompactSourceLine
+                          source={decisionResult.findingSources.forum}
+                          referenceDate={effectiveRefDate}
+                        />
                       </article>
 
                       <article className="ccer-result-box">
@@ -673,12 +748,22 @@ export default function ConsumerCommissionEfilingReadiness({
                             : 'No fee table match for selected filing date or unsure amount.'}
                         </p>
                         <p className="ccer-muted">{decisionResult.stateProfile.feeModeNote}</p>
+                        <CompactSourceLine
+                          source={decisionResult.findingSources.fee}
+                          referenceDate={effectiveRefDate}
+                        />
                       </article>
 
                       <article className="ccer-result-box">
                         <h3>3 · Territorial Basis (Sec. 34(2))</h3>
-                        <p className="ccer-result-primary">{decisionResult.territorial.status}</p>
+                        <p className="ccer-result-primary">
+                          {decisionResult.territorial.statusLabel}
+                        </p>
                         <p className="ccer-muted">{decisionResult.territorial.note}</p>
+                        <CompactSourceLine
+                          source={decisionResult.findingSources.territorial}
+                          referenceDate={effectiveRefDate}
+                        />
                       </article>
 
                       <article className="ccer-result-box">
@@ -690,14 +775,20 @@ export default function ConsumerCommissionEfilingReadiness({
                             {decisionResult.limitation.deadlines.map((d) => (
                               <li key={d.label}>
                                 {d.label}: {d.startDate} → <strong>{d.deadlineDate}</strong> (
-                                {d.daysRemaining >= 0
-                                  ? `${d.daysRemaining} day(s) remaining`
-                                  : `${Math.abs(d.daysRemaining)} day(s) past`}
+                                {d.band === 'future_start'
+                                  ? 'start date is after filing date'
+                                  : d.daysRemaining >= 0
+                                    ? `${d.daysRemaining} day(s) remaining`
+                                    : `${Math.abs(d.daysRemaining)} day(s) past`}
                                 )
                               </li>
                             ))}
                           </ul>
                         )}
+                        <CompactSourceLine
+                          source={decisionResult.findingSources.limitation}
+                          referenceDate={effectiveRefDate}
+                        />
                       </article>
                     </div>
                   </section>
@@ -733,6 +824,10 @@ export default function ConsumerCommissionEfilingReadiness({
                           <p className="ccer-muted">
                             <strong>Boundary:</strong> {tier.caveat}
                           </p>
+                          <CompactSourceLine
+                            source={tier.source}
+                            referenceDate={effectiveRefDate}
+                          />
                         </article>
                       ))}
                     </div>

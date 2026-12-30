@@ -64,11 +64,18 @@ const SENSITIVE_PATTERNS = Object.freeze([
     regex: /\b(?:account|acct|a\/c|bank\s*no\.?)\s*(?:no\.?|number|#)?\s*(?::|-|=)?\s*\d{6,18}\b/gi,
   },
   {
+    type: 'labelled_student_name',
+    label: 'Student / child name',
+    severity: 'block',
+    guidance: 'Remove student or child names; describe only the authority level, grade stage, or source issue.',
+    regex: /\b(?:student|child|pupil|ward)(?:'s)?\s+(?:full\s+)?name\s*(?:is|:|=|-)\s*[A-Za-z][A-Za-z.' -]{1,50}/gi,
+  },
+  {
     type: 'labelled_student_id',
     label: 'APAAR / PEN / Student ID',
     severity: 'block',
     guidance: 'Do not enter APAAR ID, UDISE+ PEN, roll number, or admission number here.',
-    regex: /\b(?:apaar(?:\s*id)?|pen(?:\s*no\.?|\s*number)?|srn|admission\s*(?:no\.?|number)|roll\s*(?:no\.?|number)|student\s*id)\s*(?:is|=|:|#|-)?\s*[A-Z0-9-]{6,20}\b/gi,
+    regex: /\b(?:apaar(?:\s*id)?|pen(?:\s*no\.?|\s*number)?|srn|admission\s*(?:no\.?|number)|roll\s*(?:no\.?|number)|student\s*id)\s*(?:is|=|:|#|-)?\s*(?=[A-Z0-9-]*\d)[A-Z0-9-]{6,20}\b/gi,
   },
   {
     type: 'aadhaar_or_12digit',
@@ -82,7 +89,7 @@ const SENSITIVE_PATTERNS = Object.freeze([
     label: 'Phone / mobile number',
     severity: 'block',
     guidance: 'Remove personal mobile or telephone numbers.',
-    regex: /(?<!\d)(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)/g,
+    regex: /(?<!\d)(?:\+91[\s.-]?|0)?[6-9](?:\d{9}|\d{4}[\s.-]\d{5}|\d{2}[\s.-]\d{3}[\s.-]\d{4}|\d{2}[\s.-]\d{2}[\s.-]\d{5}|\d{3}[\s.-]\d{3}[\s.-]\d{3})(?!\d)/g,
   },
   {
     type: 'voter_id',
@@ -254,7 +261,7 @@ export function buildPublicSafeCorrectionReport(draft, sourceRecord = null, { no
       errors.suggestedReferenceUrl = `Only valid HTTPS official URLs may be attached (${urlCheck.reason}).`;
     } else if (!urlCheck.isOfficialGovDomain) {
       errors.suggestedReferenceUrl =
-        'Reference URL must belong to an official .gov.in, .nic.in, or .edu.in domain.';
+        'Reference URL must belong to an official .gov.in, .nic.in, .edu.in, or .ac.in domain.';
     } else {
       safeReferenceUrl = urlCheck.normalizedUrl;
     }
@@ -312,7 +319,7 @@ export function buildSafePacketText({
 
   const lines = [
     'GOVERNMENT SCHOOL TRANSFER & INTER-STATE RECORD CONTINUITY',
-    'Issue #6898 | Personal preparation packet (NOT an official application or approval)',
+    'Issue #6898 / #6918 | Personal preparation packet (NOT an official application or approval)',
     `Generated reference date: ${referenceDate}`,
     '',
     'SCENARIO SUMMARY',

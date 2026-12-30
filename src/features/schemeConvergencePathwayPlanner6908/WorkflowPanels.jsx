@@ -10,7 +10,7 @@
  *   before preview/copy/export (`isPublicView: false`, `officialSubmission: false`).
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   APPLICANT_PROFILES,
   CORRECTION_CATEGORIES,
@@ -27,8 +27,7 @@ import {
   detectSensitivePatterns,
   safeOfficialUrl,
 } from './privacy.js';
-import { exportPublicSourcesCsv, getStateSource } from './pathwayEngine.js';
-import { SCHEME_CATALOG } from './sources.js';
+import { exportPublicSourcesCsv } from './pathwayEngine.js';
 
 const FRESHNESS_LABELS = Object.freeze({
   fresh: 'Fresh',
@@ -77,16 +76,16 @@ export function SourceMetaStrip({
   const verStatus = source?.verificationStatus || 'partial';
 
   return (
-    <div className="scp-source-strip" data-testid="source-meta-strip">
-      <div className="scp-badges">
-        <span className={`scp-badge scp-badge--${verStatus}`}>
+    <div className="scp6908-source-strip" data-testid="source-meta-strip">
+      <div className="scp6908-badges">
+        <span className={`scp6908-badge scp6908-badge--${verStatus}`}>
           {formatVerificationLabel(verStatus)}
         </span>
-        <span className={`scp-badge scp-badge--${freshState}`}>
+        <span className={`scp6908-badge scp6908-badge--${freshState}`}>
           Freshness: {freshText}
         </span>
       </div>
-      <div className="scp-source-meta">
+      <div className="scp6908-source-meta">
         <span>
           <strong>Authority:</strong> {issuingAuthority}
         </span>
@@ -108,10 +107,10 @@ export function SourceMetaStrip({
       {source?.conflictOrGapNote && (
         <p style={{ margin: '0.15rem 0' }}>{source.conflictOrGapNote}</p>
       )}
-      <div className="scp-source-meta">
+      <div className="scp6908-source-meta">
         {safeHref ? (
           <a
-            className="scp-link"
+            className="scp6908-link"
             href={safeHref}
             target="_blank"
             rel="noopener noreferrer"
@@ -119,14 +118,14 @@ export function SourceMetaStrip({
             Official source ({new URL(safeHref).hostname})
           </a>
         ) : (
-          <span className="scp-muted">
+          <span className="scp6908-muted">
             Official HTTPS URL unavailable / unconfirmed — verify via India.gov.in or local office.
           </span>
         )}
         {typeof onReportSource === 'function' && source?.id && (
           <button
             type="button"
-            className="scp-btn scp-btn--subtle"
+            className="scp6908-btn scp6908-btn--subtle"
             onClick={() => onReportSource(source)}
           >
             Report incorrect info
@@ -151,23 +150,23 @@ export function SetupDecisionPanel({
     if (input.applicantProfile === 'unsure') {
       return ['pmjay', 'state-health-topup', 'nfsa-pds'];
     }
-    return SCHEME_CATALOG.filter((s) => s.profiles.includes(input.applicantProfile)).map(
-      (s) => s.id
-    );
-  }, [input.applicantProfile]);
+    return pathway.catalogSchemes
+      .filter((s) => s.profiles.includes(input.applicantProfile))
+      .map((s) => s.id);
+  }, [input.applicantProfile, pathway.catalogSchemes]);
 
   return (
     <div>
       <h2>1. Jurisdiction &amp; Decision Points</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Choose general non-identifying context only. Do not enter your name, Aadhaar, PAN, phone,
         bank account, or exact income. Every option runs locally in your browser.
       </p>
 
       {!validation.valid && (
-        <div className="scp-banner scp-banner--danger" role="alert">
+        <div className="scp6908-banner scp6908-banner--danger" role="alert">
           <strong>Fix the following selections to continue accurately:</strong>
-          <ul className="scp-list">
+          <ul className="scp6908-list">
             {Object.values(validation.errors).map((msg) => (
               <li key={msg}>{msg}</li>
             ))}
@@ -176,9 +175,9 @@ export function SetupDecisionPanel({
       )}
 
       {validation.warnings.length > 0 && (
-        <div className="scp-banner scp-banner--warning" role="status">
+        <div className="scp6908-banner scp6908-banner--warning" role="status">
           <strong>Incomplete / general guidance notice</strong>
-          <ul className="scp-list">
+          <ul className="scp6908-list">
             {validation.warnings.map((msg) => (
               <li key={msg}>{msg}</li>
             ))}
@@ -186,15 +185,15 @@ export function SetupDecisionPanel({
         </div>
       )}
 
-      <div className="scp-grid scp-grid--narrow">
-        <div className="scp-field">
-          <label htmlFor="scp-state">State / Union Territory *</label>
+      <div className="scp6908-grid scp6908-grid--narrow">
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-state">State / Union Territory *</label>
           <select
-            id="scp-state"
-            className="scp-select"
+            id="scp6908-state"
+            className="scp6908-select"
             value={input.stateCode}
             aria-invalid={Boolean(validation.errors.stateCode)}
-            aria-describedby={validation.errors.stateCode ? 'scp-state-err' : undefined}
+            aria-describedby={validation.errors.stateCode ? 'scp6908-state-err' : undefined}
             onChange={(e) => onChangeInput({ stateCode: e.target.value })}
           >
             {STATE_OPTIONS.map((opt) => (
@@ -204,20 +203,20 @@ export function SetupDecisionPanel({
             ))}
           </select>
           {validation.errors.stateCode && (
-            <p id="scp-state-err" className="scp-field-error">
+            <p id="scp6908-state-err" className="scp6908-field-error">
               {validation.errors.stateCode}
             </p>
           )}
         </div>
 
-        <div className="scp-field">
-          <label htmlFor="scp-local-body">Local-body area type *</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-local-body">Local-body area type *</label>
           <select
-            id="scp-local-body"
-            className="scp-select"
+            id="scp6908-local-body"
+            className="scp6908-select"
             value={input.localBodyType}
             aria-invalid={Boolean(validation.errors.localBodyType)}
-            aria-describedby={validation.errors.localBodyType ? 'scp-local-err' : undefined}
+            aria-describedby={validation.errors.localBodyType ? 'scp6908-local-err' : undefined}
             onChange={(e) => onChangeInput({ localBodyType: e.target.value })}
           >
             {LOCAL_BODY_TYPES.map((opt) => (
@@ -227,17 +226,17 @@ export function SetupDecisionPanel({
             ))}
           </select>
           {validation.errors.localBodyType && (
-            <p id="scp-local-err" className="scp-field-error">
+            <p id="scp6908-local-err" className="scp6908-field-error">
               {validation.errors.localBodyType}
             </p>
           )}
         </div>
 
-        <div className="scp-field">
-          <label htmlFor="scp-profile">General household context (optional)</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-profile">General household context (optional)</label>
           <select
-            id="scp-profile"
-            className="scp-select"
+            id="scp6908-profile"
+            className="scp6908-select"
             value={input.applicantProfile}
             onChange={(e) => onChangeInput({ applicantProfile: e.target.value })}
           >
@@ -249,11 +248,11 @@ export function SetupDecisionPanel({
           </select>
         </div>
 
-        <div className="scp-field">
-          <label htmlFor="scp-situation">Current situation *</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-situation">Current situation *</label>
           <select
-            id="scp-situation"
-            className="scp-select"
+            id="scp6908-situation"
+            className="scp6908-select"
             value={input.situationMode}
             onChange={(e) => onChangeInput({ situationMode: e.target.value })}
           >
@@ -266,102 +265,93 @@ export function SetupDecisionPanel({
         </div>
       </div>
 
-      <fieldset className="scp-fieldset">
+      <fieldset className="scp6908-fieldset">
         <legend>Additional transparency flags</legend>
-        <label className="scp-checkbox-inline">
-          <input
-            type="checkbox"
-            checked={Boolean(input.hasConflictNotice)}
-            onChange={(e) => onChangeInput({ hasConflictNotice: e.target.checked })}
-          />
-          <span>I received conflicting instructions from two offices or circulars.</span>
-        </label>
-        <label className="scp-checkbox-inline">
-          <input
-            type="checkbox"
-            checked={Boolean(input.isOfflineVerifiedPending)}
-            onChange={(e) => onChangeInput({ isOfflineVerifiedPending: e.target.checked })}
-          />
-          <span>Offline / in-person verification is pending (portal not yet updated).</span>
-        </label>
+        <div className="scp6908-checkbox-stack">
+          <label className="scp6908-checkbox-inline">
+            <input
+              type="checkbox"
+              checked={Boolean(input.hasConflictNotice)}
+              onChange={(e) => onChangeInput({ hasConflictNotice: e.target.checked })}
+            />
+            <span>I received conflicting instructions from two offices or circulars.</span>
+          </label>
+          <label className="scp6908-checkbox-inline">
+            <input
+              type="checkbox"
+              checked={Boolean(input.isOfflineVerifiedPending)}
+              onChange={(e) => onChangeInput({ isOfflineVerifiedPending: e.target.checked })}
+            />
+            <span>I need offline / in-person filing or hold paper-only receipts.</span>
+          </label>
+        </div>
       </fieldset>
 
-      <fieldset className="scp-fieldset">
+      <fieldset className="scp6908-fieldset">
         <legend>
           Select schemes to plan &amp; compare convergence ({input.selectedSchemeIds.length} selected)
         </legend>
-        <p className="scp-muted" style={{ marginTop: 0 }}>
+        <p className="scp6908-muted" style={{ marginTop: 0 }}>
           Selecting 2 or more schemes runs pairwise overlap and non-duplication checks. Silence in
           published rules is always reported as <strong>Unknown</strong>, never as excluded.
         </p>
-        <div className="scp-btn-row" style={{ marginTop: '0.4rem', marginBottom: '0.6rem' }}>
+        <div className="scp6908-btn-row" style={{ marginTop: '0.4rem', marginBottom: '0.6rem' }}>
           <button
             type="button"
-            className="scp-btn scp-btn--subtle"
+            className="scp6908-btn scp6908-btn--subtle"
             onClick={() => onSelectRecommended(recommendedIds)}
           >
             Select schemes matching context ({recommendedIds.length})
           </button>
           <button
             type="button"
-            className="scp-btn scp-btn--subtle"
+            className="scp6908-btn scp6908-btn--subtle"
             onClick={onClearSchemes}
           >
             Clear scheme selection
           </button>
         </div>
-        <div className="scp-grid">
-          {SCHEME_CATALOG.map((scheme) => {
+        <div className="scp6908-grid">
+          {pathway.catalogSchemes.map((scheme) => {
             const checked = input.selectedSchemeIds.includes(scheme.id);
-            const enriched = pathway.selectedSchemes.find((s) => s.id === scheme.id);
-            const dynamicStateId =
-              scheme.level === 'STATE' && scheme.sourceId?.startsWith('state-')
-                ? getStateSource(input.stateCode)?.id
-                : scheme.sourceId;
-            const source =
-              enriched?.source ||
-              pathway.allSources.find((s) => s.id === dynamicStateId) ||
-              pathway.allSources.find((s) => s.id === scheme.sourceId);
-            const freshness = enriched?.freshness || source?.freshness;
-            const hasStateConflict = scheme.stateConflictCodes.includes(input.stateCode);
 
             return (
               <div
                 key={scheme.id}
-                className={`scp-card ${checked ? 'scp-card--selected' : ''} ${
-                  hasStateConflict ? 'scp-card--conflict' : ''
+                className={`scp6908-card ${checked ? 'scp6908-card--selected' : ''} ${
+                  scheme.hasStateConflict ? 'scp6908-card--conflict' : ''
                 }`}
               >
-                <label className="scp-doc-label">
+                <label className="scp6908-doc-label">
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleScheme(scheme.id)}
                   />
                   <span>
-                    <strong className="scp-card-title">{scheme.name}</strong>
-                    <span className="scp-badges" style={{ marginTop: '0.25rem' }}>
-                      <span className="scp-badge">{scheme.level}</span>
-                      <span className="scp-badge">{scheme.benefitType.replaceAll('_', ' ')}</span>
-                      {hasStateConflict && (
-                        <span className="scp-badge scp-badge--conflicting">
+                    <strong className="scp6908-card-title">{scheme.name}</strong>
+                    <span className="scp6908-badges" style={{ marginTop: '0.25rem' }}>
+                      <span className="scp6908-badge">{scheme.level}</span>
+                      <span className="scp6908-badge">{scheme.benefitType.replaceAll('_', ' ')}</span>
+                      {scheme.hasStateConflict && (
+                        <span className="scp6908-badge scp6908-badge--conflicting">
                           State variation flagged
                         </span>
                       )}
                     </span>
                   </span>
                 </label>
-                <p className="scp-muted" style={{ margin: '0.25rem 0 0', fontSize: '0.86rem' }}>
+                <p className="scp6908-muted" style={{ margin: '0.25rem 0 0', fontSize: '0.86rem' }}>
                   {scheme.eligibilityCue}
                 </p>
-                {enriched?.localScopeMismatch && (
-                  <p className="scp-field-error" style={{ margin: 0 }}>
-                    {enriched.localScopeMismatch}
+                {scheme.localScopeMismatch && (
+                  <p className="scp6908-field-error" style={{ margin: 0 }}>
+                    {scheme.localScopeMismatch}
                   </p>
                 )}
                 <SourceMetaStrip
-                  source={source}
-                  freshness={freshness}
+                  source={scheme.source}
+                  freshness={scheme.freshness}
                   authorityOverride={scheme.issuingAuthority}
                   geographyOverride={scheme.applicableGeography}
                   ruleVersionOverride={scheme.ruleOrNoticeVersion}
@@ -381,16 +371,16 @@ export function AuthorityRoutingPanel({ pathway, onReportSource }) {
   return (
     <div>
       <h2>2. Four-Tier Public Authority Routing</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Showing jurisdiction responsibilities for <strong>{pathway.stateLabel}</strong> and{' '}
         <strong>{pathway.localBodyLabel}</strong>. Frontline local bodies verify records and issue
         receipts; they cannot override Central or State statutory eligibility rules.
       </p>
 
       {pathway.alerts.length > 0 && (
-        <div className="scp-banner scp-banner--warning" role="status">
+        <div className="scp6908-banner scp6908-banner--warning" role="status">
           <strong>Jurisdiction &amp; coverage notices</strong>
-          <ul className="scp-list">
+          <ul className="scp6908-list">
             {pathway.alerts.map((alert) => (
               <li key={alert.title}>
                 <strong>{alert.title}:</strong> {alert.detail}
@@ -401,26 +391,30 @@ export function AuthorityRoutingPanel({ pathway, onReportSource }) {
       )}
 
       {pathway.authorityMatrix.map((group) => (
-        <section key={group.tier} aria-labelledby={`scp-tier-${group.tier}`} style={{ marginTop: '1.1rem' }}>
-          <h3 id={`scp-tier-${group.tier}`}>{group.heading}</h3>
-          <p className="scp-muted" style={{ marginTop: 0 }}>
+        <section
+          key={group.tier}
+          aria-labelledby={`scp6908-tier-${group.tier}`}
+          style={{ marginTop: '1.1rem' }}
+        >
+          <h3 id={`scp6908-tier-${group.tier}`}>{group.heading}</h3>
+          <p className="scp6908-muted" style={{ marginTop: 0 }}>
             {group.summary}
           </p>
-          <div className="scp-grid">
+          <div className="scp6908-grid">
             {group.entries.map((entry) => (
               <article
                 key={entry.id}
-                className={`scp-card ${
+                className={`scp6908-card ${
                   entry.verificationStatus === 'conflicting'
-                    ? 'scp-card--conflict'
+                    ? 'scp6908-card--conflict'
                     : entry.verificationStatus === 'unavailable'
-                      ? 'scp-card--unknown'
+                      ? 'scp6908-card--unknown'
                       : ''
                 }`}
               >
-                <div className="scp-card-head">
-                  <p className="scp-card-title">{entry.title}</p>
-                  <span className="scp-badge">{entry.tierRole}</span>
+                <div className="scp6908-card-head">
+                  <p className="scp6908-card-title">{entry.title}</p>
+                  <span className="scp6908-badge">{entry.tierRole}</span>
                 </div>
                 <SourceMetaStrip
                   source={entry}
@@ -448,76 +442,76 @@ export function ConvergencePathwayPanel({ pathway, onGoToStep, onReportSource })
   return (
     <div>
       <h2>3. Convergence Matrix, Sequencing &amp; Official Stages</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Evaluates overlapping scheme pairs by canonical ID and state rules.{' '}
         <strong>Silence in published rules is treated as UNKNOWN — never as exclusion.</strong>
       </p>
 
-      <div className="scp-summary-stats">
-        <div className="scp-stat">
-          <span className="scp-stat-val">{pathway.selectedSchemes.length}</span>
-          <span className="scp-stat-lbl">Selected schemes</span>
+      <div className="scp6908-summary-stats">
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{pathway.selectedSchemes.length}</span>
+          <span className="scp6908-stat-lbl">Selected schemes</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{pathway.convergencePairs.length}</span>
-          <span className="scp-stat-lbl">Pairs evaluated</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{pathway.convergencePairs.length}</span>
+          <span className="scp6908-stat-lbl">Pairs evaluated</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{counts.RESTRICTED}</span>
-          <span className="scp-stat-lbl">Restricted pairs</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{counts.RESTRICTED}</span>
+          <span className="scp6908-stat-lbl">Restricted pairs</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{counts.CONFLICTING}</span>
-          <span className="scp-stat-lbl">Conflicting pairs</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{counts.CONFLICTING}</span>
+          <span className="scp6908-stat-lbl">Conflicting pairs</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{counts.UNKNOWN}</span>
-          <span className="scp-stat-lbl">Unknown (verify)</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{counts.UNKNOWN}</span>
+          <span className="scp6908-stat-lbl">Unknown (verify)</span>
         </div>
       </div>
 
       <h3>Pairwise convergence findings</h3>
       {pathway.convergencePairs.length === 0 ? (
-        <div className="scp-empty" data-testid="convergence-empty-state">
+        <div className="scp6908-empty" data-testid="convergence-empty-state">
           <p>
             Select at least <strong>2 schemes</strong> in Step 1 to run convergence,
             non-duplication, and state-conflict checks.
           </p>
           <button
             type="button"
-            className="scp-btn scp-btn--primary"
+            className="scp6908-btn scp6908-btn--primary"
             onClick={() => onGoToStep('setup')}
           >
             Choose schemes in Step 1
           </button>
         </div>
       ) : (
-        <div className="scp-grid">
+        <div className="scp6908-grid">
           {pathway.convergencePairs.map((pair) => {
             const cls =
               pair.status === 'RESTRICTED'
-                ? 'scp-card--restricted'
+                ? 'scp6908-card--restricted'
                 : pair.status === 'CONFLICTING'
-                  ? 'scp-card--conflict'
+                  ? 'scp6908-card--conflict'
                   : pair.status === 'CONDITIONAL'
-                    ? 'scp-card--conditional'
+                    ? 'scp6908-card--conditional'
                     : pair.status === 'COMPLEMENTARY'
-                      ? 'scp-card--complementary'
-                      : 'scp-card--unknown';
+                      ? 'scp6908-card--complementary'
+                      : 'scp6908-card--unknown';
 
             return (
-              <article key={pair.pairKey} className={`scp-card ${cls}`}>
-                <div className="scp-card-head">
-                  <p className="scp-card-title">
+              <article key={pair.pairKey} className={`scp6908-card ${cls}`}>
+                <div className="scp6908-card-head">
+                  <p className="scp6908-card-title">
                     {pair.schemeAName} + {pair.schemeBName}
                   </p>
-                  <span className={`scp-badge scp-badge--${pair.status.toLowerCase()}`}>
+                  <span className={`scp6908-badge scp6908-badge--${pair.status.toLowerCase()}`}>
                     {CONVERGENCE_LABELS[pair.status] || pair.status}
                   </span>
                 </div>
                 <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>{pair.summary}</p>
                 {pair.clauseExcerpt && (
-                  <p className="scp-muted" style={{ margin: 0, fontSize: '0.84rem' }}>
+                  <p className="scp6908-muted" style={{ margin: 0, fontSize: '0.84rem' }}>
                     <em>Rule context:</em> {pair.clauseExcerpt}
                   </p>
                 )}
@@ -538,23 +532,25 @@ export function ConvergencePathwayPanel({ pathway, onGoToStep, onReportSource })
 
       <h3>Recommended application sequence</h3>
       {pathway.applicationSequence.length === 0 ? (
-        <p className="scp-muted">No schemes selected yet — sequence appears once schemes are chosen.</p>
+        <p className="scp6908-muted">
+          No schemes selected yet — sequence appears once schemes are chosen.
+        </p>
       ) : (
-        <ol className="scp-stage-list">
+        <ol className="scp6908-stage-list">
           {pathway.applicationSequence.map((item) => (
-            <li key={item.id} className="scp-stage-item">
-              <div className="scp-stage-num" aria-hidden="true">
+            <li key={item.id} className="scp6908-stage-item">
+              <div className="scp6908-stage-num" aria-hidden="true">
                 {item.sequenceOrder}
               </div>
               <div>
-                <p className="scp-card-title">
-                  {item.name} <span className="scp-badge">{item.level}</span>
+                <p className="scp6908-card-title">
+                  {item.name} <span className="scp6908-badge">{item.level}</span>
                 </p>
-                <p className="scp-muted" style={{ margin: '0.2rem 0' }}>
+                <p className="scp6908-muted" style={{ margin: '0.2rem 0' }}>
                   {item.sequenceReason}
                 </p>
                 {item.localScopeMismatch && (
-                  <p className="scp-field-error" style={{ margin: '0.15rem 0' }}>
+                  <p className="scp6908-field-error" style={{ margin: '0.15rem 0' }}>
                     {item.localScopeMismatch}
                   </p>
                 )}
@@ -565,21 +561,21 @@ export function ConvergencePathwayPanel({ pathway, onGoToStep, onReportSource })
       )}
 
       <h3>Official 7-stage process pathway</h3>
-      <ol className="scp-stage-list">
+      <ol className="scp6908-stage-list">
         {pathway.processStages.map((stage) => (
-          <li key={stage.id} className="scp-stage-item">
-            <div className="scp-stage-num" aria-hidden="true">
+          <li key={stage.id} className="scp6908-stage-item">
+            <div className="scp6908-stage-num" aria-hidden="true">
               {stage.number}
             </div>
             <div>
-              <div className="scp-card-head">
-                <p className="scp-card-title">{stage.title}</p>
-                <span className="scp-badge">{stage.typicalWindow}</span>
+              <div className="scp6908-card-head">
+                <p className="scp6908-card-title">{stage.title}</p>
+                <span className="scp6908-badge">{stage.typicalWindow}</span>
               </div>
               <p style={{ margin: '0.25rem 0', fontSize: '0.9rem' }}>
                 <strong>Authority / Channel:</strong> {stage.tierLabel}. {stage.action}
               </p>
-              <p className="scp-muted" style={{ margin: '0.15rem 0 0.35rem', fontSize: '0.85rem' }}>
+              <p className="scp6908-muted" style={{ margin: '0.15rem 0 0.35rem', fontSize: '0.85rem' }}>
                 <strong>Watch out:</strong> {stage.watchout}
               </p>
               <SourceMetaStrip
@@ -653,29 +649,29 @@ export function DocumentsPacketPanel({
   return (
     <div>
       <h2>4. Document Preparation &amp; Private Packet</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         De-duplicated across all selected schemes. Zero files are uploaded — keep originals safe and
         show them only to authorised government officers or official portals.
       </p>
 
-      <div className="scp-banner">
+      <div className="scp6908-banner">
         <strong>
           Readiness: {checkedCount} of {totalDocs} items checked ({pct}%)
         </strong>
         <div
-          className="scp-progress-track"
+          className="scp6908-progress-track"
           role="progressbar"
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Document preparation completion"
         >
-          <div className="scp-progress-fill" style={{ width: `${pct}%` }} />
+          <div className="scp6908-progress-fill" style={{ width: `${pct}%` }} />
         </div>
         {checkedCount > 0 && (
           <button
             type="button"
-            className="scp-btn scp-btn--subtle"
+            className="scp6908-btn scp6908-btn--subtle"
             onClick={onClearDocs}
           >
             Uncheck all
@@ -684,7 +680,7 @@ export function DocumentsPacketPanel({
       </div>
 
       {totalDocs === 0 ? (
-        <div className="scp-empty">
+        <div className="scp6908-empty">
           <p>Select one or more schemes in Step 1 to generate a de-duplicated checklist.</p>
         </div>
       ) : (
@@ -692,28 +688,28 @@ export function DocumentsPacketPanel({
           {pathway.documentChecklist.map((doc) => {
             const isChecked = checkedDocIds.includes(doc.id);
             return (
-              <article key={doc.id} className="scp-doc-item">
-                <label className="scp-doc-label">
+              <article key={doc.id} className="scp6908-doc-item">
+                <label className="scp6908-doc-label">
                   <input
                     type="checkbox"
                     checked={isChecked}
                     onChange={() => onToggleDoc(doc.id)}
                   />
                   <span>
-                    <strong className="scp-card-title">{doc.label}</strong>
-                    <span className="scp-badges" style={{ marginTop: '0.2rem' }}>
-                      <span className="scp-badge">
+                    <strong className="scp6908-card-title">{doc.label}</strong>
+                    <span className="scp6908-badges" style={{ marginTop: '0.2rem' }}>
+                      <span className="scp6908-badge">
                         {doc.sharedAcross.length > 1 ? 'Shared' : 'Single-scheme'}:{' '}
                         {doc.sharedAcross.join(', ')}
                       </span>
-                      <span className="scp-badge">Issuing office: {doc.issuingOffice}</span>
+                      <span className="scp6908-badge">Issuing office: {doc.issuingOffice}</span>
                     </span>
                   </span>
                 </label>
                 <p style={{ margin: '0.45rem 0 0.2rem', fontSize: '0.88rem' }}>
                   <strong>Watch out:</strong> {doc.watchout}
                 </p>
-                <p className="scp-muted" style={{ margin: '0 0 0.35rem', fontSize: '0.86rem' }}>
+                <p className="scp6908-muted" style={{ margin: '0 0 0.35rem', fontSize: '0.86rem' }}>
                   <strong>If missing / incomplete:</strong> {doc.fallbackIfMissing}
                 </p>
                 <SourceMetaStrip
@@ -728,26 +724,26 @@ export function DocumentsPacketPanel({
       )}
 
       <h3>Optional memory-only private preparation packet</h3>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Notes and reference hints stay strictly in memory (never saved to localStorage or sent to
         any server) and are automatically scrubbed before preview or copy.
       </p>
 
       {livePiiFlags.length > 0 && (
-        <div className="scp-banner scp-banner--warning" role="alert">
+        <div className="scp6908-banner scp6908-banner--warning" role="alert">
           <strong>Sensitive data detected — will be redacted:</strong>{' '}
           {livePiiFlags.join(', ')}. Please remove Aadhaar, PAN, phone, bank/IFSC, UPI, OTP, or
           exact income amounts.
         </div>
       )}
 
-      <div className="scp-grid scp-grid--narrow">
-        <div className="scp-field">
-          <label htmlFor="scp-ref-hint">Non-sensitive reminder label (optional, max 80 chars)</label>
+      <div className="scp6908-grid scp6908-grid--narrow">
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-ref-hint">Non-sensitive reminder label (optional, max 80 chars)</label>
           <input
-            id="scp-ref-hint"
+            id="scp6908-ref-hint"
             type="text"
-            className="scp-input"
+            className="scp6908-input"
             maxLength={MAX_TEXT_LENGTH.referenceHint}
             value={referenceHint}
             placeholder="e.g., Block visit planned Tuesday"
@@ -757,12 +753,12 @@ export function DocumentsPacketPanel({
             }}
           />
         </div>
-        <div className="scp-field">
-          <label htmlFor="scp-notes">Non-sensitive factual notes (optional, memory only)</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-notes">Non-sensitive factual notes (optional, memory only)</label>
           <textarea
-            id="scp-notes"
+            id="scp6908-notes"
             rows={3}
-            className="scp-textarea"
+            className="scp6908-textarea"
             maxLength={MAX_TEXT_LENGTH.notes}
             value={userNotes}
             placeholder="List questions to ask the Block/Ward nodal desk (no personal IDs)"
@@ -774,13 +770,13 @@ export function DocumentsPacketPanel({
         </div>
       </div>
 
-      <div className="scp-btn-row">
-        <button type="button" className="scp-btn scp-btn--primary" onClick={handleGeneratePacket}>
+      <div className="scp6908-btn-row">
+        <button type="button" className="scp6908-btn scp6908-btn--primary" onClick={handleGeneratePacket}>
           Generate private packet
         </button>
         <button
           type="button"
-          className="scp-btn"
+          className="scp6908-btn"
           disabled={!packet}
           onClick={handleCopyPacket}
         >
@@ -788,7 +784,7 @@ export function DocumentsPacketPanel({
         </button>
         <button
           type="button"
-          className="scp-btn"
+          className="scp6908-btn"
           disabled={!packet}
           onClick={() => window.print()}
         >
@@ -798,11 +794,11 @@ export function DocumentsPacketPanel({
 
       {packet && (
         <div style={{ marginTop: '0.85rem' }}>
-          <p className="scp-muted" style={{ margin: '0 0 0.3rem' }}>
+          <p className="scp6908-muted" style={{ margin: '0 0 0.3rem' }}>
             Private preview only (<code>isPublicView: false</code>,{' '}
             <code>officialSubmission: false</code>).
           </p>
-          <pre className="scp-pre" data-testid="private-packet-preview">
+          <pre className="scp6908-pre" data-testid="private-packet-preview">
             {packet.text}
           </pre>
         </div>
@@ -834,12 +830,12 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
   return (
     <div>
       <h2>5. Status Explanations &amp; Safe Escalation</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Decode common scheme, NPCI/PFMS, and non-duplication holds, and follow safe official
         escalation channels in order.
       </p>
 
-      <div className="scp-banner scp-banner--warning">
+      <div className="scp6908-banner scp6908-banner--warning">
         <strong>Intermediary &amp; fraud safety reminder</strong>
         <p>
           Never share OTPs, Aadhaar biometrics, or banking passwords with unofficial agents. No
@@ -848,23 +844,23 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
         </p>
       </div>
 
-      <div className="scp-grid scp-grid--narrow">
-        <div className="scp-field">
-          <label htmlFor="scp-status-search">Search portal or DBT status</label>
+      <div className="scp6908-grid scp6908-grid--narrow">
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-status-search">Search portal or DBT status</label>
           <input
-            id="scp-status-search"
+            id="scp6908-status-search"
             type="search"
-            className="scp-input"
+            className="scp6908-input"
             placeholder="e.g., NPCI, PFMS, duplicate, mismatch"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="scp-field">
-          <label htmlFor="scp-status-cat">Filter by action type</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-status-cat">Filter by action type</label>
           <select
-            id="scp-status-cat"
-            className="scp-select"
+            id="scp6908-status-cat"
+            className="scp6908-select"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -878,11 +874,11 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="scp-empty" data-testid="status-empty-state">
+        <div className="scp6908-empty" data-testid="status-empty-state">
           <p>No status explanations match your search.</p>
           <button
             type="button"
-            className="scp-btn"
+            className="scp6908-btn"
             onClick={() => {
               setQuery('');
               setCategory('ALL');
@@ -892,12 +888,12 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
           </button>
         </div>
       ) : (
-        <div className="scp-grid">
+        <div className="scp6908-grid">
           {filtered.map((item) => (
-            <article key={item.id} className="scp-card">
-              <div className="scp-card-head">
-                <p className="scp-card-title">{item.label}</p>
-                <span className="scp-badge">{item.category}</span>
+            <article key={item.id} className="scp6908-card">
+              <div className="scp6908-card-head">
+                <p className="scp6908-card-title">{item.label}</p>
+                <span className="scp6908-badge">{item.category}</span>
               </div>
               <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>
                 <strong>Meaning:</strong> {item.meaning}
@@ -905,7 +901,7 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
               <p style={{ margin: '0.15rem 0', fontSize: '0.88rem' }}>
                 <strong>Act or wait:</strong> {item.actOrWait}
               </p>
-              <p className="scp-muted" style={{ margin: '0.15rem 0', fontSize: '0.86rem' }}>
+              <p className="scp6908-muted" style={{ margin: '0.15rem 0', fontSize: '0.86rem' }}>
                 <strong>Next safe step:</strong> {item.nextSafeStep} (Responsible:{' '}
                 {item.responsibleTier})
               </p>
@@ -920,18 +916,18 @@ export function StatusEscalationPanel({ pathway, onReportSource }) {
       )}
 
       <h3>5-step safe escalation ladder ({pathway.stateLabel})</h3>
-      <ol className="scp-stage-list">
+      <ol className="scp6908-stage-list">
         {pathway.escalationLadder.map((entry) => (
-          <li key={entry.step} className="scp-stage-item">
-            <div className="scp-stage-num" aria-hidden="true">
+          <li key={entry.step} className="scp6908-stage-item">
+            <div className="scp6908-stage-num" aria-hidden="true">
               {entry.step}
             </div>
             <div>
-              <p className="scp-card-title">{entry.tier}</p>
+              <p className="scp6908-card-title">{entry.tier}</p>
               <p style={{ margin: '0.2rem 0', fontSize: '0.9rem' }}>
                 <strong>Office / Portal:</strong> {entry.who}
               </p>
-              <p className="scp-muted" style={{ margin: '0.15rem 0', fontSize: '0.86rem' }}>
+              <p className="scp6908-muted" style={{ margin: '0.15rem 0', fontSize: '0.86rem' }}>
                 <strong>When:</strong> {entry.when} <strong>How:</strong> {entry.safeAction}
               </p>
               <SourceMetaStrip
@@ -965,6 +961,8 @@ export function SourcesCorrectionsPanel({
   const [details, setDetails] = useState('');
   const [draftErrors, setDraftErrors] = useState({});
   const [draftResult, setDraftResult] = useState(null);
+
+  const correctionSelectRef = useRef(null);
 
   const activeSourceId = prefillSource?.id || sourceId;
   const activeSourceTitle =
@@ -1051,47 +1049,47 @@ export function SourcesCorrectionsPanel({
   return (
     <div>
       <h2>6. Official Sources, Freshness &amp; Correction Reports</h2>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Reference date: <strong>{pathway.referenceDate}</strong>. Outdated, conflicting, partial,
         and unconfirmed HTTPS entries remain visible transparently rather than being silently hidden.
       </p>
 
-      <div className="scp-summary-stats">
-        <div className="scp-stat">
-          <span className="scp-stat-val">{freshnessSummary.fresh}</span>
-          <span className="scp-stat-lbl">Fresh</span>
+      <div className="scp6908-summary-stats">
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{freshnessSummary.fresh}</span>
+          <span className="scp6908-stat-lbl">Fresh</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{freshnessSummary.aging}</span>
-          <span className="scp-stat-lbl">Aging</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{freshnessSummary.aging}</span>
+          <span className="scp6908-stat-lbl">Aging</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{freshnessSummary.outdated}</span>
-          <span className="scp-stat-lbl">Outdated / superseded</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{freshnessSummary.outdated}</span>
+          <span className="scp6908-stat-lbl">Outdated / superseded</span>
         </div>
-        <div className="scp-stat">
-          <span className="scp-stat-val">{freshnessSummary.unknown}</span>
-          <span className="scp-stat-lbl">Unknown</span>
+        <div className="scp6908-stat">
+          <span className="scp6908-stat-val">{freshnessSummary.unknown}</span>
+          <span className="scp6908-stat-lbl">Unknown</span>
         </div>
       </div>
 
-      <div className="scp-grid scp-grid--narrow">
-        <div className="scp-field">
-          <label htmlFor="scp-src-search">Search official sources</label>
+      <div className="scp6908-grid scp6908-grid--narrow">
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-src-search">Search official sources</label>
           <input
-            id="scp-src-search"
+            id="scp6908-src-search"
             type="search"
-            className="scp-input"
+            className="scp6908-input"
             placeholder="e.g., PM-JAY, Maharashtra, PFMS, outdated"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="scp-field">
-          <label htmlFor="scp-src-tier">Filter by tier</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-src-tier">Filter by tier</label>
           <select
-            id="scp-src-tier"
-            className="scp-select"
+            id="scp6908-src-tier"
+            className="scp6908-select"
             value={tierFilter}
             onChange={(e) => setTierFilter(e.target.value)}
           >
@@ -1102,11 +1100,11 @@ export function SourcesCorrectionsPanel({
             <option value="local">Local Body</option>
           </select>
         </div>
-        <div className="scp-field">
-          <label htmlFor="scp-src-ver">Filter by verification status</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-src-ver">Filter by verification status</label>
           <select
-            id="scp-src-ver"
-            className="scp-select"
+            id="scp6908-src-ver"
+            className="scp6908-select"
             value={verFilter}
             onChange={(e) => setVerFilter(e.target.value)}
           >
@@ -1120,29 +1118,33 @@ export function SourcesCorrectionsPanel({
         </div>
       </div>
 
-      <div className="scp-btn-row" style={{ marginTop: '0.2rem', marginBottom: '0.8rem' }}>
-        <button type="button" className="scp-btn" onClick={handleExportCsv}>
+      <div className="scp6908-btn-row" style={{ marginTop: '0.2rem', marginBottom: '0.8rem' }}>
+        <button type="button" className="scp6908-btn" onClick={handleExportCsv}>
           Export filtered public sources (CSV)
         </button>
         {csvPreview && (
-          <button type="button" className="scp-btn" onClick={handleCopyCsv}>
+          <button type="button" className="scp6908-btn" onClick={handleCopyCsv}>
             Copy CSV
           </button>
         )}
       </div>
 
       {csvPreview && (
-        <pre className="scp-pre" data-testid="sources-csv-preview" style={{ marginBottom: '1rem' }}>
+        <pre
+          className="scp6908-pre"
+          data-testid="sources-csv-preview"
+          style={{ marginBottom: '1rem' }}
+        >
           {csvPreview}
         </pre>
       )}
 
       {filteredSources.length === 0 ? (
-        <div className="scp-empty" data-testid="sources-empty-state">
+        <div className="scp6908-empty" data-testid="sources-empty-state">
           <p>No official sources match your current filters.</p>
           <button
             type="button"
-            className="scp-btn"
+            className="scp6908-btn"
             onClick={() => {
               setQuery('');
               setTierFilter('ALL');
@@ -1153,16 +1155,17 @@ export function SourcesCorrectionsPanel({
           </button>
         </div>
       ) : (
-        <div className="scp-grid">
+        <div className="scp6908-grid">
           {filteredSources.map((src) => (
-            <article key={src.id} className="scp-card">
-              <p className="scp-card-title">{src.title}</p>
+            <article key={src.id} className="scp6908-card">
+              <p className="scp6908-card-title">{src.title}</p>
               <SourceMetaStrip
                 source={src}
                 freshness={src.freshness}
                 onReportSource={(chosen) => {
                   setSourceId(chosen.id);
                   onClearPrefill?.();
+                  correctionSelectRef.current?.focus?.();
                   onAnnounce(`Correction form pre-filled for ${chosen.title}.`);
                 }}
               />
@@ -1172,19 +1175,20 @@ export function SourcesCorrectionsPanel({
       )}
 
       <h3>Report outdated, conflicting, or broken information</h3>
-      <p className="scp-muted">
+      <p className="scp6908-muted">
         Generates a redacted local markdown draft compatible with{' '}
         <code>.github/ISSUE_TEMPLATE/incorrect_information.md</code>. Nothing is posted publicly
         from this page.
       </p>
 
       <form onSubmit={handleGenerateDraft} noValidate>
-        <div className="scp-grid scp-grid--narrow">
-          <div className="scp-field">
-            <label htmlFor="scp-corr-source">Source entry (optional)</label>
+        <div className="scp6908-grid scp6908-grid--narrow">
+          <div className="scp6908-field">
+            <label htmlFor="scp6908-corr-source">Source entry (optional)</label>
             <select
-              id="scp-corr-source"
-              className="scp-select"
+              id="scp6908-corr-source"
+              ref={correctionSelectRef}
+              className="scp6908-select"
               value={activeSourceId}
               onChange={(e) => {
                 onClearPrefill?.();
@@ -1199,11 +1203,11 @@ export function SourcesCorrectionsPanel({
               ))}
             </select>
           </div>
-          <div className="scp-field">
-            <label htmlFor="scp-corr-cat">Issue category *</label>
+          <div className="scp6908-field">
+            <label htmlFor="scp6908-corr-cat">Issue category *</label>
             <select
-              id="scp-corr-cat"
-              className="scp-select"
+              id="scp6908-corr-cat"
+              className="scp6908-select"
               value={category}
               aria-invalid={Boolean(draftErrors.category)}
               onChange={(e) => setCategory(e.target.value)}
@@ -1215,47 +1219,47 @@ export function SourcesCorrectionsPanel({
               ))}
             </select>
             {draftErrors.category && (
-              <p className="scp-field-error">{draftErrors.category}</p>
+              <p className="scp6908-field-error">{draftErrors.category}</p>
             )}
           </div>
-          <div className="scp-field">
-            <label htmlFor="scp-corr-date">Observed date (YYYY-MM-DD, optional)</label>
+          <div className="scp6908-field">
+            <label htmlFor="scp6908-corr-date">Observed date (YYYY-MM-DD, optional)</label>
             <input
-              id="scp-corr-date"
+              id="scp6908-corr-date"
               type="text"
-              className="scp-input"
+              className="scp6908-input"
               placeholder="2026-12-30"
               value={observedDate}
               aria-invalid={Boolean(draftErrors.observedDate)}
               onChange={(e) => setObservedDate(e.target.value)}
             />
             {draftErrors.observedDate && (
-              <p className="scp-field-error">{draftErrors.observedDate}</p>
+              <p className="scp6908-field-error">{draftErrors.observedDate}</p>
             )}
           </div>
-          <div className="scp-field">
-            <label htmlFor="scp-corr-url">Official HTTPS URL (optional, .gov.in / .nic.in)</label>
+          <div className="scp6908-field">
+            <label htmlFor="scp6908-corr-url">Official HTTPS URL (optional, .gov.in / .nic.in)</label>
             <input
-              id="scp-corr-url"
+              id="scp6908-corr-url"
               type="url"
-              className="scp-input"
+              className="scp6908-input"
               placeholder="https://www.myscheme.gov.in/"
               value={suggestedUrl}
               aria-invalid={Boolean(draftErrors.suggestedUrl)}
               onChange={(e) => setSuggestedUrl(e.target.value)}
             />
             {draftErrors.suggestedUrl && (
-              <p className="scp-field-error">{draftErrors.suggestedUrl}</p>
+              <p className="scp6908-field-error">{draftErrors.suggestedUrl}</p>
             )}
           </div>
         </div>
 
-        <div className="scp-field">
-          <label htmlFor="scp-corr-details">Describe what changed (no personal data) *</label>
+        <div className="scp6908-field">
+          <label htmlFor="scp6908-corr-details">Describe what changed (no personal data) *</label>
           <textarea
-            id="scp-corr-details"
+            id="scp6908-corr-details"
             rows={4}
-            className="scp-textarea"
+            className="scp6908-textarea"
             maxLength={MAX_TEXT_LENGTH.correctionDetails}
             value={details}
             aria-invalid={Boolean(draftErrors.details)}
@@ -1263,23 +1267,23 @@ export function SourcesCorrectionsPanel({
             onChange={(e) => setDetails(e.target.value)}
           />
           {draftErrors.details && (
-            <p className="scp-field-error">{draftErrors.details}</p>
+            <p className="scp6908-field-error">{draftErrors.details}</p>
           )}
         </div>
 
         {liveDraftPii.length > 0 && (
-          <div className="scp-banner scp-banner--warning" role="alert">
+          <div className="scp6908-banner scp6908-banner--warning" role="alert">
             <strong>Sensitive pattern detected:</strong> {liveDraftPii.join(', ')}. These values
             will be automatically redacted in the draft.
           </div>
         )}
 
-        <div className="scp-btn-row">
-          <button type="submit" className="scp-btn scp-btn--primary">
+        <div className="scp6908-btn-row">
+          <button type="submit" className="scp6908-btn scp6908-btn--primary">
             Generate redacted draft
           </button>
           {draftResult && (
-            <button type="button" className="scp-btn" onClick={handleCopyDraft}>
+            <button type="button" className="scp6908-btn" onClick={handleCopyDraft}>
               Copy draft
             </button>
           )}
@@ -1288,11 +1292,11 @@ export function SourcesCorrectionsPanel({
 
       {draftResult && (
         <div style={{ marginTop: '0.85rem' }}>
-          <p className="scp-muted" style={{ margin: '0 0 0.3rem' }}>
+          <p className="scp6908-muted" style={{ margin: '0 0 0.3rem' }}>
             Local redacted draft (<code>isPublicView: false</code>,{' '}
             <code>officialSubmission: false</code>).
           </p>
-          <pre className="scp-pre" data-testid="correction-draft-preview">
+          <pre className="scp6908-pre" data-testid="correction-draft-preview">
             {draftResult.markdown}
           </pre>
         </div>

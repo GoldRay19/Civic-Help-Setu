@@ -515,19 +515,27 @@ export function parseLabReading(rawInput) {
   }
   const qualMatch = raw.match(/^(<=|>=|<|>)\s*(\d+(?:\.\d+)?)$/);
   if (qualMatch) {
+    const numeric = Number(qualMatch[2]);
+    if (!Number.isFinite(numeric)) {
+      return { kind: 'unparseable', numeric: null, qualifier: null, raw };
+    }
     return {
       kind: 'qualified',
       qualifier: qualMatch[1],
-      numeric: Number(qualMatch[2]),
+      numeric,
       raw,
     };
   }
   const numMatch = raw.match(/^(\d+(?:\.\d+)?)$/);
   if (numMatch) {
+    const numeric = Number(numMatch[1]);
+    if (!Number.isFinite(numeric)) {
+      return { kind: 'unparseable', numeric: null, qualifier: null, raw };
+    }
     return {
       kind: 'numeric',
       qualifier: null,
-      numeric: Number(numMatch[1]),
+      numeric,
       raw,
     };
   }
@@ -795,6 +803,15 @@ export function explainLabParameter(input = {}, options = {}) {
       );
     }
     if (parsed.kind === 'qualified') {
+      if (parsed.qualifier === '<' && parsed.numeric === 0) {
+        return {
+          ...baseResult,
+          status: 'insufficient_or_ambiguous',
+          statusLabel: 'Ambiguous qualifier',
+          summary: `Qualifier "${parsed.raw} ${cleanUnit}" is invalid for ${parameter.label} (concentrations cannot be negative). Confirm the exact wording on the lab report.`,
+          caveats,
+        };
+      }
       if ((parsed.qualifier === '<' || parsed.qualifier === '<=') && parsed.numeric <= parameter.acceptableMin) {
         return {
           ...baseResult,
@@ -878,6 +895,15 @@ export function explainLabParameter(input = {}, options = {}) {
 
   // Handle upper-bound parameters (max)
   if (parsed.kind === 'qualified') {
+    if (parsed.qualifier === '<' && parsed.numeric === 0) {
+      return {
+        ...baseResult,
+        status: 'insufficient_or_ambiguous',
+        statusLabel: 'Ambiguous qualifier',
+        summary: `Qualifier "${parsed.raw} ${cleanUnit}" is invalid for ${parameter.label} (measured levels cannot be negative). Confirm the exact wording on the lab report.`,
+        caveats,
+      };
+    }
     if (parsed.qualifier === '<' || parsed.qualifier === '<=') {
       if (parsed.numeric <= parameter.acceptableMax) {
         return {

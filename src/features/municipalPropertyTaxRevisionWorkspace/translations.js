@@ -1,0 +1,116 @@
+export const UI_COPY = Object.freeze({
+  en: {
+    eyebrow: 'Civic Help Setu · Property Tax Transparency Workspace',
+    title: 'Municipal Property Tax Assessment Revision and Citizen Objection Evidence Workspace',
+    subtitle:
+      'Review authority-specific revision rules, check notice provenance and version changes, spot stale or conflicting disclosures, and prepare a redacted objection evidence packet locally before approaching the official municipal office.',
+    disclaimerBadge: 'Informational Only · No Official Filing',
+    disclaimerTitle: 'Clear Responsibility Boundary — Not a Government Portal or Live Case Tracker',
+    disclaimerBody:
+      'Civic Help Setu does NOT approve or reject objections, verify private property records, guarantee tax reductions, submit forms to any municipality, or display live government case status. Every authority-specific claim links to an official source or is explicitly marked as guidance awaiting verification.',
+    privacyReminder:
+      'Privacy by design: Never enter Aadhaar, PAN, phone numbers, email addresses, bank/IFSC/UPI details, OTPs, deed numbers, house/flat numbers, or full PID/UPIC/PTIN IDs. Private drafts stay local only if you opt in.',
+    offlineTitle: 'Offline or limited connectivity detected',
+    offlineBody:
+      'Public reference entries already loaded remain readable, and local drafts still stay on this device. External official portal links require an internet connection to open.',
+    quickClear: 'Quick Clear / Safe Exit',
+    printView: 'Print-Friendly View',
+    languageLabel: 'Language / भाषा',
+    recoveryTitle: 'Interrupted session draft found on this device',
+    recoveryBody: 'You have a redacted local draft saved from an earlier session. Resume where you stopped or discard it.',
+    resumeBtn: 'Resume Draft',
+    discardBtn: 'Discard Draft',
+    unavailableLabel: 'Unavailable — not published in verified source',
+    tabs: [
+      { id: 'overview', label: '1. Overview & Boundaries' },
+      { id: 'index', label: '2. Record Index' },
+      { id: 'workflow', label: '3. Objection Workspace' },
+      { id: 'provenance', label: '4. Notices & Timeline' },
+      { id: 'admin', label: '5. Admin Review' },
+      { id: 'sources', label: '6. Sources & Glossary' },
+    ],
+    workflowSteps: [
+      '1. Jurisdiction & Journey',
+      '2. Notice & Trigger',
+      '3. Evidence Checklist',
+      '4. Grounds & Redaction',
+      '5. Review & Export',
+    ],
+    verificationLabels: {
+      verified: 'Verified Source',
+      awaiting_verification: 'Awaiting Verification',
+      conflicting: 'Conflicting Disclosures',
+      stale: 'Stale (>180 days)',
+      incomplete: 'Incomplete Record',
+    },
+    documentStateLabels: {
+      active: 'Active',
+      superseded: 'Superseded',
+      withdrawn: 'Withdrawn',
+      draft_guidance: 'Draft Guidance',
+    },
+    freshnessLabels: {
+      fresh: 'Fresh',
+      due_soon: 'Review Due Soon',
+      stale: 'Stale',
+      unverified: 'Unverified Date',
+    },
+  },
+  hi: {
+    eyebrow: 'सिविक हेल्प सेतु · संपत्ति कर पारदर्शिता कार्यक्षेत्र',
+    title: 'नगरपालिका संपत्ति कर मूल्यांकन संशोधन और नागरिक आपत्ति साक्ष्य कार्यक्षेत्र',
+    subtitle:
+      'नगरपालिका के अनुसार संशोधन नियम देखें, नोटिस का स्रोत व संस्करण बदलाव जाँचें, पुरानी या परस्पर-विरोधी जानकारी पहचानें और आधिकारिक कार्यालय जाने से पहले स्थानीय रूप से गोपनीय आपत्ति साक्ष्य सारांश तैयार करें।',
+    disclaimerBadge: 'केवल सूचनात्मक · कोई आधिकारिक आवेदन नहीं',
+    disclaimerTitle: 'स्पष्ट ज़िम्मेदारी सीमा — यह सरकारी पोर्टल या लाइव केस ट्रैकर नहीं है',
+    disclaimerBody:
+      'सिविक हेल्प सेतु आपत्तियों को स्वीकार या अस्वीकार नहीं करता, निजी संपत्ति रिकॉर्ड सत्यापित नहीं करता, कर कटौती की गारंटी नहीं देता, किसी नगरपालिका को फ़ॉर्म नहीं भेजता और लाइव सरकारी स्थिति नहीं दिखाता। प्रत्येक अधिकार-क्षेत्र दावा आधिकारिक स्रोत से जुड़ा है या "सत्यापन प्रतीक्षित" चिह्नित है।',
+    privacyReminder:
+      'गोपनीयता सुरक्षा: आधार, पैन, फ़ोन नंबर, ईमेल, बैंक/IFSC/UPI विवरण, OTP, बैनामा नंबर, मकान/फ़्लैट नंबर या पूरा PID/UPIC/PTIN दर्ज न करें। निजी ड्राफ़्ट केवल आपकी अनुमति से इसी ब्राउज़र में सहेजा जाता है।',
+    offlineTitle: 'ऑफ़लाइन या सीमित नेटवर्क कनेक्शन',
+    offlineBody:
+      'पहले से लोड की गई सार्वजनिक जानकारी पढ़ी जा सकती है और स्थानीय ड्राफ़्ट इसी डिवाइस पर सुरक्षित रहते हैं। बाहरी सरकारी लिंक खोलने के लिए इंटरनेट आवश्यक है।',
+    quickClear: 'त्वरित साफ़ करें / सुरक्षित निकास',
+    printView: 'प्रिंट-अनुकूल दृश्य',
+    languageLabel: 'भाषा / Language',
+    recoveryTitle: 'इस डिवाइस पर पिछला अधूरा ड्राफ़्ट मिला',
+    recoveryBody: 'पिछले सत्र का संपादित स्थानीय ड्राफ़्ट उपलब्ध है। जहाँ छोड़ा था वहीं से जारी रखें या हटा दें।',
+    resumeBtn: 'ड्राफ़्ट जारी रखें',
+    discardBtn: 'ड्राफ़्ट हटाएँ',
+    unavailableLabel: 'अनुपलब्ध — सत्यापित स्रोत में प्रकाशित नहीं',
+    tabs: [
+      { id: 'overview', label: '1. परिचय और सीमाएँ' },
+      { id: 'index', label: '2. रिकॉर्ड खोज' },
+      { id: 'workflow', label: '3. आपत्ति कार्यक्षेत्र' },
+      { id: 'provenance', label: '4. नोटिस व समयरेखा' },
+      { id: 'admin', label: '5. प्रशासनिक समीक्षा' },
+      { id: 'sources', label: '6. स्रोत व शब्दावली' },
+    ],
+    workflowSteps: [
+      '1. अधिकार-क्षेत्र व यात्रा',
+      '2. नोटिस व कारण',
+      '3. साक्ष्य सूची',
+      '4. आधार व गोपनीयता',
+      '5. समीक्षा व निर्यात',
+    ],
+    verificationLabels: {
+      verified: 'सत्यापित स्रोत',
+      awaiting_verification: 'सत्यापन प्रतीक्षित',
+      conflicting: 'परस्पर-विरोधी जानकारी',
+      stale: 'पुराना डेटा (>180 दिन)',
+      incomplete: 'अधूरा रिकॉर्ड',
+    },
+    documentStateLabels: {
+      active: 'सक्रिय',
+      superseded: 'पुराना / प्रतिस्थापित',
+      withdrawn: 'वापस लिया गया',
+      draft_guidance: 'मसौदा मार्गदर्शन',
+    },
+    freshnessLabels: {
+      fresh: 'अद्यतित',
+      due_soon: 'जल्द समीक्षा आवश्यक',
+      stale: 'पुराना',
+      unverified: 'तिथि असत्यापित',
+    },
+  },
+});

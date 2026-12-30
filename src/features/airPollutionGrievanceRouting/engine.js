@@ -3,7 +3,7 @@
  * @description Pure deterministic routing, source-freshness validation, input
  * validation, preparation packet generation, and privacy-safe correction draft
  * builders for the Air Pollution Grievance Evidence and Multi-Authority Routing
- * System (#6883 / #6863).
+ * System (#6883 / #6863 / #6923).
  */
 
 import {
@@ -29,6 +29,24 @@ import {
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const KNOWN_SOURCE_STATUSES = new Set([
+  'active',
+  'stale',
+  'conflicting',
+  'expired',
+  'unverified',
+  'unavailable',
+]);
+
+function hasNonEmptyText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function normalizeMaxAgeDays(value) {
+  return Number.isFinite(value) && value >= 0
+    ? value
+    : MODULE_META.maxFreshnessAgeDays;
+}
 
 /**
  * Parses a strict YYYY-MM-DD calendar date to UTC day index.
@@ -128,13 +146,17 @@ export function evaluateSourceFreshness(
     };
   }
 
+  const effectiveMaxAgeDays = normalizeMaxAgeDays(maxAgeDays);
   const verifiedDay = parseIsoDay(source.lastVerifiedDate);
+  const hasKnownStatus =
+    source.status == null || KNOWN_SOURCE_STATUSES.has(source.status);
   const hasRequiredMeta = Boolean(
-    source.title &&
-      source.authority &&
-      source.geography &&
-      source.ruleVersion &&
+    hasNonEmptyText(source.title) &&
+      hasNonEmptyText(source.authority) &&
+      hasNonEmptyText(source.geography) &&
+      hasNonEmptyText(source.ruleVersion) &&
       safeUrl &&
+      hasKnownStatus &&
       Number.isFinite(verifiedDay) &&
       Number.isFinite(refDay)
   );
@@ -146,7 +168,9 @@ export function evaluateSourceFreshness(
       shortLabel: FRESHNESS_META.unverified.shortLabel,
       reason: !safeUrl
         ? 'Source URL failed official HTTPS domain validation; link withheld.'
-        : 'Source is missing required metadata (authority, geography, version, or valid verification date).',
+        : !hasKnownStatus
+          ? 'Source status value is unrecognized; link withheld pending maintainer review.'
+          : 'Source is missing required metadata (authority, geography, version, or valid verification date).',
       linkAllowed: false,
       requiresReverification: true,
       ageDays: null,
@@ -235,12 +259,12 @@ export function evaluateSourceFreshness(
   }
 
   const ageDays = refDay - verifiedDay;
-  if (source.status === 'stale' || ageDays > maxAgeDays) {
+  if (source.status === 'stale' || ageDays > effectiveMaxAgeDays) {
     return {
       status: 'stale',
       label: FRESHNESS_META.stale.label,
       shortLabel: FRESHNESS_META.stale.shortLabel,
-      reason: `Last verified ${ageDays} days ago (threshold: ${maxAgeDays} days). Re-verify directly on the official portal.`,
+      reason: `Last verified ${ageDays} days ago (threshold: ${effectiveMaxAgeDays} days). Re-verify directly on the official portal.`,
       linkAllowed: true,
       requiresReverification: true,
       ageDays,
@@ -262,12 +286,13 @@ export function evaluateSourceFreshness(
 
 function hydrateSource(source, referenceDate, options) {
   const freshness = evaluateSourceFreshness(source, referenceDate, options);
+  const shareableUrl = freshness.linkAllowed ? safeShareableOfficialUrl(source.url) : null;
   return {
     ...source,
     freshness,
     tierLabel: TIER_LABELS[source.tier] || source.tier,
-    displayUrl: freshness.linkAllowed ? freshness.safeUrl : null,
-    shareableUrl: freshness.linkAllowed ? safeShareableOfficialUrl(source.url) : null,
+    displayUrl: shareableUrl,
+    shareableUrl,
   };
 }
 
@@ -406,6 +431,7 @@ export function resolveRoutingPlan(
   if (
     categoryMeta.primaryTier === 'district' ||
     localBodyMeta.id === 'rural_panchayat' ||
+    (categoryMeta.localRelevant && localBodyMeta.localSourceIds.length === 0) ||
     values.stageId === 'delayed_no_action' ||
     values.stageId === 'appeal_escalation'
   ) {
@@ -469,7 +495,11 @@ export function resolveRoutingPlan(
   const hasConflict = statuses.includes('conflicting');
   const hasExpiredOrUnverified = statuses.includes('expired') || statuses.includes('unverified');
   const hasStale = statuses.includes('stale');
-  const missingStateSource = !stateMeta.spcbSourceId;
+  const stateStep = stateMeta.spcbSourceId
+    ? steps.find((s) => s.id === stateMeta.spcbSourceId)
+    : null;
+  const missingStateSource =
+    !stateMeta.spcbSourceId || !stateStep || stateStep.freshness.status === 'unavailable';
   const missingLocalSource =
     categoryMeta.localRelevant && localBodyMeta.localSourceIds.length === 0;
 
@@ -550,7 +580,7 @@ export function buildPreparationPacket(values = {}, checkedItems = {}, plan = nu
 
   const lines = [
     'AIR POLLUTION GRIEVANCE EVIDENCE & MULTI-AUTHORITY ROUTING PACKET',
-    `Issue: #${MODULE_META.issueNumber} (baseline #${MODULE_META.linkedBaselineIssue}) | Reference Date: ${activePlan.referenceDate}`,
+    `Issue: #${MODULE_META.issueNumber} (baseline #${MODULE_META.linkedBaselineIssue}) | Related: #${MODULE_META.relatedIssues.join(', #')} | Reference Date: ${activePlan.referenceDate}`,
     'Personal preparation copy ONLY — NO complaint has been submitted to any authority.',
     '',
     'DISCLAIMER',
@@ -612,6 +642,22 @@ export function buildPreparationPacket(values = {}, checkedItems = {}, plan = nu
   );
 
   return lines.join('\n');
+}
+
+/**
+ * Validates source-correction report inputs so empty reports are blocked
+ * before generating a draft.
+ */
+export function validateCorrectionInputs({ sourceId = '', notes = '' } = {}) {
+  const hasSource = Boolean(String(sourceId || '').trim());
+  const hasNotes = Boolean(String(notes || '').trim());
+  if (!hasSource && !hasNotes) {
+    return {
+      isValid: false,
+      error: 'Select an official source entry or describe the discrepancy before building a draft.',
+    };
+  }
+  return { isValid: true, error: '' };
 }
 
 /**

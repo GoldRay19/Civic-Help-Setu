@@ -7,6 +7,8 @@ import {
   VERIFICATION_MARK_STATUSES,
   SOURCE_REVIEW_STATES,
   OFFICIAL_SOURCES,
+} from '../data/apmcMarketYardData.js';
+import {
   MISSING_SCHEDULE_GAPS,
   COMMODITY_RULE_DIFFERENCES,
 } from '../features/apmcMarketYardDirectory/catalog.js';

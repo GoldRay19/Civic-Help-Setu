@@ -2,7 +2,7 @@
 
 ## Scope & Non-Goals
 
-This standalone, jurisdiction-aware civic workflow is auto-discovered via `src/learn/LearnRoutes.jsx` at:
+This standalone, jurisdiction-aware civic workflow is auto-discovered via `src/learn/routes/integrated-scheme-convergence-eligibility-pathway-planner-6908.js` at:
 
 - **Route:** `/learn/integrated-scheme-convergence-eligibility-pathway-planner-6908`
 - **Route definition:** [`src/learn/routes/integrated-scheme-convergence-eligibility-pathway-planner-6908.js`](../src/learn/routes/integrated-scheme-convergence-eligibility-pathway-planner-6908.js)
@@ -36,33 +36,38 @@ It is strictly an **information and navigation aid**. It is **not** a government
 User selections (strictly in-browser — zero backend transmission)
   -> validatePathwayInput() [schema.js]
   -> resolvePathwayWorkflow() [pathwayEngine.js]
+       |-- Dynamic State/UT source binding for state-level schemes
+       |     (authority, geography, HTTPS URL, verification status update live)
        |-- 4-tier authority routing (Central / State-UT / District gap / Rural-Urban-Special Local Body)
-       |-- Dynamic State/UT source binding via resolveSchemeSource() / getStateSource()
        |-- Pairwise convergence evaluator (explicit canonical IDs + State geography)
-       |     |-- COMPLEMENTARY  (different sectors, no published exclusion)
-       |     |-- CONDITIONAL    (explicit top-up / convergence / cap circular)
-       |     |-- RESTRICTED     (explicit non-duplication / mutual exclusivity clause)
-       |     |-- CONFLICTING    (multi-agency or state-level divergence flagged)
-       |     |-- UNKNOWN        (same sector with silence in rules -> NEVER excluded)
-       |-- Application sequencer (foundational registry -> base scheme -> dependent top-up)
-       |-- De-duplicated document checklist (shared proofs, missing-doc fallback, issuing office)
-       |-- Process stages, status explanations, and 6-step safe escalation ladder
-       |-- Transparent alerts (conflicts, rural/urban mismatch, unavailable/conflicting/outdated state portals, offline verification pending)
-       |-- Source freshness evaluator (missing/malformed/future dates -> unknown)
-  -> Point-of-use SourceMetaStrip (authority, URL, last-verified date, geography, rule version, report button)
-  -> Optional opt-in local persistence [storage.js] (allowlisted non-sensitive selections only)
-  -> In-memory redacted outputs [privacy.js] (private packet, correction draft, CWE-1236-safe public CSV)
+       |     |-- COMPLEMENTARY  (different sectors or explicit coexistence rule)
+       |     |-- CONDITIONAL    (top-up / labour convergence / single-card integration)
+       |     |-- RESTRICTED     (explicit non-duplication rule, e.g. PMAY-G vs PMAY-U, dual scholarships)
+       |     |-- CONFLICTING    (divergent central vs state orders / transition uncertainty)
+       |     `-- UNKNOWN        (same benefit sector with no rule — silence NEVER implies exclusion)
+       |-- Prerequisite-first application sequencing
+       |-- De-duplicated document checklist with watchouts & missing-document fallbacks
+       |-- 7 official process stages + 11 plain-language status explanations + 5-step escalation ladder
+       `-- Point-of-use official sources + evaluateSourceFreshness()
+  -> Privacy minimization & redaction [privacy.js]
+       |-- Reuses minimizeForExternal(), stripUrlForSharing(), sanitizePlainText(), safeHttpUrl()
+       |-- Domain redaction: IFSC, UPI, bank/ration/family/UAN/ABHA/UDID IDs, long numbers, exact amounts, OTPs
+       |-- Private preparation packet & correction drafts -> isPublicView: false, officialSubmission: false
+       `-- Public source CSV export -> toPublicSourceRecord() + neutralizeCsvCell() (CWE-1236)
+  -> Memory-only state by default [storage.js]
+       `-- Optional explicit opt-in -> localStorage key `chs_scheme_convergence_6908_v1`
+           (allowlisted non-sensitive schemaVersion, consentToStoreLocally, pathwayInput, checkedDocIds ONLY)
 ```
 
-## Privacy & Security Controls
+## Privacy Safeguards
 
-1. **Zero network submission:** All calculations, checklists, packets, CSV exports, and correction drafts run strictly in browser memory.
-2. **Memory-only default:** `localStorage` is untouched unless the user explicitly checks **Save non-sensitive choices on this device**.
-3. **Strict persistence allowlist:** `pickPersistableState()` persists only `schemaVersion`, `consentToStoreLocally`, non-identifying enum selections, validated scheme IDs, `hasConflictNotice`, `isOfflineVerifiedPending`, and checked document IDs. Free-text notes, reference hints, observed dates, and correction drafts are never persisted.
-4. **Resilient storage fallback:** Blocked, unavailable, corrupted, or outdated-schema storage degrades gracefully to memory-only mode with clear status notices.
-5. **Sensitive-data detection & redaction:** Entering emails, phone numbers, Aadhaar-like 12-digit numbers, PAN, voter/passport IDs, reference IDs, GPS coordinates, tokens/passwords, IFSC codes, UPI handles, scheme/ration/account IDs, 9–18 digit numbers, OTPs, or exact currency amounts triggers an accessible `role="alert"` warning and scrubs values before preview or copy.
+1. **Zero server submission or file uploads:** All planning, convergence checks, checklists, status decoding, CSV previews, and correction drafts run strictly inside the browser.
+2. **Memory-only default:** `consentToStoreLocally` defaults to `false`. Enabling opt-in saves only strictly allowlisted non-sensitive enum/boolean selections and scheme/document checkbox IDs. Free-text notes, reminder hints, observed dates, and correction drafts are **never** persisted.
+3. **Revoke & clear:** Turning off consent or clicking **Clear all local data** deletes `chs_scheme_convergence_6908_v1` immediately.
+4. **Graceful storage fallback:** Missing `localStorage`, blocked access (`SecurityError`), `QuotaExceededError`, corrupted JSON, and schema mismatches fall back cleanly to memory-only mode with a visible notice.
+5. **Sensitive-pattern warnings & automatic redaction:** Entering email, phone, Aadhaar-like, PAN, EPIC/passport, application refs, GPS coordinates, credentials, IFSC, UPI, bank/ration/family/scheme IDs, 9–18 digit numbers, OTPs, or exact currency amounts triggers an accessible `role="alert"` warning and scrubs values before preview or copy.
 6. **Public/private separation:** Private preparation packets and correction-report drafts explicitly set `isPublicView: false` and `officialSubmission: false`. Public CSV export contains only catalog metadata projected through `toPublicSourceRecord()`.
-7. **XSS & URL safety:** Zero `dangerouslySetInnerHTML`, `innerHTML`, `eval`, or `document.write`. External links pass through `safeOfficialUrl()` (HTTPS-only + exact `ALLOWED_OFFICIAL_HOSTS` allowlist) and use `target="_blank" rel="noopener noreferrer"`.
+7. **XSS & URL safety:** Zero `dangerouslySetInnerHTML`, `innerHTML`, `eval`, or `document.write`. External links pass through `safeOfficialUrl()` (HTTPS-only, credential-free, exact `ALLOWED_OFFICIAL_HOSTS` allowlist) and use `target="_blank" rel="noopener noreferrer"`.
 
 ## Jurisdiction Coverage & Honest Gaps
 
@@ -70,9 +75,9 @@ User selections (strictly in-browser — zero backend transmission)
 - **State / UT (21 mapped + `OTHER` fallback):**
   - Verified URLs: `MH`, `UP`, `RJ`, `GJ`, `BR`, `MP`, `OD`, `AS`, `HP`.
   - Partial coverage: `KA`, `TN`, `KL`, `PB`, `TS`, `CG`, `JH`, `OTHER`.
-  - Conflicting / multi-agency variance: `DL`, `WB`, `AP` (`sourceUrl: null`).
-  - Unavailable HTTPS URLs: `UK` (`sourceUrl: null`), `HR` (`sourceUrl: null`).
-  - State-portal schemes (`state-farmer-topup`, `state-scholarship`) bind dynamically via `resolveSchemeSource()` so another state's portal URL never leaks across jurisdictions.
+  - Conflicting / multi-agency variance: `DL` (GNCTD/MCD/DDA/central split), `WB` (parallel state schemes), `AP` (naming transition & unconfirmed HTTPS URL — `sourceUrl: null`).
+  - Unavailable HTTPS URLs: `UK` (`sourceUrl: null`), `HR` (`sourceUrl: null` — PPP verification noted).
+- **Dynamic state binding:** State-level schemes (`state-health-topup`, `state-farmer-topup`, `state-scholarship`) automatically bind to the selected State/UT source so authority, geography, URL, freshness, and gap notices reflect the chosen jurisdiction.
 - **District:** `district-collector-gap` (`sourceUrl: null`, `unavailable`) because Collectorate convergence camps, Disability Medical Board slots, and waiting lists are not centrally indexed.
 - **Local Body:** Rural Gram Panchayat / Block (`out_of_scope` for policy overrides), Urban ULB / Ward (`out_of_scope`), and Special Cantonment Board / UT / PESA Gram Sabha (`partial`).
 
@@ -94,7 +99,7 @@ User selections (strictly in-browser — zero backend transmission)
 
 ### Maintainer Update Procedure
 
-1. Confirm each URL directly over HTTPS on the official `.gov.in` / `.nic.in` portal and check for domain migrations.
+1. Confirm each URL directly over HTTPS on the official `.gov.in` / `.nic.in` portal and check for domain migrations (e.g., `.nic.in` → `.dord.gov.in`).
 2. Update `lastVerifiedDate` (`YYYY-MM-DD`), `ruleOrNoticeVersion`, and `publicationDate` (only if confirmed directly on the primary circular).
 3. Record conflicts, outages, naming transitions, or missing HTTPS links in `conflictOrGapNote` and set `verificationStatus` honestly (`verified`, `partial`, `conflicting`, `outdated`, `unavailable`, or `out_of_scope`).
 4. Add any new hostname to `ALLOWED_OFFICIAL_HOSTS` in `privacy.js` only after verifying official ownership.
@@ -102,7 +107,7 @@ User selections (strictly in-browser — zero backend transmission)
 
 ## Reporting Incorrect or Outdated Information
 
-1. Open **6. Sources & Corrections** — or click **Report incorrect info** directly on any scheme, authority, convergence finding, process stage, status card, or source card to pre-fill that entry.
+1. Open **6. Sources & Corrections** — or click **Report incorrect info** directly on any scheme, authority, convergence finding, process stage, status card, or source card to pre-fill that entry (and focus the correction selector).
 2. Choose an issue category, optionally add an observed date (`YYYY-MM-DD`) and an allowlisted official HTTPS URL (`.gov.in` / `.nic.in`), and describe what changed without personal data.
 3. Click **Generate redacted draft** — sensitive values are stripped automatically and HTTP or unofficial URLs are rejected.
 4. Review and copy the local redacted markdown draft (`isPublicView: false`) into the repository's [Incorrect Information issue template](../.github/ISSUE_TEMPLATE/incorrect_information.md).

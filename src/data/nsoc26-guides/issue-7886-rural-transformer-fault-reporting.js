@@ -10,14 +10,14 @@ export default {
     { title: 'Identify the distribution utility', detail: 'Use a recent electricity bill or the official state/DISCOM service-area directory to identify the utility and subdivision responsible for the village.' },
     { title: 'Describe the fault without approaching', detail: 'Record the village, block, nearby public landmark, date observed and what can be seen safely. Do not enter a fenced site or collect equipment labels from close range.' },
     { title: 'Use the official fault channel', detail: 'Submit the report through the DISCOM complaint centre, official app, website or published local office. Keep the acknowledgement/reference privately.' },
-    { title: 'Follow up and escalate', detail: 'If unresolved, use the utility's published escalation sequence, consumer grievance forum and State Electricity Ombudsman/SERC route where applicable. Verify the current filing rules and time limits.' }
+    { title: 'Follow up and escalate', detail: "If unresolved, use the utility's published escalation sequence, consumer grievance forum and State Electricity Ombudsman/SERC route where applicable. Verify the current filing rules and time limits." }
   ],
   checklist: [
     { id: 'safe-distance', label: 'Observation made only from a safe public location', detail: 'Do not touch, open, climb or approach damaged equipment.' },
     { id: 'utility', label: 'Responsible DISCOM and subdivision confirmed', detail: 'Use a recent bill or official service-area directory.' },
     { id: 'location', label: 'Village, block and public landmark recorded', detail: 'Avoid publishing private household details or exact personal coordinates.' },
     { id: 'fault', label: 'Visible fault type and observation date recorded', detail: 'Describe only what is safely visible; do not diagnose the electrical cause.' },
-    { id: 'channel', label: 'Official complaint channel checked', detail: 'Use the utility's published phone/app/portal/office.' },
+    { id: 'channel', label: 'Official complaint channel checked', detail: "Use the utility's published phone/app/portal/office." },
     { id: 'ack', label: 'Complaint acknowledgement retained privately', detail: 'Do not post full customer IDs or personal details publicly.' },
     { id: 'escalation', label: 'Current grievance escalation route verified', detail: 'Confirm DISCOM CGRF and State Electricity Ombudsman/SERC rules.' }
   ],

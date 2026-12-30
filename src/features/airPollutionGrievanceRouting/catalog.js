@@ -2,7 +2,7 @@
  * @file catalog.js
  * @description Jurisdiction-aware official reference catalog, decision options,
  * process stages, evidence checklists, and freshness definitions for the
- * Air Pollution Grievance Evidence and Multi-Authority Routing System (#6883 / #6863).
+ * Air Pollution Grievance Evidence and Multi-Authority Routing System (#6883 / #6863 / #6923).
  *
  * IMPORTANT:
  * - Information and navigation aid only — never submits complaints, replaces
@@ -15,7 +15,7 @@
 export const MODULE_META = Object.freeze({
   issueNumber: 6883,
   linkedBaselineIssue: 6863,
-  relatedIssues: Object.freeze([6903]),
+  relatedIssues: Object.freeze([6903, 6923]),
   routeSlug: 'air-pollution-grievance-routing',
   ruleVersion: '2026.12.29-r1',
   defaultReferenceDate: '2026-12-29',

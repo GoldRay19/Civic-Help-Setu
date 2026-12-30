@@ -1,11 +1,11 @@
 /**
  * @file pathwayEngine.js
  * @description Pure deterministic workflow engine for Issue #6908:
- * - Source freshness computation (future/invalid dates always -> `unknown`)
+ * - Source freshness computation (missing/invalid/future dates always -> `unknown`)
  * - 4-tier jurisdiction & local-body authority resolution
- * - Dynamic State/UT source binding for state-portal schemes
+ * - Dynamic State/UT source binding for state-level schemes
  * - Explicit ID-matched pairwise convergence & conflict analysis (silence -> `UNKNOWN`)
- * - Recommended application sequencing (prerequisites before dependent schemes)
+ * - Prerequisite-first application sequencing
  * - De-duplicated document preparation checklist with missing-doc fallbacks
  * - CWE-1236-safe public source catalog CSV export
  *
@@ -59,39 +59,11 @@ function parseUtcDateMs(isoDate) {
   return Date.UTC(y, m - 1, d);
 }
 
-/**
- * Resolves the state/UT portal source entry for a given state code.
- * @param {string} stateCode
- * @returns {object | undefined}
- */
-export function getStateSource(stateCode) {
+function getStateSource(stateCode) {
   return (
     OFFICIAL_SOURCES.find((s) => s.tier === 'state' && s.stateCodes.includes(stateCode)) ||
     SOURCE_BY_ID.get('state-other')
   );
-}
-
-/**
- * Resolves the appropriate source record for a scheme in the active state.
- * State-level schemes whose default sourceId is a `state-*` entry bind
- * dynamically to the selected State/UT portal so one state's URL never leaks
- * into another jurisdiction.
- * @param {object} scheme
- * @param {string} stateCode
- * @returns {object | null}
- */
-export function resolveSchemeSource(scheme, stateCode) {
-  if (!scheme) return null;
-  if (scheme.level === 'STATE' && typeof scheme.sourceId === 'string' && scheme.sourceId.startsWith('state-')) {
-    const stateSrc = getStateSource(stateCode);
-    if (stateSrc) {
-      return {
-        ...stateSrc,
-        safeUrl: stateSrc.sourceUrl ? safeOfficialUrl(stateSrc.sourceUrl) : '',
-      };
-    }
-  }
-  return getSourceById(scheme.sourceId);
 }
 
 /**
@@ -110,11 +82,8 @@ export function getSourceById(sourceId) {
 
 /**
  * Evaluates source freshness strictly relative to `referenceDate`.
- * Unparseable, missing, or strictly future dates ALWAYS return `unknown`.
+ * Missing, malformed, or strictly future dates ALWAYS return `unknown`.
  * Sources explicitly marked `outdated` always report `outdated`.
- * @param {object} source
- * @param {string} [referenceDate]
- * @returns {{ status: 'fresh'|'aging'|'outdated'|'unknown', ageDays: number | null, label: string }}
  */
 export function evaluateSourceFreshness(source, referenceDate = DEFAULT_REFERENCE_DATE) {
   if (!source || typeof source !== 'object') {
@@ -149,9 +118,6 @@ export function evaluateSourceFreshness(source, referenceDate = DEFAULT_REFERENC
   return { status: 'fresh', ageDays, label: `Fresh (${ageDays}d old)` };
 }
 
-/**
- * Resolves the 4-tier authority routing matrix for the chosen State/UT and local body.
- */
 function resolveAuthorityMatrix(stateCode, localBodyType, referenceDate) {
   const centralIds = [
     'central-myscheme',
@@ -160,7 +126,6 @@ function resolveAuthorityMatrix(stateCode, localBodyType, referenceDate) {
     'central-cpgrams',
   ];
   const stateSource = getStateSource(stateCode);
-
   const districtSource = SOURCE_BY_ID.get('district-collector-gap');
 
   let localSources;
@@ -228,7 +193,6 @@ function findApplicableRule(idA, idB, stateCode) {
   );
   if (candidates.length === 0) return null;
 
-  // Prefer state-specific rule over generic 'ALL' rule.
   const exactState = candidates.find(
     (rule) => Array.isArray(rule.applicableStates) && rule.applicableStates.includes(stateCode)
   );
@@ -272,7 +236,6 @@ export function evaluateJurisdictionPair(schemeA, schemeB, stateCode, referenceD
     };
   }
 
-  // Different sectors with no documented non-duplication clause -> COMPLEMENTARY (verify independently)
   if (schemeA.benefitType !== schemeB.benefitType) {
     const fallbackSource = getSourceById('central-myscheme');
     return {
@@ -295,7 +258,6 @@ export function evaluateJurisdictionPair(schemeA, schemeB, stateCode, referenceD
     };
   }
 
-  // Same benefit type without explicit rule -> STRICTLY UNKNOWN (never infer exclusion from silence!)
   const fallbackSource = getSourceById('central-myscheme');
   return {
     pairKey: [schemeA.id, schemeB.id].sort().join('__'),
@@ -317,9 +279,6 @@ export function evaluateJurisdictionPair(schemeA, schemeB, stateCode, referenceD
   };
 }
 
-/**
- * Checks whether a scheme's rural/urban scope mismatches the chosen local body.
- */
 function getLocalScopeMismatch(scheme, localBodyType) {
   if (localBodyType === 'rural_panchayat' && scheme.localScope === 'urban') {
     return 'This scheme is primarily for Urban Local Bodies (ULBs). Confirm eligibility if your area is Rural / Gram Panchayat.';
@@ -343,7 +302,33 @@ function getSequenceReason(scheme, idx) {
 }
 
 /**
- * Main deterministic resolver producing the entire guided workflow state.
+ * Resolves the source metadata for a scheme, binding dynamic state-level schemes
+ * directly to the user's selected State/UT source entry so jurisdiction switches
+ * update authority, URL, geography, and verification status accurately.
+ */
+function resolveSchemeSource(rawScheme, statePortalSource) {
+  if (rawScheme.dynamicStateSource && statePortalSource) {
+    return {
+      source: {
+        ...statePortalSource,
+        safeUrl: statePortalSource.sourceUrl ? safeOfficialUrl(statePortalSource.sourceUrl) : '',
+      },
+      issuingAuthority: statePortalSource.issuingAuthority,
+      applicableGeography: statePortalSource.applicableGeography,
+      lastVerifiedDate: statePortalSource.lastVerifiedDate,
+    };
+  }
+  const source = getSourceById(rawScheme.sourceId);
+  return {
+    source,
+    issuingAuthority: rawScheme.issuingAuthority,
+    applicableGeography: rawScheme.applicableGeography,
+    lastVerifiedDate: rawScheme.lastVerifiedDate,
+  };
+}
+
+/**
+ * Main deterministic resolver producing the full guided workflow state.
  * @param {object} input
  * @param {string} [referenceDate]
  */
@@ -358,27 +343,34 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
   const situationMode = SITUATION_LABEL.has(input.situationMode)
     ? input.situationMode
     : 'exploring_new';
+  const isOfflineVerifiedPending = Boolean(input.isOfflineVerifiedPending);
+
+  const statePortalSource = getStateSource(stateCode);
+  const statePortalFreshness = evaluateSourceFreshness(statePortalSource, referenceDate);
+
+  const catalogSchemes = SCHEME_CATALOG.map((raw) => {
+    const bound = resolveSchemeSource(raw, statePortalSource);
+    const freshness = evaluateSourceFreshness(bound.source, referenceDate);
+    return {
+      ...raw,
+      source: bound.source,
+      issuingAuthority: bound.issuingAuthority,
+      applicableGeography: bound.applicableGeography,
+      lastVerifiedDate: bound.lastVerifiedDate,
+      freshness,
+      hasStateConflict: raw.stateConflictCodes.includes(stateCode),
+      localScopeMismatch: getLocalScopeMismatch(raw, localBodyType),
+    };
+  });
+
+  const catalogById = new Map(catalogSchemes.map((s) => [s.id, s]));
 
   const uniqueIds = Array.isArray(input.selectedSchemeIds)
     ? Array.from(new Set(input.selectedSchemeIds.filter((id) => SCHEME_BY_ID.has(id))))
     : [];
 
-  const selectedSchemes = uniqueIds.map((id) => {
-    const raw = SCHEME_BY_ID.get(id);
-    const source = resolveSchemeSource(raw, stateCode);
-    const freshness = evaluateSourceFreshness(source, referenceDate);
-    const hasStateConflict = raw.stateConflictCodes.includes(stateCode);
-    const localScopeMismatch = getLocalScopeMismatch(raw, localBodyType);
-    return {
-      ...raw,
-      source,
-      freshness,
-      hasStateConflict,
-      localScopeMismatch,
-    };
-  });
+  const selectedSchemes = uniqueIds.map((id) => catalogById.get(id)).filter(Boolean);
 
-  // Pairwise convergence matrix
   const convergencePairs = [];
   for (let i = 0; i < selectedSchemes.length; i += 1) {
     for (let j = i + 1; j < selectedSchemes.length; j += 1) {
@@ -388,7 +380,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     }
   }
 
-  // Portfolio status rollup
   let overallConvergenceStatus = EXTENDED_CONVERGENCE_STATUS.UNKNOWN;
   if (convergencePairs.length > 0) {
     const statuses = new Set(convergencePairs.map((p) => p.status));
@@ -405,7 +396,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     }
   }
 
-  // Cluster using the shared service helper (reused read-only!)
   const sectorClusters = Array.from(clusterSchemesByBenefitSector(selectedSchemes).entries()).map(
     ([benefitType, schemes]) => ({
       benefitType,
@@ -414,7 +404,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     })
   );
 
-  // Recommended application sequence
   const applicationSequence = [...selectedSchemes]
     .sort((a, b) => {
       if (a.sequencePriority !== b.sequencePriority) {
@@ -428,7 +417,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
       sequenceReason: getSequenceReason(scheme, idx),
     }));
 
-  // De-duplicated document checklist across selected schemes
   const docMap = new Map();
   for (const scheme of selectedSchemes) {
     for (const docId of scheme.prerequisiteDocIds) {
@@ -451,10 +439,8 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     (a, b) => b.sharedAcross.length - a.sharedAcross.length
   );
 
-  // 4-tier authority matrix
   const authorityMatrix = resolveAuthorityMatrix(stateCode, localBodyType, referenceDate);
 
-  // Process stages enriched with point-of-use source metadata
   const processStages = PROCESS_STAGES.map((stage) => {
     const source = getSourceById(stage.sourceId);
     return {
@@ -464,7 +450,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     };
   });
 
-  // Status catalog enriched with point-of-use sources
   const statusGuides = STATUS_CATALOG.map((item) => {
     const source = getSourceById(item.sourceId);
     return {
@@ -473,10 +458,6 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
       freshness: evaluateSourceFreshness(source, referenceDate),
     };
   });
-
-  // Escalation ladder enriched with point-of-use sources (swap Step 3 with state-specific portal!)
-  const statePortalSource = getStateSource(stateCode);
-  const statePortalFreshness = evaluateSourceFreshness(statePortalSource, referenceDate);
 
   const escalationLadder = ESCALATION_LADDER.map((entry) => {
     const chosenId = entry.step === 3 && statePortalSource ? statePortalSource.id : entry.sourceId;
@@ -488,14 +469,12 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     };
   });
 
-  // All sources enriched with freshness
   const allSources = OFFICIAL_SOURCES.map((src) => ({
     ...src,
     safeUrl: src.sourceUrl ? safeOfficialUrl(src.sourceUrl) : '',
     freshness: evaluateSourceFreshness(src, referenceDate),
   }));
 
-  // Transparent data-quality & edge-case alerts
   const alerts = [];
   if (input.hasConflictNotice || convergencePairs.some((p) => p.status === 'CONFLICTING')) {
     alerts.push({
@@ -542,12 +521,12 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
         'The last verified date for this state portal entry has exceeded freshness thresholds. Confirm live circulars directly before acting on deadlines.',
     });
   }
-  if (input.isOfflineVerifiedPending) {
+  if (isOfflineVerifiedPending) {
     alerts.push({
       level: 'info',
-      title: 'Offline / in-person verification pending',
+      title: 'Offline / paper-only filing flag active',
       detail:
-        'Keep stamped acknowledgements from CSC, Gram Panchayat/Block, Ward/ULB, or District Collectorate desks until portal records synchronize.',
+        'Collect a stamped inward receipt with date and office seal at CSC, Gram Panchayat/Block, Ward/ULB, or District Collectorate whenever submitting offline.',
     });
   }
   if (
@@ -580,6 +559,8 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
     applicantProfileLabel: PROFILE_LABEL.get(applicantProfile) || 'Unsure',
     situationMode,
     situationLabel: SITUATION_LABEL.get(situationMode) || 'Exploring',
+    isOfflineVerifiedPending,
+    catalogSchemes,
     selectedSchemes,
     convergencePairs,
     overallConvergenceStatus,

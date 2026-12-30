@@ -67,6 +67,8 @@ export default function GovtSchoolTransferContinuity({
   const [isOnline, setIsOnline] = useState(() => detectOnlineStatus(initialOffline));
   const [activeTab, setActiveTab] = useState('setup');
   const [selectedReportSourceId, setSelectedReportSourceId] = useState('general-workflow');
+  const [focusCorrectionSignal, setFocusCorrectionSignal] = useState(0);
+  const [resetSignal, setResetSignal] = useState(0);
   const [validationAttempted, setValidationAttempted] = useState(false);
 
   const initialStorage = useMemo(() => loadWorkspaceState(), []);
@@ -170,6 +172,7 @@ export default function GovtSchoolTransferContinuity({
     setWorkspace(createEmptyWorkspaceState());
     setValidationAttempted(false);
     setSelectedReportSourceId('general-workflow');
+    setResetSignal((count) => count + 1);
     setStorageWarning(cleared.warning);
     setSessionNotice('All session selections, checklists, notes, and local drafts have been cleared.');
   };
@@ -191,6 +194,7 @@ export default function GovtSchoolTransferContinuity({
   const handleReportSource = (source) => {
     if (source && source.id) setSelectedReportSourceId(source.id);
     setActiveTab('packet');
+    setFocusCorrectionSignal((count) => count + 1);
   };
 
   const result = useMemo(
@@ -411,7 +415,10 @@ export default function GovtSchoolTransferContinuity({
                   </div>
                 )}
 
-                <fieldset className="gstc-fieldset">
+                <fieldset
+                  className="gstc-fieldset"
+                  aria-describedby={fieldErrors.transferScope ? `${baseId}-scope-err` : undefined}
+                >
                   <legend>Transfer scope</legend>
                   <div className="gstc-choice-list">
                     {TRANSFER_SCOPE_OPTIONS.map((opt) => (
@@ -431,7 +438,7 @@ export default function GovtSchoolTransferContinuity({
                     ))}
                   </div>
                   {fieldErrors.transferScope && (
-                    <span className="gstc-error-text" role="alert">
+                    <span id={`${baseId}-scope-err`} className="gstc-error-text" role="alert">
                       {fieldErrors.transferScope}
                     </span>
                   )}
@@ -448,6 +455,7 @@ export default function GovtSchoolTransferContinuity({
                       value={workspace.workflowInput.originState}
                       onChange={(e) => updateInput({ originState: e.target.value })}
                       aria-invalid={Boolean(fieldErrors.originState)}
+                      aria-describedby={fieldErrors.originState ? `${baseId}-origin-err` : undefined}
                     >
                       <option value="">Select origin State / UT</option>
                       {STATE_UT_OPTIONS.map((state) => (
@@ -457,7 +465,7 @@ export default function GovtSchoolTransferContinuity({
                       ))}
                     </select>
                     {fieldErrors.originState && (
-                      <span className="gstc-error-text" role="alert">
+                      <span id={`${baseId}-origin-err`} className="gstc-error-text" role="alert">
                         {fieldErrors.originState}
                       </span>
                     )}
@@ -523,6 +531,7 @@ export default function GovtSchoolTransferContinuity({
                         value={workspace.workflowInput.localBodyType}
                         onChange={(e) => updateInput({ localBodyType: e.target.value })}
                         aria-invalid={Boolean(fieldErrors.localBodyType)}
+                        aria-describedby={fieldErrors.localBodyType ? `${baseId}-local-err` : undefined}
                       >
                         {LOCAL_BODY_TYPE_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -531,7 +540,7 @@ export default function GovtSchoolTransferContinuity({
                         ))}
                       </select>
                       {fieldErrors.localBodyType && (
-                        <span className="gstc-error-text" role="alert">
+                        <span id={`${baseId}-local-err`} className="gstc-error-text" role="alert">
                           {fieldErrors.localBodyType}
                         </span>
                       )}
@@ -701,6 +710,8 @@ export default function GovtSchoolTransferContinuity({
                   onSaveCorrectionDraft={handleSaveCorrectionDraft}
                   onRemoveCorrectionDraft={handleRemoveCorrectionDraft}
                   referenceDate={referenceDate}
+                  focusCorrectionSignal={focusCorrectionSignal}
+                  resetSignal={resetSignal}
                 />
               </section>
             )}

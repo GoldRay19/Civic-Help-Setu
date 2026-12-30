@@ -77,10 +77,43 @@ export function buildLocalIncidentPacket(config, values, checklist, reference, d
   return lines.join('\n');
 }
 export function getWorkspaceAvailability(config) {
-  if (config.feedError) return { state: 'error', label: 'The authority source could not be reached. Re-check the official source directly.' };\n  if (config.liveFeedConnected !== true) return { state: 'unavailable', label: 'No live authority feed is connected. Do not infer current service status.' };
+  if (config.feedError) return { state: 'error', label: 'The authority source could not be reached. Re-check the official source directly.' };
+  if (config.liveFeedConnected !== true) return { state: 'unavailable', label: 'No live authority feed is connected. Do not infer current service status.' };
   if (!Array.isArray(config.notices) || config.notices.length === 0) return { state: 'empty', label: 'The connected source returned no notices.' };
   return { state: 'available', label: 'Source records are available; check each source date and status.' };
 }
 export function buildLocalExport(records) {
   return JSON.stringify({ schemaVersion: 1, exportedAt: new Date().toISOString(), records }, null, 2);
+}
+
+export function classifyRoadworkUrgency(input = {}) {
+  return input.immediateThreat
+    ? { state: 'leave-and-contact-emergency-service', label: 'Immediate danger: move to safety and contact the locally applicable emergency service directly.' }
+    : { state: 'routine-authority-report', label: 'Prepare a report from a safe public place and use the confirmed authority channel.' };
+}
+export function classifyRoadworkNoticeStatus(record = {}, asOf = new Date().toISOString().slice(0, 10)) {
+  const status = String(record.status || record.noticeStatus || '').toLowerCase();
+  if (status === 'withdrawn') return { state: 'withdrawn', label: 'Withdrawn notice — do not treat as current.' };
+  if (status === 'reopened') return { state: 'reopened', label: 'Reopening notice — confirm the exact segment; this is not a safety assessment.' };
+  if (status === 'suspended') return { state: 'suspended', label: 'Work reported suspended; do not infer that the hazard is removed.' };
+  const freshness = classifySourceFreshness(record.verifiedAt, asOf, 14);
+  if (freshness.state === 'stale' || freshness.state === 'invalid' || freshness.state === 'unknown') return { state: freshness.state === 'unknown' ? 'unverified' : freshness.state, label: freshness.label };
+  return { state: 'active', label: 'Notice status recorded; confirm current details with the responsible authority.' };
+}
+export function findRoadworkIncidentDuplicate(candidate = {}, previous = []) {
+  const key = (item) => [item.hazardType, item.area, item.observedDate].map(normalizeIncidentText).join('|');
+  const candidateKey = key(candidate);
+  if (!candidateKey.replace(/\|/g, '')) return null;
+  return previous.find((item) => key(item) === candidateKey) || null;
+}
+export function resolveRoadworkAuthority(input = {}) {
+  const owner = String(input.roadOwner || '').trim();
+  if (!owner || /^(not confirmed|unknown|unsure)$/i.test(owner)) return { state: 'needs-official-confirmation', authority: null, label: 'Confirm the road or utility owner through an official source.' };
+  return { state: 'authority-identified', authority: owner, label: 'Authority identified from the supplied record; verify jurisdiction and current reporting route.' };
+}
+export function validateRoadworkEvidenceMetadata(input = {}) {
+  if (input.provided !== true) return { allowed: true, reason: 'Evidence is optional. Do not approach a hazard to collect it.' };
+  const safe = input.safeToCapture === true;
+  const redacted = input.redacted === true;
+  return { allowed: safe && redacted, reason: safe && redacted ? 'Evidence metadata indicates safe capture and redaction; review for private details before sharing.' : 'Do not collect evidence from an unsafe position; redact faces, vehicle identifiers and private details.' };
 }

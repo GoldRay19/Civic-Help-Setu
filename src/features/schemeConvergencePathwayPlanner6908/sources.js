@@ -1,8 +1,8 @@
 /**
  * @file sources.js
- * @description Structured, jurisdiction-aware official sources, scheme catalog,
- * pairwise convergence/non-duplication rules, canonical documents, official process
- * stages, and plain-language status explanations for Issue #6908.
+ * @description Structured 4-tier official sources, scheme catalog, pairwise
+ * convergence/non-duplication rules, document catalog, process stages, status
+ * explanations, and escalation ladder for Issue #6908.
  *
  * Honesty rules:
  * - Every HTTPS URL belongs to an allowlisted government hostname in `privacy.js`.
@@ -897,6 +897,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'Participating States/UTs (state co-branding varies)',
     localScope: 'all',
     sourceId: 'central-pmjay',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'PM-JAY Framework (state convergence rules apply)',
     lastVerifiedDate: '2026-12-22',
     sequencePriority: 2,
@@ -915,6 +916,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'State/UT-specific (varies widely by state)',
     localScope: 'all',
     sourceId: 'central-pmjay',
+    dynamicStateSource: true,
     ruleOrNoticeVersion: 'State Convergence / Co-branding Order (verify state portal)',
     lastVerifiedDate: '2026-12-15',
     sequencePriority: 3,
@@ -933,6 +935,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'All India (subject to landholding & statutory exclusions)',
     localScope: 'rural',
     sourceId: 'central-pmkisan',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'PM-KISAN e-KYC & Land Seeding Guidelines',
     lastVerifiedDate: '2026-12-18',
     sequencePriority: 2,
@@ -948,9 +951,10 @@ export const SCHEME_CATALOG = Object.freeze([
     level: 'STATE',
     benefitType: 'CASH_TRANSFER',
     issuingAuthority: 'State Department of Agriculture',
-    applicableGeography: 'Select States only (e.g., MH, OD, TS, etc. — verify locally)',
+    applicableGeography: 'Select States only (verify locally for your State/UT)',
     localScope: 'rural',
-    sourceId: 'state-mh',
+    sourceId: 'state-other',
+    dynamicStateSource: true,
     ruleOrNoticeVersion: 'State Agriculture DBT Notification (verify state order)',
     lastVerifiedDate: '2026-12-10',
     sequencePriority: 3,
@@ -969,6 +973,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'Rural India (Panchayati Raj areas)',
     localScope: 'rural',
     sourceId: 'central-pmayg',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'PMAY-G / AwaasPlus 2.0 SOP Reference',
     lastVerifiedDate: '2026-12-05',
     sequencePriority: 3,
@@ -987,6 +992,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'Rural India (statutory demand-driven work)',
     localScope: 'rural',
     sourceId: 'central-mgnrega',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'MGNREGA Act, 2005 (state wage notifications vary)',
     lastVerifiedDate: '2026-11-20',
     sequencePriority: 1,
@@ -1005,6 +1011,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'Urban India (Statutory Towns / ULBs)',
     localScope: 'urban',
     sourceId: 'central-pmayu',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'PMAY-U Guidelines (check current phase notice)',
     lastVerifiedDate: '2026-11-18',
     sequencePriority: 3,
@@ -1023,6 +1030,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'All India (portability via ONORC; state card criteria)',
     localScope: 'all',
     sourceId: 'central-nfsa',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'NFSA 2013 & ONORC Guidelines',
     lastVerifiedDate: '2026-12-14',
     sequencePriority: 1,
@@ -1041,6 +1049,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'All India (base central share + state top-up varies)',
     localScope: 'all',
     sourceId: 'central-nsap',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'NSAP Guidelines (check state top-up order)',
     lastVerifiedDate: '2026-10-15',
     sequencePriority: 2,
@@ -1059,6 +1068,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'State/UT-specific (UDID increasingly linked)',
     localScope: 'all',
     sourceId: 'central-udid',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'State Disability Pension Rules (RPwD Act context)',
     lastVerifiedDate: '2026-12-09',
     sequencePriority: 3,
@@ -1077,6 +1087,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'All India (non-EPFO/ESIC unorganised workers)',
     localScope: 'all',
     sourceId: 'central-eshram',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'e-Shram Portal Linkage Guidance',
     lastVerifiedDate: '2026-12-19',
     sequencePriority: 1,
@@ -1095,6 +1106,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'All India (One-Time Registration required)',
     localScope: 'all',
     sourceId: 'central-nsp',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'NSP Single-Scholarship Non-Duplication Rule',
     lastVerifiedDate: '2026-12-16',
     sequencePriority: 2,
@@ -1110,9 +1122,10 @@ export const SCHEME_CATALOG = Object.freeze([
     level: 'STATE',
     benefitType: 'SCHOLARSHIP',
     issuingAuthority: 'State Social Justice / Higher Education Department',
-    applicableGeography: 'State/UT-specific (e.g., MahaDBT, Punjab, UP, TN)',
+    applicableGeography: 'State/UT-specific (verify on your State portal)',
     localScope: 'all',
-    sourceId: 'state-mh',
+    sourceId: 'state-other',
+    dynamicStateSource: true,
     ruleOrNoticeVersion: 'State Scholarship Circular (annual renewal)',
     lastVerifiedDate: '2026-11-28',
     sequencePriority: 3,
@@ -1131,6 +1144,7 @@ export const SCHEME_CATALOG = Object.freeze([
     applicableGeography: 'Urban Local Bodies (Statutory Towns)',
     localScope: 'urban',
     sourceId: 'central-pmsvanidhi',
+    dynamicStateSource: false,
     ruleOrNoticeVersion: 'PM SVANidhi Scheme Reference',
     lastVerifiedDate: '2026-11-22',
     sequencePriority: 2,
@@ -1142,9 +1156,8 @@ export const SCHEME_CATALOG = Object.freeze([
 ]);
 
 /**
- * Explicit pairwise convergence rules matched STRICTLY by canonical scheme IDs
- * (avoiding false positives from loose word matching).
- * Absence of a rule for same-benefit pairs ALWAYS resolves to UNKNOWN (never excluded).
+ * Explicit pairwise convergence rules matched strictly by canonical scheme IDs.
+ * Absence of a rule for same-benefit pairs ALWAYS resolves to `UNKNOWN` (never excluded).
  */
 export const CONVERGENCE_RULES = Object.freeze([
   {
@@ -1232,7 +1245,7 @@ export const CONVERGENCE_RULES = Object.freeze([
       'Before applying to a second scholarship, obtain written confirmation from your Institute Nodal Officer that the specific notice allows coexistence.',
   },
   {
-    id: 'rule-pension-overlap-conditional',
+    id: 'rule-pension-overlap-conflicting',
     pair: ['nsap-pension', 'state-disability-pension'],
     status: 'CONFLICTING',
     applicableStates: ['ALL'],

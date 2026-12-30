@@ -203,6 +203,7 @@ describe('WaterQualityIncidentExplainer UI, accessibility, and states', () => {
     expect(document.getElementById(refErrId)?.textContent).toMatch(/under 60 characters/i);
 
     await user.clear(refInput);
+    expect(refInput.getAttribute('aria-invalid')).toBe('false');
     await user.click(screen.getByRole('button', { name: /Generate session packet/i }));
     await user.type(screen.getByLabelText(/Non-sensitive factual summary/i), 'Cloudy water');
     expect(screen.getByText(/Inputs changed since this packet was generated/i)).toBeTruthy();
@@ -211,5 +212,48 @@ describe('WaterQualityIncidentExplainer UI, accessibility, and states', () => {
     expect(areaInput.value).toBe('');
     await user.click(screen.getByRole('tab', { name: /2\. Lab Result Explainer/i }));
     expect(screen.getByText(/No laboratory readings added yet/i)).toBeTruthy();
+  });
+
+  it('keeps lab row keys unique after deletions, warns on PII in lab input, avoids cross-field PII false positives, and links correction-category errors', async () => {
+    const user = userEvent.setup();
+    render(<WaterQualityIncidentExplainer todayOverride="2026-12-29" />);
+
+    await user.click(screen.getByRole('tab', { name: /2\. Lab Result Explainer/i }));
+    const labPanel = screen.getByRole('tabpanel', { name: /2\. Lab Result Explainer/i });
+    const valueInput = within(labPanel).getByLabelText(/Reported reading/i);
+
+    await user.type(valueInput, '9876543210');
+    expect(within(labPanel).getByText(/Possible sensitive data detected/i)).toBeTruthy();
+    await user.clear(valueInput);
+
+    // Add turbidity (#1), add E. coli (#2), delete turbidity, then add E. coli (#3) -> both E. coli rows must stay independently removable
+    await user.type(valueInput, '2.1');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    await user.selectOptions(within(labPanel).getByLabelText(/^Parameter$/i), 'e_coli');
+    await user.type(valueInput, 'Present');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+    await user.click(within(labPanel).getByRole('button', { name: /Remove Turbidity reading/i }));
+    await user.type(valueInput, 'Absent');
+    await user.click(within(labPanel).getByRole('button', { name: /Explain & add reading/i }));
+
+    const removeButtons = within(labPanel).getAllByRole('button', { name: /Remove E\. coli reading/i });
+    expect(removeButtons).toHaveLength(2);
+    await user.click(removeButtons[0]);
+    expect(within(labPanel).getAllByRole('button', { name: /Remove E\. coli reading/i })).toHaveLength(1);
+
+    // Cross-field boundary must not trigger a false-positive street-address match
+    await user.click(screen.getByRole('tab', { name: /3\. Evidence & Privacy Packet/i }));
+    await user.type(screen.getByLabelText(/General area \/ ward \/ village/i), 'Water House');
+    await user.type(screen.getByLabelText(/Complaint \/ lab reference ID/i), '42');
+    expect(screen.queryByText(/Sensitive information detected/i)).toBeNull();
+
+    // Missing correction issue category links error via aria-invalid and aria-describedby
+    await user.click(screen.getByRole('tab', { name: /4\. Sources & Report Error/i }));
+    const corrType = screen.getByLabelText(/Issue category/i);
+    await user.click(screen.getByRole('button', { name: /Build correction draft/i }));
+    expect(corrType.getAttribute('aria-invalid')).toBe('true');
+    const corrErrId = corrType.getAttribute('aria-describedby');
+    expect(corrErrId).toBeTruthy();
+    expect(document.getElementById(corrErrId)?.textContent).toMatch(/Select an issue category/i);
   });
 });

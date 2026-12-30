@@ -36,9 +36,8 @@ const HOSTS = new Set([
   'www.sdma.up.gov.in',
   'labour.maharashtra.gov.in',
   'dm.mcgm.gov.in',
+  'mpcz.gov.in',
 ]);
-
-const HOSTS = new Set(['www.mha.gov.in', 'www.india.gov.in', 'mpcb.gov.in', 'www.tnpcb.gov.in', 'labour.delhi.gov.in', 'sdma.maharashtra.gov.in', 'www.sdma.up.gov.in', 'labour.maharashtra.gov.in', 'dm.mcgm.gov.in', 'cpcb.gov.in', 'mpcz.gov.in', 'kspcb.karnataka.gov.in']);
 
 
 function dayNumber(value) {

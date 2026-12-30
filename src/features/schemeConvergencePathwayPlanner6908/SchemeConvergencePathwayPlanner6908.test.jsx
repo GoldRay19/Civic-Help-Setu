@@ -34,7 +34,6 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     expect(tabs).toHaveLength(6);
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
 
-    // Every tab aria-controls resolves cleanly when active
     tabs[0].focus();
     fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
@@ -46,7 +45,6 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     fireEvent.keyDown(tabs[5], { key: 'Home' });
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
 
-    // Point-of-use official links have rel="noopener noreferrer"
     const sourceLinks = screen.getAllByRole('link', { name: /Official source/i });
     expect(sourceLinks.length).toBeGreaterThan(0);
     sourceLinks.forEach((a) => {
@@ -73,12 +71,10 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
   it('shows empty states and resets filters cleanly across convergence, statuses, and sources', () => {
     render(<SchemeConvergencePathwayPlanner6908 referenceDate="2026-12-30" />);
 
-    // Clear schemes -> empty state on Convergence tab
     fireEvent.click(screen.getByRole('button', { name: /Clear scheme selection/i }));
     fireEvent.click(screen.getByRole('tab', { name: /3\. Convergence/i }));
     expect(screen.getByTestId('convergence-empty-state')).toBeTruthy();
 
-    // Status search empty state & reset
     fireEvent.click(screen.getByRole('tab', { name: /5\. Status/i }));
     fireEvent.change(screen.getByLabelText(/Search portal or DBT status/i), {
       target: { value: 'zzzz-no-match' },
@@ -87,7 +83,6 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     fireEvent.click(screen.getByRole('button', { name: /Reset status filters/i }));
     expect(screen.queryByTestId('status-empty-state')).toBeNull();
 
-    // Sources search empty state & reset
     fireEvent.click(screen.getByRole('tab', { name: /6\. Sources/i }));
     fireEvent.change(screen.getByLabelText(/Search official sources/i), {
       target: { value: 'zzzz-no-match' },
@@ -97,7 +92,7 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     expect(screen.queryByTestId('sources-empty-state')).toBeNull();
   });
 
-  it('updates jurisdiction authority routing and warns on PII in private packet', () => {
+  it('updates dynamic jurisdiction authority routing, offline flag, and redacts PII in private packet', () => {
     const storage = createMemoryStorage();
     render(
       <SchemeConvergencePathwayPlanner6908
@@ -109,10 +104,11 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     fireEvent.change(screen.getByLabelText(/State \/ Union Territory/i), {
       target: { value: 'HR' },
     });
-    fireEvent.click(screen.getByLabelText(/Offline \/ in-person verification is pending/i));
+    fireEvent.click(screen.getByLabelText(/offline \/ in-person filing/i));
+
     fireEvent.click(screen.getByRole('tab', { name: /2\. Authorities/i }));
     expect(screen.getByText(/State HTTPS URL unconfirmed for Haryana/i)).toBeTruthy();
-    expect(screen.getByText(/Offline \/ in-person verification pending/i)).toBeTruthy();
+    expect(screen.getByText(/Offline \/ paper-only filing flag active/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: /4\. Documents/i }));
     fireEvent.change(screen.getByLabelText(/Non-sensitive factual notes/i), {
@@ -123,6 +119,7 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     const preview = screen.getByTestId('private-packet-preview').textContent;
     expect(preview).not.toContain('2345 6789 0123');
     expect(preview).not.toContain('9876543210');
+    expect(preview).toContain('Offline / paper-only filing flag: Yes');
 
     // Memory-only by default
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
@@ -132,13 +129,14 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY));
     expect(saved.consentToStoreLocally).toBe(true);
     expect(saved.pathwayInput.stateCode).toBe('HR');
+    expect(saved.pathwayInput.isOfflineVerifiedPending).toBe(true);
     expect(saved.userNotes).toBeUndefined();
 
     fireEvent.click(screen.getByRole('button', { name: /Clear all local data/i }));
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 
-  it('pre-fills redacted correction draft from point-of-use button and exports safe CSV', () => {
+  it('pre-fills redacted correction draft from point-of-use button, focuses select in Tab 6, and exports safe CSV', () => {
     render(<SchemeConvergencePathwayPlanner6908 referenceDate="2026-12-30" />);
 
     const firstReportBtn = screen.getAllByRole('button', { name: /Report incorrect info/i })[0];
@@ -147,10 +145,15 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
       'true'
     );
 
+    // Report button inside Sources tab moves focus to correction select
+    const inTabReportBtn = screen.getAllByRole('button', { name: /Report incorrect info/i })[0];
+    fireEvent.click(inTabReportBtn);
+    expect(document.activeElement?.id).toBe('scp6908-corr-source');
+
     fireEvent.click(screen.getByRole('button', { name: /Export filtered public sources \(CSV\)/i }));
     expect(screen.getByTestId('sources-csv-preview').textContent).toContain('"sourceId"');
 
-    // Invalid submission triggers validation errors
+    // Validation errors on invalid submission
     fireEvent.change(screen.getByLabelText(/Official HTTPS URL/i), {
       target: { value: 'http://fake.example.com' },
     });
@@ -158,7 +161,7 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     expect(screen.getByText(/at least 15 characters/i)).toBeTruthy();
     expect(screen.getByText(/Only allowlisted official HTTPS/i)).toBeTruthy();
 
-    // Valid redacted submission works
+    // Valid redacted draft
     fireEvent.change(screen.getByLabelText(/Official HTTPS URL/i), {
       target: { value: 'https://www.myscheme.gov.in/' },
     });
@@ -183,7 +186,12 @@ describe('SchemeConvergencePathwayPlanner6908 UI, a11y & states', () => {
     }
 
     render(
-      <WorkspaceErrorBoundary onReset={() => { shouldThrow = false; onReset(); }}>
+      <WorkspaceErrorBoundary
+        onReset={() => {
+          shouldThrow = false;
+          onReset();
+        }}
+      >
         <ConditionalBoom />
       </WorkspaceErrorBoundary>
     );

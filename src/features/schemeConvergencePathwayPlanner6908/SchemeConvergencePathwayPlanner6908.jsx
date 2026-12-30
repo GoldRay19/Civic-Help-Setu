@@ -14,10 +14,7 @@ import {
   SCOPE_BOUNDARY_NOTICE,
   validatePathwayInput,
 } from './schema.js';
-import {
-  KNOWN_SCHEME_IDS,
-  resolvePathwayWorkflow,
-} from './pathwayEngine.js';
+import { KNOWN_SCHEME_IDS, resolvePathwayWorkflow } from './pathwayEngine.js';
 import {
   clearLocalPreferences,
   loadLocalPreferences,
@@ -55,17 +52,17 @@ export class WorkspaceErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <section className="scp-workspace" role="alert">
-          <div className="scp-banner scp-banner--danger">
+        <section className="scp6908-workspace" role="alert">
+          <div className="scp6908-banner scp6908-banner--danger">
             <h1>{FEATURE_TITLE}</h1>
             <p>
               Something went wrong while displaying this workflow. Nothing was transmitted to any
               server.
             </p>
-            <div className="scp-btn-row">
+            <div className="scp6908-btn-row">
               <button
                 type="button"
-                className="scp-btn scp-btn--primary"
+                className="scp6908-btn scp6908-btn--primary"
                 onClick={() => {
                   this.setState({ hasError: false });
                   this.props.onReset?.();
@@ -266,30 +263,30 @@ export function SchemeConvergencePathwayPlanner6908Content({
   const nextStep = currentIdx < STEPS.length - 1 ? STEPS[currentIdx + 1] : null;
 
   return (
-    <main className="scp-workspace" id="scp-top">
-      <a className="scp-skip-link" href="#scp-main-panel">
+    <main className="scp6908-workspace" id="scp6908-top">
+      <a className="scp6908-skip-link" href="#scp6908-main-panel">
         Skip to workflow panel
       </a>
 
-      <header className="scp-hero">
-        <p className="scp-kicker">Civic Help Setu • Guided Workflow #{ISSUE_ID}</p>
+      <header className="scp6908-hero">
+        <p className="scp6908-kicker">Civic Help Setu • Guided Workflow #{ISSUE_ID}</p>
         <h1>{FEATURE_TITLE}</h1>
-        <p className="scp-lead">
+        <p className="scp6908-lead">
           Map overlapping Central, State/UT, District, and Local-Body welfare schemes, check
           published convergence and non-duplication rules, sequence your applications, prepare a
           de-duplicated document checklist, and follow safe official escalation routes.
         </p>
       </header>
 
-      <section className="scp-banner" aria-label="Scope and non-government disclaimer">
+      <section className="scp6908-banner" aria-label="Scope and non-government disclaimer">
         <strong>{SCOPE_BOUNDARY_NOTICE.heading}</strong>
         <p>{SCOPE_BOUNDARY_NOTICE.body}</p>
-        <p className="scp-muted">{SCOPE_BOUNDARY_NOTICE.emergencyNote}</p>
+        <p className="scp6908-muted">{SCOPE_BOUNDARY_NOTICE.emergencyNote}</p>
       </section>
 
       {!isOnline && (
         <section
-          className="scp-banner scp-banner--warning"
+          className="scp6908-banner scp6908-banner--warning"
           role="status"
           data-testid="offline-banner"
         >
@@ -302,20 +299,20 @@ export function SchemeConvergencePathwayPlanner6908Content({
         </section>
       )}
 
-      <section className="scp-privacy-bar" aria-label="Privacy and local storage controls">
+      <section className="scp6908-privacy-bar" aria-label="Privacy and local storage controls">
         <div>
           <strong>Privacy mode:</strong>{' '}
           {consentToStoreLocally
             ? 'Opt-in browser storage (non-sensitive selections only; no notes or IDs)'
             : 'Memory-only session (nothing saved after closing tab)'}
           {storageNotice && (
-            <span className="scp-muted" style={{ display: 'block', fontSize: '0.82rem' }}>
+            <span className="scp6908-muted" style={{ display: 'block', fontSize: '0.82rem' }}>
               {storageNotice}
             </span>
           )}
         </div>
-        <div className="scp-privacy-controls">
-          <label className="scp-checkbox-inline">
+        <div className="scp6908-privacy-controls">
+          <label className="scp6908-checkbox-inline">
             <input
               type="checkbox"
               checked={consentToStoreLocally}
@@ -325,7 +322,7 @@ export function SchemeConvergencePathwayPlanner6908Content({
           </label>
           <button
             type="button"
-            className="scp-btn scp-btn--subtle scp-btn--danger"
+            className="scp6908-btn scp6908-btn--subtle scp6908-btn--danger"
             onClick={handleClearAll}
           >
             Clear all local data
@@ -333,42 +330,42 @@ export function SchemeConvergencePathwayPlanner6908Content({
         </div>
       </section>
 
-      <div className="scp-sr-only" role="status" aria-live="polite">
+      <div className="scp6908-sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 
       {isLoading ? (
         <section
-          className="scp-panel"
+          className="scp6908-panel"
           role="status"
           aria-busy="true"
           aria-label="Loading workflow"
           data-testid="loading-skeleton"
         >
           <h2>Loading scheme convergence planner…</h2>
-          <div className="scp-skeleton">
-            <div className="scp-skeleton-bar" />
-            <div className="scp-skeleton-bar scp-skeleton-bar--tall" />
-            <div className="scp-skeleton-bar scp-skeleton-bar--tall" />
+          <div className="scp6908-skeleton">
+            <div className="scp6908-skeleton-bar" />
+            <div className="scp6908-skeleton-bar scp6908-skeleton-bar--tall" />
+            <div className="scp6908-skeleton-bar scp6908-skeleton-bar--tall" />
           </div>
         </section>
       ) : (
         <>
-          <div className="scp-tablist" role="tablist" aria-label="Workflow steps">
+          <div className="scp6908-tablist" role="tablist" aria-label="Workflow steps">
             {STEPS.map((step, index) => {
               const selected = step.id === activeStep;
               return (
                 <button
                   key={step.id}
-                  id={`scp-tab-${step.id}`}
+                  id={`scp6908-tab-${step.id}`}
                   ref={(el) => {
                     tabRefs.current[index] = el;
                   }}
                   type="button"
                   role="tab"
-                  className="scp-tab"
+                  className="scp6908-tab"
                   aria-selected={selected}
-                  aria-controls={`scp-panel-${step.id}`}
+                  aria-controls={`scp6908-panel-${step.id}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => selectStep(step.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
@@ -379,95 +376,95 @@ export function SchemeConvergencePathwayPlanner6908Content({
             })}
           </div>
 
-          <div id="scp-main-panel" tabIndex={-1}>
-          <section
-            id={`scp-panel-${activeStep}`}
-            ref={panelRef}
-            className="scp-panel"
-            role="tabpanel"
-            aria-labelledby={`scp-tab-${activeStep}`}
-            tabIndex={-1}
-          >
-            {activeStep === 'setup' && (
-              <SetupDecisionPanel
-                input={pathwayInput}
-                validation={validation}
-                pathway={pathway}
-                onChangeInput={handleChangeInput}
-                onToggleScheme={handleToggleScheme}
-                onSelectRecommended={handleSelectRecommended}
-                onClearSchemes={handleClearSchemes}
-                onReportSource={handleReportSource}
-              />
-            )}
+          <div id="scp6908-main-panel" tabIndex={-1}>
+            <section
+              id={`scp6908-panel-${activeStep}`}
+              ref={panelRef}
+              className="scp6908-panel"
+              role="tabpanel"
+              aria-labelledby={`scp6908-tab-${activeStep}`}
+              tabIndex={-1}
+            >
+              {activeStep === 'setup' && (
+                <SetupDecisionPanel
+                  input={pathwayInput}
+                  validation={validation}
+                  pathway={pathway}
+                  onChangeInput={handleChangeInput}
+                  onToggleScheme={handleToggleScheme}
+                  onSelectRecommended={handleSelectRecommended}
+                  onClearSchemes={handleClearSchemes}
+                  onReportSource={handleReportSource}
+                />
+              )}
 
-            {activeStep === 'authorities' && (
-              <AuthorityRoutingPanel
-                pathway={pathway}
-                onReportSource={handleReportSource}
-              />
-            )}
+              {activeStep === 'authorities' && (
+                <AuthorityRoutingPanel
+                  pathway={pathway}
+                  onReportSource={handleReportSource}
+                />
+              )}
 
-            {activeStep === 'convergence' && (
-              <ConvergencePathwayPanel
-                pathway={pathway}
-                onGoToStep={(id) => selectStep(id, true)}
-                onReportSource={handleReportSource}
-              />
-            )}
+              {activeStep === 'convergence' && (
+                <ConvergencePathwayPanel
+                  pathway={pathway}
+                  onGoToStep={(id) => selectStep(id, true)}
+                  onReportSource={handleReportSource}
+                />
+              )}
 
-            {activeStep === 'documents' && (
-              <DocumentsPacketPanel
-                pathway={pathway}
-                checkedDocIds={checkedDocIds}
-                onToggleDoc={handleToggleDoc}
-                onClearDocs={handleClearDocs}
-                onReportSource={handleReportSource}
-                onAnnounce={setAnnouncement}
-              />
-            )}
+              {activeStep === 'documents' && (
+                <DocumentsPacketPanel
+                  pathway={pathway}
+                  checkedDocIds={checkedDocIds}
+                  onToggleDoc={handleToggleDoc}
+                  onClearDocs={handleClearDocs}
+                  onReportSource={handleReportSource}
+                  onAnnounce={setAnnouncement}
+                />
+              )}
 
-            {activeStep === 'status' && (
-              <StatusEscalationPanel
-                pathway={pathway}
-                onReportSource={handleReportSource}
-              />
-            )}
+              {activeStep === 'status' && (
+                <StatusEscalationPanel
+                  pathway={pathway}
+                  onReportSource={handleReportSource}
+                />
+              )}
 
-            {activeStep === 'sources' && (
-              <SourcesCorrectionsPanel
-                pathway={pathway}
-                prefillSource={prefillSource}
-                onClearPrefill={() => setPrefillSource(null)}
-                onAnnounce={setAnnouncement}
-              />
-            )}
+              {activeStep === 'sources' && (
+                <SourcesCorrectionsPanel
+                  pathway={pathway}
+                  prefillSource={prefillSource}
+                  onClearPrefill={() => setPrefillSource(null)}
+                  onAnnounce={setAnnouncement}
+                />
+              )}
 
-            <footer className="scp-step-footer">
-              <div>
-                {prevStep && (
-                  <button
-                    type="button"
-                    className="scp-btn"
-                    onClick={() => selectStep(prevStep.id, true)}
-                  >
-                    ← {prevStep.label}
-                  </button>
-                )}
-              </div>
-              <div>
-                {nextStep && (
-                  <button
-                    type="button"
-                    className="scp-btn scp-btn--primary"
-                    onClick={() => selectStep(nextStep.id, true)}
-                  >
-                    {nextStep.label} →
-                  </button>
-                )}
-              </div>
-            </footer>
-          </section>
+              <footer className="scp6908-step-footer">
+                <div>
+                  {prevStep && (
+                    <button
+                      type="button"
+                      className="scp6908-btn"
+                      onClick={() => selectStep(prevStep.id, true)}
+                    >
+                      ← {prevStep.label}
+                    </button>
+                  )}
+                </div>
+                <div>
+                  {nextStep && (
+                    <button
+                      type="button"
+                      className="scp6908-btn scp6908-btn--primary"
+                      onClick={() => selectStep(nextStep.id, true)}
+                    >
+                      {nextStep.label} →
+                    </button>
+                  )}
+                </div>
+              </footer>
+            </section>
           </div>
         </>
       )}

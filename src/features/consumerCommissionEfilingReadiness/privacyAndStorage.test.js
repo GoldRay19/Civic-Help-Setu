@@ -10,6 +10,7 @@ import {
 import {
   STORAGE_KEY,
   clearWorkspaceState,
+  isPersistentStorageAvailable,
   loadWorkspaceState,
   saveWorkspaceState,
 } from './storage.js';
@@ -24,7 +25,8 @@ describe('privacy safeguards', () => {
     const raw =
       'Aadhaar 1234 5678 9012, PAN ABCDE1234F, phone 9876543210, mail citizen@example.com, ' +
       'OTP: 482910, acct no 123456789012, IFSC SBIN0001234, UPI user@oksbi, ' +
-      'Flat No 12B, Case CC/2026/00987, NCH-2026-445566, coords 19.0760, 72.8777 <script>alert(1)</script>';
+      'Flat No 12B, Case CC/2026/00987, Case No. 123/2026, Diary No 45/2026, ' +
+      'NCH-2026-445566, coords 19.0760, 72.8777 <script>alert(1)</script>';
     const clean = redactConsumerNote(raw);
 
     expect(clean).not.toContain('1234 5678 9012');
@@ -35,6 +37,8 @@ describe('privacy safeguards', () => {
     expect(clean).not.toContain('SBIN0001234');
     expect(clean).not.toContain('user@oksbi');
     expect(clean).not.toContain('CC/2026/00987');
+    expect(clean).not.toContain('123/2026');
+    expect(clean).not.toContain('45/2026');
     expect(clean).not.toContain('NCH-2026-445566');
     expect(clean).not.toContain('19.0760');
     expect(clean).not.toContain('<script>');
@@ -68,6 +72,10 @@ describe('offline-first browser storage', () => {
   it('persists redacted state in localStorage and recovers from corrupt JSON', () => {
     const saved = saveWorkspaceState({
       stateId: 'kerala',
+      disputeType: 'invalid_type',
+      filingMode: 'invalid_mode',
+      plannedForum: 'invalid_forum',
+      customRuleTitle: 'Circular mail user@example.org',
       checkedChecklistIds: ['chk-chronology'],
       privateDraftNote: 'Phone 9876543210 saved',
       progressEntries: [
@@ -82,9 +90,14 @@ describe('offline-first browser storage', () => {
     expect(saved.persisted).toBe(true);
     expect(window.localStorage.getItem(STORAGE_KEY)).not.toContain('9876543210');
     expect(window.localStorage.getItem(STORAGE_KEY)).not.toContain('CC/2026/12345');
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toContain('user@example.org');
 
     const loaded = loadWorkspaceState();
     expect(loaded.stateId).toBe('kerala');
+    expect(loaded.disputeType).toBe('goods_defect');
+    expect(loaded.filingMode).toBe('efiling_ejagriti');
+    expect(loaded.plannedForum).toBe('unsure');
+    expect(loaded.customRuleTitle).toContain('[REDACTED_EMAIL]');
     expect(loaded.checkedChecklistIds).toEqual(['chk-chronology']);
     expect(loaded.progressEntries[0].notes).toContain('[REDACTED_CASE_REF]');
 
@@ -97,6 +110,7 @@ describe('offline-first browser storage', () => {
     vi.spyOn(proto, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
+    expect(isPersistentStorageAvailable()).toBe(false);
     const res = saveWorkspaceState({ stateId: 'gujarat', checkedChecklistIds: [] });
     expect(res).toEqual({ persisted: false, backend: 'memory' });
     expect(loadWorkspaceState().stateId).toBe('gujarat');

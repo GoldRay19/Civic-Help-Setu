@@ -1,8 +1,8 @@
 /**
  * @file schema.js
- * @description Versioned domain constants, enums, freshness thresholds, and boundary
- * validation helpers for Issue #6908 (Integrated Government Scheme Convergence and
- * Eligibility Pathway Planner).
+ * @description Versioned domain constants, enums, freshness thresholds, and validation
+ * helpers for Issue #6908 (Integrated Government Scheme Convergence and Eligibility
+ * Pathway Planner).
  */
 
 export const ISSUE_ID = 6908;
@@ -71,8 +71,8 @@ export const FRESHNESS_STATES = Object.freeze([
 ]);
 
 /**
- * Thresholds in calendar days after `lastVerifiedDate` by source category.
- * Dates strictly in the future or unparseable always yield `unknown`.
+ * Freshness windows in calendar days after `lastVerifiedDate`, grouped by source category.
+ * Missing, malformed, or strictly future dates always return `unknown`.
  */
 export const FRESHNESS_THRESHOLDS_DAYS = Object.freeze({
   district_notice: Object.freeze({ agingAfter: 14, outdatedAfter: 30 }),
@@ -146,7 +146,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Validates a strict calendar date string in YYYY-MM-DD format.
  * Rejects impossible dates such as 2026-02-31.
- * @param {string} value
+ * @param {unknown} value
  * @returns {boolean}
  */
 export function isValidIsoDate(value) {
@@ -165,7 +165,7 @@ export function isValidIsoDate(value) {
 /**
  * Validates the user's non-sensitive pathway configuration.
  * @param {object} input
- * @param {Set<string>} [knownSchemeIds]
+ * @param {Set<string> | null} [knownSchemeIds]
  * @returns {{ valid: boolean, errors: Record<string, string>, warnings: string[] }}
  */
 export function validatePathwayInput(input = {}, knownSchemeIds = null) {
@@ -234,7 +234,7 @@ export function validatePathwayInput(input = {}, knownSchemeIds = null) {
 /**
  * Validates fields for the local redacted correction-report draft generator.
  * @param {object} draft
- * @param {(url: string) => string} [validateOfficialUrl]
+ * @param {((url: string) => string) | null} [validateOfficialUrl]
  * @returns {{ valid: boolean, errors: Record<string, string> }}
  */
 export function validateCorrectionDraft(draft = {}, validateOfficialUrl = null) {

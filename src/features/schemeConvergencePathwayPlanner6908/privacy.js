@@ -1,10 +1,11 @@
 /**
  * @file privacy.js
- * @description Data-minimization, PII detection/redaction, official-host URL allowlist,
- * CWE-1236 CSV neutralization, and private/public boundary helpers for Issue #6908.
+ * @description Data-minimization, sensitive-data detection/redaction, HTTPS official-host
+ * URL allowlist, CWE-1236 CSV formula neutralization, and public/private separation helpers
+ * for Issue #6908.
  *
- * Reuses repository-standard utilities from `src/utils/dataMinimization.js` and
- * `src/utils/safeContent.js` without modifying them.
+ * Reuses shared utilities from `src/utils/dataMinimization.js` and `src/utils/safeContent.js`
+ * without modifying those files.
  */
 
 import { minimizeForExternal, stripUrlForSharing } from '../../utils/dataMinimization.js';
@@ -12,7 +13,7 @@ import { safeHttpUrl, sanitizePlainText } from '../../utils/safeContent.js';
 
 /**
  * Explicitly verified official Indian government / statutory portal hostnames.
- * Add a hostname ONLY after confirming HTTPS access and official government ownership.
+ * Add a hostname ONLY after verifying HTTPS connectivity and government ownership.
  */
 export const ALLOWED_OFFICIAL_HOSTS = Object.freeze([
   // Central portals & statutory frameworks
@@ -87,36 +88,29 @@ export const ALLOWED_OFFICIAL_HOSTS = Object.freeze([
 const ALLOWED_HOST_SET = new Set(ALLOWED_OFFICIAL_HOSTS);
 
 /**
- * Domain-specific redaction rules applied on top of `minimizeForExternal` for
- * user-supplied free text (never applied to curated static official descriptions).
+ * Domain-specific redaction rules layered on top of `minimizeForExternal` for
+ * user-supplied free text (never applied to static official descriptions).
  */
 const DOMAIN_PII_PATTERNS = Object.freeze([
-  // IFSC codes (4 uppercase letters + 0 + 6 alphanumeric)
   { id: 'IFSC', re: /\b[A-Z]{4}0[A-Z0-9]{6}\b/gi, replacement: '[REDACTED_IFSC]' },
-  // UPI handles (avoid double-matching already redacted emails)
   { id: 'UPI', re: /\b[a-z0-9._-]{2,}@[a-z]{2,}\b/gi, replacement: '[REDACTED_UPI]' },
-  // Labelled bank account / ration card / UAN / e-Shram / family ID numbers
   {
     id: 'SCHEME_ID',
     re: /\b(?:a\/c|acct|account|bank|ifsc|uan|eshram|e-shram|ration|bpl|apl|nfsa|family\s*id|ppp|samagra|jan\s*aadhaar|beneficiary|abha|pmjay|udid|npci|dbt|application|acknowledg(?:e)?ment|ref(?:erence)?)\s*(?:no\.?|number|id|#|:|-)?\s*[A-Z0-9][A-Z0-9/-]{5,22}\b/gi,
     replacement: '[REDACTED_SCHEME_ID]',
   },
-  // Standalone long digit strings (9-18 digits: bank accounts, UAN, ration card numbers)
   { id: 'LONG_NUMBER', re: /(?<![\dA-Za-z])\d{9,18}(?![\dA-Za-z])/g, replacement: '[REDACTED_NUMBER]' },
-  // Exact currency/income amounts (minimise sensitive financial disclosure in drafts)
   {
     id: 'INCOME_AMOUNT',
     re: /(?:₹|\bRs\.?|\bINR)\s*\d[\d,]*(?:\.\d{1,2})?/gi,
     replacement: '[REDACTED_AMOUNT]',
   },
-  // OTP phrases
   { id: 'OTP', re: /\botp\s*(?:is|:|=|-)?\s*\d{4,8}\b/gi, replacement: '[REDACTED_OTP]' },
 ]);
 
 /**
- * Validates that a URL uses HTTPS, has no embedded credentials/control chars,
- * and belongs to an explicitly allowlisted official government host.
- * Returns normalized origin + pathname + search-free string, or '' if rejected.
+ * Accepts only HTTPS URLs without credentials/control chars whose hostname is in
+ * `ALLOWED_OFFICIAL_HOSTS`. Strips query strings and fragments.
  * @param {unknown} rawUrl
  * @returns {string}
  */
@@ -126,9 +120,9 @@ export function safeOfficialUrl(rawUrl) {
   try {
     const parsed = new URL(safe);
     if (parsed.protocol !== 'https:') return '';
+    if (parsed.username || parsed.password) return '';
     const hostname = parsed.hostname.toLowerCase();
     if (!ALLOWED_HOST_SET.has(hostname)) return '';
-    // Keep clean canonical path without query/fragment leakage when possible
     return stripUrlForSharing(parsed.href) || '';
   } catch {
     return '';
@@ -136,8 +130,8 @@ export function safeOfficialUrl(rawUrl) {
 }
 
 /**
- * Detects whether user-supplied free text appears to contain sensitive personal data.
- * Returns human-readable category labels (never echoes back the matched value).
+ * Detects likely sensitive personal data in user-supplied free text.
+ * Returns human-readable category labels without echoing raw matched values.
  * @param {unknown} rawText
  * @returns {string[]}
  */
@@ -177,8 +171,8 @@ export function detectSensitivePatterns(rawText) {
 }
 
 /**
- * Strips HTML/control characters and redacts secrets, PII, and scheme/bank IDs from
- * user-supplied free text before rendering previews or generating local drafts.
+ * Strips HTML/control chars and redacts PII, secrets, and scheme/bank identifiers from
+ * user-supplied free text before rendering local previews or drafts.
  * @param {unknown} rawText
  * @param {number} [maxLength]
  * @returns {{ redacted: string, flaggedCategories: string[], wasRedacted: boolean }}
@@ -218,8 +212,7 @@ export function neutralizeCsvCell(value) {
 }
 
 /**
- * Explicit allowlist projection for exporting public catalog source rows.
- * Never includes user input or internal state.
+ * Allowlisted projection for exporting public catalog source rows (never user input).
  * @param {object} source
  * @param {{ status: string, ageDays: number | null }} freshness
  * @returns {object}
@@ -245,7 +238,6 @@ export function toPublicSourceRecord(source, freshness) {
 
 /**
  * Builds a private, non-public personal preparation packet strictly in memory.
- * Free-text fields are redacted and HTML-stripped.
  */
 export function buildPrivatePreparationPacket({
   pathway,
@@ -260,10 +252,11 @@ export function buildPrivatePreparationPacket({
 
   const lines = [
     'PRIVATE PREPARATION PACKET (NOT AN OFFICIAL SUBMISSION OR PUBLIC RECORD)',
-    `Tool: Integrated Government Scheme Convergence & Eligibility Pathway Planner (#6908)`,
+    'Tool: Integrated Government Scheme Convergence & Eligibility Pathway Planner (#6908)',
     `Prepared on (browser local reference date): ${sanitizePlainText(referenceDate, { max: 20, multiline: false }) || 'Unspecified'}`,
     `Jurisdiction: ${pathway?.stateLabel || 'Unspecified'} | Local body: ${pathway?.localBodyLabel || 'Unsure'}`,
     `Situation: ${pathway?.situationLabel || 'Unspecified'}`,
+    `Offline / paper-only filing flag: ${pathway?.isOfflineVerifiedPending ? 'Yes — verify in person at CSC/Block/Ward/Collectorate' : 'No'}`,
     `Selected schemes (${pathway?.selectedSchemes?.length || 0}): ${
       pathway?.selectedSchemes?.length
         ? pathway.selectedSchemes.map((s) => `${s.name} [${s.level}]`).join(', ')
@@ -282,8 +275,7 @@ export function buildPrivatePreparationPacket({
     'PAIRWISE CONVERGENCE CHECK',
     ...(pathway?.convergencePairs?.length
       ? pathway.convergencePairs.map(
-          (pair) =>
-            `- ${pair.schemeAName} + ${pair.schemeBName}: [${pair.status}] ${pair.summary}`
+          (pair) => `- ${pair.schemeAName} + ${pair.schemeBName}: [${pair.status}] ${pair.summary}`
         )
       : ['- Select at least 2 schemes to compare convergence rules.']),
     '',
@@ -312,7 +304,7 @@ export function buildPrivatePreparationPacket({
 }
 
 /**
- * Builds a redacted local markdown draft matching `.github/ISSUE_TEMPLATE/incorrect_information.md`.
+ * Builds a redacted local markdown draft compatible with `.github/ISSUE_TEMPLATE/incorrect_information.md`.
  */
 export function buildCorrectionReportDraft({
   sourceId = '',
@@ -325,26 +317,28 @@ export function buildCorrectionReportDraft({
   const detailsResult = redactUserText(details, 900);
   const safeUrl = suggestedUrl ? safeOfficialUrl(suggestedUrl) : '';
   const cleanSourceId = sanitizePlainText(sourceId, { max: 80, multiline: false }) || 'general';
-  const cleanSourceTitle = sanitizePlainText(sourceTitle, { max: 180, multiline: false }) || 'Scheme Convergence Planner (#6908)';
+  const cleanSourceTitle =
+    sanitizePlainText(sourceTitle, { max: 180, multiline: false }) ||
+    'Scheme Convergence Planner (#6908)';
   const cleanCategory = sanitizePlainText(category, { max: 60, multiline: false }) || 'other';
   const cleanDate = sanitizePlainText(observedDate, { max: 20, multiline: false }) || 'Not specified';
 
   const markdown = [
-    `**Service Name**`,
+    '**Service Name**',
     `Integrated Government Scheme Convergence & Eligibility Pathway Planner (#6908) — ${cleanSourceTitle} (\`${cleanSourceId}\`)`,
     '',
-    `**What is wrong?**`,
+    '**What is wrong?**',
     `- Category: ${cleanCategory}`,
     `- Observed date: ${cleanDate}`,
     '',
-    `**Describe the incorrect information**`,
+    '**Describe the incorrect information**',
     detailsResult.redacted || 'No description provided.',
     '',
-    `**Official Source**`,
+    '**Official Source**',
     safeUrl || 'Not provided (verify on an official .gov.in / .nic.in portal before filing).',
     '',
-    `---`,
-    `_Local redacted draft generated in-browser (isPublicView: false). Review before pasting into GitHub Incorrect Information issue template._`,
+    '---',
+    '_Local redacted draft generated in-browser (isPublicView: false). Review before pasting into GitHub Incorrect Information issue template._',
   ].join('\n');
 
   return {

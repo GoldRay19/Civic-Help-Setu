@@ -51,7 +51,7 @@ function pickSource(sourceMap, id) {
   return sourceMap.get(id) || null;
 }
 
-function buildAuthorityChain({ input, originProfile, destinationProfile, sourceMap }) {
+function buildAuthorityChain({ input, originProfile, destinationProfile, sourceMap, referenceDate }) {
   const isInterState = input.transferScope === 'inter_state';
 
   let centralSource = pickSource(sourceMap, 'central-udise-plus');
@@ -126,7 +126,7 @@ function buildAuthorityChain({ input, originProfile, destinationProfile, sourceM
       authorityName: centralName,
       roleSummary: centralRole,
       primarySource: centralSource,
-      freshness: centralSource?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: centralSource?.freshness || computeFreshnessStatus(null, referenceDate),
       applicableGeography: centralSource?.applicableGeography || 'All India',
     },
     {
@@ -140,7 +140,7 @@ function buildAuthorityChain({ input, originProfile, destinationProfile, sourceM
       secondarySource: isInterState ? originStateSource : null,
       originProfile,
       destinationProfile: isInterState ? destinationProfile : null,
-      freshness: destStateSource?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: destStateSource?.freshness || computeFreshnessStatus(null, referenceDate),
       applicableGeography: isInterState
         ? `${originProfile.state} (origin) and ${destinationProfile.state} (destination)`
         : originProfile.state,
@@ -158,7 +158,7 @@ function buildAuthorityChain({ input, originProfile, destinationProfile, sourceM
         : 'Seat-placement guidance, cluster/block EMIS release bottlenecks, and formal written escalation above the school head.',
       primarySource: districtSource,
       secondarySource: districtSource === brcSource ? deoSource : brcSource,
-      freshness: districtSource?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: districtSource?.freshness || computeFreshnessStatus(null, referenceDate),
       applicableGeography: isInterState
         ? `Origin district (${originProfile.state}) & destination district (${destinationProfile.state})`
         : `${originProfile.state} — local district/block`,
@@ -169,7 +169,7 @@ function buildAuthorityChain({ input, originProfile, destinationProfile, sourceM
       authorityName: localBodyName,
       roleSummary: localBodyRole,
       primarySource: localBodySource,
-      freshness: localBodySource?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: localBodySource?.freshness || computeFreshnessStatus(null, referenceDate),
       applicableGeography:
         input.schoolManagement === 'local_body'
           ? `Local body boundary (${localBodyInfo?.label || 'verify locally'})`
@@ -178,7 +178,7 @@ function buildAuthorityChain({ input, originProfile, destinationProfile, sourceM
   ];
 }
 
-function buildDocuments({ input, originProfile, destinationProfile, sourceMap }) {
+function buildDocuments({ input, originProfile, destinationProfile, sourceMap, referenceDate }) {
   const isInterState = input.transferScope === 'inter_state';
   const isBoardStage = input.gradeStage !== 'elementary_1_8';
   const flags = new Set(Array.isArray(input.continuityFlags) ? input.continuityFlags : []);
@@ -188,7 +188,7 @@ function buildDocuments({ input, originProfile, destinationProfile, sourceMap })
     return {
       ...doc,
       source: src,
-      freshness: src?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: src?.freshness || computeFreshnessStatus(null, referenceDate),
       applicableGeography: doc.applicableGeography || src?.applicableGeography || 'Confirm locally',
     };
   };
@@ -418,7 +418,7 @@ function buildDocuments({ input, originProfile, destinationProfile, sourceMap })
   return docs;
 }
 
-function buildStages({ input, originProfile, destinationProfile, sourceMap }) {
+function buildStages({ input, originProfile, destinationProfile, sourceMap, referenceDate }) {
   const isInterState = input.transferScope === 'inter_state';
   const isElementary = input.gradeStage === 'elementary_1_8';
 
@@ -427,7 +427,7 @@ function buildStages({ input, originProfile, destinationProfile, sourceMap }) {
     return {
       ...stage,
       source: src,
-      freshness: src?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: src?.freshness || computeFreshnessStatus(null, referenceDate),
     };
   };
 
@@ -496,7 +496,7 @@ function buildStages({ input, originProfile, destinationProfile, sourceMap }) {
   ];
 }
 
-function buildEscalations({ input, originProfile, destinationProfile, sourceMap }) {
+function buildEscalations({ input, originProfile, destinationProfile, sourceMap, referenceDate }) {
   const isCentralSystem =
     input.schoolManagement === 'kvs' ||
     input.schoolManagement === 'nvs' ||
@@ -508,7 +508,7 @@ function buildEscalations({ input, originProfile, destinationProfile, sourceMap 
     return {
       ...step,
       source: src,
-      freshness: src?.freshness || computeFreshnessStatus(null, DEFAULT_REFERENCE_DATE),
+      freshness: src?.freshness || computeFreshnessStatus(null, referenceDate),
     };
   };
 
@@ -730,24 +730,28 @@ export function evaluateTransferWorkflow(
     originProfile,
     destinationProfile,
     sourceMap,
+    referenceDate,
   });
   const documents = buildDocuments({
     input,
     originProfile,
     destinationProfile: destinationProfile || originProfile,
     sourceMap,
+    referenceDate,
   });
   const stages = buildStages({
     input,
     originProfile,
     destinationProfile: destinationProfile || originProfile,
     sourceMap,
+    referenceDate,
   });
   const escalations = buildEscalations({
     input,
     originProfile,
     destinationProfile,
     sourceMap,
+    referenceDate,
   });
   const statusAdvisory = buildStatusAdvisory(input);
   const dataQualityAlerts = collectDataQualityAlerts({
