@@ -1,9 +1,9 @@
 export default [
   {
     path: 'ewaste-authorization-directory',
-    title: 'E-Waste Collection Centre Authorization & Handover Receipt Directory',
+    title: 'Authorised E-Waste Collection & Producer Responsibility Directory',
     summary:
-      'Compare national, state, district, municipal, and producer EPR records with source provenance, amendment history, freshness warnings, and a private handover chronology.',
+      'Find authorised collection channels, check producer take-back options, confirm source dates, and prepare a complaint about improper disposal.',
     load: () => import('../../features/ewasteAuthorizationDirectory/EwasteAuthorizationDirectoryPage.jsx'),
   },
 ];

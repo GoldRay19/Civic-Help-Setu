@@ -7,7 +7,7 @@ import EwasteAuthorizationDirectoryPage from './EwasteAuthorizationDirectoryPage
 
 const REF_DATE = new Date('2026-12-27T12:00:00Z');
 
-describe('EwasteAuthorizationDirectoryPage SSR & accessibility (#6112)', () => {
+describe('EwasteAuthorizationDirectoryPage SSR & accessibility (#7823)', () => {
   it('renders a single h1, disclaimer, jurisdiction tabs, separated official vs guidance sections, and glossary', () => {
     const html = renderToStaticMarkup(
       <MemoryRouter>
@@ -18,13 +18,17 @@ describe('EwasteAuthorizationDirectoryPage SSR & accessibility (#6112)', () => {
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
     expect(html).toContain('Independent platform — not a government authority');
     expect(html).toContain('role="tablist"');
-    expect(html).toContain('Verified Official Sources');
-    expect(html).toContain('General Guidance &amp; Unverified Listings');
+    expect(html).toContain('Official Source Snapshots (check status below)');
+    expect(html).toContain('Guidance &amp; Unverified Listings');
     expect(html).toContain('User-entered (unverified)');
     expect(html).toContain('Listed period elapsed');
     expect(html).toContain('Conflicting sources');
     expect(html).toContain('Stale (&gt;180 days)');
     expect(html).toContain('Plain-Language Official Terminology');
+    expect(html).toContain('Improper disposal or an unverified collector?');
+    expect(html).toContain('Institutions acting as bulk consumers');
+    expect(html).toContain('Source checked:');
+    expect(html).toContain('registered recyclers');
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain('role="progressbar"');

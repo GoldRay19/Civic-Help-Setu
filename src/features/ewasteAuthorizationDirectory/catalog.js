@@ -1,7 +1,7 @@
 /**
  * Validated public catalog, jurisdiction taxonomy, plain-language glossary,
- * guided citizen journey steps, and multilingual-ready strings for Issue #6112:
- * E-Waste Collection Centre Authorization and Handover Receipt Directory.
+ * guided citizen journey steps, and multilingual-ready strings for Issue #7823:
+ * authorised e-waste collection and producer responsibility directory.
  *
  * Civic Help Setu is an independent civic-information platform.
  * - No fabricated live status, fees, deadlines, approvals, or personal contacts.
@@ -11,7 +11,7 @@
  *   kept explicitly flagged so residents and reviewers can inspect provenance.
  */
 
-export const DIRECTORY_DATA_VERSION = '2026-12-27';
+export const DIRECTORY_DATA_VERSION = '2026-12-30';
 
 export const JURISDICTION_LEVELS = Object.freeze([
   {
@@ -58,7 +58,7 @@ export const HANDLER_TYPES = Object.freeze([
 export const DEVICE_CATEGORIES = Object.freeze([
   { id: 'phones_tablets', label: 'Phones & Tablets' },
   { id: 'laptops_pcs', label: 'Laptops, PCs & Drives' },
-  { id: 'batteries_chargers', label: 'Batteries & Power Banks' },
+  { id: 'batteries_chargers', label: 'Power banks & chargers' },
   { id: 'printers_appliances', label: 'Printers & Small Appliances' },
 ]);
 
@@ -97,12 +97,12 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     jurisdictionLevel: 'national',
     jurisdictionCode: 'IN-NATIONAL',
     jurisdictionLabel: 'All India (National)',
-    sourceName: 'CPCB E-Waste Management Portal',
-    sourceUrl: 'https://cpcb.nic.in/e-waste/',
+    sourceName: 'CPCB E-Waste EPR Portal',
+    sourceUrl: 'https://eprewaste.cpcb.gov.in/',
     publicationDate: '2022-11-02',
     effectiveDate: '2023-04-01',
     validUntil: null,
-    lastVerified: '2026-12-18',
+    lastVerified: '2026-12-30',
     verificationStatus: 'verified',
     evidenceReference: 'E-Waste (Management) Rules, 2022 — CPCB Central EPR Registry',
     evidenceType: 'Statutory Rules & Central Portal',
@@ -119,7 +119,7 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
         status: 'superseded',
         effectiveDate: '2016-10-01',
         publicationDate: '2016-03-23',
-        recordedAt: '2026-12-18',
+        recordedAt: '2026-12-30',
         sourceUrl: 'https://cpcb.nic.in/e-waste/',
         summary: 'E-Waste (Management) Rules, 2016 — superseded by the 2022 Rules effective 1 April 2023.',
       },
@@ -127,18 +127,18 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     reviewerNotes: [
       {
         id: 'rn-nat-1',
-        at: '2026-12-18',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
-        note: 'Confirmed official .nic.in portal link and statutory effective date of 2022 Rules.',
+        note: 'Checked the current CPCB E-Waste EPR Portal and confirmed the statutory effective date of the 2022 Rules.',
       },
     ],
     changeHistory: [
       {
-        at: '2026-12-18',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         action: 'verified',
         version: 2,
-        summary: 'Verified against CPCB E-Waste Management Portal; archived 2016 Rules version as superseded.',
+        summary: 'Checked the CPCB E-Waste EPR Portal; retained the 2016 Rules version as superseded.',
       },
     ],
   },
@@ -151,12 +151,12 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     jurisdictionLevel: 'state',
     jurisdictionCode: 'IN-MH',
     jurisdictionLabel: 'Maharashtra (State)',
-    sourceName: 'MPCB Official Portal',
-    sourceUrl: 'https://mpcb.gov.in/',
-    publicationDate: '2024-03-01',
-    effectiveDate: '2024-03-01',
+    sourceName: 'MPCB Authorised E-Waste Recyclers & Refurbishers (March 2024, p. 1)',
+    sourceUrl: 'https://www.mpcb.gov.in/sites/default/files/Establishment%20of%20MPCB/Seniority%20list/2014/Authorised_E-Waste_Recyclers_%26_Refurbishers-March-2024.pdf#page=1',
+    publicationDate: null,
+    effectiveDate: null,
     validUntil: null,
-    lastVerified: '2026-12-10',
+    lastVerified: '2026-12-30',
     verificationStatus: 'verified',
     evidenceReference: 'MPCB E-Waste Authorisation & Collection Register',
     evidenceType: 'State PCB Authorisation List',
@@ -171,18 +171,18 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     reviewerNotes: [
       {
         id: 'rn-mh-1',
-        at: '2026-12-10',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         note: 'State portal verified. Check district entries separately for listed end dates.',
       },
     ],
     changeHistory: [
       {
-        at: '2026-12-10',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         action: 'verified',
         version: 1,
-        summary: 'Initial verified state directory reference.',
+        summary: 'Checked the official MPCB March 2024 e-waste directory PDF and its validity-date columns.',
       },
     ],
   },
@@ -195,37 +195,37 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     jurisdictionLevel: 'state',
     jurisdictionCode: 'IN-DL',
     jurisdictionLabel: 'NCT of Delhi (UT)',
-    sourceName: 'DPCC Official Portal',
-    sourceUrl: 'https://www.dpcc.delhigovt.nic.in/',
-    publicationDate: null,
+    sourceName: 'DPCC Legacy E-Waste Collection Points & Authorization Page',
+    sourceUrl: 'https://www.dpcc.delhigovt.nic.in/uploads/sitedata/empanelled_ewaste.html',
+    publicationDate: '2020-07-01',
     effectiveDate: null,
     validUntil: null,
-    lastVerified: '2026-12-15',
-    verificationStatus: 'verified',
+    lastVerified: '2026-12-30',
+    verificationStatus: 'stale',
     evidenceReference: 'DPCC Authorised E-Waste Dismantlers & Collection Centres List',
     evidenceType: 'State PCB Authorisation List',
     evidenceVerified: true,
     claimedAuthorised: true,
     acceptedCategories: ['phones_tablets', 'laptops_pcs', 'batteries_chargers', 'printers_appliances'],
     hoursNote: 'Confirm individual drop-off hours directly with the listed centre.',
-    accessNote: 'UT-level registry pointer. Publication date of the latest list PDF is not shown here.',
+    accessNote: 'The linked DPCC page describes a legacy collection-point list and states the site was last updated 1 July 2020. Treat these points as historical leads only and reconfirm directly before handover.',
     availabilityState: 'available',
     version: 1,
     versionHistory: [],
     reviewerNotes: [],
     changeHistory: [
       {
-        at: '2026-12-15',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         action: 'verified',
         version: 1,
-        summary: 'Verified DPCC official .nic.in portal link.',
+        summary: 'Rechecked the official DPCC page on 30 Dec 2026; its e-waste collection data is explicitly historical.',
       },
     ],
   },
   {
     id: 'state-kspcb-karnataka',
-    name: 'KSPCB Authorised E-Waste Handlers Directory',
+    name: 'KSPCB official portal (current e-waste list not located)',
     handlerType: 'state_pcb_list',
     contentKind: 'official_source',
     issuingAuthority: 'Karnataka State Pollution Control Board (KSPCB)',
@@ -238,14 +238,14 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     effectiveDate: null,
     validUntil: null,
     lastVerified: '2026-12-12',
-    verificationStatus: 'verified',
-    evidenceReference: 'KSPCB Authorised E-Waste Handlers & PRO Collection Directory',
-    evidenceType: 'State PCB Authorisation List',
-    evidenceVerified: true,
-    claimedAuthorised: true,
+    verificationStatus: 'unverified',
+    evidenceReference: 'KSPCB portal pointer only; no current handler list page verified',
+    evidenceType: 'Official authority portal pointer',
+    evidenceVerified: false,
+    claimedAuthorised: false,
     acceptedCategories: ['phones_tablets', 'laptops_pcs', 'batteries_chargers', 'printers_appliances'],
     hoursNote: 'Verify active operating status with the ULB or KSPCB regional office.',
-    accessNote: 'State-level pointer; check district and municipal notices separately.',
+    accessNote: 'This is an official authority portal link, not evidence that a named operator or collection point is currently authorised. Locate a current list or confirm with KSPCB before handover.',
     availabilityState: 'available',
     version: 1,
     versionHistory: [],
@@ -272,10 +272,14 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     sourceName: 'MPCB March 2024 Directory (p. 2)',
     sourceUrl:
       'https://www.mpcb.gov.in/sites/default/files/Establishment%20of%20MPCB/Seniority%20list/2014/Authorised_E-Waste_Recyclers_%26_Refurbishers-March-2024.pdf#page=2',
-    publicationDate: '2024-03-01',
+    publicationDate: null,
     effectiveDate: '2022-11-16',
     validUntil: '2027-09-30',
-    lastVerified: '2026-12-23',
+    lastVerified: '2026-12-30',
+    collectionPoint: {
+      address: 'S. No. 323, Hissa No. 3A, Plot No. B-27, Urali Devashi, Tal. Haveli, Pune',
+      locality: 'Pune District, Maharashtra',
+    },
     verificationStatus: 'verified',
     evidenceReference: 'MPCB-2024-03-ENTRY-17',
     evidenceType: 'State PCB District Directory Snapshot',
@@ -290,18 +294,18 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     reviewerNotes: [
       {
         id: 'rn-pune-1',
-        at: '2026-12-23',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         note: 'Listed authorisation window uses inclusive end date (India). Confirm active consent independently.',
       },
     ],
     changeHistory: [
       {
-        at: '2026-12-23',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         action: 'verified',
         version: 1,
-        summary: 'Recorded snapshot dates from MPCB March 2024 directory page 2.',
+        summary: 'Rechecked the MPCB March 2024 directory, entry 17, page 2, including its authorisation end date.',
       },
     ],
   },
@@ -317,10 +321,14 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     sourceName: 'MPCB March 2024 Directory (p. 2)',
     sourceUrl:
       'https://www.mpcb.gov.in/sites/default/files/Establishment%20of%20MPCB/Seniority%20list/2014/Authorised_E-Waste_Recyclers_%26_Refurbishers-March-2024.pdf#page=2',
-    publicationDate: '2024-03-01',
+    publicationDate: null,
     effectiveDate: '2021-12-28',
     validUntil: '2026-02-28',
-    lastVerified: '2026-12-23',
+    lastVerified: '2026-12-30',
+    collectionPoint: {
+      address: 'Plot No. B-111, MIDC Industrial Area, Butibori, Nagpur',
+      locality: 'Nagpur District, Maharashtra',
+    },
     verificationStatus: 'expired',
     evidenceReference: 'MPCB-2024-03-ENTRY-15',
     evidenceType: 'State PCB District Directory Snapshot',
@@ -335,18 +343,18 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     reviewerNotes: [
       {
         id: 'rn-nagpur-1',
-        at: '2026-12-23',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         note: 'Elapsed listed validity. Renewal is not assumed or fabricated.',
       },
     ],
     changeHistory: [
       {
-        at: '2026-12-23',
+        at: '2026-12-30',
         by: 'Directory Editorial Review',
         action: 'flagged_expired',
         version: 1,
-        summary: 'Flagged because validUntil (2026-02-28) has passed.',
+        summary: 'Rechecked MPCB March 2024 directory, entry 15, page 2; its listed authorisation end date (2026-02-28) has passed.',
       },
     ],
   },
@@ -361,7 +369,7 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     jurisdictionLabel: 'Chennai District, Tamil Nadu',
     sourceName: 'TNPCB Recyclers Directory 2025 (p. 63)',
     sourceUrl: 'https://tnpcb.gov.in/PDF/Updates/Whats_New/Recyclers_Directory_2025.pdf#page=63',
-    publicationDate: '2025-01-01',
+    publicationDate: null,
     effectiveDate: null,
     validUntil: null,
     lastVerified: '2026-12-23',
@@ -484,8 +492,8 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     jurisdictionLevel: 'agency',
     jurisdictionCode: 'IN-AGENCY-EPR',
     jurisdictionLabel: 'Agency / Registered Producers (National Policy)',
-    sourceName: 'MeitY Official Portal',
-    sourceUrl: 'https://www.meity.gov.in/',
+    sourceName: 'E-Waste (Management) Rules, 2022 (MoEFCC)',
+    sourceUrl: 'https://moef.gov.in/uploads/2022/11/E-Waste-Management-Rules-2022.pdf',
     publicationDate: '2022-11-02',
     effectiveDate: '2023-04-01',
     validUntil: null,
@@ -497,7 +505,7 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
     claimedAuthorised: true,
     acceptedCategories: ['phones_tablets', 'laptops_pcs', 'batteries_chargers', 'printers_appliances'],
     hoursNote: 'Producer programme timings vary by brand and service centre.',
-    accessNote: 'Explains producer take-back obligations. Confirm local acceptance and partner name on the brand website.',
+    accessNote: 'The Rules place EPR responsibility on producers and require registered recyclers for EPR certificate fulfilment. Check the product brand’s official take-back page for local acceptance, then verify any named recycler in the CPCB portal.',
     availabilityState: 'available',
     version: 1,
     versionHistory: [],
@@ -608,27 +616,31 @@ export const AUTHORIZATION_CATALOG = Object.freeze([
 export const OFFICIAL_ESCALATION_LINKS = Object.freeze([
   {
     name: 'CPCB E-Waste Management Portal',
-    url: 'https://cpcb.nic.in/e-waste/',
+    url: 'https://eprewaste.cpcb.gov.in/',
     verified: true,
-    lastVerified: '2026-12-18',
+    lastVerified: '2026-12-30',
+    description: 'Check EPR registrations and use the portal ticket route for an e-waste portal or central-regulator issue.',
   },
   {
     name: 'CPGRAMS Public Grievance Portal',
     url: 'https://pgportal.gov.in/',
     verified: true,
-    lastVerified: '2026-12-18',
+    lastVerified: '2026-12-30',
+    description: 'Escalate a service grievance involving a Central Government ministry or department; retain the registration number.',
   },
   {
-    name: 'MPCB Citizen Portal (Maharashtra)',
+    name: 'MPCB (Maharashtra State Pollution Control Board)',
     url: 'https://mpcb.gov.in/',
     verified: true,
-    lastVerified: '2026-12-10',
+    lastVerified: '2026-12-30',
+    description: 'For suspected unregistered collection, dumping, burning, or processing in Maharashtra, use the State Board’s current complaint/contact route.',
   },
   {
-    name: 'DPCC Official Portal (Delhi)',
+    name: 'DPCC (Delhi Pollution Control Committee)',
     url: 'https://www.dpcc.delhigovt.nic.in/',
     verified: true,
-    lastVerified: '2026-12-15',
+    lastVerified: '2026-12-30',
+    description: 'For suspected unregistered collection or improper e-waste handling in Delhi, use the Committee’s current complaint/contact route.',
   },
 ]);
 
@@ -699,11 +711,11 @@ export const GLOSSARY_TERMS = Object.freeze([
 
 export const MESSAGES = Object.freeze({
   en: {
-    eyebrow: 'Environmental Governance · Issue #6112',
+    eyebrow: 'Environmental Governance · Issue #7823',
     badge: 'Independent Civic Information',
-    title: 'E-Waste Collection Centre Authorization & Handover Receipt Directory',
+    title: 'Authorised E-Waste Collection & Producer Responsibility Directory',
     subtitle:
-      'Compare national, state, district, municipal, and producer EPR channels with source provenance, amendment history, freshness warnings, and a private handover evidence log.',
+      'Find source-backed e-waste channels, check producer take-back options, review authorisation dates, filter by device category, and prepare a complaint about improper disposal.',
     disclaimerTitle: 'Independent platform — not a government authority',
     disclaimerBody:
       'Civic Help Setu helps residents inspect published rules and organise personal handover notes. It does not verify live authorisation status, make official decisions, submit applications, or guarantee outcomes. Never enter passwords, OTPs, full identity numbers, or bank credentials.',
@@ -716,8 +728,8 @@ export const MESSAGES = Object.freeze({
     languageButton: 'हिन्दी',
     journeyHeading: '1. Guided Citizen Journey',
     directoryHeading: '2. Authorization & Channel Directory by Jurisdiction',
-    officialSourcesLabel: 'Verified Official Sources',
-    generalGuidanceLabel: 'General Guidance & Unverified Listings',
+    officialSourcesLabel: 'Official Source Snapshots (check status below)',
+    generalGuidanceLabel: 'Guidance & Unverified Listings',
     evidenceHeading: '3. Safe Handover Evidence Chronology (User-Entered Only)',
     evidenceWarning:
       'Entries you add below are tagged as "User-entered (unverified)". They are stored only in your browser for draft recovery and are never official government case statuses.',
@@ -732,11 +744,11 @@ export const MESSAGES = Object.freeze({
     backLocator: 'Open Take-Back Locator Form',
   },
   hi: {
-    eyebrow: 'पर्यावरण शासन · मुद्दा #6112',
+    eyebrow: 'पर्यावरण शासन · मुद्दा #7823',
     badge: 'स्वतंत्र नागरिक जानकारी',
-    title: 'ई-कचरा संग्रह केंद्र प्राधिकरण एवं हस्तांतरण रसीद निर्देशिका',
+    title: 'अधिकृत ई-कचरा संग्रह एवं उत्पादक जिम्मेदारी निर्देशिका',
     subtitle:
-      'राष्ट्रीय, राज्य, जिला, नगरपालिका और निर्माता EPR माध्यमों को स्रोत प्रमाण, संशोधन इतिहास, अद्यतन चेतावनी और निजी हस्तांतरण रिकॉर्ड के साथ देखें।',
+      'स्रोतयुक्त ई-कचरा संग्रह माध्यम खोजें, उत्पादक टेक-बैक विकल्प देखें, प्राधिकरण की तारीख जाँचें और अनुचित निपटान की शिकायत तैयार करें।',
     disclaimerTitle: 'स्वतंत्र मंच — सरकारी प्राधिकरण नहीं',
     disclaimerBody:
       'सिविक हेल्प सेतु नागरिकों को प्रकाशित नियम समझने और निजी नोट्स व्यवस्थित करने में मदद करता है। यह लाइव अनुमति की पुष्टि नहीं करता, आधिकारिक निर्णय नहीं लेता और आवेदन जमा नहीं करता। पासवर्ड, ओटीपी, पूरा पहचान नंबर या बैंक जानकारी कभी न डालें।',
@@ -749,8 +761,8 @@ export const MESSAGES = Object.freeze({
     languageButton: 'English',
     journeyHeading: '1. चरण-दर-चरण नागरिक मार्गदर्शन',
     directoryHeading: '2. अधिकार क्षेत्र के अनुसार प्राधिकरण निर्देशिका',
-    officialSourcesLabel: 'सत्यापित आधिकारिक स्रोत',
-    generalGuidanceLabel: 'सामान्य मार्गदर्शन एवं असत्यापित प्रविष्टियाँ',
+    officialSourcesLabel: 'आधिकारिक स्रोत स्नैपशॉट (नीचे स्थिति जाँचें)',
+    generalGuidanceLabel: 'मार्गदर्शन एवं असत्यापित प्रविष्टियाँ',
     evidenceHeading: '3. सुरक्षित हस्तांतरण साक्ष्य समयरेखा (केवल उपयोगकर्ता प्रविष्टि)',
     evidenceWarning:
       'यहाँ जोड़ी गई प्रविष्टियाँ "उपयोगकर्ता द्वारा दर्ज (असत्यापित)" चिह्नित रहती हैं। ये केवल आपके ब्राउज़र में सहेजी जाती हैं और कभी आधिकारिक स्थिति नहीं होतीं।',
