@@ -159,6 +159,23 @@ describe('Issue #6908 jurisdiction variations & convergence rules', () => {
     expect(hrStateHealth.source.id).toBe('state-hr');
     expect(hrStateHealth.source.safeUrl).toBe('');
     expect(hr.alerts.some((a) => /Haryana/i.test(a.title))).toBe(true);
+    expect(hr.alerts.some((a) => /State portal metadata outdated for Haryana/i.test(a.title))).toBe(
+      true
+    );
+
+    const dl = resolvePathwayWorkflow({
+      stateCode: 'DL',
+      localBodyType: 'cantonment_ut',
+      selectedSchemeIds: ['pmjay', 'state-health-topup'],
+    });
+    expect(
+      dl.alerts.some((a) =>
+        /Multi-agency or conflicting state portal variance for Delhi/i.test(a.title)
+      )
+    ).toBe(true);
+    expect(dl.alerts.some((a) => /State portal metadata outdated for Delhi/i.test(a.title))).toBe(
+      false
+    );
   });
 
   it('routes local body tiers cleanly (rural, urban, cantonment/UT, unsure)', () => {

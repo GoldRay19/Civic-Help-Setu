@@ -346,6 +346,7 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
   const isOfflineVerifiedPending = Boolean(input.isOfflineVerifiedPending);
 
   const statePortalSource = getStateSource(stateCode);
+  const statePortalFreshness = evaluateSourceFreshness(statePortalSource, referenceDate);
 
   const catalogSchemes = SCHEME_CATALOG.map((raw) => {
     const bound = resolveSchemeSource(raw, statePortalSource);
@@ -498,6 +499,26 @@ export function resolvePathwayWorkflow(input = {}, referenceDate = DEFAULT_REFER
       detail:
         statePortalSource.conflictOrGapNote ||
         'Use India.gov.in, myScheme, or your District Collectorate until verified.',
+    });
+  }
+  if (statePortalSource?.verificationStatus === 'conflicting') {
+    alerts.push({
+      level: 'warning',
+      title: `Multi-agency or conflicting state portal variance for ${STATE_LABEL.get(stateCode)}`,
+      detail:
+        statePortalSource.conflictOrGapNote ||
+        'Confirm which department or parallel state portal governs your scheme before applying.',
+    });
+  }
+  if (
+    statePortalSource?.verificationStatus === 'outdated' ||
+    statePortalFreshness.status === 'outdated'
+  ) {
+    alerts.push({
+      level: 'warning',
+      title: `State portal metadata outdated for ${STATE_LABEL.get(stateCode)}`,
+      detail:
+        'The last verified date for this state portal entry has exceeded freshness thresholds. Confirm live circulars directly before acting on deadlines.',
     });
   }
   if (isOfflineVerifiedPending) {
