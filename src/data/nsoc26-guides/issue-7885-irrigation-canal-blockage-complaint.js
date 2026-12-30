@@ -11,7 +11,7 @@ export default {
     { title: 'Identify the responsible authority', detail: 'Check the state irrigation/water-resources department directory for the project, division, subdivision or section office responsible for that canal reach.' },
     { title: 'Prepare a factual complaint', detail: 'Describe the visible obstruction or damage, date observed, affected reach and any safely obtained evidence. Do not enter private land or the canal to collect photographs.' },
     { title: 'Submit and retain acknowledgement', detail: 'Use the published department grievance portal, helpline or office. Retain the complaint reference privately and ask for the responsible division and inspection status.' },
-    { title: 'Escalate an unresolved report', detail: 'Follow the department's published district/state grievance route. For a breach or flood threat, contact district disaster-management/local emergency authorities without waiting for routine escalation.' }
+    { title: 'Escalate an unresolved report', detail: "Follow the department's published district/state grievance route. For a breach or flood threat, contact district disaster-management/local emergency authorities without waiting for routine escalation." }
   ],
   checklist: [
     { id: 'jurisdiction', label: 'State, district and block confirmed', detail: 'These determine the relevant water-resources department.' },
