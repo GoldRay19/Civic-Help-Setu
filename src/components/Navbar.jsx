@@ -590,6 +590,7 @@ const EXPLORE_LINKS = [
   { to: '/learn/public-ev-charging-directory', label: 'Public EV Charging Reliability Directory', icon: Zap },
   { to: '/learn/public-bus-stop-accessibility-audit', label: 'Public Bus Stop Accessibility Audit', icon: Accessibility },
   { to: '/learn/public-drinking-water-point-directory', label: 'Public Drinking-Water Point Directory', icon: Droplets },
+  { to: '/learn/building-collapse-public-assistance-directory', label: 'Building Collapse Assistance Directory', icon: ShieldAlert },
   { to: '/crematorium-directory', label: 'Crematorium Directory', icon: Users },
   { to: '/public-cemetery-burial-record-maintenance-guide', label: 'Public Cemetery Burial Records & Maintenance', icon: FileText },
   { to: '/cemetery-navigator', labelKey: 'nav.cemeteryNavigator', fallback: 'Cemetery Land Record & Grievance', icon: Landmark },
