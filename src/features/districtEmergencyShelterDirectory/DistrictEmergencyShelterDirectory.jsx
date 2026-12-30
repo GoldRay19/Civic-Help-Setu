@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { getCurrentActor } from '../../services/accessControl.js';
 import StandardPageHeader from '../../components/common/StandardPageHeader.jsx';
 import {
   EmptyState,
@@ -29,10 +30,12 @@ import {
 } from './engine.js';
 import { safeOfficialUrl } from './privacy.js';
 import CorrectionWorkflow from './CorrectionWorkflow.jsx';
+import AuthorityStatusWorkflow from './AuthorityStatusWorkflow.jsx';
 import './workspace.css';
 
 const TABS = [
   { id: 'directory', label: 'Directory & Filters' },
+  { id: 'status', label: 'Status & Confirmation' },
   { id: 'authority', label: 'Authority & Steps' },
   { id: 'sources', label: 'Official Sources' },
   { id: 'correction', label: 'Correction Workflow' },
@@ -66,7 +69,9 @@ export default function DistrictEmergencyShelterDirectory({
   initialShelters = SHELTERS,
   initialSources = OFFICIAL_SOURCES,
   referenceDate = DIRECTORY_META.referenceDate,
+  actorOverride,
 }) {
+  const actor = actorOverride !== undefined ? actorOverride : getCurrentActor();
   const [activeTab, setActiveTab] = useState('directory');
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [sortBy, setSortBy] = useState('status_priority');
@@ -212,8 +217,8 @@ export default function DistrictEmergencyShelterDirectory({
             { label: 'Learn', to: '/learn' },
             { label: 'Emergency Shelter Directory' },
           ]}
-          title="District Emergency Shelter Accessibility, Pet Policy & Facility Status Directory"
-          subtitle="Check published accessibility, sanitation, drinking water, medical support, and pet-policy disclosures alongside official source URLs, freshness dates, and a privacy-safe local correction workflow."
+          title="Public Emergency Shelter Status, Service & Accessibility Directory"
+          subtitle="Review sourced facility information and use the authority-confirmation workflow for opening, broad space-availability, service, and accessibility updates. Community reports stay unverified until a matching source owner reviews them."
         />
 
         <div className="desd-callout desd-callout--warning" role="region" aria-label="Important safety and provenance notice">
@@ -764,6 +769,23 @@ export default function DistrictEmergencyShelterDirectory({
                 })}
               </div>
             )}
+          </section>
+        )}
+
+        {activeTab === 'status' && (
+          <section
+            id="desd-panel-status"
+            role="tabpanel"
+            aria-labelledby="desd-tab-status"
+            className="desd-panel"
+          >
+            <AuthorityStatusWorkflow
+              shelters={initialShelters}
+              sources={initialSources}
+              states={STATE_PROFILES}
+              departments={DEPARTMENTS}
+              actor={actor}
+            />
           </section>
         )}
 

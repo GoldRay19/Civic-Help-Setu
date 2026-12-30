@@ -13,6 +13,15 @@
   - `DistrictEmergencyShelterDirectory.jsx` — Responsive, keyboard-accessible tabbed directory reusing `StandardPageHeader` and `AsyncStatePanel` (`LoadingState`, `EmptyState`, `ErrorState`).
   - `workspace.css` — Scoped `.desd-*` styling supporting light/dark CSS vars, `:focus-visible`, `@media (prefers-reduced-motion: reduce)`, mobile layouts, and `@media print`.
 
+## Public Emergency Shelter Status Confirmation Workflow (`#8010`)
+
+- The new `Status & Confirmation` tab is part of the existing Learn directory route. It records an opening state, an authority-reported broad space band, service categories, accessibility provisions, source title and official URL, confirmation timestamp, six-hour expiry, and an append-only local status history.
+- A community report is always `unverified` and hidden from the current-status preview. An assigned source owner can publish a verified confirmation against an official source or reject the report. The workflow records only a public facility name, district, status bands, and service/accessibility states; it never asks for resident counts, contact details, gate codes, stock quantities, or identifying reporter details.
+- Publishing requires the signed-in Clerk role to be `admin` and trusted `publicMetadata` assignments for both the authority and jurisdiction. Example metadata: `shelterAuthorityIds: ["sdma-ddma"]` and `shelterJurisdictions: ["odisha:balasore"]`. The page has no self-assignment control. The Clerk administrator must provision those values after confirming the account’s source-owner role.
+- Duplicate candidates match a normalized public facility name, state, and district. If multiple official records match, the source owner must select a canonical record. Records are not automatically merged or deleted.
+- Current status is withheld when a confirmation is expired, conflicting, future-dated, or otherwise invalid. Expired details remain in the clearly labelled status history and the interface directs residents to official fallback links. Opening and capacity are reported bands only; visits and user traffic are never used to estimate occupancy.
+- **Known limitation:** this repository has no shared shelter publication API. Workflow state and audit events are saved to this browser only and are not visible to other residents or devices. They are a local preview, not a live public bulletin, and browser-local logs are not tamper-proof. Shared public publication requires an authority-backed server/API and server-side enforcement of Clerk identity and scope.
+
 ## Official Government & Statutory Sources (`dataKind: 'official_reference'`)
 | Source | Jurisdiction | URL | Last Verified |
 | --- | --- | --- | --- |
@@ -33,7 +42,7 @@
 
 ## Privacy & Scope Safeguards
 - All sample shelters use generic ward-level descriptions (`dataKind: 'illustrative_demo'`) and contain zero personal names, phones, emails, Aadhaar/PAN IDs, or private resident addresses.
-- **No false submission or eligibility claim:** Civic Help Setu does not transmit correction drafts to government servers, verify official authority credentials, certify shelter readiness, or confirm live bed occupancy.
+- **No false submission or live-status claim:** Civic Help Setu does not transmit correction drafts to government servers, independently verify an authority owner’s credentials, certify shelter readiness, or confirm live bed occupancy. Authority status entries in this workflow remain browser-local previews.
 - Emergency life-safety shelter entry is explicitly noted as never requiring ID documents.
 
 ## Verification Commands

@@ -29,6 +29,16 @@ const ClerkAuthProvider = ({ children }) => {
       'Citizen';
 
     const role = resolveRole(clerkUser.publicMetadata);
+    const shelterAuthorityIds = Array.isArray(clerkUser.publicMetadata?.shelterAuthorityIds)
+      ? clerkUser.publicMetadata.shelterAuthorityIds
+          .filter((value) => typeof value === 'string')
+          .map((value) => value.slice(0, 80))
+      : [];
+    const shelterJurisdictions = Array.isArray(clerkUser.publicMetadata?.shelterJurisdictions)
+      ? clerkUser.publicMetadata.shelterJurisdictions
+          .filter((value) => typeof value === 'string')
+          .map((value) => value.slice(0, 120))
+      : [];
 
     return {
       id: clerkUser.id,
@@ -38,6 +48,8 @@ const ClerkAuthProvider = ({ children }) => {
       email,
       imageUrl: clerkUser.imageUrl,
       role,
+      shelterAuthorityIds,
+      shelterJurisdictions,
       isClerk: true,
       raw: clerkUser,
     };

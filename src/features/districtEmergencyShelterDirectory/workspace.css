@@ -154,6 +154,104 @@
   gap: 0.85rem;
 }
 
+.desd-status-workflow {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.desd-status-section {
+  border: 1px solid var(--desd-border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--desd-surface);
+}
+
+.desd-status-section h2,
+.desd-status-section h3,
+.desd-status-section h4 {
+  margin-top: 0;
+}
+
+.desd-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 0.85rem;
+}
+
+.desd-status-card {
+  border: 1px solid var(--desd-border);
+  border-left: 4px solid var(--desd-success);
+  border-radius: 10px;
+  padding: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.desd-status-card--warning {
+  border-left-color: var(--desd-warning);
+}
+
+.desd-status-card p,
+.desd-status-card dd {
+  overflow-wrap: anywhere;
+}
+
+.desd-status-card svg,
+.desd-status-workflow .desd-callout svg {
+  display: inline-block;
+  vertical-align: text-bottom;
+  margin-right: 0.25rem;
+}
+
+.desd-status-card dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
+  gap: 0.4rem 0.7rem;
+}
+
+.desd-status-card dt {
+  font-weight: 700;
+}
+
+.desd-status-card dd {
+  margin: 0;
+}
+
+.desd-status-fieldset {
+  border: 1px solid var(--desd-border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin: 1rem 0;
+}
+
+.desd-status-fieldset legend {
+  font-weight: 700;
+  padding: 0 0.35rem;
+}
+
+.desd-status-history,
+.desd-report-queue {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--desd-border);
+}
+
+.desd-status-history summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.desd-status-history li + li,
+.desd-report-queue li + li {
+  margin-top: 0.65rem;
+}
+
+.desd-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 .desd-field {
   display: flex;
   flex-direction: column;
