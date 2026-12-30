@@ -1,0 +1,553 @@
+/* Styles for Emergency Market Closure, Essential Goods & Price Grievance Navigator (#8130) */
+
+.empg-page {
+  padding: 2rem 1rem 4rem;
+  color: var(--text-primary, #0f172a);
+}
+
+.empg-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.empg-safety-banner {
+  background: rgba(14, 116, 144, 0.08);
+  border: 1px solid rgba(14, 116, 144, 0.35);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.55;
+}
+
+.empg-safety-banner p {
+  margin: 0 0 0.45rem;
+}
+
+.empg-safety-banner p:last-child {
+  margin-bottom: 0;
+}
+
+.empg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: flex-end;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+}
+
+.empg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 190px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.empg-field--grow {
+  flex: 1 1 280px;
+}
+
+.empg-field input,
+.empg-field select,
+.empg-field textarea {
+  font: inherit;
+  font-weight: 400;
+  color: var(--text-primary, #0f172a);
+  background: var(--surface-input, #f8fafc);
+  border: 1px solid var(--border-main, #94a3b8);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+}
+
+.empg-field input:focus-visible,
+.empg-field select:focus-visible,
+.empg-field textarea:focus-visible,
+.empg-tab:focus-visible,
+.empg-primary-btn:focus-visible,
+.empg-secondary-btn:focus-visible,
+.empg-link-btn:focus-visible,
+.empg-secondary-link:focus-visible {
+  outline: 3px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.empg-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--border-main, #cbd5e1);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.empg-tab {
+  appearance: none;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.empg-tab--active {
+  background: #0f766e;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+.empg-tab-count {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #111827;
+}
+
+.empg-section h2 {
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.empg-section-lead {
+  color: var(--text-secondary, #475569);
+  margin: 0 0 1.25rem;
+  line-height: 1.55;
+}
+
+.empg-notice-box {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+.empg-notice-box--info {
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.35);
+}
+
+.empg-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.empg-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.empg-split-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.empg-column {
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+}
+
+.empg-column--official {
+  border-top: 4px solid #0f766e;
+}
+
+.empg-column--reported {
+  border: 2px dashed #d97706;
+  background: rgba(254, 243, 199, 0.28);
+}
+
+.empg-column__header h3 {
+  margin: 0.5rem 0 0.4rem;
+}
+
+.empg-card {
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.empg-card--official {
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  border-left: 4px solid #0f766e;
+}
+
+.empg-card--reported {
+  border: 2px dashed #b45309;
+  background: rgba(255, 251, 235, 0.9);
+}
+
+.empg-card__title {
+  font-size: 1.05rem;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.empg-card__meta {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.empg-card__body {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.empg-caution-line {
+  margin: 0;
+  font-size: 0.86rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+
+.empg-gap-note {
+  margin: 0;
+  font-size: 0.86rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(100, 116, 139, 0.1);
+  border: 1px solid rgba(100, 116, 139, 0.35);
+}
+
+.empg-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.empg-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid transparent;
+}
+
+.empg-badge--official {
+  background: #ccfbf1;
+  color: #115e59;
+  border-color: #5eead4;
+}
+
+.empg-badge--verified {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.empg-badge--conflicting,
+.empg-badge--partial,
+.empg-badge--warn {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.empg-badge--unavailable,
+.empg-badge--outdated {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.empg-badge--unverified {
+  background: #ffedd5;
+  color: #9a3412;
+  border-color: #fdba74;
+}
+
+.empg-badge--fresh-fresh {
+  background: #e0f2fe;
+  color: #075985;
+  border-color: #7dd3fc;
+}
+
+.empg-badge--fresh-aging,
+.empg-badge--fresh-stale,
+.empg-badge--fresh-unavailable,
+.empg-badge--fresh-missing,
+.empg-badge--fresh-future_dated {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.empg-helpline-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.92rem;
+}
+
+.empg-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.empg-primary-btn,
+.empg-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.empg-secondary-btn,
+.empg-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-main, #64748b);
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.empg-unavailable-url {
+  font-size: 0.84rem;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.empg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.empg-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.empg-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.empg-reported-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.empg-router-box {
+  border: 1px solid var(--border-main, #cbd5e1);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface-card, #ffffff);
+}
+
+.empg-route-summary {
+  margin-top: 0.9rem;
+}
+
+.empg-channel-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  line-height: 1.55;
+}
+
+.empg-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.empg-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.empg-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.empg-alert {
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.empg-alert--error {
+  background: #fef2f2;
+  border: 1px solid #f87171;
+  color: #991b1b;
+}
+
+.empg-alert--warn {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+
+.empg-draft-output {
+  margin-top: 0.9rem;
+}
+
+.empg-pre {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.empg-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+.empg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.empg-table th,
+.empg-table td {
+  border: 1px solid var(--border-main, #cbd5e1);
+  padding: 0.55rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.empg-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.empg-privacy-footer {
+  margin-top: 2rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-main, #cbd5e1);
+  background: var(--surface-card, #ffffff);
+}
+
+.empg-privacy-footer h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.35rem;
+}
+
+.empg-footer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+  margin-top: 0.65rem;
+}
+
+.empg-small-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #475569);
+  margin: 0.35rem 0 0;
+  line-height: 1.45;
+}
+
+.empg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .empg-page {
+    padding: 1.25rem 0.75rem 3rem;
+  }
+
+  .empg-controls {
+    padding: 0.75rem;
+  }
+
+  .empg-field {
+    min-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empg-page * {
+    scroll-behavior: auto;
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .empg-tablist,
+  .empg-controls,
+  .empg-privacy-footer,
+  .empg-secondary-btn,
+  .empg-primary-btn {
+    display: none;
+  }
+
+  .empg-card {
+    break-inside: avoid;
+    border: 1px solid #334155;
+  }
+}
