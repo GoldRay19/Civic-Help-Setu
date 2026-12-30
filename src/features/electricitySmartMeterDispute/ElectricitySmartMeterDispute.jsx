@@ -128,6 +128,12 @@ function SourceCard({ source, onReportSource }) {
         <span>Tier: {source.tier}</span>
         <span>Geography: {source.geography}</span>
         <span>Rule / notice version: {source.ruleVersion}</span>
+        <span>
+          Source URL:{' '}
+          {evaluation.linkAllowed && evaluation.shareableUrl
+            ? evaluation.shareableUrl
+            : 'Withheld pending verification'}
+        </span>
         <span>Published: {source.publishedDate || 'Not published'}</span>
         <span>Last verified: {source.lastVerifiedDate}</span>
       </div>
@@ -188,6 +194,8 @@ function ElectricitySmartMeterDisputeInner({
     getServerOnlineSnapshot,
   );
   const tabRefs = useRef([]);
+  const reportTitleRef = useRef(null);
+  const focusReportFormRef = useRef(false);
   const refreshTimerRef = useRef(null);
 
   useEffect(() => () => {
@@ -234,11 +242,21 @@ function ElectricitySmartMeterDisputeInner({
     sourceId: '',
     sourceTitle: '',
     sourceUrl: '',
+    sourceVersion: '',
+    lastVerifiedDate: '',
+    sourceStatus: '',
     geography: '',
     issueType: 'Outdated or broken official link',
     description: '',
   });
   const [reportResult, setReportResult] = useState(null);
+
+  useEffect(() => {
+    if (activeTab === 'sources' && focusReportFormRef.current) {
+      focusReportFormRef.current = false;
+      reportTitleRef.current?.focus();
+    }
+  }, [activeTab]);
 
   const routing = useMemo(
     () =>
@@ -295,13 +313,44 @@ function ElectricitySmartMeterDisputeInner({
     ? Math.round((completedChecklist / totalChecklist) * 100)
     : 0;
 
+  const districtSensitivity = useMemo(
+    () => detectSensitiveData(districtOrCircle),
+    [districtOrCircle],
+  );
+
   const liveSensitivity = useMemo(
     () =>
       detectSensitiveData(
-        [districtOrCircle, referenceId, summaryNotes].filter(Boolean).join('\n'),
+        [districtOrCircle, stage, referenceId, summaryNotes].filter(Boolean).join('\n'),
       ),
-    [districtOrCircle, referenceId, summaryNotes],
+    [districtOrCircle, stage, referenceId, summaryNotes],
   );
+
+  const liveReportSensitivity = useMemo(
+    () =>
+      detectSensitiveData(
+        [
+          reportDraftInput.sourceTitle,
+          reportDraftInput.sourceVersion,
+          reportDraftInput.geography,
+          reportDraftInput.issueType,
+          reportDraftInput.description,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      ),
+    [reportDraftInput],
+  );
+
+  const isInvalidMeterField = (key) => {
+    const raw = String(meterInputs[key] ?? '').trim();
+    if (!raw) return false;
+    const num = Number(raw);
+    if (!Number.isFinite(num)) return true;
+    if (key === 'billingDays') return num <= 0 || num > 366;
+    if (key === 'multiplier') return num <= 0 || num > 10000;
+    return num < 0;
+  };
 
   const HeadingTag = embedded ? 'h2' : 'h1';
 
@@ -334,10 +383,14 @@ function ElectricitySmartMeterDisputeInner({
   };
 
   const handleReportSource = (source) => {
+    focusReportFormRef.current = true;
     setReportDraftInput({
       sourceId: source.id,
       sourceTitle: source.title,
       sourceUrl: source.url || '',
+      sourceVersion: source.ruleVersion || '',
+      lastVerifiedDate: source.lastVerifiedDate || '',
+      sourceStatus: source.evaluation?.status || source.status || '',
       geography: source.geography,
       issueType:
         source.evaluation.status === 'conflicting'
@@ -640,11 +693,19 @@ function ElectricitySmartMeterDisputeInner({
               </div>
             </div>
 
-            {routing.warnings.map((warning, idx) => (
+            {districtSensitivity.hasSensitiveData && (
+              <div className="esmd-banner esmd-banner-danger" role="alert">
+                <strong>Sensitive pattern detected:</strong>{' '}
+                {districtSensitivity.labels.join(', ')}. Enter only a general district, circle, or
+                ward name; detected patterns are masked in generated packets and previews.
+              </div>
+            )}
+
+            {routing.warnings.map((warning) => (
               <div
                 key={warning}
                 className={
-                  routing.scenario.isExcludedFromCgrf && idx === routing.warnings.length - 1
+                  warning.startsWith('Statutory exclusion alert:')
                     ? 'esmd-banner esmd-banner-danger'
                     : 'esmd-banner esmd-banner-warn'
                 }
@@ -772,6 +833,7 @@ function ElectricitySmartMeterDisputeInner({
                   type="number"
                   min="0"
                   step="any"
+                  aria-invalid={isInvalidMeterField('currentUnits')}
                   value={meterInputs.currentUnits}
                   onChange={(e) => updateMeterField('currentUnits', e.target.value)}
                   placeholder="e.g., 640"
@@ -784,6 +846,7 @@ function ElectricitySmartMeterDisputeInner({
                   type="number"
                   min="0"
                   step="any"
+                  aria-invalid={isInvalidMeterField('baselineAvgUnits')}
                   value={meterInputs.baselineAvgUnits}
                   onChange={(e) => updateMeterField('baselineAvgUnits', e.target.value)}
                   placeholder="e.g., 120"
@@ -797,6 +860,7 @@ function ElectricitySmartMeterDisputeInner({
                   min="1"
                   max="366"
                   step="1"
+                  aria-invalid={isInvalidMeterField('billingDays')}
                   value={meterInputs.billingDays}
                   onChange={(e) => updateMeterField('billingDays', e.target.value)}
                   placeholder="30"
@@ -809,6 +873,7 @@ function ElectricitySmartMeterDisputeInner({
                   type="number"
                   min="0"
                   step="any"
+                  aria-invalid={isInvalidMeterField('priorReading')}
                   value={meterInputs.priorReading}
                   onChange={(e) => updateMeterField('priorReading', e.target.value)}
                   placeholder="e.g., 14200"
@@ -821,6 +886,7 @@ function ElectricitySmartMeterDisputeInner({
                   type="number"
                   min="0"
                   step="any"
+                  aria-invalid={isInvalidMeterField('currentReading')}
                   value={meterInputs.currentReading}
                   onChange={(e) => updateMeterField('currentReading', e.target.value)}
                   placeholder="e.g., 14840"
@@ -834,6 +900,7 @@ function ElectricitySmartMeterDisputeInner({
                   min="0.01"
                   max="10000"
                   step="any"
+                  aria-invalid={isInvalidMeterField('multiplier')}
                   value={meterInputs.multiplier}
                   onChange={(e) => updateMeterField('multiplier', e.target.value)}
                   placeholder="1"
@@ -996,6 +1063,8 @@ function ElectricitySmartMeterDisputeInner({
                   <select
                     id={`${uid}-stage`}
                     value={stage}
+                    aria-invalid={packetErrors.includes('Current process stage')}
+                    aria-describedby={packetErrors.length > 0 ? `${uid}-packet-errors` : undefined}
                     onChange={(event) => {
                       setStage(event.target.value);
                       setPacketOutput(null);
@@ -1047,7 +1116,11 @@ function ElectricitySmartMeterDisputeInner({
               </div>
 
               {packetErrors.length > 0 && (
-                <div className="esmd-banner esmd-banner-danger" role="alert">
+                <div
+                  id={`${uid}-packet-errors`}
+                  className="esmd-banner esmd-banner-danger"
+                  role="alert"
+                >
                   <strong>Please complete required fields:</strong> {packetErrors.join(', ')}
                 </div>
               )}
@@ -1230,11 +1303,20 @@ function ElectricitySmartMeterDisputeInner({
               Never attach bills, consumer numbers, meter photos, phone numbers, emails, OTPs, or
               identity documents.
             </p>
-            <form onSubmit={handleGenerateReportDraft}>
+            {liveReportSensitivity.hasSensitiveData && (
+              <div className="esmd-banner esmd-banner-danger" role="alert">
+                <strong>Sensitive pattern detected:</strong>{' '}
+                {liveReportSensitivity.labels.join(', ')}. Remove personal identifiers before
+                submitting anywhere; generated drafts automatically mask detected patterns.
+              </div>
+            )}
+
+            <form onSubmit={handleGenerateReportDraft} noValidate>
               <div className="esmd-grid-2">
                 <div className="esmd-field">
                   <label htmlFor={`${uid}-rep-title`}>Source title / reference</label>
                   <input
+                    ref={reportTitleRef}
                     id={`${uid}-rep-title`}
                     type="text"
                     value={reportDraftInput.sourceTitle}
@@ -1315,6 +1397,11 @@ function ElectricitySmartMeterDisputeInner({
 
             {reportResult && (
               <div className="esmd-card" style={{ marginTop: '1rem' }}>
+                {reportResult.urlWithheldReason && (
+                  <div className="esmd-banner esmd-banner-warn" role="note">
+                    <strong>URL withheld:</strong> {reportResult.urlWithheldReason}
+                  </div>
+                )}
                 {reportResult.redacted && (
                   <div className="esmd-banner esmd-banner-warn" role="alert">
                     <strong>Sensitive information masked:</strong>{' '}

@@ -110,6 +110,35 @@ describe('catalog integrity and source freshness', () => {
     );
     expect(futureCheck.status).toBe('unverified');
     expect(futureCheck.linkAllowed).toBe(false);
+
+    const expiredByDate = evaluateSourceFreshness(
+      {
+        id: 'exp-date-1',
+        url: 'https://powermin.gov.in/',
+        publishedDate: '2025-01-01',
+        expiresOn: '2026-06-30',
+        lastVerifiedDate: '2026-12-28',
+        status: 'active',
+      },
+      '2026-12-29',
+    );
+    expect(expiredByDate.status).toBe('expired');
+    expect(expiredByDate.linkAllowed).toBe(false);
+
+    const invalidExpires = evaluateSourceFreshness(
+      {
+        id: 'exp-bad-1',
+        url: 'https://powermin.gov.in/',
+        publishedDate: '2026-05-01',
+        expiresOn: '2026-04-01',
+        lastVerifiedDate: '2026-12-28',
+        status: 'active',
+      },
+      '2026-12-29',
+    );
+    expect(invalidExpires.status).toBe('unverified');
+    expect(invalidExpires.linkAllowed).toBe(false);
+    expect(invalidExpires.dateIntegrityIssues.some((i) => i.includes('expiresOn'))).toBe(true);
   });
 
   it('catches duplicate IDs, non-allowlisted URLs, and invalid metadata in validateSourceCatalog', () => {
@@ -125,6 +154,8 @@ describe('catalog integrity and source freshness', () => {
           status: 'active',
           url: 'https://evil.example/guide',
           lastVerifiedDate: '2026-02-30',
+          effectiveDate: '2026-02-30',
+          reviewAfterDays: 0,
         },
         {
           id: 'dup',
@@ -135,6 +166,8 @@ describe('catalog integrity and source freshness', () => {
           ruleVersion: 'v1',
           status: 'bogus',
           url: null,
+          publishedDate: '2026-05-01',
+          expiresOn: '2026-04-01',
           lastVerifiedDate: '2026-12-28',
         },
       ],
@@ -143,6 +176,9 @@ describe('catalog integrity and source freshness', () => {
     expect(problems.some((p) => p.includes('Duplicate source id'))).toBe(true);
     expect(problems.some((p) => p.includes('rejected by allowlist'))).toBe(true);
     expect(problems.some((p) => p.includes('unsupported status'))).toBe(true);
+    expect(problems.some((p) => p.includes('invalid effectiveDate'))).toBe(true);
+    expect(problems.some((p) => p.includes('invalid reviewAfterDays'))).toBe(true);
+    expect(problems.some((p) => p.includes('expiresOn precedes publishedDate'))).toBe(true);
   });
 });
 
@@ -248,23 +284,52 @@ describe('billing anomaly arithmetic cross-check', () => {
       isPrepaid: true,
     });
     expect(rollover.status).toBe('rollover-or-replacement');
-    expect(rollover.caveats.length).toBe(4);
+    expect(rollover.caveats.length).toBe(5);
+
+    const loneReading = analyzeBillingAnomaly({ priorReading: '14200' });
+    expect(
+      loneReading.findings.some((f) => f.includes('Enter both previous and current meter readings')),
+    ).toBe(true);
+
+    const rolloverWithSpike = analyzeBillingAnomaly({
+      priorReading: '9950',
+      currentReading: '40',
+      currentUnits: '650',
+      baselineAvgUnits: '100',
+    });
+    expect(rolloverWithSpike.status).toBe('flagged-high');
+    expect(
+      rolloverWithSpike.caveats.some((c) => c.includes('Reading dropped below the previous reading')),
+    ).toBe(true);
   });
 });
 
 describe('privacy safeguards and URL hygiene', () => {
   it('detects and redacts sensitive identifiers without false positives on unit readings', () => {
-    expect(detectSensitiveData('Units rose from 120 to 640 over 30 days at reading 14840').hasSensitiveData).toBe(false);
+    expect(
+      detectSensitiveData(
+        'Units rose from 120 to 640 over 30 days at reading 14840; meter serial verified',
+      ).hasSensitiveData,
+    ).toBe(false);
 
     const dirty = [
       'OTP: 482913',
+      'OTP 739104',
+      'Bearer eyJhbGciOiJIUzI1NiJ9.payload',
       'Aadhaar 2345 6789 0123',
+      'Card 4111 2222 3333 4444',
       'PAN ABCDE1234F',
+      'pan: abcde1234f',
       'Phone 9876543210',
+      'Alt +91 98765-43210',
+      'Landline-style 09123456789',
       'Email citizen@example.org',
       'UPI user@okicici',
+      'UPI2 USER@YBL',
       'IFSC SBIN0001234',
-      'Consumer No: 987654321012',
+      'Consumer no. 987654321012',
+      'meter serial number is AB123456',
+      'IVRS No: 98765432',
       'Passport: A1234567',
     ].join(' | ');
 
@@ -272,17 +337,28 @@ describe('privacy safeguards and URL hygiene', () => {
     expect(detected.hasSensitiveData).toBe(true);
     const cleaned = redactSensitiveText(dirty);
     expect(cleaned).not.toContain('482913');
+    expect(cleaned).not.toContain('739104');
+    expect(cleaned).not.toContain('eyJhbGciOiJIUzI1NiJ9');
     expect(cleaned).not.toContain('2345 6789 0123');
+    expect(cleaned).not.toContain('4111');
+    expect(cleaned).not.toContain('4444');
     expect(cleaned).not.toContain('ABCDE1234F');
+    expect(cleaned).not.toContain('abcde1234f');
     expect(cleaned).not.toContain('9876543210');
+    expect(cleaned).not.toContain('98765-43210');
+    expect(cleaned).not.toContain('09123456789');
     expect(cleaned).not.toContain('citizen@example.org');
     expect(cleaned).not.toContain('user@okicici');
+    expect(cleaned).not.toContain('USER@YBL');
     expect(cleaned).not.toContain('SBIN0001234');
+    expect(cleaned).not.toContain('AB123456');
+    expect(cleaned).not.toContain('98765432');
     expect(cleaned).not.toContain('A1234567');
   });
 
   it('enforces exact allowlisted HTTPS official URLs and strips extra query params', () => {
     expect(safeOfficialHttpsUrl('http://powermin.gov.in/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
+    expect(safeOfficialHttpsUrl('https://powermin.gov.in:8443/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
     expect(safeOfficialHttpsUrl('https://powermin.gov.in.evil.example/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
     expect(safeOfficialHttpsUrl('https://user:pass@powermin.gov.in/', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
     expect(safeOfficialHttpsUrl('javascript:alert(1)', ALLOWED_OFFICIAL_HOSTS)).toBeNull();
@@ -299,12 +375,22 @@ describe('privacy safeguards and URL hygiene', () => {
       licenseeProfile: 'Maharashtra · MSEDCL',
       referenceId: 'DOC-PRIVATE-999',
       privateNotes: 'Called 9876543210',
+      summaryNotes: 'Secret note',
+      districtOrCircle: 'Raw field',
+      upi: 'me@okicici',
+      ifsc: 'SBIN0001234',
+      caNumber: '123456789',
       meterReadings: '14200 -> 14840',
       billAmounts: 'Rs 9000',
       generalArea: 'Nagpur · phone 9876543210',
     });
     expect(publicSafe.referenceId).toBeUndefined();
     expect(publicSafe.privateNotes).toBeUndefined();
+    expect(publicSafe.summaryNotes).toBeUndefined();
+    expect(publicSafe.districtOrCircle).toBeUndefined();
+    expect(publicSafe.upi).toBeUndefined();
+    expect(publicSafe.ifsc).toBeUndefined();
+    expect(publicSafe.caNumber).toBeUndefined();
     expect(publicSafe.meterReadings).toBeUndefined();
     expect(publicSafe.billAmounts).toBeUndefined();
     expect(publicSafe.generalArea).not.toContain('9876543210');
@@ -324,20 +410,42 @@ describe('privacy safeguards and URL hygiene', () => {
       checkedItems: { 'Official rule & jurisdiction verification:0': true },
       anomalyResult: analyzeBillingAnomaly({ currentUnits: '640', baselineAvgUnits: '100' }),
     });
+    expect(packet.privatePacketText).toContain('PRIVACY REDACTION NOTICE');
+    expect(packet.privatePacketText).toContain('Authority:');
+    expect(packet.privatePacketText).toContain('Geo:');
+    expect(packet.privatePacketText).toContain('Published:');
     expect(packet.privatePacketText).not.toContain('556677');
     expect(packet.publicPreviewText).not.toContain('PRIVATE-DOCKET-123');
     expect(packet.publicPreviewText).not.toContain('556677');
     expect(packet.completedCount).toBe(1);
 
+    const invalidAnomalyPacket = buildDisputePacket({
+      values: {
+        profileId: 'mh-msedcl',
+        stage: 'Evidence preparation',
+      },
+      anomalyResult: analyzeBillingAnomaly({ currentUnits: '-5' }),
+    });
+    expect(invalidAnomalyPacket.privatePacketText).toContain('Input error:');
+
     const draft = buildCorrectionReportDraft({
       sourceId: 'tangedco-legacy-ccms',
       sourceTitle: 'Legacy CCMS',
       sourceUrl: 'https://evil.example/?x=1',
+      sourceVersion: 'Pre-migration complaint URL',
+      lastVerifiedDate: '2026-04-15',
+      sourceStatus: 'stale',
+      issueType: 'Outdated link OTP: 112233',
       geography: 'Chennai',
       description: 'My phone is 9876543210 and email is me@example.com',
     });
     expect(draft.redacted).toBe(true);
     expect(draft.safeUrl).toBeNull();
+    expect(draft.urlWithheldReason).toContain('allowlisted');
+    expect(draft.draftText).toContain('Rule / notice version: Pre-migration complaint URL');
+    expect(draft.draftText).toContain('Last verified date: 2026-04-15');
+    expect(draft.draftText).toContain('Current source status: stale');
+    expect(draft.draftText).not.toContain('112233');
     expect(draft.draftText).not.toContain('9876543210');
     expect(draft.draftText).not.toContain('me@example.com');
   });

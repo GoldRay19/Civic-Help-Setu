@@ -74,7 +74,7 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
     issues.push('lastVerifiedDate is in the future');
   }
 
-  for (const dateField of ['publishedDate', 'effectiveDate']) {
+  for (const dateField of ['publishedDate', 'effectiveDate', 'expiresOn']) {
     const dateVal = source[dateField];
     if (dateVal !== null && dateVal !== undefined && !isValidIsoDate(dateVal)) {
       issues.push(`Invalid ${dateField}`);
@@ -87,6 +87,14 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
     source.publishedDate > source.lastVerifiedDate
   ) {
     issues.push('publishedDate is later than lastVerifiedDate');
+  }
+
+  if (
+    isValidIsoDate(source.publishedDate) &&
+    isValidIsoDate(source.expiresOn) &&
+    source.expiresOn < source.publishedDate
+  ) {
+    issues.push('expiresOn is earlier than publishedDate');
   }
 
   const safeUrl = source.url ? safeOfficialHttpsUrl(source.url, ALLOWED_OFFICIAL_HOSTS) : null;
@@ -123,7 +131,13 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
     };
   }
 
-  if (declaredStatus === 'expired') {
+  const isExpiredByDate =
+    issues.length === 0 &&
+    isValidIsoDate(today) &&
+    isValidIsoDate(source.expiresOn) &&
+    source.expiresOn < today;
+
+  if (declaredStatus === 'expired' || isExpiredByDate) {
     return {
       status: 'expired',
       label: 'Expired / Superseded',
@@ -133,7 +147,11 @@ export function evaluateSourceFreshness(source, today = DEFAULT_REFERENCE_DATE) 
       badgeTone: 'danger',
       ageDays,
       dateIntegrityIssues: issues,
-      reason: source.expiredNote || source.note || 'This notice or circular has been superseded.',
+      reason:
+        source.expiredNote ||
+        (isExpiredByDate
+          ? `This notice or circular expired on ${source.expiresOn}.`
+          : source.note || 'This notice or circular has been superseded.'),
       fallbackNote: 'Use the current active notification listed for this jurisdiction instead.',
     };
   }
@@ -232,8 +250,10 @@ export function validateSourceCatalog(sources = SOURCE_CATALOG, today = DEFAULT_
       problems.push(`${source.id}: invalid lastVerifiedDate (${String(source.lastVerifiedDate)})`);
     }
 
-    if (source.publishedDate !== null && source.publishedDate !== undefined && !isValidIsoDate(source.publishedDate)) {
-      problems.push(`${source.id}: invalid publishedDate (${String(source.publishedDate)})`);
+    for (const dateField of ['publishedDate', 'effectiveDate', 'expiresOn']) {
+      if (source[dateField] !== null && source[dateField] !== undefined && !isValidIsoDate(source[dateField])) {
+        problems.push(`${source.id}: invalid ${dateField} (${String(source[dateField])})`);
+      }
     }
 
     if (
@@ -242,6 +262,22 @@ export function validateSourceCatalog(sources = SOURCE_CATALOG, today = DEFAULT_
       source.publishedDate > source.lastVerifiedDate
     ) {
       problems.push(`${source.id}: publishedDate exceeds lastVerifiedDate`);
+    }
+
+    if (
+      isValidIsoDate(source.publishedDate) &&
+      isValidIsoDate(source.expiresOn) &&
+      source.expiresOn < source.publishedDate
+    ) {
+      problems.push(`${source.id}: expiresOn precedes publishedDate`);
+    }
+
+    if (
+      source.reviewAfterDays !== undefined &&
+      source.reviewAfterDays !== null &&
+      (!Number.isInteger(source.reviewAfterDays) || source.reviewAfterDays <= 0)
+    ) {
+      problems.push(`${source.id}: invalid reviewAfterDays (${String(source.reviewAfterDays)})`);
     }
 
     if (isValidIsoDate(today) && isValidIsoDate(source.lastVerifiedDate) && source.lastVerifiedDate > today) {
@@ -428,6 +464,9 @@ export function analyzeBillingAnomaly(input = {}) {
       findings.push(
         `Current reading (${currentReading.value}) is below previous reading (${priorReading.value}). Do not calculate a negative bill — check for a meter replacement memo or display rollover.`,
       );
+      caveats.push(
+        'Reading dropped below the previous reading: confirm the old-meter final reading memo and new smart-meter opening reading before citing any spike or drop ratio.',
+      );
     } else {
       expectedUnitsFromReadings = Number(
         ((currentReading.value - priorReading.value) * effectiveMultiplier).toFixed(2),
@@ -447,6 +486,10 @@ export function analyzeBillingAnomaly(input = {}) {
         }
       }
     }
+  } else if (priorReading.provided !== currentReading.provided) {
+    findings.push(
+      'Enter both previous and current meter readings to verify the reading delta × multiplying factor.',
+    );
   }
 
   if (currentUnits.provided && baselineAvgUnits.provided) {
@@ -562,10 +605,13 @@ export function buildDisputePacket({
   );
 
   const sensitivityCheck = detectSensitiveData(
-    [values.districtOrCircle, values.referenceId, values.summaryNotes].filter(Boolean).join('\n'),
+    [values.districtOrCircle, values.stage, values.referenceId, values.summaryNotes]
+      .filter(Boolean)
+      .join('\n'),
   );
 
   const safeDistrict = redactSensitiveText(values.districtOrCircle || '').trim() || 'Not provided';
+  const safeStage = redactSensitiveText(values.stage || '').trim() || 'Not provided';
   const safeReference = redactSensitiveText(values.referenceId || '').trim() || 'Not provided';
   const safeSummary = redactSensitiveText(values.summaryNotes || '').trim() || 'Not provided';
 
@@ -574,12 +620,18 @@ export function buildDisputePacket({
     `Issue: #${ISSUE_ID} | Session-only personal preparation record (not submitted anywhere)`,
     `Generated on reference date: ${today}`,
     '',
+    ...(sensitivityCheck.hasSensitiveData
+      ? [
+          `PRIVACY REDACTION NOTICE: Sensitive pattern(s) masked automatically (${sensitivityCheck.labels.join(', ')}).`,
+          '',
+        ]
+      : []),
     'JURISDICTION & SCENARIO',
     `- Licensee / Profile: ${resolved.profile.label}`,
     `- Local Body / Type: ${resolved.profile.localBodyType}`,
     `- District / Circle / Ward (general): ${safeDistrict}`,
     `- Scenario / Decision Point: ${resolved.scenario.label}`,
-    `- Current Process Stage: ${String(values.stage || '').trim() || 'Not provided'}`,
+    `- Current Process Stage: ${safeStage}`,
     `- Optional Complaint Reference (kept private): ${safeReference}`,
     '',
     'NON-SENSITIVE FACTUAL SUMMARY',
@@ -590,6 +642,9 @@ export function buildDisputePacket({
   if (anomalyResult && anomalyResult.status !== 'empty') {
     privateLines.push('ARITHMETIC ANOMALY CROSS-CHECK (NOT A METER TEST)');
     privateLines.push(`- Status: ${anomalyResult.headline}`);
+    if (anomalyResult.status === 'invalid' && Array.isArray(anomalyResult.errors)) {
+      anomalyResult.errors.forEach((line) => privateLines.push(`- Input error: ${line}`));
+    }
     anomalyResult.findings.forEach((line) => privateLines.push(`- ${line}`));
     anomalyResult.caveats.forEach((line) => privateLines.push(`- Caveat: ${line}`));
     privateLines.push('');
@@ -615,8 +670,9 @@ export function buildDisputePacket({
     const linkPart = source.evaluation.linkAllowed && source.evaluation.shareableUrl
       ? source.evaluation.shareableUrl
       : 'link withheld pending verification';
+    const publishedPart = source.publishedDate || 'Not published';
     privateLines.push(
-      `- [${source.evaluation.status}] ${source.title} | ${source.ruleVersion} | verified ${source.lastVerifiedDate} | ${linkPart}`,
+      `- [${source.evaluation.status}] ${source.title} | Authority: ${source.authority} | Geo: ${source.geography} | Version: ${source.ruleVersion} | Published: ${publishedPart} | Verified: ${source.lastVerifiedDate} | ${linkPart}`,
     );
   });
 
@@ -669,26 +725,55 @@ export function buildCorrectionReportDraft({
   sourceId = '',
   sourceTitle = '',
   sourceUrl = '',
+  sourceVersion = '',
+  lastVerifiedDate = '',
+  sourceStatus = '',
   geography = '',
   issueType = 'Outdated or broken official link',
   description = '',
 } = {}) {
-  const safeUrl = sourceUrl ? safeShareableOfficialUrl(sourceUrl, ALLOWED_OFFICIAL_HOSTS) : null;
-  const combinedRaw = [sourceId, sourceTitle, geography, description].filter(Boolean).join('\n');
+  const rawUrl = String(sourceUrl || '').trim();
+  const safeUrl = rawUrl ? safeShareableOfficialUrl(rawUrl, ALLOWED_OFFICIAL_HOSTS) : null;
+  const urlWithheldReason =
+    rawUrl && !safeUrl
+      ? 'Entered URL was withheld because it is not a credential-free HTTPS URL on an allowlisted official host.'
+      : null;
+
+  const combinedRaw = [
+    sourceId,
+    sourceTitle,
+    sourceVersion,
+    lastVerifiedDate,
+    sourceStatus,
+    geography,
+    issueType,
+    description,
+  ]
+    .filter(Boolean)
+    .join('\n');
   const sensitive = detectSensitiveData(combinedRaw);
 
+  const safeIssueType = redactSensitiveText(issueType).trim() || 'Outdated or broken official link';
   const safeGeography = redactSensitiveText(geography).trim() || 'Not specified';
-  const safeDescription = redactSensitiveText(description).trim() || 'Describe the discrepancy here (non-sensitive details only).';
+  const safeVersion = redactSensitiveText(sourceVersion).trim() || 'Not specified';
+  const safeVerified = redactSensitiveText(lastVerifiedDate).trim() || 'Not specified';
+  const safeStatus = redactSensitiveText(sourceStatus).trim() || 'Not specified';
+  const safeDescription =
+    redactSensitiveText(description).trim() ||
+    'Describe the discrepancy here (non-sensitive details only).';
   const safeTitle = redactSensitiveText(sourceTitle).trim() || 'Unspecified source';
   const safeId = redactSensitiveText(sourceId).trim() || 'unspecified';
 
   const draftText = [
     `Source Correction Request — Issue #${ISSUE_ID}`,
-    `Issue type: ${issueType}`,
+    `Issue type: ${safeIssueType}`,
     `Source ID: ${safeId}`,
     `Source title: ${safeTitle}`,
     `Public official URL: ${safeUrl || 'Withheld / non-allowlisted / not provided'}`,
     `Applicable geography: ${safeGeography}`,
+    `Rule / notice version: ${safeVersion}`,
+    `Last verified date: ${safeVerified}`,
+    `Current source status: ${safeStatus}`,
     '',
     'Details:',
     safeDescription,
@@ -701,6 +786,7 @@ export function buildCorrectionReportDraft({
     redacted: sensitive.hasSensitiveData,
     redactedLabels: sensitive.labels,
     safeUrl,
+    urlWithheldReason,
   };
 }
 

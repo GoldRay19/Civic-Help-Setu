@@ -1,6 +1,6 @@
 # Electricity Smart Meter Dispute and Billing Anomaly Investigation
 
-Issues: #6861 (baseline module) and #6881 (full jurisdiction-aware workflow & billing anomaly investigation)
+Issues: #6861 (baseline module), #6881 (full jurisdiction-aware workflow & billing anomaly investigation), and #6901 (provenance visibility, expiry validation, privacy hardening, and accessibility refinement)
 
 ## Purpose and Scope
 
@@ -53,21 +53,30 @@ User Inputs (Jurisdiction, optional non-sensitive figures, checklist, notes)
 In-Memory React State (no server calls, no localStorage/sessionStorage, no telemetry)
         │
         ├──► detectSensitiveData() / redactSensitiveText()
-        │         Masks OTPs, passwords, Aadhaar, PAN, passport, phone,
-        │         email, UPI IDs, IFSC, card/bank digits, and labeled CA/meter IDs
+        │         Masks OTPs (including space-separated digits & Bearer/API secrets),
+        │         passwords, Aadhaar, PAN (bare uppercase & labeled lowercase), passport,
+        │         phone (contiguous, grouped, +91, and leading 0), email, UPI IDs
+        │         (case-insensitive), IFSC, 13–19 digit card/bank numbers (checked before
+        │         12-digit Aadhaar), and labeled DISCOM/meter IDs (Consumer, CA, K,
+        │         Service Connection, Meter Serial, IVRS, USC, RR, BP)
         │
         ├──► Private Session Packet (optional copy / .txt download / print)
-        │         Still redacts detected sensitive patterns; warns user visibly
+        │         Redacts detected sensitive patterns, records a redaction notice
+        │         when triggered, includes full source provenance (authority, geography,
+        │         published date, last-verified date, version), and warns user visibly
         │
         └──► Public-View Safeguard Preview (sanitizePublicRecord())
-                  Explicitly strips referenceId, privateNotes, meterReadings,
-                  billAmounts, consumerNumber, accountId, meterSerial, phone,
-                  email, aadhaar, pan, otp, password
+                  Explicitly strips referenceId, privateNotes, summaryNotes,
+                  districtOrCircle, meterReadings, billAmounts, consumerNumber/No,
+                  caNumber, kNumber, serviceNumber, accountId, bankAccount,
+                  cardNumber, meterSerial, phone, email, upi, ifsc, aadhaar, pan,
+                  passport, otp, password, and prototype keys
 ```
 
-- **External URL hygiene:** `safeOfficialHttpsUrl()` allows only `https://` URLs with no embedded credentials whose lowercase hostname exactly matches `ALLOWED_OFFICIAL_HOSTS` (no wildcards or third-party aggregators).
+- **External URL hygiene:** `safeOfficialHttpsUrl()` allows only credential-free `https://` URLs on default ports whose lowercase hostname exactly matches `ALLOWED_OFFICIAL_HOSTS` (no wildcards or third-party aggregators).
 - **Shareable link hygiene:** `safeShareableOfficialUrl()` strips URL fragments and removes non-canonical query parameters (retaining only `Lang`, `lang`, and `uiActionName`).
-- **Sensitive submissions:** Users are warned in-line when sensitive patterns are detected, and public-view previews and source-correction drafts never expose private complaint references, notes, raw bill figures, or personal identifiers.
+- **Point-of-use provenance & warnings:** Each `SourceCard` visibly displays issuing authority, tier, geography, rule/notice version, canonical `Source URL` (or withheld notice), published date, and last-verified date. Live sensitive-data warnings appear inline on Tab 1 (district/circle/ward), Tab 3 (packet form), and Tab 4 (source-correction form).
+- **Sensitive submissions:** Public-view previews and source-correction drafts never expose private complaint references, notes, raw bill figures, or personal identifiers. Non-allowlisted URLs pasted into correction drafts are withheld with an explicit explanation.
 
 ## Source Metadata, Freshness Policy, and Maintenance
 
@@ -75,7 +84,7 @@ Every entry in `SOURCE_CATALOG` (`src/features/electricitySmartMeterDispute/cata
 
 - `title`, `authority`, `tier`, `geography`, `recordType`
 - `url` (validated against `ALLOWED_OFFICIAL_HOSTS`, or `null` when unavailable/unverified)
-- `publishedDate` and `effectiveDate` (`null` when not explicitly stated on the official page)
+- `publishedDate`, `effectiveDate`, and optional `expiresOn` (`null` / omitted when not explicitly stated on the official page)
 - `lastVerifiedDate` (`YYYY-MM-DD`) and `reviewAfterDays`
 - `ruleVersion` (rule/notice/directory version or migration note)
 - `status` (`active`, `stale`, `conflicting`, `expired`, `unverified`, or `unavailable`)
@@ -85,13 +94,13 @@ Freshness evaluation (`evaluateSourceFreshness()`):
 - **`active`**: Valid allowlisted HTTPS URL, valid calendar dates, `publishedDate <= lastVerifiedDate`, checked within `reviewAfterDays` (default 180 days). Direct link rendered.
 - **`stale`**: Review window exceeded (e.g., legacy `ccms.tangedco.org` post-restructuring to TNPDCL). Link remains visible with a prominent re-verification warning.
 - **`conflicting`**: Draft-vs-notified ambiguity or conflicting official guidance (e.g., the proposed 5× / 1/5th automatic anomaly review amendment vs currently notified Gazette/SERC rules). Clickable action link withheld pending verification.
-- **`expired`**: Superseded notice (e.g., earlier MERC Pune Ombudsman appointment letters withdrawn by `MERC/EO/2026/0225`). Clickable action link withheld.
-- **`unverified` / `unavailable`**: Missing/invalid metadata, non-allowlisted URL, or unmonitored portal availability. Clickable action link withheld and fallback guidance shown.
+- **`expired`**: Superseded notice (e.g., earlier MERC Pune Ombudsman appointment letters withdrawn by `MERC/EO/2026/0225`) or optional `expiresOn` earlier than the reference date. Clickable action link withheld.
+- **`unverified` / `unavailable`**: Missing/invalid metadata (including invalid `effectiveDate`/`expiresOn` or `expiresOn < publishedDate`), non-allowlisted or custom-port URL, or unmonitored portal availability. Clickable action link withheld and fallback guidance shown.
 
 **Maintainer update workflow:**
 
 1. Open the official government/regulator portal directly and confirm the issuing authority, active notice/version, territorial mapping, and helpline.
-2. Update `lastVerifiedDate` only after verifying the live page; keep `publishedDate` as `null` unless a clear publication date is published.
+2. Update `lastVerifiedDate` only after verifying the live page; keep `publishedDate` as `null` unless a clear publication date is published. (Baseline `lastVerifiedDate` values were not bumped during the `#6901` review because live external government portals were not re-fetched in that pass.)
 3. Mark disputed/draft rules as `conflicting`, superseded notices as `expired`, and broken/maintenance portals as `unavailable` with an explanatory note.
 4. Keep `ALLOWED_OFFICIAL_HOSTS` minimal and exact; never add wildcard or third-party blog domains.
 5. Run `validateSourceCatalog()` and the test suite after any edit.
@@ -100,17 +109,17 @@ Freshness evaluation (`evaluateSourceFreshness()`):
 
 Open **4. Sources & Report Error** and click **Report outdated / wrong info** on any card (or fill out the form directly) to generate a privacy-safe correction draft (`buildCorrectionReportDraft`). Paste only the draft into the repository issue tracker after checking it contains:
 
-- Source ID / title and public official URL
-- Applicable geography and rule/notice version
+- Source ID / title and public official URL (non-allowlisted URLs are withheld with a notice)
+- Applicable geography, rule/notice version, last-verified date, and current source status
 - Description of the broken link, wrong jurisdiction, outdated notice, conflicting rule, or accessibility issue
 
-Do **not** attach electricity bills, meter photos, consumer numbers, complaint receipts, phone numbers, emails, Aadhaar/PAN, OTPs, or private addresses. Detected sensitive patterns are automatically masked before the draft is displayed.
+Do **not** attach electricity bills, meter photos, consumer numbers, complaint receipts, phone numbers, emails, Aadhaar/PAN, OTPs, or private addresses. Detected sensitive patterns are automatically flagged live and masked before the draft is displayed. Clicking **Report outdated / wrong info** on any source card moves keyboard focus directly to the correction form's source title field.
 
 ## Accessibility and UI States
 
-- **Keyboard & assistive technology:** Skip link, semantic landmarks, WAI-ARIA `tablist` with roving `tabIndex` and `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `<fieldset>`/`<legend>`, `<table caption>` with `scope="col"`/`scope="row"`, visible `:focus-visible` outlines, dark and light theme contrast tokens, `prefers-reduced-motion`, and live status/alert announcements (`role="status"` / `role="alert"`).
-- **Responsive & print layouts:** Mobile-first grid layout down to narrow viewports, keyboard-focusable horizontally scrollable authority table wrapper, and print styles.
-- **Required states:** Inline validation, `aria-busy` loading refresh state (`initialLoading` + Refresh button), empty states (unentered anomaly figures, ungenerated packet, zero matching source filters), offline banner via `useSyncExternalStore` on `navigator.onLine`, and error handling (`SmartMeterErrorBoundary`, `initialError` retry banner, and clipboard-unavailable manual copy fallback).
+- **Keyboard & assistive technology:** Skip link, semantic landmarks, WAI-ARIA `tablist` with roving `tabIndex` and `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation, `<fieldset>`/`<legend>`, `<table caption>` with `scope="col"`/`scope="row"`, `aria-invalid`/`aria-describedby` on invalid fields, focus handoff from source cards to the correction form, visible `:focus-visible` outlines, dark and light theme contrast tokens, `prefers-reduced-motion`, and live status/alert announcements (`role="status"` / `role="alert"`).
+- **Responsive & print layouts:** Mobile-first grid layout down to narrow viewports, `overflow-wrap: anywhere` for long official URLs, keyboard-focusable horizontally scrollable authority table wrapper, and print styles.
+- **Required states:** Inline validation, `aria-busy` loading refresh state (`initialLoading` + Refresh button), empty states (unentered anomaly figures, incomplete single meter reading hint, ungenerated packet, zero matching source filters), offline banner via `useSyncExternalStore` on `navigator.onLine` (clearing on `online`), and error handling (`SmartMeterErrorBoundary`, `initialError` retry banner, and clipboard-unavailable manual copy fallback).
 
 ## Verification Commands
 
