@@ -722,6 +722,7 @@ const EXPLORE_LINKS = [
   { to: '/learn/discharge-continuity-simulator', labelKey: 'nav.dischargeContinuitySimulator', fallback: 'Discharge Continuity Simulator', icon: HeartPulse },
   { to: '/outbreak-info-simulator', labelKey: 'nav.outbreakSimulator', fallback: 'Outbreak Info Simulator', icon: Radio },
   { to: '/electricity-consumer-workspace', label: 'Electricity & Consumer Rights', icon: Zap },
+  { to: '/electrical-hazard-guide', label: 'Electrical Hazard Reporting Guide', icon: ShieldAlert },
   { to: '/community-energy-simulator', labelKey: 'nav.energySimulator', fallback: 'Community Energy Simulator', icon: Sun },
   { to: '/misinformation-triage-arena', labelKey: 'nav.misinformationTriage', fallback: 'Misinformation Triage Arena', icon: ShieldCheck },
   { to: '/forest-commons-game', labelKey: 'nav.forestCommonsGame', fallback: 'Forest Commons Game', icon: Trees },
@@ -2417,6 +2418,12 @@ const Navbar = ({ initialOpen = false, defaultOpen } = {}) => {
                 to: '/electricity-consumer-workspace',
                 label: 'Electricity & Consumer Rights',
                 icon: Zap,
+              })}
+              {renderNavLink({
+                to: '/electrical-hazard-guide',
+                activeTarget: '/electrical-hazard-guide',
+                label: 'Electrical Hazard Reporting Guide',
+                icon: ShieldAlert,
               })}
               {renderNavLink({
                 to: '/community-energy-simulator',
