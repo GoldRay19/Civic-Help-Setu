@@ -475,8 +475,30 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
     unsure_authority: 'Confirm via pole stencil, IGOD district directory, and local ward office before filing',
   }[localBody.id];
 
+  const sourceById = new Map(enrichedSources.map((s) => [s.id, s]));
+
+  const localBodySourceId =
+    localBody.id === 'nhai_morth'
+      ? 'nhai-highways'
+      : localBody.id === 'discom_feeder'
+        ? 'powermin-central'
+        : stateProfile.primarySourceId;
+
+  const attachTierSource = (tierItem) => {
+    const src = sourceById.get(tierItem.sourceId) || null;
+    return {
+      ...tierItem,
+      officialUrl: src ? src.safeUrl : tierItem.officialUrl,
+      geography: src ? src.geography : '',
+      ruleVersion: src ? src.ruleVersion : '',
+      lastVerifiedDate: src ? src.lastVerifiedDate : '',
+      freshness: src ? src.freshness : null,
+      fallbackChannel: src ? src.fallbackChannel : '',
+    };
+  };
+
   const authorityTiers = [
-    {
+    attachTierSource({
       tier: GOVERNANCE_TIERS.CENTRAL,
       label: GOVERNANCE_TIER_LABELS.central,
       authority: 'MoHUA, Ministry of Power / CERC, MoRTH/NHAI & DARPG (CPGRAMS)',
@@ -485,8 +507,8 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
       slaNote: 'Central portals do not replace local municipal repair crews; verify city-level deadlines locally.',
       officialUrl: safeHttpsUrl('https://mohua.gov.in/'),
       sourceId: 'mohua-urban',
-    },
-    {
+    }),
+    attachTierSource({
       tier: GOVERNANCE_TIERS.STATE,
       label: GOVERNANCE_TIER_LABELS.state,
       authority: stateProfile.stateAuthority,
@@ -494,8 +516,8 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
       slaNote: stateProfile.slaNote,
       officialUrl: safeHttpsUrl(stateProfile.portalUrl),
       sourceId: stateProfile.primarySourceId,
-    },
-    {
+    }),
+    attachTierSource({
       tier: GOVERNANCE_TIERS.DISTRICT,
       label: GOVERNANCE_TIER_LABELS.district,
       authority: 'District Collector / IGOD Directory, PWD Circle, DISCOM Circle & DLSA',
@@ -504,8 +526,8 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
       slaNote: 'Confirm active district contact channels via IGOD before in-person escalation.',
       officialUrl: safeHttpsUrl('https://igod.gov.in/districts'),
       sourceId: 'igod-districts',
-    },
-    {
+    }),
+    attachTierSource({
       tier: GOVERNANCE_TIERS.LOCAL_BODY,
       label: GOVERNANCE_TIER_LABELS.local_body,
       authority: localBodyOverride,
@@ -513,8 +535,8 @@ export function buildJurisdictionPlan(answers = {}, referenceDate = DEFAULT_REFE
         'Primary maintenance desk for ward poles, dark stretches, LED luminaires, timers, and contractor SLA supervision (when road ownership sits inside local-body limits).',
       slaNote: stateProfile.localSlaGuidance,
       officialUrl: safeHttpsUrl(stateProfile.portalUrl),
-      sourceId: stateProfile.primarySourceId,
-    },
+      sourceId: localBodySourceId,
+    }),
   ];
 
   const requiredDocs = DOCUMENT_CHECKLIST.filter((doc) => {

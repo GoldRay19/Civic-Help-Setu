@@ -14,12 +14,15 @@ afterEach(() => {
 });
 
 describe('StreetLightingFailureWardSlaMonitor UI', () => {
-  it('renders single h1, non-impersonation notice, emergency guidance, and 4-tier routing', () => {
-    render(<StreetLightingFailureWardSlaMonitor />);
+  it('renders single h1, non-impersonation notice, emergency guidance, and 4-tier routing with point-of-use provenance', () => {
+    render(<StreetLightingFailureWardSlaMonitor initialStateCode="DL" />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText(/Not a government service or live complaint portal/i)).toBeTruthy();
     expect(screen.getByText(/Immediate electrical hazard/i)).toBeTruthy();
     expect(screen.getByText(/4-Tier Authority & SLA Responsibility Map/i)).toBeTruthy();
+    expect(screen.getAllByText(/Conflicting Guidance Flagged/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Rule version:/i).length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText(/Last verified:/i).length).toBeGreaterThanOrEqual(4);
   });
 
   it('supports keyboard navigation across tabs and toggles Hindi UI chrome', () => {

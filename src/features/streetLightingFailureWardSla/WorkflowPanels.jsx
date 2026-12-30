@@ -195,7 +195,10 @@ export function GuidedRoutingPanel({ plan, answers, onAnswerChange, onJumpToTab 
             <article key={item.tier} className="slfw-item">
               <div className="slfw-item-header">
                 <h3>{item.label}</h3>
-                <span className="slfw-badge">{item.tier.replace('_', ' ')}</span>
+                <div className="slfw-actions">
+                  <span className="slfw-badge">{item.tier.replace('_', ' ')}</span>
+                  <FreshnessBadge freshness={item.freshness} />
+                </div>
               </div>
               <p>
                 <strong>Authority:</strong> {item.authority}
@@ -204,8 +207,23 @@ export function GuidedRoutingPanel({ plan, answers, onAnswerChange, onJumpToTab 
               <p className="slfw-muted">
                 <strong>SLA reality:</strong> {item.slaNote}
               </p>
+              {(item.geography || item.ruleVersion || item.lastVerifiedDate) && (
+                <div className="slfw-meta">
+                  {item.geography && <span>Geography: {item.geography}</span>}
+                  {item.ruleVersion && <span>Rule version: {item.ruleVersion}</span>}
+                  <span>Last verified: {item.lastVerifiedDate || 'Not provided'}</span>
+                </div>
+              )}
+              {item.freshness?.requiresFallback && item.fallbackChannel && (
+                <p className="slfw-muted" style={{ margin: '0.35rem 0' }}>
+                  <strong>Offline / verification fallback:</strong> {item.fallbackChannel}
+                </p>
+              )}
               <p>
-                <ExternalOfficialLink url={item.officialUrl} label="Visit official authority portal" />
+                <ExternalOfficialLink
+                  url={item.officialUrl}
+                  label={item.officialUrl || 'Visit official authority portal'}
+                />
               </p>
             </article>
           ))}
@@ -518,6 +536,8 @@ export function FailureMapSlaPanel({
                 id="slfw-map-due"
                 type="date"
                 value={formState.targetDueDate}
+                aria-invalid={formErrors.some((e) => e.toLowerCase().includes('target'))}
+                aria-describedby={formErrors.length > 0 ? 'slfw-map-errors' : undefined}
                 onChange={(e) => setFormState((p) => ({ ...p, targetDueDate: e.target.value }))}
               />
             </div>
@@ -528,6 +548,8 @@ export function FailureMapSlaPanel({
                 id="slfw-map-closure"
                 type="date"
                 value={formState.priorClosureDate}
+                aria-invalid={formErrors.some((e) => e.toLowerCase().includes('closure'))}
+                aria-describedby={formErrors.length > 0 ? 'slfw-map-errors' : undefined}
                 onChange={(e) => setFormState((p) => ({ ...p, priorClosureDate: e.target.value }))}
               />
             </div>
@@ -1189,11 +1211,15 @@ export function TrackerAndCorrectionsPanel({
                 },
                 plan.referenceDate,
               );
+              const badgeTone =
+                ['sla_overdue', 'premature_closure', 'repeat_escalation'].includes(entry.status)
+                  ? 'critical'
+                  : sla.tone;
               return (
                 <li key={entry.id} className="slfw-item">
                   <div className="slfw-item-header">
                     <strong>{entry.wardCorridor}</strong>
-                    <span className={`slfw-badge slfw-badge-${sla.tone}`}>{statusLabel}</span>
+                    <span className={`slfw-badge slfw-badge-${badgeTone}`}>{statusLabel}</span>
                   </div>
                   {entry.note && <div className="slfw-muted">{entry.note}</div>}
                   <div className="slfw-meta">
@@ -1299,6 +1325,8 @@ export function TrackerAndCorrectionsPanel({
                 type="url"
                 value={corrUrl}
                 placeholder="https://example.gov.in/..."
+                aria-invalid={Boolean(corrError && corrError.toLowerCase().includes('url'))}
+                aria-describedby={corrError ? 'slfw-corr-error' : undefined}
                 onChange={(e) => setCorrUrl(e.target.value)}
               />
             </div>

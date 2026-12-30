@@ -193,6 +193,14 @@ describe('jurisdiction routing, filtering, exports, and correction draft', () =>
       DEFAULT_REFERENCE_DATE,
     );
     expect(dlHazard.authorityTiers).toHaveLength(4);
+    dlHazard.authorityTiers.forEach((tier) => {
+      expect(tier.freshness?.status).toBeTruthy();
+      expect(tier.geography).toBeTruthy();
+      expect(tier.ruleVersion).toBeTruthy();
+      expect(tier.lastVerifiedDate).toBeTruthy();
+    });
+    expect(dlHazard.authorityTiers[3].sourceId).toBe('powermin-central');
+    expect(dlHazard.authorityTiers[3].officialUrl).toBe('https://powermin.gov.in/');
     expect(dlHazard.alerts.map((a) => a.id)).toEqual(
       expect.arrayContaining([
         'alert_electrical_hazard',
@@ -204,6 +212,13 @@ describe('jurisdiction routing, filtering, exports, and correction draft', () =>
     );
     expect(dlHazard.freshnessSummary.conflicting).toBeGreaterThanOrEqual(1);
     expect(dlHazard.freshnessSummary.unavailable).toBeGreaterThanOrEqual(1);
+
+    const nhaiPlan = buildJurisdictionPlan(
+      { stateCode: 'MH', localBodyType: 'nhai_morth' },
+      DEFAULT_REFERENCE_DATE,
+    );
+    expect(nhaiPlan.authorityTiers[3].sourceId).toBe('nhai-highways');
+    expect(nhaiPlan.authorityTiers[3].officialUrl).toBe('https://nhai.gov.in/');
 
     const fallback = buildJurisdictionPlan({ stateCode: 'ZZ' }, DEFAULT_REFERENCE_DATE);
     expect(fallback.stateProfile.code).toBe('OTHER');
